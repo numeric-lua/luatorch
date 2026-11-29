@@ -107,6 +107,9 @@ All notable changes to luatorch are recorded here. The format follows
   activation modules, with in-place forms where applicable;
 - `torch.nn` gains `Hardtanh`, `CELU`, `Softmin`, `LogSigmoid`, and `Threshold`
   activation modules;
+- `nn.init` gains `xavier_uniform_`, `xavier_normal_`, `kaiming_uniform_`,
+  `kaiming_normal_`, `orthogonal_`, and `calculate_gain`, with fan
+  inference for linear and convolutional shapes;
 - `torch.nn` gains `SmoothL1Loss`, `HuberLoss`, `MarginRankingLoss`,
   `CosineEmbeddingLoss`, and `TripletMarginLoss`, with mean/sum/none
   reductions and autograd through the inputs;
@@ -282,6 +285,8 @@ All notable changes to luatorch are recorded here. The format follows
   and float16 preservation;
 - `tests/test_nn_activation3.lua` covers Hardtanh, CELU, Softmin, LogSigmoid,
   and Threshold values, in-place behavior, composition, autograd, and float16;
+- `tests/test_nn_init_extra.lua` covers xavier bounds/reproducibility, kaiming
+  modes, orthogonal square/rectangular shapes, gains, and validation;
 - `tests/test_loss_extra.lua` covers SmoothL1/Huber thresholds,
   MarginRanking/CosineEmbedding/Triplet decisions, reductions, gradients, and
   validation;
@@ -322,11 +327,12 @@ All notable changes to luatorch are recorded here. The format follows
   declarations; a previous batch adds one Bessel shim (`modified_bessel_k1`),
   extends `lt_eye` with a column count, and adds pure-Lua
   `meshgrid`/`numel`/`is_nonzero` helpers; a previous batch adds the five
-  distribution creators; this cycle adds five more activation modules.
+  distribution creators; a previous batch adds five activation modules; this
+  cycle adds the `nn.init` fan-in/fan-out initializers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
-  the window creators, the
+  the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 
 ## [0.34.0] — 2026-11-24

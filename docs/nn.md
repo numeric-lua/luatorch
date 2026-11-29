@@ -75,6 +75,24 @@ exactly like PyTorch; use `torch.no_grad(function() ... end)` for initialisation
 when training continues. This is slightly safer than PyTorch's shallow
 references.
 
+## Weight initialization
+
+```lua
+nn.init.uniform_(t, low?, high?)
+nn.init.constant_(t, value)   nn.init.zeros_(t)   nn.init.ones_(t)
+nn.init.xavier_uniform_(t, gain?)   nn.init.xavier_normal_(t, gain?)
+nn.init.kaiming_uniform_(t, a?, mode?, nonlinearity?)
+nn.init.kaiming_normal_(t, a?, mode?, nonlinearity?)
+nn.init.orthogonal_(t, gain?)
+nn.init.calculate_gain(nonlinearity, param?)
+```
+
+Xavier and kaiming infer `fan_in`/`fan_out` from the first two dimensions and
+the remaining receptive field. Kaiming defaults to `fan_in` and
+`"leaky_relu"`. Orthogonal initialization uses a reduced QR decomposition and
+supports square or rectangular tensors. All initializers run under
+`torch.no_grad`.
+
 ## Built-in modules
 
 | Module | Signature |
