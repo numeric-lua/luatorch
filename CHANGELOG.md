@@ -110,6 +110,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.init` gains `xavier_uniform_`, `xavier_normal_`, `kaiming_uniform_`,
   `kaiming_normal_`, `orthogonal_`, and `calculate_gain`, with fan
   inference for linear and convolutional shapes;
+- `torch.nn` gains `Unflatten`, `PixelShuffle`, `PixelUnshuffle`,
+  `ChannelShuffle`, and `ZeroPad2d` shape/layout modules;
 - `torch.nn` gains `SmoothL1Loss`, `HuberLoss`, `MarginRankingLoss`,
   `CosineEmbeddingLoss`, and `TripletMarginLoss`, with mean/sum/none
   reductions and autograd through the inputs;
@@ -287,6 +289,8 @@ All notable changes to luatorch are recorded here. The format follows
   and Threshold values, in-place behavior, composition, autograd, and float16;
 - `tests/test_nn_init_extra.lua` covers xavier bounds/reproducibility, kaiming
   modes, orthogonal square/rectangular shapes, gains, and validation;
+- `tests/test_nn_shape.lua` covers Unflatten, PixelShuffle/PixelUnshuffle,
+  ChannelShuffle, ZeroPad2d, gradients, and validation;
 - `tests/test_loss_extra.lua` covers SmoothL1/Huber thresholds,
   MarginRanking/CosineEmbedding/Triplet decisions, reductions, gradients, and
   validation;
@@ -327,11 +331,13 @@ All notable changes to luatorch are recorded here. The format follows
   declarations; a previous batch adds one Bessel shim (`modified_bessel_k1`),
   extends `lt_eye` with a column count, and adds pure-Lua
   `meshgrid`/`numel`/`is_nonzero` helpers; a previous batch adds the five
-  distribution creators; a previous batch adds five activation modules; this
-  cycle adds the `nn.init` fan-in/fan-out initializers.
+  distribution creators; a previous batch adds five activation modules; a
+  previous batch adds the `nn.init` fan-in/fan-out initializers; this cycle
+  adds the shape/layout modules.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
+  `Unflatten`/`PixelShuffle`/`PixelUnshuffle`/`ChannelShuffle`/`ZeroPad2d`,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

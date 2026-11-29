@@ -429,6 +429,181 @@ function Flatten:forward(input)
   return input:flatten(self.start_dim, self.end_dim)
 end
 
+-- Shape utilities ------------------------------------------------------------
+
+local Unflatten = class("Unflatten")
+
+function Unflatten.new(dim, sizes)
+  if type(dim) ~= "number" then
+    error("Unflatten(dim, sizes) expects a dimension", 3)
+  end
+  if type(sizes) ~= "table" or #sizes == 0 then
+    error("Unflatten(dim, sizes) expects a non-empty size table", 3)
+  end
+  local self = setmetatable(Module.new(), Unflatten)
+  self.dim = dim
+  self.sizes = sizes
+  return self
+end
+
+function Unflatten:forward(input)
+  local rank = input:dim()
+  local axis = self.dim < 0 and self.dim + rank + 1 or self.dim
+  if axis < 1 or axis > rank then
+    error("Unflatten dimension out of range", 3)
+  end
+  local expected = input:size(axis)
+  local inferred = nil
+  local product = 1
+  for i = 1, #self.sizes do
+    local value = self.sizes[i]
+    if type(value) ~= "number" or value % 1 ~= 0 or
+        (value < 0 and value ~= -1) then
+      error("Unflatten sizes must be positive integers or -1", 3)
+    end
+    if value == -1 then
+      if inferred ~= nil then
+        error("Unflatten accepts at most one -1 size", 3)
+      end
+      inferred = i
+    else
+      product = product * value
+    end
+  end
+  if inferred ~= nil then
+    if product == 0 or expected % product ~= 0 then
+      error("Unflatten cannot infer the remaining dimension", 3)
+    end
+  elseif product ~= expected then
+    error("Unflatten sizes must multiply to the selected dimension", 3)
+  end
+  local shape = {}
+  for i = 1, axis - 1 do shape[#shape + 1] = input:size(i) end
+  for i = 1, #self.sizes do
+    shape[#shape + 1] = self.sizes[i] == -1 and math.floor(expected / product) or
+      self.sizes[i]
+  end
+  for i = axis + 1, rank do shape[#shape + 1] = input:size(i) end
+  return input:reshape(shape)
+end
+
+local function pixel_factor(value, name)
+  if type(value) ~= "number" or value < 1 or value % 1 ~= 0 then
+    error(name .. " factor must be a positive integer", 3)
+  end
+  return value
+end
+
+local PixelShuffle = class("PixelShuffle")
+
+function PixelShuffle.new(upscale_factor)
+  local self = setmetatable(Module.new(), PixelShuffle)
+  self.upscale_factor = pixel_factor(upscale_factor, "PixelShuffle")
+  return self
+end
+
+function PixelShuffle:forward(input)
+  if input:dim() ~= 4 then
+    error("PixelShuffle expects an NCHW tensor", 3)
+  end
+  local n, c, h, w = input:size(1), input:size(2), input:size(3),
+    input:size(4)
+  local factor = self.upscale_factor
+  if c % (factor * factor) ~= 0 then
+    error("PixelShuffle channels must be divisible by factor^2", 3)
+  end
+  local channels = math.floor(c / (factor * factor))
+  return input:reshape({ n, channels, factor, factor, h, w })
+    :permute(1, 2, 5, 3, 6, 4)
+    :reshape({ n, channels, h * factor, w * factor })
+end
+
+local PixelUnshuffle = class("PixelUnshuffle")
+
+function PixelUnshuffle.new(downscale_factor)
+  local self = setmetatable(Module.new(), PixelUnshuffle)
+  self.downscale_factor = pixel_factor(downscale_factor, "PixelUnshuffle")
+  return self
+end
+
+function PixelUnshuffle:forward(input)
+  if input:dim() ~= 4 then
+    error("PixelUnshuffle expects an NCHW tensor", 3)
+  end
+  local n, c, h, w = input:size(1), input:size(2), input:size(3),
+    input:size(4)
+  local factor = self.downscale_factor
+  if h % factor ~= 0 or w % factor ~= 0 then
+    error("PixelUnshuffle spatial sizes must be divisible by factor", 3)
+  end
+  local out_h, out_w = math.floor(h / factor), math.floor(w / factor)
+  return input:reshape({ n, c, out_h, factor, out_w, factor })
+    :permute(1, 2, 4, 6, 3, 5)
+    :reshape({ n, c * factor * factor, out_h, out_w })
+end
+
+local ChannelShuffle = class("ChannelShuffle")
+
+function ChannelShuffle.new(groups)
+  if type(groups) ~= "number" or groups < 1 or groups % 1 ~= 0 then
+    error("ChannelShuffle groups must be a positive integer", 3)
+  end
+  local self = setmetatable(Module.new(), ChannelShuffle)
+  self.groups = groups
+  return self
+end
+
+function ChannelShuffle:forward(input)
+  if input:dim() ~= 4 then
+    error("ChannelShuffle expects an NCHW tensor", 3)
+  end
+  local n, c, h, w = input:size(1), input:size(2), input:size(3),
+    input:size(4)
+  if c % self.groups ~= 0 then
+    error("ChannelShuffle channels must be divisible by groups", 3)
+  end
+  return input:reshape({ n, self.groups, math.floor(c / self.groups), h, w })
+    :permute(1, 3, 2, 4, 5)
+    :reshape({ n, c, h, w })
+end
+
+local ZeroPad2d = class("ZeroPad2d")
+
+function ZeroPad2d.new(padding)
+  if type(padding) == "number" then
+    padding = { padding, padding, padding, padding }
+  end
+  if type(padding) ~= "table" or (#padding ~= 1 and #padding ~= 4) then
+    error("ZeroPad2d expects a number or a table of 1 or 4 values", 3)
+  end
+  if #padding == 1 then
+    padding = { padding[1], padding[1], padding[1], padding[1] }
+  end
+  for i = 1, 4 do
+    local value = padding[i]
+    if type(value) ~= "number" or value < 0 or value % 1 ~= 0 then
+      error("ZeroPad2d padding values must be non-negative integers", 3)
+    end
+  end
+  local self = setmetatable(Module.new(), ZeroPad2d)
+  self.left, self.right = padding[1], padding[2]
+  self.top, self.bottom = padding[3], padding[4]
+  return self
+end
+
+function ZeroPad2d:forward(input)
+  if input:dim() ~= 4 then
+    error("ZeroPad2d expects an NCHW tensor", 3)
+  end
+  local n, c, h, w = input:size(1), input:size(2), input:size(3),
+    input:size(4)
+  local output = torch.zeros(n, c, h + self.top + self.bottom,
+    w + self.left + self.right, { dtype = input:dtype() })
+  output:narrow(3, self.top + 1, h):narrow(4, self.left + 1, w)
+    :copy_(input)
+  return output
+end
+
 -- Sequential -----------------------------------------------------------------
 
 local Sequential = class("Sequential")
@@ -527,6 +702,11 @@ return {
   LogSoftmax = LogSoftmax,
   Identity = Identity,
   Flatten = Flatten,
+  Unflatten = Unflatten,
+  PixelShuffle = PixelShuffle,
+  PixelUnshuffle = PixelUnshuffle,
+  ChannelShuffle = ChannelShuffle,
+  ZeroPad2d = ZeroPad2d,
   Sequential = Sequential,
   ModuleList = ModuleList,
 }

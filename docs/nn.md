@@ -129,6 +129,11 @@ supports square or rectangular tensors. All initializers run under
 | `nn.Threshold(threshold?, value?, inplace?)` | replaces values `<= threshold` with `value` |
 | `nn.Softmax(dim?)` / `nn.LogSoftmax(dim?)` | default dim is the last one |
 | `nn.Flatten(start_dim?, end_dim?)` | defaults `start_dim = 2`, `end_dim = -1` |
+| `nn.Unflatten(dim, sizes)` | inverse of flatten; one `-1` size may be inferred |
+| `nn.PixelShuffle(upscale_factor)` | rearranges `C*r^2` channels into `r x r` blocks |
+| `nn.PixelUnshuffle(downscale_factor)` | inverse of PixelShuffle |
+| `nn.ChannelShuffle(groups)` | interleaves channel groups in NCHW |
+| `nn.ZeroPad2d(padding)` | zero padding with a number or four values |
 | `nn.Identity()` | pass-through |
 
 Containers:
