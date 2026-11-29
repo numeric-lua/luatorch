@@ -2536,6 +2536,34 @@ function torch.print(t)
   print(t:format())
 end
 
+function torch.is_signed(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.is_signed expects a tensor", 2)
+  end
+  return tensor:is_signed()
+end
+
+function torch.is_complex(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.is_complex expects a tensor", 2)
+  end
+  return tensor:is_complex()
+end
+
+function torch.is_conj(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.is_conj expects a tensor", 2)
+  end
+  return tensor:is_conj()
+end
+
+function torch.is_neg(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.is_neg expects a tensor", 2)
+  end
+  return tensor:is_neg()
+end
+
 function torch.dtype_name(dtype)
   return Tensor.dtype_names[Tensor.resolve_dtype(dtype)]
 end

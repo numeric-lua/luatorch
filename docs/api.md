@@ -234,9 +234,16 @@ the tensor-only form; it promotes the two tensor dtypes and rejects scalars.
 | `t:is_cuda()` | `false` |
 | `t:is_contiguous()` | whether the memory layout is contiguous |
 | `t:is_floating_point()` | true for float16/32/64 |
+| `t:is_signed()` | true for floats and signed integers; false for uint8/bool |
+| `t:is_complex()` | always `false` (complex dtypes are not built) |
+| `t:is_conj()` / `t:is_neg()` | always `false` (no conjugate/negative views) |
 | `t:requires_grad()` | autograd flag |
 | `t:element_size()` / `t:nbytes()` | element and total byte size |
 | `t:type()` | Torch7 type name, e.g. `"torch.FloatTensor"` |
+
+`torch.is_signed`, `torch.is_complex`, `torch.is_conj`, and `torch.is_neg` are
+the module-level forms. Since only real dtypes are built, the latter three
+always return `false`; `is_signed` is false for `uint8` and `bool`.
 
 ## Dtype conversion and copies
 
@@ -1676,6 +1683,7 @@ Other module helpers:
 
 ```lua
 torch.is_tensor(x)
+torch.is_signed(t) / torch.is_complex(t) / torch.is_conj(t) / torch.is_neg(t)
 torch.manual_seed(seed)
 torch.set_default_dtype(dtype)
 torch.get_default_dtype()

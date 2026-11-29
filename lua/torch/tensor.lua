@@ -486,6 +486,23 @@ function Tensor:is_floating_point()
   return lib.lt_is_floating_point(self.h) == 1
 end
 
+function Tensor:is_signed()
+  local dtype = self:dtype_id()
+  return dtype ~= 6 and dtype ~= 7
+end
+
+function Tensor:is_complex()
+  return false
+end
+
+function Tensor:is_conj()
+  return false
+end
+
+function Tensor:is_neg()
+  return false
+end
+
 function Tensor:requires_grad()
   return lib.lt_requires_grad(self.h) == 1
 end
@@ -4256,15 +4273,20 @@ function Tensor:totable()
   local dtype = contiguous:dtype_id()
   local reader = make_reader(dtype, pointer)
   local values
-  if dtype == 0 then
-    values = ffi.array_totable(ffi.cast("float *", pointer), count)
-  elseif dtype == 1 then
-    values = ffi.array_totable(ffi.cast("double *", pointer), count)
-  elseif dtype == 2 then
+  if type(ffi.array_totable) == "function" then
+    if dtype == 0 then
+      values = ffi.array_totable(ffi.cast("float *", pointer), count)
+    elseif dtype == 1 then
+      values = ffi.array_totable(ffi.cast("double *", pointer), count)
+    elseif dtype == 3 then
+      values = ffi.array_totable(ffi.cast("int32_t *", pointer), count)
+    end
+  end
+  if values == nil and dtype == 2 and
+      type(ffi.array_number_table) == "function" then
     values = ffi.array_number_table(ffi.cast("int64_t *", pointer), count)
-  elseif dtype == 3 then
-    values = ffi.array_totable(ffi.cast("int32_t *", pointer), count)
-  else
+  end
+  if values == nil then
     values = {}
     for i = 1, count do values[i] = reader(i - 1) end
   end
@@ -4303,21 +4325,25 @@ function Tensor:iter()
   end
   local dtype = contiguous:dtype_id()
   local values
-  if dtype == 0 then
-    values = ffi.array_values(ffi.cast("float *", pointer), count)
-  elseif dtype == 1 then
-    values = ffi.array_values(ffi.cast("double *", pointer), count)
-  elseif dtype == 3 then
-    values = ffi.array_values(ffi.cast("int32_t *", pointer), count)
-  elseif dtype == 4 then
-    values = ffi.array_values(ffi.cast("int16_t *", pointer), count)
-  elseif dtype == 5 then
-    values = ffi.array_values(ffi.cast("int8_t *", pointer), count)
-  elseif dtype == 6 then
-    values = ffi.array_values(ffi.cast("uint8_t *", pointer), count)
-  elseif dtype == 7 then
-    values = ffi.array_values(ffi.cast("_Bool *", pointer), count)
-  elseif dtype == 2 then
+  if type(ffi.array_values) == "function" then
+    if dtype == 0 then
+      values = ffi.array_values(ffi.cast("float *", pointer), count)
+    elseif dtype == 1 then
+      values = ffi.array_values(ffi.cast("double *", pointer), count)
+    elseif dtype == 3 then
+      values = ffi.array_values(ffi.cast("int32_t *", pointer), count)
+    elseif dtype == 4 then
+      values = ffi.array_values(ffi.cast("int16_t *", pointer), count)
+    elseif dtype == 5 then
+      values = ffi.array_values(ffi.cast("int8_t *", pointer), count)
+    elseif dtype == 6 then
+      values = ffi.array_values(ffi.cast("uint8_t *", pointer), count)
+    elseif dtype == 7 then
+      values = ffi.array_values(ffi.cast("_Bool *", pointer), count)
+    end
+  end
+  if values == nil and dtype == 2 and
+      type(ffi.array_numbers) == "function" then
     values = ffi.array_numbers(ffi.cast("int64_t *", pointer), count)
   end
   if values ~= nil then

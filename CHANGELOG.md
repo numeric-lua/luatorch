@@ -109,6 +109,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.promote_types(first, second)` and `torch.result_type(first, second)`
   expose dtype promotion as numeric dtype ids, covering bool/integer/float
   categories, widening, and `uint8` plus signed 8-bit promotion;
+- `Tensor:is_signed()`, `is_complex()`, `is_conj()`, and `is_neg()` add the
+  remaining dtype predicates, with `torch.*` aliases; the last three are always
+  false for the real-only build;
 - `torch.cummax` / `Tensor:cummax(dim?)` and `torch.cummin` /
   `Tensor:cummin(dim?)` return running extrema and 1-based indices along a
   dimension (default 1), with differentiable values;
@@ -245,9 +248,17 @@ All notable changes to luatorch are recorded here. The format follows
   composition, autograd, and float16 dtype preservation;
 - `tests/test_creation_extra.lua` covers `empty_like`, `logspace`, `randint`,
   dtype promotion, and the repaired `ones_like`/`full_like`/`bincount`/`histc`
-  paths.
+  paths;
+- `tests/test_tensor_bulk.lua` guards `totable`/`iter` across all supported
+  dtypes and shapes without relying on optional Luar helpers;
+- `tests/test_dtype_predicates.lua` covers `is_signed`, `is_complex`,
+  `is_conj`, `is_neg`, and their module aliases.
 
 ### Fixed
+
+- `Tensor:totable` and `Tensor:iter` feature-detect the optional Luar bulk
+  helpers and fall back to the scalar reader when they are unavailable,
+  restoring all tests on stock LuaJIT.
 
 - `torch.ones_like`, `torch.full_like`, `torch.bincount`, and `torch.histc`
   are exported top-level functions again; a previous edit had nested their
