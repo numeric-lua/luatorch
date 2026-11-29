@@ -216,6 +216,84 @@ function GELU:format()
   return string.format("GELU(approximate=%q)", self.approximate)
 end
 
+local Hardsigmoid = class("Hardsigmoid")
+
+function Hardsigmoid.new(inplace)
+  local self = setmetatable(Module.new(), Hardsigmoid)
+  self.inplace = inplace and true or false
+  return self
+end
+
+function Hardsigmoid:forward(input)
+  local output = input:hardsigmoid()
+  if self.inplace then
+    input:copy_(output)
+    return input
+  end
+  return output
+end
+
+local Hardswish = class("Hardswish")
+
+function Hardswish.new(inplace)
+  local self = setmetatable(Module.new(), Hardswish)
+  self.inplace = inplace and true or false
+  return self
+end
+
+function Hardswish:forward(input)
+  local output = input:hardswish()
+  if self.inplace then
+    input:copy_(output)
+    return input
+  end
+  return output
+end
+
+local Softsign = class("Softsign")
+
+function Softsign.new()
+  return setmetatable(Module.new(), Softsign)
+end
+
+function Softsign:forward(input)
+  return input:softsign()
+end
+
+local ReLU6 = class("ReLU6")
+
+function ReLU6.new(inplace)
+  local self = setmetatable(Module.new(), ReLU6)
+  self.inplace = inplace and true or false
+  return self
+end
+
+function ReLU6:forward(input)
+  local output = input:clamp(0, 6)
+  if self.inplace then
+    input:copy_(output)
+    return input
+  end
+  return output
+end
+
+local Mish = class("Mish")
+
+function Mish.new(inplace)
+  local self = setmetatable(Module.new(), Mish)
+  self.inplace = inplace and true or false
+  return self
+end
+
+function Mish:forward(input)
+  local output = input:mul(input:softplus():tanh())
+  if self.inplace then
+    input:copy_(output)
+    return input
+  end
+  return output
+end
+
 local Softmax = class("Softmax")
 
 function Softmax.new(dim)
@@ -349,6 +427,11 @@ return {
   SELU = SELU,
   SiLU = SiLU,
   GELU = GELU,
+  Hardsigmoid = Hardsigmoid,
+  Hardswish = Hardswish,
+  Softsign = Softsign,
+  ReLU6 = ReLU6,
+  Mish = Mish,
   Softmax = Softmax,
   LogSoftmax = LogSoftmax,
   Identity = Identity,

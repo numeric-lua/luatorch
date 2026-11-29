@@ -99,6 +99,11 @@ references.
 | `nn.SELU(inplace?)` | scaled exponential linear unit |
 | `nn.SiLU(inplace?)` | `x * sigmoid(x)` |
 | `nn.GELU(approximate?)` | exact `erf` form or `"tanh"` approximation |
+| `nn.Hardsigmoid(inplace?)` | `clamp(x + 3, 0, 6) / 6` |
+| `nn.Hardswish(inplace?)` | `x * hardsigmoid(x)` |
+| `nn.Softsign()` | `x / (1 + |x|)` |
+| `nn.ReLU6(inplace?)` | `clamp(x, 0, 6)` |
+| `nn.Mish(inplace?)` | `x * tanh(softplus(x))` |
 | `nn.Softmax(dim?)` / `nn.LogSoftmax(dim?)` | default dim is the last one |
 | `nn.Flatten(start_dim?, end_dim?)` | defaults `start_dim = 2`, `end_dim = -1` |
 | `nn.Identity()` | pass-through |
