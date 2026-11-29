@@ -106,6 +106,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.randint(low, high, shape..., opts?)` samples integers in
   `[low, high)`, defaults to `int64`, and accepts either a shape table or
   trailing dimensions;
+- `torch.hann_window`, `torch.hamming_window`, `torch.bartlett_window`,
+  `torch.blackman_window`, and `torch.kaiser_window` create periodic or
+  symmetric 1-D windows in floating dtypes, with `kaiser_window` defaulting to
+  `beta = 12`;
 - `torch.promote_types(first, second)` and `torch.result_type(first, second)`
   expose dtype promotion as numeric dtype ids, covering bool/integer/float
   categories, widening, and `uint8` plus signed 8-bit promotion;
@@ -252,7 +256,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_tensor_bulk.lua` guards `totable`/`iter` across all supported
   dtypes and shapes without relying on optional Luar helpers;
 - `tests/test_dtype_predicates.lua` covers `is_signed`, `is_complex`,
-  `is_conj`, `is_neg`, and their module aliases.
+  `is_conj`, `is_neg`, and their module aliases;
+- `tests/test_windows.lua` covers periodic/symmetric hann, hamming, bartlett,
+  blackman, kaiser values, dtype options, empty windows, and validation.
 
 ### Fixed
 

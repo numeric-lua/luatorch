@@ -143,6 +143,11 @@ torch.linspace(start, stop, steps, opts?)
 torch.logspace(start, stop, steps, base?, opts?)
 torch.randperm(n, opts?)
 torch.randint(low, high, shape..., opts?)  -- high exclusive; (high, shape) uses low = 0
+torch.hann_window(length, periodic?, opts?)
+torch.hamming_window(length, periodic?, opts?)
+torch.bartlett_window(length, periodic?, opts?)
+torch.blackman_window(length, periodic?, opts?)
+torch.kaiser_window(length, periodic?, beta?, opts?)
 ```
 
 `torch.tensor` infers `bool` for boolean tables and `float32` otherwise. Passing
@@ -152,6 +157,13 @@ an existing tensor returns a clone.
 dtype; `base` defaults to `10`. `torch.randint` samples integer values in
 `[low, high)`, defaults to `int64`, and accepts either a shape table or trailing
 shape dimensions.
+
+The window creators default to `periodic = true`; pass `false` for the
+symmetric form. `hann_window`, `hamming_window`, `bartlett_window`, and
+`blackman_window` implement the standard cosine/triangular formulas, and
+`kaiser_window` uses the modified Bessel function with `beta = 12` by default.
+They accept float16/float32/float64 and return a 1-D tensor of the requested
+length.
 
 Like-constructors:
 

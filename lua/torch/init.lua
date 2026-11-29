@@ -301,6 +301,117 @@ function torch.randint(...)
   return values:to(dtype)
 end
 
+-- window functions -----------------------------------------------------------
+
+local function window_arguments(window_length, periodic, opts, name)
+  if type(window_length) ~= "number" or window_length < 0 or
+      window_length % 1 ~= 0 then
+    error(name .. " window_length must be a non-negative integer", 2)
+  end
+  if type(periodic) == "table" then
+    opts = periodic
+    periodic = true
+  end
+  if periodic == nil then periodic = true end
+  if type(periodic) ~= "boolean" then
+    error(name .. " periodic must be a boolean", 2)
+  end
+  opts = with_default(opts)
+  local dtype = Tensor.resolve_dtype(opts.dtype)
+  if dtype ~= torch.float16 and dtype ~= torch.float32 and
+      dtype ~= torch.float64 then
+    error(name .. " supports floating dtypes", 2)
+  end
+  return periodic, dtype
+end
+
+local function build_window(window_length, periodic, dtype, formula)
+  local count = periodic and window_length + 1 or window_length
+  local denominator = count - 1
+  local values = {}
+  for n = 0, count - 1 do
+    if denominator == 0 then
+      values[n + 1] = 1
+    else
+      values[n + 1] = formula(n, denominator)
+    end
+  end
+  if periodic then
+    for i = #values, window_length + 1, -1 do
+      values[i] = nil
+    end
+  end
+  return torch.tensor(values, { dtype = dtype })
+end
+
+function torch.hann_window(window_length, periodic, opts)
+  local use_periodic, dtype = window_arguments(window_length, periodic, opts,
+    "hann_window")
+  return build_window(window_length, use_periodic, dtype, function(n, d)
+    return 0.5 - 0.5 * math.cos(2 * math.pi * n / d)
+  end)
+end
+
+function torch.hamming_window(window_length, periodic, opts)
+  local use_periodic, dtype = window_arguments(window_length, periodic, opts,
+    "hamming_window")
+  return build_window(window_length, use_periodic, dtype, function(n, d)
+    return 0.54 - 0.46 * math.cos(2 * math.pi * n / d)
+  end)
+end
+
+function torch.bartlett_window(window_length, periodic, opts)
+  local use_periodic, dtype = window_arguments(window_length, periodic, opts,
+    "bartlett_window")
+  return build_window(window_length, use_periodic, dtype, function(n, d)
+    return 1 - math.abs(2 * n / d - 1)
+  end)
+end
+
+function torch.blackman_window(window_length, periodic, opts)
+  local use_periodic, dtype = window_arguments(window_length, periodic, opts,
+    "blackman_window")
+  return build_window(window_length, use_periodic, dtype, function(n, d)
+    return 0.42 - 0.5 * math.cos(2 * math.pi * n / d) +
+      0.08 * math.cos(4 * math.pi * n / d)
+  end)
+end
+
+function torch.kaiser_window(window_length, periodic, beta, opts)
+  if type(periodic) == "table" then
+    opts = periodic
+    periodic = true
+  end
+  local use_periodic, dtype = window_arguments(window_length, periodic, opts,
+    "kaiser_window")
+  beta = beta or 12.0
+  if type(beta) ~= "number" or beta ~= beta or beta < 0 or
+      beta == math.huge then
+    error("kaiser_window beta must be a non-negative finite number", 2)
+  end
+  local count = use_periodic and window_length + 1 or window_length
+  local denominator = count - 1
+  local arguments = {}
+  for n = 0, count - 1 do
+    if denominator == 0 then
+      arguments[n + 1] = 0
+    else
+      local position = 2 * n / denominator - 1
+      arguments[n + 1] = beta * math.sqrt(math.max(0, 1 - position * position))
+    end
+  end
+  local numerator = torch.i0(torch.tensor(arguments,
+    { dtype = torch.float64 })):totable()
+  local normalizer = torch.i0(torch.tensor(beta,
+    { dtype = torch.float64 })):item()
+  local values = {}
+  for i = 1, count do values[i] = numerator[i] / normalizer end
+  if use_periodic then
+    for i = #values, window_length + 1, -1 do values[i] = nil end
+  end
+  return torch.tensor(values, { dtype = dtype })
+end
+
 -- like-constructors ----------------------------------------------------------
 
 function torch.zeros_like(t, opts)
