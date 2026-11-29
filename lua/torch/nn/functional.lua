@@ -164,6 +164,106 @@ function F.l1_loss(input, target, reduction)
   return apply_reduction(absolute, reduction)
 end
 
+function F.smooth_l1_loss(input, target, reduction, beta)
+  reduction = normalize_reduction(reduction)
+  beta = beta or 1.0
+  if type(beta) ~= "number" or beta ~= beta or beta <= 0 or
+      beta == math.huge then
+    error("smooth_l1_loss beta must be positive and finite", 3)
+  end
+  local difference = input:sub(target)
+  local absolute = difference:abs()
+  local quadratic = difference:mul(difference):mul(0.5 / beta)
+  local linear = absolute:sub(0.5 * beta)
+  local loss = torch.where(absolute:lt(beta), quadratic, linear)
+  return apply_reduction(loss, reduction)
+end
+
+function F.huber_loss(input, target, reduction, delta)
+  reduction = normalize_reduction(reduction)
+  delta = delta or 1.0
+  if type(delta) ~= "number" or delta ~= delta or delta <= 0 or
+      delta == math.huge then
+    error("huber_loss delta must be positive and finite", 3)
+  end
+  local difference = input:sub(target)
+  local absolute = difference:abs()
+  local quadratic = difference:mul(difference):mul(0.5)
+  local linear = absolute:sub(0.5 * delta):mul(delta)
+  local loss = torch.where(absolute:le(delta), quadratic, linear)
+  return apply_reduction(loss, reduction)
+end
+
+function F.margin_ranking_loss(first, second, target, margin, reduction)
+  reduction = normalize_reduction(reduction)
+  margin = margin or 0
+  if type(margin) ~= "number" or margin ~= margin or
+      margin == math.huge then
+    error("margin_ranking_loss margin must be finite", 3)
+  end
+  if not torch.is_tensor(target) then
+    error("margin_ranking_loss target must be a tensor", 3)
+  end
+  local loss = first:sub(second):mul(target):neg():add(margin):clamp_min(0)
+  return apply_reduction(loss, reduction)
+end
+
+function F.cosine_embedding_loss(first, second, target, margin, reduction)
+  reduction = normalize_reduction(reduction)
+  margin = margin or 0
+  if type(margin) ~= "number" or margin ~= margin or
+      margin == math.huge then
+    error("cosine_embedding_loss margin must be finite", 3)
+  end
+  if not torch.is_tensor(target) then
+    error("cosine_embedding_loss target must be a tensor", 3)
+  end
+  if first:dim() ~= 2 or second:dim() ~= 2 then
+    error("cosine_embedding_loss expects 2-D inputs", 3)
+  end
+  if first:sizes()[1] ~= second:sizes()[1] then
+    error("cosine_embedding_loss inputs must have the same batch size", 3)
+  end
+  if target:dim() ~= 1 or target:sizes()[1] ~= first:sizes()[1] then
+    error("cosine_embedding_loss target must have one value per row", 3)
+  end
+  local dot = first:mul(second):sum(2)
+  local norm_first = first:mul(first):sum(2):sqrt()
+  local norm_second = second:mul(second):sum(2):sqrt()
+  local cosine = dot:div(norm_first:mul(norm_second):clamp_min(1e-8))
+  local column = target:reshape({ target:sizes()[1], 1 })
+  local positive = torch.ones(column:sizes(), { dtype = column:dtype() })
+  local reward = positive:sub(cosine)
+  local penalty = cosine:sub(margin):clamp_min(0)
+  local loss = torch.where(column:eq(1), reward, penalty)
+  return apply_reduction(loss, reduction)
+end
+
+function F.triplet_margin_loss(anchor, positive, negative, margin, p, eps,
+    reduction)
+  reduction = normalize_reduction(reduction)
+  margin = margin or 1.0
+  p = p or 2
+  eps = eps or 1e-6
+  if type(margin) ~= "number" or margin ~= margin or
+      margin == math.huge then
+    error("triplet_margin_loss margin must be finite", 3)
+  end
+  if type(p) ~= "number" or p <= 0 or p == math.huge then
+    error("triplet_margin_loss p must be positive and finite", 3)
+  end
+  if type(eps) ~= "number" or eps <= 0 or eps == math.huge then
+    error("triplet_margin_loss eps must be positive and finite", 3)
+  end
+  local function distance(first, second)
+    local difference = first:sub(second):abs():pow(p)
+    return difference:sum(-1):add(eps):pow(1 / p)
+  end
+  local loss = distance(anchor, positive):sub(distance(anchor, negative))
+    :add(margin):clamp_min(0)
+  return apply_reduction(loss, reduction)
+end
+
 local function classification_options(value)
   if type(value) == "table" then return value end
   return { reduction = value }

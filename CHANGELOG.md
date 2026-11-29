@@ -103,6 +103,9 @@ All notable changes to luatorch are recorded here. The format follows
   where the underlying activation supports it;
 - `torch.nn` gains `Softplus`, `ELU`, `SELU`, `SiLU`, and `GELU` activation
   modules with PyTorch-compatible constructor options and `format` output;
+- `torch.nn` gains `SmoothL1Loss`, `HuberLoss`, `MarginRankingLoss`,
+  `CosineEmbeddingLoss`, and `TripletMarginLoss`, with mean/sum/none
+  reductions and autograd through the inputs;
 - `torch.empty_like(t, opts?)` allocates uninitialized storage with the input
   shape and dtype, with optional dtype overrides;
 - `torch.logspace(start, stop, steps, base?, opts?)` generates geometric
@@ -270,6 +273,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_nn_activation.lua` covers `Softplus`, `ELU`, `SELU`, `SiLU`, and
   `GELU` module values, in-place behavior, `format` output, Sequential
   composition, autograd, and float16 dtype preservation;
+- `tests/test_loss_extra.lua` covers SmoothL1/Huber thresholds,
+  MarginRanking/CosineEmbedding/Triplet decisions, reductions, gradients, and
+  validation;
 - `tests/test_creation_extra.lua` covers `empty_like`, `logspace`, `randint`,
   dtype promotion, and the repaired `ones_like`/`full_like`/`bincount`/`histc`
   paths;

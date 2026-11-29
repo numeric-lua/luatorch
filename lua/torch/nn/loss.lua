@@ -141,6 +141,76 @@ function BCELoss:forward(input, target)
   return F.binary_cross_entropy(input, target, self.reduction)
 end
 
+local SmoothL1Loss = class("SmoothL1Loss")
+
+function SmoothL1Loss.new(reduction, beta)
+  local self = setmetatable(Module.new(), SmoothL1Loss)
+  self.reduction = F.normalize_reduction(reduction)
+  self.beta = beta or 1.0
+  return self
+end
+
+function SmoothL1Loss:forward(input, target)
+  return F.smooth_l1_loss(input, target, self.reduction, self.beta)
+end
+
+local HuberLoss = class("HuberLoss")
+
+function HuberLoss.new(reduction, delta)
+  local self = setmetatable(Module.new(), HuberLoss)
+  self.reduction = F.normalize_reduction(reduction)
+  self.delta = delta or 1.0
+  return self
+end
+
+function HuberLoss:forward(input, target)
+  return F.huber_loss(input, target, self.reduction, self.delta)
+end
+
+local MarginRankingLoss = class("MarginRankingLoss")
+
+function MarginRankingLoss.new(margin, reduction)
+  local self = setmetatable(Module.new(), MarginRankingLoss)
+  self.margin = margin or 0
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function MarginRankingLoss:forward(first, second, target)
+  return F.margin_ranking_loss(first, second, target, self.margin,
+    self.reduction)
+end
+
+local CosineEmbeddingLoss = class("CosineEmbeddingLoss")
+
+function CosineEmbeddingLoss.new(margin, reduction)
+  local self = setmetatable(Module.new(), CosineEmbeddingLoss)
+  self.margin = margin or 0
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function CosineEmbeddingLoss:forward(first, second, target)
+  return F.cosine_embedding_loss(first, second, target, self.margin,
+    self.reduction)
+end
+
+local TripletMarginLoss = class("TripletMarginLoss")
+
+function TripletMarginLoss.new(margin, p, eps, reduction)
+  local self = setmetatable(Module.new(), TripletMarginLoss)
+  self.margin = margin or 1.0
+  self.p = p or 2
+  self.eps = eps or 1e-6
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function TripletMarginLoss:forward(anchor, positive, negative)
+  return F.triplet_margin_loss(anchor, positive, negative, self.margin,
+    self.p, self.eps, self.reduction)
+end
+
 return {
   MSELoss = MSELoss,
   L1Loss = L1Loss,
@@ -148,4 +218,9 @@ return {
   NLLLoss = NLLLoss,
   BCEWithLogitsLoss = BCEWithLogitsLoss,
   BCELoss = BCELoss,
+  SmoothL1Loss = SmoothL1Loss,
+  HuberLoss = HuberLoss,
+  MarginRankingLoss = MarginRankingLoss,
+  CosineEmbeddingLoss = CosineEmbeddingLoss,
+  TripletMarginLoss = TripletMarginLoss,
 }

@@ -182,12 +182,23 @@ the message.
 | `nn.NLLLoss(options?)` | input is already log-probabilities; supports `weight`, `ignore_index` |
 | `nn.BCEWithLogitsLoss(reduction?)` | numerically stable binary cross entropy |
 | `nn.BCELoss(reduction?)` | probabilities, clamped to avoid logs of zero |
+| `nn.SmoothL1Loss(reduction?, beta?)` | beta defaults to 1 |
+| `nn.HuberLoss(reduction?, delta?)` | delta defaults to 1 |
+| `nn.MarginRankingLoss(margin?, reduction?)` | ranking margin, default 0 |
+| `nn.CosineEmbeddingLoss(margin?, reduction?)` | 2-D embeddings plus ±1 targets |
+| `nn.TripletMarginLoss(margin?, p?, eps?, reduction?)` | anchor/positive/negative distances; defaults 1, 2, 1e-6 |
 
 `reduction` is `"mean"` (default), `"sum"` or `"none"`. The classification
 losses accept `weight` (one value per class), `ignore_index` (a 1-based label to
 skip), and `CrossEntropyLoss` also accepts `label_smoothing` in `[0, 1]`.
 The weighted/ignore/smoothing path is implemented in Lua on 2-D logits and
 log-probabilities; the default path keeps the fused C kernel.
+
+`SmoothL1Loss` and `HuberLoss` operate elementwise on broadcastable inputs.
+`MarginRankingLoss` takes two score tensors plus a ±1 target tensor.
+`CosineEmbeddingLoss` expects 2-D `(N, D)` embeddings and one ±1 target per
+row. `TripletMarginLoss` computes `max(0, d(a,p) - d(a,n) + margin)` along the
+last dimension.
 
 `nn.Softmax` and `nn.LogSoftmax` use fused fast-math kernels (float32/float64)
 for any dimension by moving that dimension last, making the layout contiguous,
