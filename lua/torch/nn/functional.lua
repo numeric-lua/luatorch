@@ -103,6 +103,41 @@ function F.softsign(input)
   return input:softsign()
 end
 
+function F.hardtanh(input, min_val, max_val, inplace)
+  min_val = min_val == nil and -1 or min_val
+  max_val = max_val == nil and 1 or max_val
+  if min_val > max_val then
+    error("hardtanh requires min_val <= max_val", 3)
+  end
+  return activation_inplace(input, input:clamp(min_val, max_val), inplace)
+end
+
+function F.celu(input, alpha, inplace)
+  alpha = alpha or 1.0
+  if alpha <= 0 then
+    error("celu alpha must be positive", 3)
+  end
+  local negative = input:div(alpha):exp():sub(1):mul(alpha)
+  local output = torch.where(input:gt(0), input, negative)
+  return activation_inplace(input, output, inplace)
+end
+
+function F.softmin(input, dim)
+  return input:neg():softmax(dim)
+end
+
+function F.logsigmoid(input)
+  return input:neg():softplus():neg()
+end
+
+function F.threshold(input, threshold, value, inplace)
+  threshold = threshold or 0
+  value = value or 0
+  local replacement = torch.full_like(input, value)
+  local output = torch.where(input:gt(threshold), input, replacement)
+  return activation_inplace(input, output, inplace)
+end
+
 function F.softmax(input, dim)
   return input:softmax(dim)
 end

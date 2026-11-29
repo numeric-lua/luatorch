@@ -191,6 +191,7 @@ local files = {
   "test_nn_activation3.lua",
   "test_nn_init_extra.lua",
   "test_nn_shape.lua",
+  "test_functional_activation.lua",
   "test_loss_extra.lua",
   "test_optim.lua",
   "test_optim_extra.lua",

@@ -101,6 +101,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.nn.functional` gains `softplus`, `elu`, `selu`, `silu`, `gelu`,
   `hardsigmoid`, `hardswish`, and `softsign` wrappers, with `inplace` support
   where the underlying activation supports it;
+- `torch.nn.functional` gains `hardtanh`, `celu`, `softmin`, `logsigmoid`, and
+  `threshold` wrappers;
 - `torch.nn` gains `Softplus`, `ELU`, `SELU`, `SiLU`, and `GELU` activation
   modules with PyTorch-compatible constructor options and `format` output;
 - `torch.nn` gains `Hardsigmoid`, `Hardswish`, `Softsign`, `ReLU6`, and `Mish`
@@ -287,6 +289,8 @@ All notable changes to luatorch are recorded here. The format follows
   and float16 preservation;
 - `tests/test_nn_activation3.lua` covers Hardtanh, CELU, Softmin, LogSigmoid,
   and Threshold values, in-place behavior, composition, autograd, and float16;
+- `tests/test_functional_activation.lua` covers the matching functional
+  wrappers, in-place forms, float16, and gradients;
 - `tests/test_nn_init_extra.lua` covers xavier bounds/reproducibility, kaiming
   modes, orthogonal square/rectangular shapes, gains, and validation;
 - `tests/test_nn_shape.lua` covers Unflatten, PixelShuffle/PixelUnshuffle,

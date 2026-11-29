@@ -1,0 +1,71 @@
+-- Functional activation wrappers: hardtanh, celu, softmin, logsigmoid,
+-- threshold.
+
+local torch = require("torch")
+local F = require("torch.nn.functional")
+
+test("F.hardtanh clamps with optional bounds and in-place", function()
+  local values = torch.tensor({-2, -1, 0, 1, 2}, {dtype = torch.float64})
+  assert_eq(F.hardtanh(values):totable(), {-1, -1, 0, 1, 1})
+  assert_eq(F.hardtanh(values, -0.5, 0.5):totable(),
+    {-0.5, -0.5, 0, 0.5, 0.5})
+  local in_place = torch.tensor({-2, 2}, {dtype = torch.float64})
+  assert_true(F.hardtanh(in_place, -1, 1, true) == in_place)
+  assert_eq(in_place:totable(), {-1, 1})
+  assert_error(function() F.hardtanh(values, 2, 1) end, "min_val")
+end)
+
+test("F.celu uses alpha and supports in-place", function()
+  local values = torch.tensor({-1, 0, 1}, {dtype = torch.float64})
+  local output = F.celu(values)
+  assert_near(output:get(1), math.exp(-1) - 1, 1e-12)
+  assert_eq(output:get(2), 0)
+  assert_eq(output:get(3), 1)
+  assert_near(F.celu(values, 2):get(1), 2 * (math.exp(-0.5) - 1), 1e-12)
+  local in_place = torch.tensor({-1}, {dtype = torch.float64})
+  assert_true(F.celu(in_place, 1, true) == in_place)
+  assert_error(function() F.celu(values, 0) end, "positive")
+end)
+
+test("F.softmin is softmax of negated input", function()
+  local values = torch.tensor({{1, 2, 3}}, {dtype = torch.float64})
+  local output = F.softmin(values, 2)
+  assert_near(output:sum():item(), 1, 1e-12)
+  assert_near(output:get(1, 1), 0.6652409557748219, 1e-12)
+  assert_near(output:get(1, 2), 0.24472847105479764, 1e-12)
+  assert_near(output:get(1, 3), 0.09003057317038046, 1e-12)
+end)
+
+test("F.logsigmoid is numerically stable", function()
+  local values = torch.tensor({0, -1}, {dtype = torch.float64})
+  local output = F.logsigmoid(values)
+  assert_near(output:get(1), math.log(0.5), 1e-12)
+  assert_near(output:get(2), -math.log(1 + math.exp(1)), 1e-12)
+  assert_near(F.logsigmoid(torch.tensor({-100},
+    {dtype = torch.float64})):get(1), -100, 1e-6)
+end)
+
+test("F.threshold replaces values at or below the threshold", function()
+  local values = torch.tensor({-1, 0, 1, 2}, {dtype = torch.float64})
+  assert_eq(F.threshold(values, 0.5, -5):totable(), {-5, -5, 1, 2})
+  local in_place = torch.tensor({-1, 2}, {dtype = torch.float64})
+  assert_true(F.threshold(in_place, 0, 7, true) == in_place)
+  assert_eq(in_place:totable(), {7, 2})
+end)
+
+test("functional activations preserve float16", function()
+  local half = torch.tensor({-1, 0, 1}, {dtype = torch.float16})
+  assert_eq(F.hardtanh(half):dtype(), "float16")
+  assert_eq(F.celu(half):dtype(), "float16")
+  assert_eq(F.softmin(half, 1):dtype(), "float16")
+  assert_eq(F.logsigmoid(half):dtype(), "float16")
+  assert_eq(F.threshold(half):dtype(), "float16")
+end)
+
+test("functional activations carry gradients", function()
+  local values = torch.tensor({-1, 0, 1}, {dtype = torch.float64,
+    requires_grad = true})
+  F.celu(values):sum():backward()
+  assert_shape(values:grad(), {3})
+  assert_true(values:grad():get(3) == 1)
+end)
