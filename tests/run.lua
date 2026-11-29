@@ -188,6 +188,7 @@ local files = {
   "test_nn_extra.lua",
   "test_nn_activation.lua",
   "test_nn_activation2.lua",
+  "test_nn_activation3.lua",
   "test_loss_extra.lua",
   "test_optim.lua",
   "test_optim_extra.lua",

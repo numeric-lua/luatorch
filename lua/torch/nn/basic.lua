@@ -294,6 +294,92 @@ function Mish:forward(input)
   return output
 end
 
+local Hardtanh = class("Hardtanh")
+
+function Hardtanh.new(min_val, max_val, inplace)
+  local self = setmetatable(Module.new(), Hardtanh)
+  self.min_val = min_val == nil and -1 or min_val
+  self.max_val = max_val == nil and 1 or max_val
+  if self.min_val > self.max_val then
+    error("Hardtanh requires min_val <= max_val", 3)
+  end
+  self.inplace = inplace and true or false
+  return self
+end
+
+function Hardtanh:forward(input)
+  local output = input:clamp(self.min_val, self.max_val)
+  if self.inplace then
+    input:copy_(output)
+    return input
+  end
+  return output
+end
+
+local CELU = class("CELU")
+
+function CELU.new(alpha, inplace)
+  local self = setmetatable(Module.new(), CELU)
+  self.alpha = alpha or 1.0
+  if self.alpha <= 0 then
+    error("CELU alpha must be positive", 3)
+  end
+  self.inplace = inplace and true or false
+  return self
+end
+
+function CELU:forward(input)
+  local negative = input:div(self.alpha):exp():sub(1):mul(self.alpha)
+  local output = torch.where(input:gt(0), input, negative)
+  if self.inplace then
+    input:copy_(output)
+    return input
+  end
+  return output
+end
+
+local Softmin = class("Softmin")
+
+function Softmin.new(dim)
+  local self = setmetatable(Module.new(), Softmin)
+  self.dim = dim
+  return self
+end
+
+function Softmin:forward(input)
+  return input:neg():softmax(self.dim)
+end
+
+local LogSigmoid = class("LogSigmoid")
+
+function LogSigmoid.new()
+  return setmetatable(Module.new(), LogSigmoid)
+end
+
+function LogSigmoid:forward(input)
+  return input:neg():softplus():neg()
+end
+
+local Threshold = class("Threshold")
+
+function Threshold.new(threshold, value, inplace)
+  local self = setmetatable(Module.new(), Threshold)
+  self.threshold = threshold or 0
+  self.value = value or 0
+  self.inplace = inplace and true or false
+  return self
+end
+
+function Threshold:forward(input)
+  local replacement = torch.full_like(input, self.value)
+  local output = torch.where(input:gt(self.threshold), input, replacement)
+  if self.inplace then
+    input:copy_(output)
+    return input
+  end
+  return output
+end
+
 local Softmax = class("Softmax")
 
 function Softmax.new(dim)
@@ -432,6 +518,11 @@ return {
   Softsign = Softsign,
   ReLU6 = ReLU6,
   Mish = Mish,
+  Hardtanh = Hardtanh,
+  CELU = CELU,
+  Softmin = Softmin,
+  LogSigmoid = LogSigmoid,
+  Threshold = Threshold,
   Softmax = Softmax,
   LogSoftmax = LogSoftmax,
   Identity = Identity,

@@ -104,6 +104,11 @@ references.
 | `nn.Softsign()` | `x / (1 + |x|)` |
 | `nn.ReLU6(inplace?)` | `clamp(x, 0, 6)` |
 | `nn.Mish(inplace?)` | `x * tanh(softplus(x))` |
+| `nn.Hardtanh(min_val?, max_val?, inplace?)` | defaults `-1`, `1` |
+| `nn.CELU(alpha?, inplace?)` | `max(0, x) + min(0, alpha*(exp(x/alpha)-1))` |
+| `nn.Softmin(dim?)` | softmax of the negated input |
+| `nn.LogSigmoid()` | numerically stable `log(sigmoid(x))` |
+| `nn.Threshold(threshold?, value?, inplace?)` | replaces values `<= threshold` with `value` |
 | `nn.Softmax(dim?)` / `nn.LogSoftmax(dim?)` | default dim is the last one |
 | `nn.Flatten(start_dim?, end_dim?)` | defaults `start_dim = 2`, `end_dim = -1` |
 | `nn.Identity()` | pass-through |
