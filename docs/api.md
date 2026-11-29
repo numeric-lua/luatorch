@@ -171,6 +171,19 @@ symmetric form. `hann_window`, `hamming_window`, `bartlett_window`, and
 They accept float16/float32/float64 and return a 1-D tensor of the requested
 length.
 
+Random distributions:
+
+```lua
+torch.bernoulli(p, shape..., opts?)       -- 0/1 with probability p
+torch.exponential(rate, shape..., opts?)  -- exponential waiting times
+torch.geometric(p, shape..., opts?)       -- failures before success, p in (0, 1]
+torch.cauchy(median, scale, shape..., opts?)
+torch.log_normal(mean, std, shape..., opts?)
+```
+
+Samples are drawn in `float64` and cast to the requested floating dtype.
+`bernoulli` returns `0`/`1` rather than booleans; `geometric(1)` is all zeros.
+
 Like-constructors:
 
 ```lua

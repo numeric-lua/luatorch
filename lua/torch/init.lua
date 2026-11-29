@@ -310,6 +310,134 @@ function torch.randint(...)
   return values:to(dtype)
 end
 
+-- random distributions -------------------------------------------------------
+
+local function distribution_shape(args, name)
+  local shape
+  if #args == 1 and type(args[1]) == "table" then
+    shape = args[1]
+  else
+    shape = args
+  end
+  if #shape == 0 then
+    error(name .. " expects a tensor shape", 2)
+  end
+  for i = 1, #shape do
+    local value = shape[i]
+    if type(value) ~= "number" or value < 0 or value % 1 ~= 0 then
+      error(name .. " shape must contain non-negative integers", 2)
+    end
+  end
+  return shape
+end
+
+local function distribution_dtype(opts, name)
+  opts = with_default(opts)
+  local dtype = Tensor.resolve_dtype(opts.dtype)
+  if dtype ~= torch.float16 and dtype ~= torch.float32 and
+      dtype ~= torch.float64 then
+    error(name .. " supports floating dtypes", 2)
+  end
+  return dtype
+end
+
+local function unit_samples(shape)
+  return torch.rand(shape, { dtype = torch.float64 })
+end
+
+function torch.bernoulli(probability, ...)
+  if type(probability) ~= "number" or probability ~= probability or
+      probability < 0 or probability > 1 then
+    error("bernoulli probability must be in [0, 1]", 2)
+  end
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and Tensor._is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local shape = distribution_shape(args, "bernoulli")
+  local dtype = distribution_dtype(opts, "bernoulli")
+  return unit_samples(shape):lt(probability):to(dtype)
+end
+
+function torch.exponential(rate, ...)
+  if type(rate) ~= "number" or rate ~= rate or rate <= 0 or
+      rate == math.huge then
+    error("exponential rate must be positive and finite", 2)
+  end
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and Tensor._is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local shape = distribution_shape(args, "exponential")
+  local dtype = distribution_dtype(opts, "exponential")
+  local values = unit_samples(shape)
+  values = values:neg():add(1):log():div(-rate)
+  return values:to(dtype)
+end
+
+function torch.geometric(probability, ...)
+  if type(probability) ~= "number" or probability ~= probability or
+      probability <= 0 or probability > 1 then
+    error("geometric probability must be in (0, 1]", 2)
+  end
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and Tensor._is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local shape = distribution_shape(args, "geometric")
+  local dtype = distribution_dtype(opts, "geometric")
+  if probability == 1 then
+    return torch.zeros(shape, { dtype = dtype })
+  end
+  local values = unit_samples(shape)
+  values = values:neg():add(1):log():div(math.log(1 - probability))
+  values = values:floor():clamp_min(0)
+  return values:to(dtype)
+end
+
+function torch.cauchy(median, scale, ...)
+  if type(median) ~= "number" or median ~= median or
+      median == math.huge or median == -math.huge then
+    error("cauchy median must be finite", 2)
+  end
+  if type(scale) ~= "number" or scale ~= scale or scale <= 0 or
+      scale == math.huge then
+    error("cauchy scale must be positive and finite", 2)
+  end
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and Tensor._is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local shape = distribution_shape(args, "cauchy")
+  local dtype = distribution_dtype(opts, "cauchy")
+  local values = unit_samples(shape):sub(0.5):mul(math.pi):tan()
+  values = values:mul(scale):add(median)
+  return values:to(dtype)
+end
+
+function torch.log_normal(mean, std, ...)
+  if type(mean) ~= "number" or mean ~= mean or mean == math.huge or
+      mean == -math.huge then
+    error("log_normal mean must be finite", 2)
+  end
+  if type(std) ~= "number" or std ~= std or std < 0 or std == math.huge then
+    error("log_normal std must be non-negative and finite", 2)
+  end
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and Tensor._is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local shape = distribution_shape(args, "log_normal")
+  local dtype = distribution_dtype(opts, "log_normal")
+  local normal = torch.randn(shape, { dtype = torch.float64 })
+  return normal:mul(std):add(mean):exp():to(dtype)
+end
+
 -- window functions -----------------------------------------------------------
 
 local function window_arguments(window_length, periodic, opts, name)

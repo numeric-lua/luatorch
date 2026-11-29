@@ -120,6 +120,9 @@ All notable changes to luatorch are recorded here. The format follows
   for same-dtype 1-D inputs, supporting `"ij"` and `"xy"` indexing;
 - `torch.numel(t)` and `torch.is_nonzero(t)` add the element-count and
   single-element truthiness helpers;
+- `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
+  and `torch.log_normal` add scalar-parameter random distributions with shape
+  and floating-dtype options;
 - `torch.promote_types(first, second)` and `torch.result_type(first, second)`
   expose dtype promotion as numeric dtype ids, covering bool/integer/float
   categories, widening, and `uint8` plus signed 8-bit promotion;
@@ -259,6 +262,8 @@ All notable changes to luatorch are recorded here. The format follows
   values, aliases, in-place calls, and argument validation;
 - `tests/test_api_misc.lua` covers rectangular `eye`, `meshgrid` indexing and
   validation, `numel`, and `is_nonzero`;
+- `tests/test_distributions.lua` covers shapes, ranges, dtype options,
+  reproducibility with a fixed seed, and validation for the five distributions;
 - `tests/test_namespace_extra.lua` covers `mode`, `nanmedian`/`nanquantile`,
   the `torch.special` aliases, and the new `nn.functional` activation wrappers,
   including in-place forms;
@@ -299,12 +304,13 @@ All notable changes to luatorch are recorded here. The format follows
   `digamma`, `ndtr`; `cummax`, `cummin`; `mode`, `nanmedian`,
   `nanquantile`); a recent batch adds five special shims (`bessel_j0`,
   `polygamma`, `mvlgamma`, `igamma`, `igammac`) plus their header and FFI
-  declarations; this cycle adds one Bessel shim (`modified_bessel_k1`), extends
-  `lt_eye` with a column count, and adds pure-Lua `meshgrid`/`numel`/
-  `is_nonzero` helpers.
+  declarations; a previous batch adds one Bessel shim (`modified_bessel_k1`),
+  extends `lt_eye` with a column count, and adds pure-Lua
+  `meshgrid`/`numel`/`is_nonzero` helpers; this cycle adds the five
+  distribution creators.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU` modules, the window creators, the
-  creation helpers, and dtype promotion are pure Lua.
+  creation helpers, the distributions, and dtype promotion are pure Lua.
 
 ## [0.34.0] — 2026-11-24
 
