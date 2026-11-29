@@ -18,6 +18,7 @@
 #include <ATen/ops/special_i1e.h>
 #include <ATen/ops/special_log_ndtr.h>
 #include <ATen/ops/special_modified_bessel_k0.h>
+#include <ATen/ops/special_modified_bessel_k1.h>
 #include <ATen/ops/special_ndtr.h>
 #include <ATen/ops/special_ndtri.h>
 #include <ATen/ops/special_spherical_bessel_j0.h>
@@ -1401,13 +1402,13 @@ lt_tensor* lt_full(int64_t ndim, const int64_t* sizes, double value, int dtype) 
   LT_CATCH_NULL
 }
 
-lt_tensor* lt_eye(int64_t n, int dtype) {
+lt_tensor* lt_eye(int64_t n, int64_t m, int dtype) {
   try {
     clear_error();
-    if (n < 0) {
+    if (n < 0 || m < 0) {
       throw std::runtime_error("eye: negative size");
     }
-    return wrap(at::eye(n, make_options(dtype)));
+    return wrap(at::eye(n, m, make_options(dtype)));
   }
   LT_CATCH_NULL
 }
@@ -2035,6 +2036,7 @@ LT_SPECIAL_UNARY(bessel_j1, at::special_bessel_j1)
 LT_SPECIAL_UNARY(bessel_y0, at::special_bessel_y0)
 LT_SPECIAL_UNARY(bessel_y1, at::special_bessel_y1)
 LT_SPECIAL_UNARY(modified_bessel_k0, at::special_modified_bessel_k0)
+LT_SPECIAL_UNARY(modified_bessel_k1, at::special_modified_bessel_k1)
 LT_SPECIAL_UNARY(spherical_bessel_j0, at::special_spherical_bessel_j0)
 
 lt_tensor* lt_polygamma(lt_tensor* a, int64_t order, int inplace) {

@@ -1673,6 +1673,7 @@ local unary_fns = {
   bessel_j0 = lib.lt_bessel_j0, bessel_j1 = lib.lt_bessel_j1,
   bessel_y0 = lib.lt_bessel_y0, bessel_y1 = lib.lt_bessel_y1,
   modified_bessel_k0 = lib.lt_modified_bessel_k0,
+  modified_bessel_k1 = lib.lt_modified_bessel_k1,
   spherical_bessel_j0 = lib.lt_spherical_bessel_j0,
   sinc = lib.lt_sinc, sqrt = lib.lt_sqrt,
   rsqrt = lib.lt_rsqrt,
@@ -3019,7 +3020,7 @@ function Tensor:matrix_power(exponent)
   end
   if n == 0 then
     local identity = self:clone():zero_()
-    identity:add_(wrap(lib.lt_eye(self:size(-1), self:dtype_id())))
+    identity:add_(wrap(lib.lt_eye(self:size(-1), self:size(-1), self:dtype_id())))
     return identity
   end
   if n == 1 then

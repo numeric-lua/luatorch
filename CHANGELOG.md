@@ -79,9 +79,10 @@ All notable changes to luatorch are recorded here. The format follows
   aliases and in-place variants;
 - `bessel_j0` exposes the ordinary Bessel function of order zero, with a
   `torch.*` alias and an in-place variant;
-- `bessel_j1`, `bessel_y0`, `bessel_y1`, `modified_bessel_k0`, and
-  `spherical_bessel_j0` add the remaining real Bessel functions, with
-  `torch.*`/`torch.special.*` aliases and in-place variants;
+- `bessel_j1`, `bessel_y0`, `bessel_y1`, `modified_bessel_k0`,
+  `modified_bessel_k1`, and `spherical_bessel_j0` add the remaining real
+  Bessel functions, with `torch.*`/`torch.special.*` aliases and in-place
+  variants;
 - `polygamma(order)` and `mvlgamma(order)` expose the polygamma and
   multivariate log-gamma functions with integer orders, `torch.polygamma` /
   `torch.mvlgamma` forms, and in-place variants;
@@ -113,6 +114,12 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.blackman_window`, and `torch.kaiser_window` create periodic or
   symmetric 1-D windows in floating dtypes, with `kaiser_window` defaulting to
   `beta = 12`;
+- `torch.eye(n, m?, opts?)` accepts a second dimension for rectangular
+  identity matrices;
+- `torch.meshgrid(t1, t2, ..., indexing?)` returns expanded coordinate grids
+  for same-dtype 1-D inputs, supporting `"ij"` and `"xy"` indexing;
+- `torch.numel(t)` and `torch.is_nonzero(t)` add the element-count and
+  single-element truthiness helpers;
 - `torch.promote_types(first, second)` and `torch.result_type(first, second)`
   expose dtype promotion as numeric dtype ids, covering bool/integer/float
   categories, widening, and `uint8` plus signed 8-bit promotion;
@@ -248,8 +255,10 @@ All notable changes to luatorch are recorded here. The format follows
   identities, `igamma`/`igammac` complement values, in-place calls, and order
   validation;
 - `tests/test_bessel_extra.lua` covers `bessel_j1`, `bessel_y0`, `bessel_y1`,
-  `modified_bessel_k0`, and `spherical_bessel_j0` values, aliases, in-place
-  calls, and argument validation;
+  `modified_bessel_k0`, `modified_bessel_k1`, and `spherical_bessel_j0`
+  values, aliases, in-place calls, and argument validation;
+- `tests/test_api_misc.lua` covers rectangular `eye`, `meshgrid` indexing and
+  validation, `numel`, and `is_nonzero`;
 - `tests/test_namespace_extra.lua` covers `mode`, `nanmedian`/`nanquantile`,
   the `torch.special` aliases, and the new `nn.functional` activation wrappers,
   including in-place forms;
@@ -290,8 +299,9 @@ All notable changes to luatorch are recorded here. The format follows
   `digamma`, `ndtr`; `cummax`, `cummin`; `mode`, `nanmedian`,
   `nanquantile`); a recent batch adds five special shims (`bessel_j0`,
   `polygamma`, `mvlgamma`, `igamma`, `igammac`) plus their header and FFI
-  declarations; this cycle adds five more Bessel shims (`bessel_j1`,
-  `bessel_y0`, `bessel_y1`, `modified_bessel_k0`, `spherical_bessel_j0`).
+  declarations; this cycle adds one Bessel shim (`modified_bessel_k1`), extends
+  `lt_eye` with a column count, and adds pure-Lua `meshgrid`/`numel`/
+  `is_nonzero` helpers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU` modules, the window creators, the
   creation helpers, and dtype promotion are pure Lua.

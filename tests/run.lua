@@ -153,6 +153,7 @@ local files = {
   "test_dtype_predicates.lua",
   "test_creation_extra.lua",
   "test_windows.lua",
+  "test_api_misc.lua",
   "test_api_compat.lua",
   "test_blob.lua",
   "test_fuse.lua",

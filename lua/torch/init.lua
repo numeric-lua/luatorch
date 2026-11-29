@@ -191,9 +191,18 @@ function torch.full(...)
   return Tensor._create("full", shape, with_default(opts), value)
 end
 
-function torch.eye(n, opts)
+function torch.eye(n, m, opts)
+  if type(m) == "table" then
+    opts = m
+    m = n
+  end
+  m = m or n
+  if type(n) ~= "number" or n < 0 or n % 1 ~= 0 or
+      type(m) ~= "number" or m < 0 or m % 1 ~= 0 then
+    error("torch.eye expects non-negative integer sizes", 2)
+  end
   opts = with_default(opts)
-  return Tensor._wrap(lib.lt_eye(n, Tensor.resolve_dtype(opts.dtype)))
+  return Tensor._wrap(lib.lt_eye(n, m, Tensor.resolve_dtype(opts.dtype)))
 end
 
 function torch.arange(...)
@@ -676,6 +685,50 @@ function torch.cartesian_prod(...)
   return torch.stack(columns, 2)
 end
 
+function torch.meshgrid(...)
+  local args = { ... }
+  local indexing = "ij"
+  if #args > 0 and type(args[#args]) == "string" then
+    indexing = table.remove(args)
+  end
+  if #args == 1 and type(args[1]) == "table" and
+      not Tensor.is_tensor(args[1]) then
+    args = args[1]
+  end
+  if #args == 0 then
+    error("meshgrid expects at least one tensor", 2)
+  end
+  if indexing ~= "ij" and indexing ~= "xy" then
+    error("meshgrid indexing must be 'ij' or 'xy'", 2)
+  end
+  local lengths = {}
+  for i = 1, #args do
+    local tensor = args[i]
+    if not Tensor.is_tensor(tensor) or tensor:dim() ~= 1 then
+      error("meshgrid expects 1-D tensors", 2)
+    end
+    if tensor:dtype_id() ~= args[1]:dtype_id() then
+      error("meshgrid expects tensors with the same dtype", 2)
+    end
+    lengths[i] = tensor:size(1)
+  end
+  local shape = {}
+  for i = 1, #args do shape[i] = lengths[i] end
+  if indexing == "xy" and #args >= 2 then
+    shape[1], shape[2] = shape[2], shape[1]
+  end
+  local outputs = {}
+  for i = 1, #args do
+    local position = i
+    if indexing == "xy" and i <= 2 then position = 3 - i end
+    local dims = {}
+    for d = 1, #args do dims[d] = 1 end
+    dims[position] = lengths[i]
+    outputs[i] = args[i]:reshape(dims):expand(shape)
+  end
+  return unpack(outputs)
+end
+
 local function searchsorted_values(sorted, values, right)
   if not Tensor.is_tensor(sorted) or not Tensor.is_tensor(values) then
     error("searchsorted expects two tensors", 2)
@@ -1111,6 +1164,7 @@ torch.bessel_j1 = function(t) return t:bessel_j1() end
 torch.bessel_y0 = function(t) return t:bessel_y0() end
 torch.bessel_y1 = function(t) return t:bessel_y1() end
 torch.modified_bessel_k0 = function(t) return t:modified_bessel_k0() end
+torch.modified_bessel_k1 = function(t) return t:modified_bessel_k1() end
 torch.spherical_bessel_j0 = function(t) return t:spherical_bessel_j0() end
 function torch.polygamma(order, input)
   if not Tensor.is_tensor(input) then
@@ -2680,6 +2734,27 @@ function torch.is_neg(tensor)
   return tensor:is_neg()
 end
 
+function torch.numel(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.numel expects a tensor", 2)
+  end
+  return tensor:numel()
+end
+
+function torch.is_nonzero(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.is_nonzero expects a tensor", 2)
+  end
+  if tensor:numel() ~= 1 then
+    error("torch.is_nonzero expects a single-element tensor", 2)
+  end
+  local value = tensor:item()
+  if type(value) == "boolean" then
+    return value
+  end
+  return value ~= 0
+end
+
 function torch.dtype_name(dtype)
   return Tensor.dtype_names[Tensor.resolve_dtype(dtype)]
 end
@@ -2710,6 +2785,7 @@ torch.special = {
   bessel_y0 = torch.bessel_y0,
   bessel_y1 = torch.bessel_y1,
   modified_bessel_k0 = torch.modified_bessel_k0,
+  modified_bessel_k1 = torch.modified_bessel_k1,
   spherical_bessel_j0 = torch.spherical_bessel_j0,
   lgamma = torch.lgamma,
   digamma = torch.digamma,

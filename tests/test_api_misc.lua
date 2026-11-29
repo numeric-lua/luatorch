@@ -1,0 +1,62 @@
+-- Rectangular eye, meshgrid, numel, and is_nonzero.
+
+local torch = require("torch")
+
+test("eye supports rectangular shapes and dtype options", function()
+  local matrix = torch.eye(2, 3)
+  assert_shape(matrix, {2, 3})
+  assert_eq(matrix:totable(), {{1, 0, 0}, {0, 1, 0}})
+  local wide = torch.eye(3, 2, { dtype = torch.float64 })
+  assert_shape(wide, {3, 2})
+  assert_eq(wide:dtype(), "float64")
+  assert_eq(wide:totable(), {{1, 0}, {0, 1}, {0, 0}})
+  assert_error(function() torch.eye(-1) end, "non-negative")
+  assert_error(function() torch.eye(2.5) end, "non-negative")
+end)
+
+test("meshgrid defaults to ij indexing", function()
+  local first, second = torch.meshgrid(torch.tensor({1, 2}),
+    torch.tensor({3, 4, 5}))
+  assert_shape(first, {2, 3})
+  assert_shape(second, {2, 3})
+  assert_eq(first:totable(), {{1, 1, 1}, {2, 2, 2}})
+  assert_eq(second:totable(), {{3, 4, 5}, {3, 4, 5}})
+end)
+
+test("meshgrid supports xy indexing and table arguments", function()
+  local first, second = torch.meshgrid({
+    torch.tensor({1, 2}), torch.tensor({3, 4, 5}) }, "xy")
+  assert_shape(first, {3, 2})
+  assert_shape(second, {3, 2})
+  assert_eq(first:totable(), {{1, 2}, {1, 2}, {1, 2}})
+  assert_eq(second:totable(), {{3, 3}, {4, 4}, {5, 5}})
+end)
+
+test("meshgrid validates inputs", function()
+  assert_error(function() torch.meshgrid() end, "at least one")
+  assert_error(function() torch.meshgrid(torch.zeros(2, 2)) end, "1-D")
+  assert_error(function()
+    torch.meshgrid(torch.zeros(2), torch.zeros(2, { dtype = torch.int64 }))
+  end, "same dtype")
+  assert_error(function()
+    torch.meshgrid(torch.zeros(2), "bad")
+  end, "indexing")
+end)
+
+test("numel returns the total element count", function()
+  assert_eq(torch.numel(torch.zeros(2, 3)), 6)
+  assert_eq(torch.numel(torch.tensor(1)), 1)
+  assert_eq(torch.numel(torch.zeros(0)), 0)
+  assert_error(function() torch.numel(1) end, "expects a tensor")
+end)
+
+test("is_nonzero requires a single element", function()
+  assert_true(torch.is_nonzero(torch.tensor({2})))
+  assert_false(torch.is_nonzero(torch.tensor({0})))
+  assert_false(torch.is_nonzero(torch.tensor({false})))
+  assert_true(torch.is_nonzero(torch.tensor({true})))
+  assert_true(torch.is_nonzero(torch.tensor({0 / 0})))
+  assert_error(function() torch.is_nonzero(torch.zeros(2)) end,
+    "single-element")
+  assert_error(function() torch.is_nonzero(1) end, "expects a tensor")
+end)
