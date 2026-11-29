@@ -178,6 +178,7 @@ local files = {
   "test_special2.lua",
   "test_special3.lua",
   "test_special4.lua",
+  "test_bessel_extra.lua",
   "test_namespace_extra.lua",
   "test_random.lua",
   "test_autograd.lua",

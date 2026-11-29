@@ -79,6 +79,9 @@ All notable changes to luatorch are recorded here. The format follows
   aliases and in-place variants;
 - `bessel_j0` exposes the ordinary Bessel function of order zero, with a
   `torch.*` alias and an in-place variant;
+- `bessel_j1`, `bessel_y0`, `bessel_y1`, `modified_bessel_k0`, and
+  `spherical_bessel_j0` add the remaining real Bessel functions, with
+  `torch.*`/`torch.special.*` aliases and in-place variants;
 - `polygamma(order)` and `mvlgamma(order)` expose the polygamma and
   multivariate log-gamma functions with integer orders, `torch.polygamma` /
   `torch.mvlgamma` forms, and in-place variants;
@@ -244,6 +247,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_special4.lua` covers `bessel_j0` values, `polygamma`/`mvlgamma`
   identities, `igamma`/`igammac` complement values, in-place calls, and order
   validation;
+- `tests/test_bessel_extra.lua` covers `bessel_j1`, `bessel_y0`, `bessel_y1`,
+  `modified_bessel_k0`, and `spherical_bessel_j0` values, aliases, in-place
+  calls, and argument validation;
 - `tests/test_namespace_extra.lua` covers `mode`, `nanmedian`/`nanquantile`,
   the `torch.special` aliases, and the new `nn.functional` activation wrappers,
   including in-place forms;
@@ -284,9 +290,11 @@ All notable changes to luatorch are recorded here. The format follows
   `digamma`, `ndtr`; `cummax`, `cummin`; `mode`, `nanmedian`,
   `nanquantile`); a recent batch adds five special shims (`bessel_j0`,
   `polygamma`, `mvlgamma`, `igamma`, `igammac`) plus their header and FFI
-  declarations. The `torch.special` namespace, `nn.functional` wrappers, the
-  `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU` modules, the new creation helpers, and
-  dtype promotion are pure Lua.
+  declarations; this cycle adds five more Bessel shims (`bessel_j1`,
+  `bessel_y0`, `bessel_y1`, `modified_bessel_k0`, `spherical_bessel_j0`).
+  The `torch.special` namespace, `nn.functional` wrappers, the
+  `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU` modules, the window creators, the
+  creation helpers, and dtype promotion are pure Lua.
 
 ## [0.34.0] — 2026-11-24
 

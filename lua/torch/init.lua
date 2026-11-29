@@ -1107,6 +1107,11 @@ torch.i0e = function(t) return t:i0e() end
 torch.i1 = function(t) return t:i1() end
 torch.i1e = function(t) return t:i1e() end
 torch.bessel_j0 = function(t) return t:bessel_j0() end
+torch.bessel_j1 = function(t) return t:bessel_j1() end
+torch.bessel_y0 = function(t) return t:bessel_y0() end
+torch.bessel_y1 = function(t) return t:bessel_y1() end
+torch.modified_bessel_k0 = function(t) return t:modified_bessel_k0() end
+torch.spherical_bessel_j0 = function(t) return t:spherical_bessel_j0() end
 function torch.polygamma(order, input)
   if not Tensor.is_tensor(input) then
     error("torch.polygamma expects a tensor as its second argument", 2)
@@ -2701,6 +2706,11 @@ torch.special = {
   i1 = torch.i1,
   i1e = torch.i1e,
   bessel_j0 = torch.bessel_j0,
+  bessel_j1 = torch.bessel_j1,
+  bessel_y0 = torch.bessel_y0,
+  bessel_y1 = torch.bessel_y1,
+  modified_bessel_k0 = torch.modified_bessel_k0,
+  spherical_bessel_j0 = torch.spherical_bessel_j0,
   lgamma = torch.lgamma,
   digamma = torch.digamma,
   psi = torch.digamma,

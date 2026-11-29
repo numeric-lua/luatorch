@@ -10,12 +10,17 @@
 
 #include <ATen/ATen.h>
 #include <ATen/ops/special_bessel_j0.h>
+#include <ATen/ops/special_bessel_j1.h>
+#include <ATen/ops/special_bessel_y0.h>
+#include <ATen/ops/special_bessel_y1.h>
 #include <ATen/ops/special_i0e.h>
 #include <ATen/ops/special_i1.h>
 #include <ATen/ops/special_i1e.h>
 #include <ATen/ops/special_log_ndtr.h>
+#include <ATen/ops/special_modified_bessel_k0.h>
 #include <ATen/ops/special_ndtr.h>
 #include <ATen/ops/special_ndtri.h>
+#include <ATen/ops/special_spherical_bessel_j0.h>
 #include <ATen/Parallel.h>
 #include <c10/util/Logging.h>
 #include <torch/csrc/autograd/custom_function.h>
@@ -2026,6 +2031,11 @@ LT_SPECIAL_UNARY(i0e, at::special_i0e)
 LT_SPECIAL_UNARY(i1, at::special_i1)
 LT_SPECIAL_UNARY(i1e, at::special_i1e)
 LT_SPECIAL_UNARY(bessel_j0, at::special_bessel_j0)
+LT_SPECIAL_UNARY(bessel_j1, at::special_bessel_j1)
+LT_SPECIAL_UNARY(bessel_y0, at::special_bessel_y0)
+LT_SPECIAL_UNARY(bessel_y1, at::special_bessel_y1)
+LT_SPECIAL_UNARY(modified_bessel_k0, at::special_modified_bessel_k0)
+LT_SPECIAL_UNARY(spherical_bessel_j0, at::special_spherical_bessel_j0)
 
 lt_tensor* lt_polygamma(lt_tensor* a, int64_t order, int inplace) {
   try {
