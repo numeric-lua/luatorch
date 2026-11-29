@@ -114,6 +114,8 @@ All notable changes to luatorch are recorded here. The format follows
   inference for linear and convolutional shapes;
 - `torch.nn` gains `Unflatten`, `PixelShuffle`, `PixelUnshuffle`,
   `ChannelShuffle`, and `ZeroPad2d` shape/layout modules;
+- `torch.nn` gains `ConstantPad1d`, `ConstantPad2d`, `ReflectionPad1d`,
+  `ReflectionPad2d`, and `ReplicationPad2d` padding modules;
 - `torch.nn` gains `SmoothL1Loss`, `HuberLoss`, `MarginRankingLoss`,
   `CosineEmbeddingLoss`, and `TripletMarginLoss`, with mean/sum/none
   reductions and autograd through the inputs;
@@ -295,6 +297,8 @@ All notable changes to luatorch are recorded here. The format follows
   modes, orthogonal square/rectangular shapes, gains, and validation;
 - `tests/test_nn_shape.lua` covers Unflatten, PixelShuffle/PixelUnshuffle,
   ChannelShuffle, ZeroPad2d, gradients, and validation;
+- `tests/test_nn_padding.lua` covers constant, reflection, and replication
+  padding values, extra dimensions, gradients, and validation;
 - `tests/test_loss_extra.lua` covers SmoothL1/Huber thresholds,
   MarginRanking/CosineEmbedding/Triplet decisions, reductions, gradients, and
   validation;
@@ -336,12 +340,14 @@ All notable changes to luatorch are recorded here. The format follows
   extends `lt_eye` with a column count, and adds pure-Lua
   `meshgrid`/`numel`/`is_nonzero` helpers; a previous batch adds the five
   distribution creators; a previous batch adds five activation modules; a
-  previous batch adds the `nn.init` fan-in/fan-out initializers; this cycle
-  adds the shape/layout modules.
+  previous batch adds the `nn.init` fan-in/fan-out initializers; a previous
+  batch adds the shape/layout modules; this cycle adds the padding modules.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
   `Unflatten`/`PixelShuffle`/`PixelUnshuffle`/`ChannelShuffle`/`ZeroPad2d`,
+  `ConstantPad1d`/`ConstantPad2d`/`ReflectionPad1d`/`ReflectionPad2d`/
+  `ReplicationPad2d`,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

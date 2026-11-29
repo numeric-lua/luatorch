@@ -134,6 +134,11 @@ supports square or rectangular tensors. All initializers run under
 | `nn.PixelUnshuffle(downscale_factor)` | inverse of PixelShuffle |
 | `nn.ChannelShuffle(groups)` | interleaves channel groups in NCHW |
 | `nn.ZeroPad2d(padding)` | zero padding with a number or four values |
+| `nn.ConstantPad1d(padding, value?)` | pads the last dimension |
+| `nn.ConstantPad2d(padding, value?)` | pads the last two dimensions |
+| `nn.ReflectionPad1d(padding)` | reflects the last dimension without repeating the edge |
+| `nn.ReflectionPad2d(padding)` | reflects the last two dimensions |
+| `nn.ReplicationPad2d(padding)` | repeats border values on the last two dimensions |
 | `nn.Identity()` | pass-through |
 
 Containers:

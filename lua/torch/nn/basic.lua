@@ -604,6 +604,168 @@ function ZeroPad2d:forward(input)
   return output
 end
 
+local function pad_pair(padding, name)
+  if type(padding) == "number" then
+    padding = { padding, padding }
+  end
+  if type(padding) ~= "table" or #padding ~= 2 then
+    error(name .. " expects a number or a table of two values", 3)
+  end
+  for i = 1, 2 do
+    local value = padding[i]
+    if type(value) ~= "number" or value < 0 or value % 1 ~= 0 then
+      error(name .. " padding values must be non-negative integers", 3)
+    end
+  end
+  return padding[1], padding[2]
+end
+
+local function pad_4(padding, name)
+  if type(padding) == "number" then
+    padding = { padding, padding, padding, padding }
+  end
+  if type(padding) ~= "table" or #padding ~= 4 then
+    error(name .. " expects a number or a table of four values", 3)
+  end
+  for i = 1, 4 do
+    local value = padding[i]
+    if type(value) ~= "number" or value < 0 or value % 1 ~= 0 then
+      error(name .. " padding values must be non-negative integers", 3)
+    end
+  end
+  return padding[1], padding[2], padding[3], padding[4]
+end
+
+local function reflect_pad_dim(input, dim, before, after, name)
+  local size = input:size(dim)
+  if before >= size or after >= size then
+    error(name .. " reflection padding must be smaller than the dimension", 3)
+  end
+  local parts = {}
+  for i = 1, before do
+    parts[#parts + 1] = input:narrow(dim, before - i + 2, 1)
+  end
+  parts[#parts + 1] = input
+  for i = 1, after do
+    parts[#parts + 1] = input:narrow(dim, size - i, 1)
+  end
+  return torch.cat(parts, dim)
+end
+
+local function replicate_pad_dim(input, dim, before, after)
+  local parts = {}
+  if before > 0 then
+    local edge = input:narrow(dim, 1, 1)
+    for _ = 1, before do parts[#parts + 1] = edge end
+  end
+  parts[#parts + 1] = input
+  if after > 0 then
+    local edge = input:narrow(dim, input:size(dim), 1)
+    for _ = 1, after do parts[#parts + 1] = edge end
+  end
+  return torch.cat(parts, dim)
+end
+
+local ConstantPad1d = class("ConstantPad1d")
+
+function ConstantPad1d.new(padding, value)
+  local left, right = pad_pair(padding, "ConstantPad1d")
+  local self = setmetatable(Module.new(), ConstantPad1d)
+  self.left, self.right = left, right
+  self.value = value or 0
+  return self
+end
+
+function ConstantPad1d:forward(input)
+  if input:dim() < 1 then
+    error("ConstantPad1d expects a tensor with at least one dimension", 3)
+  end
+  local sizes = input:sizes()
+  sizes[#sizes] = sizes[#sizes] + self.left + self.right
+  local output = torch.zeros(sizes, { dtype = input:dtype() })
+  if self.value ~= 0 then output:fill_(self.value) end
+  output:narrow(input:dim(), self.left + 1, input:size(-1)):copy_(input)
+  return output
+end
+
+local ConstantPad2d = class("ConstantPad2d")
+
+function ConstantPad2d.new(padding, value)
+  local left, right, top, bottom = pad_4(padding, "ConstantPad2d")
+  local self = setmetatable(Module.new(), ConstantPad2d)
+  self.left, self.right, self.top, self.bottom = left, right, top, bottom
+  self.value = value or 0
+  return self
+end
+
+function ConstantPad2d:forward(input)
+  if input:dim() < 2 then
+    error("ConstantPad2d expects a tensor with at least two dimensions", 3)
+  end
+  local sizes = input:sizes()
+  local h, w = sizes[#sizes - 1], sizes[#sizes]
+  sizes[#sizes - 1] = h + self.top + self.bottom
+  sizes[#sizes] = w + self.left + self.right
+  local output = torch.zeros(sizes, { dtype = input:dtype() })
+  if self.value ~= 0 then output:fill_(self.value) end
+  output:narrow(input:dim() - 1, self.top + 1, h)
+    :narrow(input:dim(), self.left + 1, w):copy_(input)
+  return output
+end
+
+local ReflectionPad1d = class("ReflectionPad1d")
+
+function ReflectionPad1d.new(padding)
+  local left, right = pad_pair(padding, "ReflectionPad1d")
+  local self = setmetatable(Module.new(), ReflectionPad1d)
+  self.left, self.right = left, right
+  return self
+end
+
+function ReflectionPad1d:forward(input)
+  if input:dim() < 1 then
+    error("ReflectionPad1d expects a tensor with at least one dimension", 3)
+  end
+  return reflect_pad_dim(input, input:dim(), self.left, self.right,
+    "ReflectionPad1d")
+end
+
+local ReflectionPad2d = class("ReflectionPad2d")
+
+function ReflectionPad2d.new(padding)
+  local left, right, top, bottom = pad_4(padding, "ReflectionPad2d")
+  local self = setmetatable(Module.new(), ReflectionPad2d)
+  self.left, self.right, self.top, self.bottom = left, right, top, bottom
+  return self
+end
+
+function ReflectionPad2d:forward(input)
+  if input:dim() < 2 then
+    error("ReflectionPad2d expects a tensor with at least two dimensions", 3)
+  end
+  local output = reflect_pad_dim(input, input:dim(), self.left, self.right,
+    "ReflectionPad2d")
+  return reflect_pad_dim(output, output:dim() - 1, self.top, self.bottom,
+    "ReflectionPad2d")
+end
+
+local ReplicationPad2d = class("ReplicationPad2d")
+
+function ReplicationPad2d.new(padding)
+  local left, right, top, bottom = pad_4(padding, "ReplicationPad2d")
+  local self = setmetatable(Module.new(), ReplicationPad2d)
+  self.left, self.right, self.top, self.bottom = left, right, top, bottom
+  return self
+end
+
+function ReplicationPad2d:forward(input)
+  if input:dim() < 2 then
+    error("ReplicationPad2d expects a tensor with at least two dimensions", 3)
+  end
+  local output = replicate_pad_dim(input, input:dim(), self.left, self.right)
+  return replicate_pad_dim(output, output:dim() - 1, self.top, self.bottom)
+end
+
 -- Sequential -----------------------------------------------------------------
 
 local Sequential = class("Sequential")
@@ -707,6 +869,11 @@ return {
   PixelUnshuffle = PixelUnshuffle,
   ChannelShuffle = ChannelShuffle,
   ZeroPad2d = ZeroPad2d,
+  ConstantPad1d = ConstantPad1d,
+  ConstantPad2d = ConstantPad2d,
+  ReflectionPad1d = ReflectionPad1d,
+  ReflectionPad2d = ReflectionPad2d,
+  ReplicationPad2d = ReplicationPad2d,
   Sequential = Sequential,
   ModuleList = ModuleList,
 }
