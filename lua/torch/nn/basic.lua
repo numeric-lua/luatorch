@@ -766,6 +766,142 @@ function ReplicationPad2d:forward(input)
   return replicate_pad_dim(output, output:dim() - 1, self.top, self.bottom)
 end
 
+local function pad_6(padding, name)
+  if type(padding) == "number" then
+    padding = { padding, padding, padding, padding, padding, padding }
+  end
+  if type(padding) ~= "table" or #padding ~= 6 then
+    error(name .. " expects a number or a table of six values", 3)
+  end
+  for i = 1, 6 do
+    local value = padding[i]
+    if type(value) ~= "number" or value < 0 or value % 1 ~= 0 then
+      error(name .. " padding values must be non-negative integers", 3)
+    end
+  end
+  return padding[1], padding[2], padding[3], padding[4], padding[5],
+    padding[6]
+end
+
+local function circular_pad_dim(input, dim, before, after, name)
+  local size = input:size(dim)
+  if before > size or after > size then
+    error(name .. " circular padding cannot exceed the dimension", 3)
+  end
+  local parts = {}
+  if before > 0 then
+    parts[#parts + 1] = input:narrow(dim, size - before + 1, before)
+  end
+  parts[#parts + 1] = input
+  if after > 0 then
+    parts[#parts + 1] = input:narrow(dim, 1, after)
+  end
+  return torch.cat(parts, dim)
+end
+
+local ReplicationPad1d = class("ReplicationPad1d")
+
+function ReplicationPad1d.new(padding)
+  local left, right = pad_pair(padding, "ReplicationPad1d")
+  local self = setmetatable(Module.new(), ReplicationPad1d)
+  self.left, self.right = left, right
+  return self
+end
+
+function ReplicationPad1d:forward(input)
+  if input:dim() < 1 then
+    error("ReplicationPad1d expects a tensor with at least one dimension", 3)
+  end
+  return replicate_pad_dim(input, input:dim(), self.left, self.right)
+end
+
+local CircularPad1d = class("CircularPad1d")
+
+function CircularPad1d.new(padding)
+  local left, right = pad_pair(padding, "CircularPad1d")
+  local self = setmetatable(Module.new(), CircularPad1d)
+  self.left, self.right = left, right
+  return self
+end
+
+function CircularPad1d:forward(input)
+  if input:dim() < 1 then
+    error("CircularPad1d expects a tensor with at least one dimension", 3)
+  end
+  return circular_pad_dim(input, input:dim(), self.left, self.right,
+    "CircularPad1d")
+end
+
+local CircularPad2d = class("CircularPad2d")
+
+function CircularPad2d.new(padding)
+  local left, right, top, bottom = pad_4(padding, "CircularPad2d")
+  local self = setmetatable(Module.new(), CircularPad2d)
+  self.left, self.right, self.top, self.bottom = left, right, top, bottom
+  return self
+end
+
+function CircularPad2d:forward(input)
+  if input:dim() < 2 then
+    error("CircularPad2d expects a tensor with at least two dimensions", 3)
+  end
+  local output = circular_pad_dim(input, input:dim(), self.left, self.right,
+    "CircularPad2d")
+  return circular_pad_dim(output, output:dim() - 1, self.top, self.bottom,
+    "CircularPad2d")
+end
+
+local ConstantPad3d = class("ConstantPad3d")
+
+function ConstantPad3d.new(padding, value)
+  local left, right, top, bottom, front, back =
+    pad_6(padding, "ConstantPad3d")
+  local self = setmetatable(Module.new(), ConstantPad3d)
+  self.left, self.right = left, right
+  self.top, self.bottom = top, bottom
+  self.front, self.back = front, back
+  self.value = value or 0
+  return self
+end
+
+function ConstantPad3d:forward(input)
+  if input:dim() < 3 then
+    error("ConstantPad3d expects a tensor with at least three dimensions", 3)
+  end
+  local sizes = input:sizes()
+  local d, h, w = sizes[#sizes - 2], sizes[#sizes - 1], sizes[#sizes]
+  sizes[#sizes - 2] = d + self.front + self.back
+  sizes[#sizes - 1] = h + self.top + self.bottom
+  sizes[#sizes] = w + self.left + self.right
+  local output = torch.zeros(sizes, { dtype = input:dtype() })
+  if self.value ~= 0 then output:fill_(self.value) end
+  output:narrow(input:dim() - 2, self.front + 1, d)
+    :narrow(input:dim() - 1, self.top + 1, h)
+    :narrow(input:dim(), self.left + 1, w):copy_(input)
+  return output
+end
+
+local ReplicationPad3d = class("ReplicationPad3d")
+
+function ReplicationPad3d.new(padding)
+  local left, right, top, bottom, front, back =
+    pad_6(padding, "ReplicationPad3d")
+  local self = setmetatable(Module.new(), ReplicationPad3d)
+  self.left, self.right = left, right
+  self.top, self.bottom = top, bottom
+  self.front, self.back = front, back
+  return self
+end
+
+function ReplicationPad3d:forward(input)
+  if input:dim() < 3 then
+    error("ReplicationPad3d expects a tensor with at least three dimensions", 3)
+  end
+  local output = replicate_pad_dim(input, input:dim(), self.left, self.right)
+  output = replicate_pad_dim(output, output:dim() - 1, self.top, self.bottom)
+  return replicate_pad_dim(output, output:dim() - 2, self.front, self.back)
+end
+
 -- Sequential -----------------------------------------------------------------
 
 local Sequential = class("Sequential")
@@ -874,6 +1010,11 @@ return {
   ReflectionPad1d = ReflectionPad1d,
   ReflectionPad2d = ReflectionPad2d,
   ReplicationPad2d = ReplicationPad2d,
+  ReplicationPad1d = ReplicationPad1d,
+  CircularPad1d = CircularPad1d,
+  CircularPad2d = CircularPad2d,
+  ConstantPad3d = ConstantPad3d,
+  ReplicationPad3d = ReplicationPad3d,
   Sequential = Sequential,
   ModuleList = ModuleList,
 }

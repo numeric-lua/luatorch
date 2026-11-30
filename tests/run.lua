@@ -193,6 +193,7 @@ local files = {
   "test_nn_shape.lua",
   "test_functional_activation.lua",
   "test_nn_padding.lua",
+  "test_nn_padding2.lua",
   "test_loss_extra.lua",
   "test_optim.lua",
   "test_optim_extra.lua",

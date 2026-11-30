@@ -139,6 +139,11 @@ supports square or rectangular tensors. All initializers run under
 | `nn.ReflectionPad1d(padding)` | reflects the last dimension without repeating the edge |
 | `nn.ReflectionPad2d(padding)` | reflects the last two dimensions |
 | `nn.ReplicationPad2d(padding)` | repeats border values on the last two dimensions |
+| `nn.ReplicationPad1d(padding)` | repeats border values on the last dimension |
+| `nn.CircularPad1d(padding)` | wraps the last dimension |
+| `nn.CircularPad2d(padding)` | wraps the last two dimensions |
+| `nn.ConstantPad3d(padding, value?)` | pads the last three dimensions |
+| `nn.ReplicationPad3d(padding)` | repeats border values on the last three dimensions |
 | `nn.Identity()` | pass-through |
 
 Containers:
