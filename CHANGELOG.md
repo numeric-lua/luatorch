@@ -118,6 +118,8 @@ All notable changes to luatorch are recorded here. The format follows
   `ReflectionPad2d`, and `ReplicationPad2d` padding modules;
 - `torch.nn` gains `ReplicationPad1d`, `CircularPad1d`, `CircularPad2d`,
   `ConstantPad3d`, and `ReplicationPad3d` padding modules;
+- `optim.lr_scheduler` gains `ConstantLR`, `LinearLR`, `MultiplicativeLR`,
+  `CosineAnnealingWarmRestarts`, and `CyclicLR`;
 - `torch.nn` gains `SmoothL1Loss`, `HuberLoss`, `MarginRankingLoss`,
   `CosineEmbeddingLoss`, and `TripletMarginLoss`, with mean/sum/none
   reductions and autograd through the inputs;
@@ -303,6 +305,8 @@ All notable changes to luatorch are recorded here. The format follows
   padding values, extra dimensions, gradients, and validation;
 - `tests/test_nn_padding2.lua` covers 1-D/2-D circular padding, 1-D and 3-D
   replication, 3-D constant padding, gradients, and validation;
+- `tests/test_schedulers_extra.lua` covers constant/linear/multiplicative
+  schedules, warm restarts, triangular cycles, formatting, and validation;
 - `tests/test_loss_extra.lua` covers SmoothL1/Huber thresholds,
   MarginRanking/CosineEmbedding/Triplet decisions, reductions, gradients, and
   validation;
@@ -346,14 +350,16 @@ All notable changes to luatorch are recorded here. The format follows
   distribution creators; a previous batch adds five activation modules; a
   previous batch adds the `nn.init` fan-in/fan-out initializers; a previous
   batch adds the shape/layout modules; a previous batch adds the 1-D/2-D
-  padding modules; this cycle adds the remaining padding variants.
+  padding modules; a previous batch adds the remaining padding variants; this
+  cycle adds the LR schedulers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
   `Unflatten`/`PixelShuffle`/`PixelUnshuffle`/`ChannelShuffle`/`ZeroPad2d`,
   `ConstantPad1d`/`ConstantPad2d`/`ReflectionPad1d`/`ReflectionPad2d`/
   `ReplicationPad2d`/`ReplicationPad1d`/`CircularPad1d`/`CircularPad2d`/
-  `ConstantPad3d`/`ReplicationPad3d`,
+  `ConstantPad3d`/`ReplicationPad3d`, the `ConstantLR`/`LinearLR`/
+  `MultiplicativeLR`/`CosineAnnealingWarmRestarts`/`CyclicLR` schedulers,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

@@ -197,6 +197,7 @@ local files = {
   "test_loss_extra.lua",
   "test_optim.lua",
   "test_optim_extra.lua",
+  "test_schedulers_extra.lua",
   "test_data.lua",
   "test_luafun.lua",
   "test_io.lua",

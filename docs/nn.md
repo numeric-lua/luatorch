@@ -396,12 +396,23 @@ end)
 local scheduler6 = optim.lr_scheduler.ReduceLROnPlateau(optimizer, {
   mode = "min", factor = 0.5, patience = 5, min_lr = 1e-6,
 })
+local scheduler7 = optim.lr_scheduler.ConstantLR(optimizer, 0.5, 5)
+local scheduler8 = optim.lr_scheduler.LinearLR(optimizer, 0.5, 1.5, 10)
+local scheduler9 = optim.lr_scheduler.MultiplicativeLR(optimizer, function(epoch)
+  return 0.95
+end)
+local scheduler10 = optim.lr_scheduler.CosineAnnealingWarmRestarts(
+  optimizer, 10, 2, 0)
+local scheduler11 = optim.lr_scheduler.CyclicLR(optimizer, 1e-3, 1e-2, 10, 10)
 ```
 
 Schedulers update every parameter group; they do not own parameter state.
 `ReduceLROnPlateau:step(metric)` takes the validation metric and reduces the
 rate after `patience` non-improving epochs, with optional cooldown and `min_lr`
-clamping.
+clamping. `ConstantLR` and `LinearLR` use the captured base rates;
+`MultiplicativeLR` applies its lambda every step; `CosineAnnealingWarmRestarts`
+restarts with `T_mult`; and `CyclicLR` follows a triangular cycle between
+`base_lr` and `max_lr`.
 
 Create the optimizer **after** converting the model dtype, because
 `module:to(dtype)` replaces parameter objects:

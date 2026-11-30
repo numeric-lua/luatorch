@@ -253,6 +253,172 @@ function LambdaLR:step()
   return self
 end
 
+local function set_lrs(self, values)
+  for index, group in ipairs(groups(self.optimizer)) do
+    group.lr = values(index)
+  end
+  sync_root(self.optimizer)
+  return self
+end
+
+-- ConstantLR ----------------------------------------------------------------
+
+local ConstantLR = class("ConstantLR")
+
+function ConstantLR.new(optimizer, factor, total_iters)
+  factor = factor or 1 / 3
+  total_iters = total_iters or 5
+  if factor <= 0 then
+    error("ConstantLR: factor must be positive", 3)
+  end
+  if total_iters < 0 or total_iters % 1 ~= 0 then
+    error("ConstantLR: total_iters must be a non-negative integer", 3)
+  end
+  local self = setmetatable(Scheduler.new(optimizer), ConstantLR)
+  self.factor = factor
+  self.total_iters = total_iters
+  return self
+end
+
+function ConstantLR:step()
+  Scheduler.step(self)
+  local factor = self.last_epoch <= self.total_iters and self.factor or 1
+  return set_lrs(self, function(index)
+    return (self.base_lrs[index] or self.base_lr) * factor
+  end)
+end
+
+-- LinearLR ------------------------------------------------------------------
+
+local LinearLR = class("LinearLR")
+
+function LinearLR.new(optimizer, start_factor, end_factor, total_iters)
+  start_factor = start_factor or 1 / 3
+  end_factor = end_factor or 1
+  total_iters = total_iters or 5
+  if start_factor <= 0 or end_factor <= 0 then
+    error("LinearLR: factors must be positive", 3)
+  end
+  if total_iters < 0 or total_iters % 1 ~= 0 then
+    error("LinearLR: total_iters must be a non-negative integer", 3)
+  end
+  local self = setmetatable(Scheduler.new(optimizer), LinearLR)
+  self.start_factor = start_factor
+  self.end_factor = end_factor
+  self.total_iters = total_iters
+  return self
+end
+
+function LinearLR:step()
+  Scheduler.step(self)
+  local progress = self.total_iters == 0 and 1 or
+    math.min(self.last_epoch / self.total_iters, 1)
+  local factor = self.start_factor +
+    (self.end_factor - self.start_factor) * progress
+  return set_lrs(self, function(index)
+    return (self.base_lrs[index] or self.base_lr) * factor
+  end)
+end
+
+-- MultiplicativeLR ----------------------------------------------------------
+
+local MultiplicativeLR = class("MultiplicativeLR")
+
+function MultiplicativeLR.new(optimizer, lr_lambda)
+  if type(lr_lambda) ~= "function" then
+    error("MultiplicativeLR: lr_lambda must be a function", 3)
+  end
+  local self = setmetatable(Scheduler.new(optimizer), MultiplicativeLR)
+  self.lr_lambda = lr_lambda
+  return self
+end
+
+function MultiplicativeLR:step()
+  Scheduler.step(self)
+  local factor = self.lr_lambda(self.last_epoch)
+  for _, group in ipairs(groups(self.optimizer)) do
+    group.lr = group.lr * factor
+  end
+  sync_root(self.optimizer)
+  return self
+end
+
+-- CosineAnnealingWarmRestarts -----------------------------------------------
+
+local CosineAnnealingWarmRestarts = class("CosineAnnealingWarmRestarts")
+
+function CosineAnnealingWarmRestarts.new(optimizer, T_0, T_mult, eta_min)
+  T_0 = T_0 or 10
+  T_mult = T_mult or 1
+  eta_min = eta_min or 0
+  if T_0 < 1 or T_0 % 1 ~= 0 then
+    error("CosineAnnealingWarmRestarts: T_0 must be a positive integer", 3)
+  end
+  if T_mult < 1 or T_mult % 1 ~= 0 then
+    error("CosineAnnealingWarmRestarts: T_mult must be a positive integer", 3)
+  end
+  local self = setmetatable(Scheduler.new(optimizer),
+    CosineAnnealingWarmRestarts)
+  self.T_0 = T_0
+  self.T_i = T_0
+  self.T_cur = 0
+  self.T_mult = T_mult
+  self.eta_min = eta_min
+  return self
+end
+
+function CosineAnnealingWarmRestarts:step()
+  Scheduler.step(self)
+  self.T_cur = self.T_cur + 1
+  if self.T_cur >= self.T_i then
+    self.T_cur = self.T_cur - self.T_i
+    self.T_i = self.T_i * self.T_mult
+  end
+  local progress = self.T_cur / self.T_i
+  return set_lrs(self, function(index)
+    local base = self.base_lrs[index] or self.base_lr
+    return self.eta_min + (base - self.eta_min) *
+      (1 + math.cos(math.pi * progress)) / 2
+  end)
+end
+
+-- CyclicLR ------------------------------------------------------------------
+
+local CyclicLR = class("CyclicLR")
+
+function CyclicLR.new(optimizer, base_lr, max_lr, step_size_up, step_size_down)
+  base_lr = base_lr or optimizer.lr
+  max_lr = max_lr or base_lr
+  step_size_up = step_size_up or 2000
+  step_size_down = step_size_down or step_size_up
+  if base_lr <= 0 or max_lr < base_lr then
+    error("CyclicLR: expected 0 < base_lr <= max_lr", 3)
+  end
+  if step_size_up < 1 or step_size_down < 1 then
+    error("CyclicLR: step sizes must be positive", 3)
+  end
+  local self = setmetatable(Scheduler.new(optimizer), CyclicLR)
+  self.cyclic_base_lr = base_lr
+  self.max_lr = max_lr
+  self.step_size_up = step_size_up
+  self.step_size_down = step_size_down
+  return self
+end
+
+function CyclicLR:step()
+  Scheduler.step(self)
+  local cycle = self.step_size_up + self.step_size_down
+  local position = (self.last_epoch - 1) % cycle
+  local scale
+  if position < self.step_size_up then
+    scale = position / self.step_size_up
+  else
+    scale = (cycle - position) / self.step_size_down
+  end
+  local lr = self.cyclic_base_lr + (self.max_lr - self.cyclic_base_lr) * scale
+  return set_lrs(self, function() return lr end)
+end
+
 return {
   Scheduler = Scheduler,
   StepLR = StepLR,
@@ -261,4 +427,9 @@ return {
   CosineAnnealingLR = CosineAnnealingLR,
   ReduceLROnPlateau = ReduceLROnPlateau,
   LambdaLR = LambdaLR,
+  ConstantLR = ConstantLR,
+  LinearLR = LinearLR,
+  MultiplicativeLR = MultiplicativeLR,
+  CosineAnnealingWarmRestarts = CosineAnnealingWarmRestarts,
+  CyclicLR = CyclicLR,
 }
