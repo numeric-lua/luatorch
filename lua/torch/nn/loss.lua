@@ -211,6 +211,72 @@ function TripletMarginLoss:forward(anchor, positive, negative)
     self.p, self.eps, self.reduction)
 end
 
+local PoissonNLLLoss = class("PoissonNLLLoss")
+
+function PoissonNLLLoss.new(reduction, log_input, full, eps)
+  local self = setmetatable(Module.new(), PoissonNLLLoss)
+  self.reduction = F.normalize_reduction(reduction)
+  self.log_input = log_input ~= false
+  self.full = full and true or false
+  self.eps = eps or 1e-8
+  return self
+end
+
+function PoissonNLLLoss:forward(input, target)
+  return F.poisson_nll_loss(input, target, self.reduction, self.log_input,
+    self.full, self.eps)
+end
+
+local KLDivLoss = class("KLDivLoss")
+
+function KLDivLoss.new(reduction, log_target)
+  local self = setmetatable(Module.new(), KLDivLoss)
+  self.reduction = F.normalize_reduction(reduction)
+  self.log_target = log_target and true or false
+  return self
+end
+
+function KLDivLoss:forward(input, target)
+  return F.kl_div(input, target, self.reduction, self.log_target)
+end
+
+local HingeEmbeddingLoss = class("HingeEmbeddingLoss")
+
+function HingeEmbeddingLoss.new(margin, reduction)
+  local self = setmetatable(Module.new(), HingeEmbeddingLoss)
+  self.margin = margin or 1.0
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function HingeEmbeddingLoss:forward(input, target)
+  return F.hinge_embedding_loss(input, target, self.margin, self.reduction)
+end
+
+local SoftMarginLoss = class("SoftMarginLoss")
+
+function SoftMarginLoss.new(reduction)
+  local self = setmetatable(Module.new(), SoftMarginLoss)
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function SoftMarginLoss:forward(input, target)
+  return F.soft_margin_loss(input, target, self.reduction)
+end
+
+local MultiLabelSoftMarginLoss = class("MultiLabelSoftMarginLoss")
+
+function MultiLabelSoftMarginLoss.new(reduction)
+  local self = setmetatable(Module.new(), MultiLabelSoftMarginLoss)
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function MultiLabelSoftMarginLoss:forward(input, target)
+  return F.multilabel_soft_margin_loss(input, target, self.reduction)
+end
+
 return {
   MSELoss = MSELoss,
   L1Loss = L1Loss,
@@ -223,4 +289,9 @@ return {
   MarginRankingLoss = MarginRankingLoss,
   CosineEmbeddingLoss = CosineEmbeddingLoss,
   TripletMarginLoss = TripletMarginLoss,
+  PoissonNLLLoss = PoissonNLLLoss,
+  KLDivLoss = KLDivLoss,
+  HingeEmbeddingLoss = HingeEmbeddingLoss,
+  SoftMarginLoss = SoftMarginLoss,
+  MultiLabelSoftMarginLoss = MultiLabelSoftMarginLoss,
 }

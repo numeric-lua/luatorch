@@ -123,6 +123,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.nn` gains `SmoothL1Loss`, `HuberLoss`, `MarginRankingLoss`,
   `CosineEmbeddingLoss`, and `TripletMarginLoss`, with mean/sum/none
   reductions and autograd through the inputs;
+- `torch.nn` gains `PoissonNLLLoss`, `KLDivLoss`, `HingeEmbeddingLoss`,
+  `SoftMarginLoss`, and `MultiLabelSoftMarginLoss`, with functional forms;
 - `torch.empty_like(t, opts?)` allocates uninitialized storage with the input
   shape and dtype, with optional dtype overrides;
 - `torch.logspace(start, stop, steps, base?, opts?)` generates geometric
@@ -310,6 +312,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_loss_extra.lua` covers SmoothL1/Huber thresholds,
   MarginRanking/CosineEmbedding/Triplet decisions, reductions, gradients, and
   validation;
+- `tests/test_loss_extra2.lua` covers PoissonNLL/KLDiv/HingeEmbedding/
+  SoftMargin/MultiLabelSoftMargin values, reductions, gradients, and
+  validation;
 - `tests/test_creation_extra.lua` covers `empty_like`, `logspace`, `randint`,
   dtype promotion, and the repaired `ones_like`/`full_like`/`bincount`/`histc`
   paths;
@@ -350,8 +355,8 @@ All notable changes to luatorch are recorded here. The format follows
   distribution creators; a previous batch adds five activation modules; a
   previous batch adds the `nn.init` fan-in/fan-out initializers; a previous
   batch adds the shape/layout modules; a previous batch adds the 1-D/2-D
-  padding modules; a previous batch adds the remaining padding variants; this
-  cycle adds the LR schedulers.
+  padding modules; a previous batch adds the remaining padding variants; a
+  previous batch adds the LR schedulers; this cycle adds five losses.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -360,6 +365,8 @@ All notable changes to luatorch are recorded here. The format follows
   `ReplicationPad2d`/`ReplicationPad1d`/`CircularPad1d`/`CircularPad2d`/
   `ConstantPad3d`/`ReplicationPad3d`, the `ConstantLR`/`LinearLR`/
   `MultiplicativeLR`/`CosineAnnealingWarmRestarts`/`CyclicLR` schedulers,
+  `PoissonNLLLoss`/`KLDivLoss`/`HingeEmbeddingLoss`/`SoftMarginLoss`/
+  `MultiLabelSoftMarginLoss`,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

@@ -230,6 +230,11 @@ the message.
 | `nn.MarginRankingLoss(margin?, reduction?)` | ranking margin, default 0 |
 | `nn.CosineEmbeddingLoss(margin?, reduction?)` | 2-D embeddings plus ±1 targets |
 | `nn.TripletMarginLoss(margin?, p?, eps?, reduction?)` | anchor/positive/negative distances; defaults 1, 2, 1e-6 |
+| `nn.PoissonNLLLoss(reduction?, log_input?, full?, eps?)` | Poisson negative log-likelihood |
+| `nn.KLDivLoss(reduction?, log_target?)` | pointwise KL divergence |
+| `nn.HingeEmbeddingLoss(margin?, reduction?)` | ±1 pair hinge loss |
+| `nn.SoftMarginLoss(reduction?)` | `softplus(-y*x)` |
+| `nn.MultiLabelSoftMarginLoss(reduction?)` | per-label binary cross entropy |
 
 `reduction` is `"mean"` (default), `"sum"` or `"none"`. The classification
 losses accept `weight` (one value per class), `ignore_index` (a 1-based label to
@@ -242,6 +247,12 @@ log-probabilities; the default path keeps the fused C kernel.
 `CosineEmbeddingLoss` expects 2-D `(N, D)` embeddings and one ±1 target per
 row. `TripletMarginLoss` computes `max(0, d(a,p) - d(a,n) + margin)` along the
 last dimension.
+
+`PoissonNLLLoss` defaults to log-input form and optionally adds the Stirling
+term; `KLDivLoss` treats zeros specially and supports log-target inputs.
+`HingeEmbeddingLoss` uses the supplied margin for negative pairs.
+`SoftMarginLoss` is `softplus(-y*x)`, and `MultiLabelSoftMarginLoss` averages
+per-label binary cross entropy with logits.
 
 `nn.Softmax` and `nn.LogSoftmax` use fused fast-math kernels (float32/float64)
 for any dimension by moving that dimension last, making the layout contiguous,

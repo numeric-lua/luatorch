@@ -199,6 +199,64 @@ function F.l1_loss(input, target, reduction)
   return apply_reduction(absolute, reduction)
 end
 
+function F.poisson_nll_loss(input, target, reduction, log_input, full, eps)
+  reduction = normalize_reduction(reduction)
+  log_input = log_input ~= false
+  full = full and true or false
+  eps = eps or 1e-8
+  local loss
+  if log_input then
+    loss = input:exp():sub(target:mul(input))
+  else
+    loss = input:sub(target:mul(input:add(eps):log()))
+  end
+  if full then
+    local safe = target:clamp_min(1):log()
+    local stirling = target:mul(safe):sub(target):add(
+      target:mul(2 * math.pi):clamp_min(1):log():mul(0.5))
+    loss = loss:add(torch.where(target:gt(1), stirling,
+      torch.zeros_like(loss)))
+  end
+  return apply_reduction(loss, reduction)
+end
+
+function F.kl_div(input, target, reduction, log_target)
+  reduction = normalize_reduction(reduction)
+  local loss
+  if log_target then
+    loss = target:exp():mul(target:sub(input))
+  else
+    local safe_log = target:clamp_min(1e-12):log()
+    local pointwise = target:mul(safe_log:sub(input))
+    loss = torch.where(target:gt(0), pointwise, torch.zeros_like(pointwise))
+  end
+  return apply_reduction(loss, reduction)
+end
+
+function F.hinge_embedding_loss(input, target, margin, reduction)
+  reduction = normalize_reduction(reduction)
+  margin = margin or 1.0
+  local penalty = margin - input
+  local loss = torch.where(target:eq(1), input, penalty:clamp_min(0))
+  return apply_reduction(loss, reduction)
+end
+
+function F.soft_margin_loss(input, target, reduction)
+  reduction = normalize_reduction(reduction)
+  local loss = target:mul(input):neg():softplus()
+  return apply_reduction(loss, reduction)
+end
+
+function F.multilabel_soft_margin_loss(input, target, reduction)
+  reduction = normalize_reduction(reduction)
+  local log_positive = input:neg():softplus():neg()
+  local log_negative = input:softplus():neg()
+  local ones = torch.ones_like(target)
+  local loss = target:mul(log_positive):add(
+    ones:sub(target):mul(log_negative)):neg()
+  return apply_reduction(loss, reduction)
+end
+
 function F.smooth_l1_loss(input, target, reduction, beta)
   reduction = normalize_reduction(reduction)
   beta = beta or 1.0

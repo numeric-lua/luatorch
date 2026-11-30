@@ -195,6 +195,7 @@ local files = {
   "test_nn_padding.lua",
   "test_nn_padding2.lua",
   "test_loss_extra.lua",
+  "test_loss_extra2.lua",
   "test_optim.lua",
   "test_optim_extra.lua",
   "test_schedulers_extra.lua",
