@@ -127,6 +127,8 @@ All notable changes to luatorch are recorded here. The format follows
   `SoftMarginLoss`, and `MultiLabelSoftMarginLoss`, with functional forms;
 - `torch.nn` gains `MaxPool1d`, `AvgPool1d`, `AdaptiveAvgPool1d`,
   `AdaptiveMaxPool2d`, and `LPPool2d` pooling modules;
+- `torch.nn` gains `BatchNorm1d`, `BatchNorm3d`, `InstanceNorm2d`,
+  `LocalResponseNorm`, and `CrossMapLRN2d` normalization modules;
 - `torch.empty_like(t, opts?)` allocates uninitialized storage with the input
   shape and dtype, with optional dtype overrides;
 - `torch.logspace(start, stop, steps, base?, opts?)` generates geometric
@@ -319,6 +321,9 @@ All notable changes to luatorch are recorded here. The format follows
   validation;
 - `tests/test_nn_pooling_extra.lua` covers 1-D max/average/adaptive pooling,
   adaptive 2-D max pooling, Lp pooling, batch/channel shapes, and validation;
+- `tests/test_nn_normalization_extra.lua` covers BatchNorm1d/3d,
+  InstanceNorm2d, LocalResponseNorm/CrossMapLRN2d, running stats, gradients,
+  and validation;
 - `tests/test_creation_extra.lua` covers `empty_like`, `logspace`, `randint`,
   dtype promotion, and the repaired `ones_like`/`full_like`/`bincount`/`histc`
   paths;
@@ -361,7 +366,8 @@ All notable changes to luatorch are recorded here. The format follows
   batch adds the shape/layout modules; a previous batch adds the 1-D/2-D
   padding modules; a previous batch adds the remaining padding variants; a
   previous batch adds the LR schedulers; a previous batch adds five losses;
-  this cycle adds five pooling modules.
+  a previous batch adds five pooling modules; this cycle adds five
+  normalization modules.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -372,7 +378,8 @@ All notable changes to luatorch are recorded here. The format follows
   `MultiplicativeLR`/`CosineAnnealingWarmRestarts`/`CyclicLR` schedulers,
   `PoissonNLLLoss`/`KLDivLoss`/`HingeEmbeddingLoss`/`SoftMarginLoss`/
   `MultiLabelSoftMarginLoss`, `MaxPool1d`/`AvgPool1d`/`AdaptiveAvgPool1d`/
-  `AdaptiveMaxPool2d`/`LPPool2d`,
+  `AdaptiveMaxPool2d`/`LPPool2d`, `BatchNorm1d`/`BatchNorm3d`/
+  `InstanceNorm2d`/`LocalResponseNorm`/`CrossMapLRN2d`,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

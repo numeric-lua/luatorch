@@ -108,6 +108,11 @@ supports square or rectangular tensors. All initializers run under
 | `nn.AdaptiveMaxPool2d(output_size)` | adaptive max pooling for NCHW |
 | `nn.LPPool2d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling over the kernel |
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
+| `nn.BatchNorm1d(features, opts?)` | NC/NCL batch normalization |
+| `nn.BatchNorm3d(features, opts?)` | NCDHW batch normalization |
+| `nn.InstanceNorm2d(features, opts?)` | per-sample/channel NCHW normalization |
+| `nn.LocalResponseNorm(size?, alpha?, beta?, k?)` | channel-window LRN |
+| `nn.CrossMapLRN2d(size?, alpha?, beta?, k?)` | cross-map LRN alias |
 | `nn.LayerNorm(normalized_shape, opts?)` | `eps`, `elementwise_affine`; normalizes trailing dims |
 | `nn.GroupNorm(num_groups, channels, opts?)` | `eps`, `affine`; normalizes channel groups in NCHW |
 | `nn.ConvTranspose2d(in, out, kernel, stride, padding, output_padding, groups, bias?)` | transposed convolution; output padding must be smaller than stride |
@@ -495,7 +500,11 @@ local accuracy = model(test_inputs):argmax(2):eq(test_targets)
 - Wrap evaluation in `torch.no_grad(function() ... end)` if you want to skip
   graph construction.
 - `BatchNorm2d` uses batch statistics in training mode (updating running
-  estimates) and running statistics in `eval()`.
+  estimates) and running statistics in `eval()`; `BatchNorm1d` and
+  `BatchNorm3d` follow the same rules for NC/NCL and NCDHW inputs.
+- `InstanceNorm2d` normalizes each sample/channel independently, and
+  `LocalResponseNorm`/`CrossMapLRN2d` use a channel window with
+  `(k + alpha/size * sum(x^2))^beta`.
 - `Dropout` is identity in `eval()` and scales survivors by `1/(1-p)` in
   training.
 

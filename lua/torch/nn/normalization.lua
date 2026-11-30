@@ -88,6 +88,223 @@ function BatchNorm2d:format()
     self.num_features, self.eps, self.momentum)
 end
 
+local function init_batch_norm(self, num_features, options)
+  options = options or {}
+  self.num_features = num_features
+  self.eps = options.eps or 1e-5
+  self.momentum = options.momentum or 0.1
+  self.affine = options.affine ~= false
+  self.track_running_stats = options.track_running_stats ~= false
+  if self.affine then
+    self:register_parameter("weight", torch.ones(num_features))
+    self:register_parameter("bias", torch.zeros(num_features))
+  end
+  if self.track_running_stats then
+    self:register_buffer("running_mean", torch.zeros(num_features))
+    self:register_buffer("running_var", torch.ones(num_features))
+  end
+  self:_refresh_aliases()
+  return self
+end
+
+local function broadcast_channel(tensor, channels, rank)
+  local shape = { 1, channels }
+  for i = 3, rank do shape[i] = 1 end
+  return tensor:reshape(shape)
+end
+
+local function batch_norm_forward(self, input, name, rank)
+  local shape = input:sizes()
+  if #shape ~= rank then
+    error(name .. " received an unexpected number of dimensions", 2)
+  end
+  local batch, channels = shape[1], shape[2]
+  if channels ~= self.num_features then
+    error(string.format("%s: expected %d channels, got %d",
+      name, self.num_features, channels), 2)
+  end
+  local mean = input
+  for d = rank, 3, -1 do mean = mean:mean(d, true) end
+  mean = mean:mean(1, true)
+  local second = input:pow(2)
+  for d = rank, 3, -1 do second = second:mean(d, true) end
+  second = second:mean(1, true)
+  local variance = second:sub(mean:pow(2)):clamp(0, math.huge)
+
+  local count = batch
+  for i = 3, rank do count = count * shape[i] end
+  local use_batch = self.training or not self.track_running_stats
+  if not use_batch then
+    mean = broadcast_channel(self.running_mean, channels, rank)
+    variance = broadcast_channel(self.running_var, channels, rank)
+  end
+  local normalized = input:sub(mean):div(variance:add(self.eps):sqrt())
+  if self.weight then
+    normalized = normalized:mul(broadcast_channel(self.weight, channels, rank))
+  end
+  if self.bias then
+    normalized = normalized:add(broadcast_channel(self.bias, channels, rank))
+  end
+
+  if self.training and self.track_running_stats then
+    if count <= 1 then
+      error(name .. ": expected more than one value per channel", 2)
+    end
+    local unbiased = variance:mul(count / (count - 1)):reshape(channels)
+    local batch_mean = mean:reshape(channels)
+    torch.no_grad(function()
+      self.running_mean:mul_(1 - self.momentum):add_(
+        batch_mean:mul(self.momentum))
+      self.running_var:mul_(1 - self.momentum):add_(
+        unbiased:mul(self.momentum))
+    end)
+  end
+  return normalized
+end
+
+local BatchNorm1d = Module.class("BatchNorm1d")
+
+function BatchNorm1d.new(num_features, options)
+  return init_batch_norm(setmetatable(Module.new(), BatchNorm1d),
+    num_features, options)
+end
+
+function BatchNorm1d:_refresh_aliases()
+  self.weight = self._parameters.weight
+  self.bias = self._parameters.bias
+  self.running_mean = self._buffers.running_mean
+  self.running_var = self._buffers.running_var
+end
+
+function BatchNorm1d:forward(input)
+  local rank = input:dim()
+  if rank ~= 2 and rank ~= 3 then
+    error("BatchNorm1d expects an NC or NCL tensor", 2)
+  end
+  return batch_norm_forward(self, input, "BatchNorm1d", rank)
+end
+
+function BatchNorm1d:format()
+  return string.format("BatchNorm1d(%d, eps=%g, momentum=%g)",
+    self.num_features, self.eps, self.momentum)
+end
+
+local BatchNorm3d = Module.class("BatchNorm3d")
+
+function BatchNorm3d.new(num_features, options)
+  return init_batch_norm(setmetatable(Module.new(), BatchNorm3d),
+    num_features, options)
+end
+
+function BatchNorm3d:_refresh_aliases()
+  self.weight = self._parameters.weight
+  self.bias = self._parameters.bias
+  self.running_mean = self._buffers.running_mean
+  self.running_var = self._buffers.running_var
+end
+
+function BatchNorm3d:forward(input)
+  if input:dim() ~= 5 then
+    error("BatchNorm3d expects an NCDHW tensor", 2)
+  end
+  return batch_norm_forward(self, input, "BatchNorm3d", 5)
+end
+
+function BatchNorm3d:format()
+  return string.format("BatchNorm3d(%d, eps=%g, momentum=%g)",
+    self.num_features, self.eps, self.momentum)
+end
+
+local InstanceNorm2d = Module.class("InstanceNorm2d")
+
+function InstanceNorm2d.new(num_features, options)
+  options = options or {}
+  local self = setmetatable(Module.new(), InstanceNorm2d)
+  self.num_features = num_features
+  self.eps = options.eps or 1e-5
+  self.affine = options.affine and true or false
+  if self.affine then
+    self:register_parameter("weight", torch.ones(num_features))
+    self:register_parameter("bias", torch.zeros(num_features))
+  end
+  self.weight = self._parameters.weight
+  self.bias = self._parameters.bias
+  return self
+end
+
+function InstanceNorm2d:forward(input)
+  if input:dim() ~= 4 then
+    error("InstanceNorm2d expects an NCHW tensor", 2)
+  end
+  local channels = input:size(2)
+  if channels ~= self.num_features then
+    error(string.format("InstanceNorm2d: expected %d channels, got %d",
+      self.num_features, channels), 2)
+  end
+  local mean = input:mean(4, true):mean(3, true)
+  local second = input:pow(2):mean(4, true):mean(3, true)
+  local variance = second:sub(mean:pow(2)):clamp(0, math.huge)
+  local normalized = input:sub(mean):div(variance:add(self.eps):sqrt())
+  if self.weight then
+    normalized = normalized:mul(broadcast_channel(self.weight, channels, 4))
+  end
+  if self.bias then
+    normalized = normalized:add(broadcast_channel(self.bias, channels, 4))
+  end
+  return normalized
+end
+
+function InstanceNorm2d:format()
+  return string.format("InstanceNorm2d(%d, eps=%g)", self.num_features,
+    self.eps)
+end
+
+local LocalResponseNorm = Module.class("LocalResponseNorm")
+
+function LocalResponseNorm.new(size, alpha, beta, k)
+  size = size or 5
+  alpha = alpha or 1e-4
+  beta = beta or 0.75
+  k = k or 1.0
+  if type(size) ~= "number" or size < 1 or size % 1 ~= 0 then
+    error("LocalResponseNorm size must be a positive integer", 3)
+  end
+  local self = setmetatable(Module.new(), LocalResponseNorm)
+  self.size = size
+  self.alpha = alpha
+  self.beta = beta
+  self.k = k
+  return self
+end
+
+function LocalResponseNorm:forward(input)
+  if input:dim() ~= 4 then
+    error("LocalResponseNorm expects an NCHW tensor", 2)
+  end
+  local channels = input:size(2)
+  local before = math.floor((self.size - 1) / 2)
+  local after = self.size - 1 - before
+  local squares = input:pow(2)
+  local parts = {}
+  for c = 1, channels do
+    local first = math.max(1, c - before)
+    local last = math.min(channels, c + after)
+    parts[c] = squares:narrow(2, first, last - first + 1):sum(2, true)
+  end
+  local scale = torch.cat(parts, 2):mul(self.alpha / self.size)
+    :add(self.k):pow(self.beta)
+  return input:div(scale)
+end
+
+local CrossMapLRN2d = Module.class("CrossMapLRN2d")
+
+function CrossMapLRN2d.new(size, alpha, beta, k)
+  return setmetatable(LocalResponseNorm.new(size, alpha, beta, k),
+    CrossMapLRN2d)
+end
+
+CrossMapLRN2d.forward = LocalResponseNorm.forward
+
 local GroupNorm = Module.class("GroupNorm")
 
 function GroupNorm.new(num_groups, num_channels, options)
@@ -202,6 +419,11 @@ end
 
 return {
   BatchNorm2d = BatchNorm2d,
+  BatchNorm1d = BatchNorm1d,
+  BatchNorm3d = BatchNorm3d,
+  InstanceNorm2d = InstanceNorm2d,
+  LocalResponseNorm = LocalResponseNorm,
+  CrossMapLRN2d = CrossMapLRN2d,
   GroupNorm = GroupNorm,
   LayerNorm = LayerNorm,
 }
