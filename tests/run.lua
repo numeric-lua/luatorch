@@ -194,6 +194,7 @@ local files = {
   "test_functional_activation.lua",
   "test_nn_padding.lua",
   "test_nn_padding2.lua",
+  "test_nn_pooling_extra.lua",
   "test_loss_extra.lua",
   "test_loss_extra2.lua",
   "test_optim.lua",

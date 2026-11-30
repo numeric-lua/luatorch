@@ -115,8 +115,151 @@ function AdaptiveAvgPool2d:forward(input)
   return input:mean(3, true):mean(4, true)
 end
 
+local MaxPool1d = Module.class("MaxPool1d")
+
+function MaxPool1d.new(kernel_size, stride, padding, dilation, ceil_mode)
+  local self = setmetatable(Module.new(), MaxPool1d)
+  self.kernel_size = kernel_size
+  self.stride = stride or kernel_size
+  self.padding = padding or 0
+  self.dilation = dilation or 1
+  self.ceil_mode = ceil_mode and true or false
+  return self
+end
+
+function MaxPool1d:forward(input)
+  if input:dim() ~= 3 then
+    error("MaxPool1d expects an NCL tensor", 3)
+  end
+  local output = torch.max_pool2d(input:unsqueeze(3),
+    { 1, self.kernel_size }, { 1, self.stride }, { 0, self.padding },
+    { 1, self.dilation }, self.ceil_mode)
+  return output:squeeze(3)
+end
+
+local AvgPool1d = Module.class("AvgPool1d")
+
+function AvgPool1d.new(kernel_size, stride, padding, ceil_mode,
+    count_include_pad)
+  local self = setmetatable(Module.new(), AvgPool1d)
+  self.kernel_size = kernel_size
+  self.stride = stride or kernel_size
+  self.padding = padding or 0
+  self.ceil_mode = ceil_mode and true or false
+  self.count_include_pad = count_include_pad ~= false
+  return self
+end
+
+function AvgPool1d:forward(input)
+  if input:dim() ~= 3 then
+    error("AvgPool1d expects an NCL tensor", 3)
+  end
+  local output = torch.avg_pool2d(input:unsqueeze(3),
+    { 1, self.kernel_size }, { 1, self.stride }, { 0, self.padding },
+    self.ceil_mode, self.count_include_pad)
+  return output:squeeze(3)
+end
+
+local AdaptiveAvgPool1d = Module.class("AdaptiveAvgPool1d")
+
+function AdaptiveAvgPool1d.new(output_size)
+  if type(output_size) ~= "number" or output_size < 1 or
+      output_size % 1 ~= 0 then
+    error("AdaptiveAvgPool1d output_size must be a positive integer", 3)
+  end
+  local self = setmetatable(Module.new(), AdaptiveAvgPool1d)
+  self.output_size = output_size
+  return self
+end
+
+function AdaptiveAvgPool1d:forward(input)
+  if input:dim() < 2 then
+    error("AdaptiveAvgPool1d expects a tensor with at least 2 dimensions", 3)
+  end
+  local dim = input:dim()
+  local length = input:size(dim)
+  local output_size = self.output_size
+  local parts = {}
+  for i = 1, output_size do
+    local start = math.floor((i - 1) * length / output_size) + 1
+    local stop = math.ceil(i * length / output_size)
+    parts[i] = input:narrow(dim, start, stop - start + 1)
+      :mean(dim, true)
+  end
+  return torch.cat(parts, dim)
+end
+
+local AdaptiveMaxPool2d = Module.class("AdaptiveMaxPool2d")
+
+function AdaptiveMaxPool2d.new(output_size)
+  local out_h, out_w = pair(output_size, nil, "output_size")
+  if out_h == nil or out_h < 1 or out_w < 1 or out_h % 1 ~= 0 or
+      out_w % 1 ~= 0 then
+    error("AdaptiveMaxPool2d output_size must contain positive integers", 3)
+  end
+  local self = setmetatable(Module.new(), AdaptiveMaxPool2d)
+  self.output_size = { out_h, out_w }
+  return self
+end
+
+function AdaptiveMaxPool2d:forward(input)
+  if input:dim() ~= 4 then
+    error("AdaptiveMaxPool2d expects an NCHW tensor", 3)
+  end
+  local h, w = input:size(3), input:size(4)
+  local out_h, out_w = self.output_size[1], self.output_size[2]
+  local rows = {}
+  for i = 1, out_h do
+    local start_h = math.floor((i - 1) * h / out_h) + 1
+    local stop_h = math.ceil(i * h / out_h)
+    local columns = {}
+    for j = 1, out_w do
+      local start_w = math.floor((j - 1) * w / out_w) + 1
+      local stop_w = math.ceil(j * w / out_w)
+      local block = input:narrow(3, start_h, stop_h - start_h + 1)
+        :narrow(4, start_w, stop_w - start_w + 1)
+      columns[j] = block:max(3, true):max(4, true)
+    end
+    rows[i] = torch.cat(columns, 4)
+  end
+  return torch.cat(rows, 3)
+end
+
+local LPPool2d = Module.class("LPPool2d")
+
+function LPPool2d.new(norm_type, kernel_size, stride, padding, ceil_mode)
+  if type(norm_type) ~= "number" or norm_type <= 0 or
+      norm_type == math.huge then
+    error("LPPool2d norm_type must be positive and finite", 3)
+  end
+  local kernel_h, kernel_w = pair(kernel_size, nil, "kernel_size")
+  local stride_h, stride_w = pair(stride, nil, "stride")
+  if stride_h == nil then stride_h, stride_w = kernel_h, kernel_w end
+  local pad_h, pad_w = pair(padding, 0, "padding")
+  local self = setmetatable(Module.new(), LPPool2d)
+  self.norm_type = norm_type
+  self.kernel_size = { kernel_h, kernel_w }
+  self.stride = { stride_h, stride_w }
+  self.padding = { pad_h, pad_w }
+  self.ceil_mode = ceil_mode and true or false
+  return self
+end
+
+function LPPool2d:forward(input)
+  local powered = input:abs():pow(self.norm_type)
+  local pooled = torch.avg_pool2d(powered, self.kernel_size, self.stride,
+    self.padding, self.ceil_mode, true)
+  local area = self.kernel_size[1] * self.kernel_size[2]
+  return pooled:mul(area):pow(1 / self.norm_type)
+end
+
 return {
   MaxPool2d = MaxPool2d,
   AvgPool2d = AvgPool2d,
   AdaptiveAvgPool2d = AdaptiveAvgPool2d,
+  MaxPool1d = MaxPool1d,
+  AvgPool1d = AvgPool1d,
+  AdaptiveAvgPool1d = AdaptiveAvgPool1d,
+  AdaptiveMaxPool2d = AdaptiveMaxPool2d,
+  LPPool2d = LPPool2d,
 }

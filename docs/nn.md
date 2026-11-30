@@ -102,6 +102,11 @@ supports square or rectangular tensors. All initializers run under
 | `nn.MaxPool2d(kernel, stride?, padding?, dilation?, ceil_mode?)` | max pooling |
 | `nn.AvgPool2d(kernel, stride?, padding?, ceil_mode?, count_include_pad?)` | average pooling |
 | `nn.AdaptiveAvgPool2d(1)` | global average pooling |
+| `nn.MaxPool1d(kernel, stride?, padding?, dilation?, ceil_mode?)` | max pooling for NCL |
+| `nn.AvgPool1d(kernel, stride?, padding?, ceil_mode?, count_include_pad?)` | average pooling for NCL |
+| `nn.AdaptiveAvgPool1d(output_size)` | adaptive average pooling for NCL |
+| `nn.AdaptiveMaxPool2d(output_size)` | adaptive max pooling for NCHW |
+| `nn.LPPool2d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling over the kernel |
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
 | `nn.LayerNorm(normalized_shape, opts?)` | `eps`, `elementwise_affine`; normalizes trailing dims |
 | `nn.GroupNorm(num_groups, channels, opts?)` | `eps`, `affine`; normalizes channel groups in NCHW |
