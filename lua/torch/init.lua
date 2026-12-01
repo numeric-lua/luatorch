@@ -2092,6 +2092,78 @@ local function cond_tensor(a, p)
     matrix_norm_tensor(inverse, p, -2, -1)
 end
 
+local function distance_order(p, name)
+  p = p or 2
+  if type(p) ~= "number" or p <= 0 or p == math.huge then
+    error(name .. " p must be positive and finite", 2)
+  end
+  return p
+end
+
+function torch.cosine_similarity(first, second, dim, eps)
+  if not Tensor.is_tensor(first) or not Tensor.is_tensor(second) then
+    error("cosine_similarity expects two tensors", 2)
+  end
+  dim = dim or 1
+  eps = eps or 1e-8
+  local dot = first:mul(second):sum(dim)
+  local norm_first = first:pow(2):sum(dim):sqrt()
+  local norm_second = second:pow(2):sum(dim):sqrt()
+  return dot:div(norm_first:mul(norm_second):clamp_min(eps))
+end
+
+function torch.pairwise_distance(first, second, p, eps, keepdim)
+  if not Tensor.is_tensor(first) or not Tensor.is_tensor(second) then
+    error("pairwise_distance expects two tensors", 2)
+  end
+  p = distance_order(p, "pairwise_distance")
+  eps = eps or 1e-6
+  local difference = first:sub(second):abs():add(eps)
+  local summed = difference:pow(p):sum(-1, keepdim and true or false)
+  return summed:pow(1 / p)
+end
+
+function torch.pdist(input, p)
+  if not Tensor.is_tensor(input) then
+    error("pdist expects a tensor", 2)
+  end
+  if input:dim() ~= 2 then
+    error("pdist expects a 2-D tensor", 2)
+  end
+  p = distance_order(p, "pdist")
+  local count = input:size(1)
+  local rows = {}
+  for i = 1, count do
+    local row = input:narrow(1, i, 1)
+    rows[i] = input:sub(row):abs():pow(p):sum(2):pow(1 / p)
+  end
+  return torch.stack(rows, 1)
+end
+
+function torch.cdist(first, second, p)
+  if not Tensor.is_tensor(first) or not Tensor.is_tensor(second) then
+    error("cdist expects two tensors", 2)
+  end
+  if first:dim() ~= second:dim() or
+      (first:dim() ~= 2 and first:dim() ~= 3) then
+    error("cdist expects two 2-D or two 3-D tensors", 2)
+  end
+  if first:size(-1) ~= second:size(-1) then
+    error("cdist expects matching feature dimensions", 2)
+  end
+  if first:dim() == 3 and first:size(1) ~= second:size(1) then
+    error("cdist expects matching batch sizes", 2)
+  end
+  p = distance_order(p, "cdist")
+  local unbatched = first:dim() == 2
+  local a = unbatched and first:unsqueeze(1) or first
+  local b = unbatched and second:unsqueeze(1) or second
+  local distances = a:unsqueeze(3):sub(b:unsqueeze(2)):abs():pow(p)
+    :sum(4):pow(1 / p)
+  if unbatched then return distances:squeeze(1) end
+  return distances
+end
+
 torch.linalg = {
   matmul = function(a, b)
     if not Tensor.is_tensor(a) or not Tensor.is_tensor(b) then

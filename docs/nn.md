@@ -155,6 +155,8 @@ supports square or rectangular tensors. All initializers run under
 | `nn.ConstantPad3d(padding, value?)` | pads the last three dimensions |
 | `nn.ReplicationPad3d(padding)` | repeats border values on the last three dimensions |
 | `nn.Identity()` | pass-through |
+| `nn.CosineSimilarity(dim?, eps?)` | cosine similarity along `dim` (default 1) |
+| `nn.PairwiseDistance(p?, eps?, keepdim?)` | pairwise p-distance along the last dimension |
 
 Containers:
 
@@ -307,6 +309,8 @@ F.gelu(x, approximate)
 F.hardsigmoid(x, inplace)  F.hardswish(x, inplace)  F.softsign(x)
 F.hardtanh(x, min_val?, max_val?, inplace?)  F.celu(x, alpha?, inplace?)
 F.softmin(x, dim?)  F.logsigmoid(x)  F.threshold(x, threshold?, value?, inplace?)
+F.cosine_similarity(x1, x2, dim?, eps?)  F.pairwise_distance(x1, x2, p?, eps?, keepdim?)
+F.pdist(x, p?)  F.cdist(x1, x2, p?)
 F.softmax(x, dim)   F.log_softmax(x, dim)
 F.conv2d(x, weight, bias, stride, padding, dilation, groups)
 F.max_pool2d(x, kernel, stride, padding, dilation, ceil_mode)

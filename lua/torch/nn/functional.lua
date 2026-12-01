@@ -138,6 +138,22 @@ function F.threshold(input, threshold, value, inplace)
   return activation_inplace(input, output, inplace)
 end
 
+function F.cosine_similarity(first, second, dim, eps)
+  return torch.cosine_similarity(first, second, dim, eps)
+end
+
+function F.pairwise_distance(first, second, p, eps, keepdim)
+  return torch.pairwise_distance(first, second, p, eps, keepdim)
+end
+
+function F.pdist(input, p)
+  return torch.pdist(input, p)
+end
+
+function F.cdist(first, second, p)
+  return torch.cdist(first, second, p)
+end
+
 function F.softmax(input, dim)
   return input:softmax(dim)
 end

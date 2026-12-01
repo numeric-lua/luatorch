@@ -414,6 +414,34 @@ function Identity:forward(input)
   return input
 end
 
+local CosineSimilarity = class("CosineSimilarity")
+
+function CosineSimilarity.new(dim, eps)
+  local self = setmetatable(Module.new(), CosineSimilarity)
+  self.dim = dim or 1
+  self.eps = eps or 1e-8
+  return self
+end
+
+function CosineSimilarity:forward(first, second)
+  return torch.cosine_similarity(first, second, self.dim, self.eps)
+end
+
+local PairwiseDistance = class("PairwiseDistance")
+
+function PairwiseDistance.new(p, eps, keepdim)
+  local self = setmetatable(Module.new(), PairwiseDistance)
+  self.p = p or 2
+  self.eps = eps or 1e-6
+  self.keepdim = keepdim and true or false
+  return self
+end
+
+function PairwiseDistance:forward(first, second)
+  return torch.pairwise_distance(first, second, self.p, self.eps,
+    self.keepdim)
+end
+
 -- Flatten --------------------------------------------------------------------
 
 local Flatten = class("Flatten")
@@ -999,6 +1027,8 @@ return {
   Softmax = Softmax,
   LogSoftmax = LogSoftmax,
   Identity = Identity,
+  CosineSimilarity = CosineSimilarity,
+  PairwiseDistance = PairwiseDistance,
   Flatten = Flatten,
   Unflatten = Unflatten,
   PixelShuffle = PixelShuffle,
