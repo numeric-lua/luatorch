@@ -3063,6 +3063,87 @@ setmetatable(torch, {
   end,
 })
 
+local function polynomial_degree(n, name)
+  if type(n) ~= "number" or n < 0 or n % 1 ~= 0 then
+    error(name .. " degree must be a non-negative integer", 2)
+  end
+  return n
+end
+
+local function polynomial_input(input, name)
+  if not Tensor.is_tensor(input) then
+    error(name .. " expects a tensor", 2)
+  end
+  return input
+end
+
+local function chebyshev_recurrence(input, n, second_kind)
+  if n == 0 then return torch.ones_like(input) end
+  if n == 1 then
+    return second_kind and input:mul(2) or input:clone()
+  end
+  local previous = torch.ones_like(input)
+  local current = second_kind and input:mul(2) or input:clone()
+  for k = 2, n do
+    local next_value = input:mul(current):mul(2):sub(previous)
+    previous, current = current, next_value
+  end
+  return current
+end
+
+local function chebyshev_third_kind(input, n, positive)
+  if n == 0 then return torch.ones_like(input) end
+  if n == 1 then
+    return positive and input:mul(2):add(1) or input:mul(2):sub(1)
+  end
+  local previous = torch.ones_like(input)
+  local current = positive and input:mul(2):add(1) or input:mul(2):sub(1)
+  for k = 2, n do
+    local next_value = input:mul(current):mul(2):sub(previous)
+    previous, current = current, next_value
+  end
+  return current
+end
+
+function torch.chebyshev_polynomial_t(input, n)
+  polynomial_input(input, "chebyshev_polynomial_t")
+  return chebyshev_recurrence(input, polynomial_degree(n,
+    "chebyshev_polynomial_t"), false)
+end
+
+function torch.chebyshev_polynomial_u(input, n)
+  polynomial_input(input, "chebyshev_polynomial_u")
+  return chebyshev_recurrence(input, polynomial_degree(n,
+    "chebyshev_polynomial_u"), true)
+end
+
+function torch.chebyshev_polynomial_v(input, n)
+  polynomial_input(input, "chebyshev_polynomial_v")
+  return chebyshev_third_kind(input, polynomial_degree(n,
+    "chebyshev_polynomial_v"), false)
+end
+
+function torch.chebyshev_polynomial_w(input, n)
+  polynomial_input(input, "chebyshev_polynomial_w")
+  return chebyshev_third_kind(input, polynomial_degree(n,
+    "chebyshev_polynomial_w"), true)
+end
+
+function torch.hermite_polynomial_h(input, n)
+  polynomial_input(input, "hermite_polynomial_h")
+  n = polynomial_degree(n, "hermite_polynomial_h")
+  if n == 0 then return torch.ones_like(input) end
+  if n == 1 then return input:mul(2) end
+  local previous = torch.ones_like(input)
+  local current = input:mul(2)
+  for k = 2, n do
+    local next_value = input:mul(current):mul(2):sub(
+      previous:mul(2 * (k - 1)))
+    previous, current = current, next_value
+  end
+  return current
+end
+
 torch.special = {
   erf = torch.erf,
   erfc = torch.erfc,
@@ -3093,6 +3174,11 @@ torch.special = {
   xlog1py = torch.xlog1py,
   expit = torch.sigmoid,
   logit = torch.logit,
+  chebyshev_polynomial_t = torch.chebyshev_polynomial_t,
+  chebyshev_polynomial_u = torch.chebyshev_polynomial_u,
+  chebyshev_polynomial_v = torch.chebyshev_polynomial_v,
+  chebyshev_polynomial_w = torch.chebyshev_polynomial_w,
+  hermite_polynomial_h = torch.hermite_polynomial_h,
 }
 
 return torch

@@ -83,6 +83,9 @@ All notable changes to luatorch are recorded here. The format follows
   `modified_bessel_k1`, and `spherical_bessel_j0` add the remaining real
   Bessel functions, with `torch.*`/`torch.special.*` aliases and in-place
   variants;
+- `torch.special.chebyshev_polynomial_t/u/v/w` and
+  `torch.special.hermite_polynomial_h` add scalar-degree orthogonal
+  polynomials with recurrence-based evaluation and autograd;
 - `polygamma(order)` and `mvlgamma(order)` expose the polygamma and
   multivariate log-gamma functions with integer orders, `torch.polygamma` /
   `torch.mvlgamma` forms, and in-place variants;
@@ -292,6 +295,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_bessel_extra.lua` covers `bessel_j1`, `bessel_y0`, `bessel_y1`,
   `modified_bessel_k0`, `modified_bessel_k1`, and `spherical_bessel_j0`
   values, aliases, in-place calls, and argument validation;
+- `tests/test_polynomials_extra.lua` covers Chebyshev T/U/V/W and Hermite H
+  degrees, aliases, dtype/shape/gradients, and validation;
 - `tests/test_api_misc.lua` covers rectangular `eye`, `meshgrid` indexing and
   validation, `numel`, and `is_nonzero`;
 - `tests/test_distributions.lua` covers shapes, ranges, dtype options,
@@ -379,7 +384,8 @@ All notable changes to luatorch are recorded here. The format follows
   previous batch adds the LR schedulers; a previous batch adds five losses;
   a previous batch adds five pooling modules; a previous batch adds five
   normalization modules; a previous batch adds the distance/similarity
-  helpers; this cycle adds the random samplers and like-helpers.
+  helpers; a previous batch adds the random samplers and like-helpers; this
+  cycle adds the orthogonal polynomials.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -394,6 +400,7 @@ All notable changes to luatorch are recorded here. The format follows
   `InstanceNorm2d`/`LocalResponseNorm`/`CrossMapLRN2d`,
   `cosine_similarity`/`pairwise_distance`/`pdist`/`cdist`,
   `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,
+  `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

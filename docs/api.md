@@ -524,6 +524,8 @@ torch.special.mvlgamma(input, order)
 torch.special.igamma(a, b) / igammac(a, b)
 torch.special.ndtr / log_ndtr / ndtri
 torch.special.entr / xlogy / xlog1py
+torch.special.chebyshev_polynomial_t / u / v / w
+torch.special.hermite_polynomial_h
 torch.special.expit                    -- alias of sigmoid
 torch.special.logit
 ```
@@ -533,6 +535,13 @@ The Tensor forms are `t:polygamma(order)`, `t:mvlgamma(order)`,
 `t:igamma(other)`, and `t:igammac(other)`; `polygamma`/`mvlgamma` require an
 integer order and have `_` in-place variants, while the incomplete gamma
 functions accept broadcastable tensor operands.
+
+The orthogonal polynomial helpers take a tensor input and a scalar
+non-negative integer degree: `torch.chebyshev_polynomial_t`,
+`torch.chebyshev_polynomial_u`, `torch.chebyshev_polynomial_v`,
+`torch.chebyshev_polynomial_w`, and `torch.hermite_polynomial_h`, also exposed
+under `torch.special.*`. They use the standard recurrences and preserve
+autograd.
 
 ## Linear algebra
 
