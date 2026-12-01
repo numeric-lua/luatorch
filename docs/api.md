@@ -526,6 +526,8 @@ torch.special.ndtr / log_ndtr / ndtri
 torch.special.entr / xlogy / xlog1py
 torch.special.chebyshev_polynomial_t / u / v / w
 torch.special.hermite_polynomial_h
+torch.special.laguerre_polynomial_l / legendre_polynomial_p
+torch.special.shifted_chebyshev_polynomial_t / u / v / w
 torch.special.expit                    -- alias of sigmoid
 torch.special.logit
 ```
@@ -540,8 +542,13 @@ The orthogonal polynomial helpers take a tensor input and a scalar
 non-negative integer degree: `torch.chebyshev_polynomial_t`,
 `torch.chebyshev_polynomial_u`, `torch.chebyshev_polynomial_v`,
 `torch.chebyshev_polynomial_w`, and `torch.hermite_polynomial_h`, also exposed
-under `torch.special.*`. They use the standard recurrences and preserve
-autograd.
+under `torch.special.*`. `torch.laguerre_polynomial_l` and
+`torch.legendre_polynomial_p` add the Laguerre and Legendre families, while
+`torch.shifted_chebyshev_polynomial_t`,
+`torch.shifted_chebyshev_polynomial_u`,
+`torch.shifted_chebyshev_polynomial_v`, and
+`torch.shifted_chebyshev_polynomial_w` evaluate Chebyshev polynomials at
+`2x - 1`. All use standard recurrences and preserve autograd.
 
 ## Linear algebra
 

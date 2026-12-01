@@ -86,6 +86,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.special.chebyshev_polynomial_t/u/v/w` and
   `torch.special.hermite_polynomial_h` add scalar-degree orthogonal
   polynomials with recurrence-based evaluation and autograd;
+- `torch.laguerre_polynomial_l`, `torch.legendre_polynomial_p`, and the
+  `torch.shifted_chebyshev_polynomial_t/u/v/w` family complete the scalar
+  orthogonal polynomials, also under `torch.special`;
 - `polygamma(order)` and `mvlgamma(order)` expose the polygamma and
   multivariate log-gamma functions with integer orders, `torch.polygamma` /
   `torch.mvlgamma` forms, and in-place variants;
@@ -297,6 +300,8 @@ All notable changes to luatorch are recorded here. The format follows
   values, aliases, in-place calls, and argument validation;
 - `tests/test_polynomials_extra.lua` covers Chebyshev T/U/V/W and Hermite H
   degrees, aliases, dtype/shape/gradients, and validation;
+- `tests/test_polynomials_extra2.lua` covers Legendre, Laguerre, and shifted
+  Chebyshev T/U/V/W values, aliases, gradients, and validation;
 - `tests/test_api_misc.lua` covers rectangular `eye`, `meshgrid` indexing and
   validation, `numel`, and `is_nonzero`;
 - `tests/test_distributions.lua` covers shapes, ranges, dtype options,
@@ -384,8 +389,9 @@ All notable changes to luatorch are recorded here. The format follows
   previous batch adds the LR schedulers; a previous batch adds five losses;
   a previous batch adds five pooling modules; a previous batch adds five
   normalization modules; a previous batch adds the distance/similarity
-  helpers; a previous batch adds the random samplers and like-helpers; this
-  cycle adds the orthogonal polynomials.
+  helpers; a previous batch adds the random samplers and like-helpers; a
+  previous batch adds the first orthogonal polynomials; this cycle adds
+  Legendre, Laguerre, and the shifted Chebyshev family.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -401,6 +407,8 @@ All notable changes to luatorch are recorded here. The format follows
   `cosine_similarity`/`pairwise_distance`/`pdist`/`cdist`,
   `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
+  `laguerre_polynomial_l`/`legendre_polynomial_p` and the
+  `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

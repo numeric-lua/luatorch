@@ -3144,6 +3144,61 @@ function torch.hermite_polynomial_h(input, n)
   return current
 end
 
+function torch.legendre_polynomial_p(input, n)
+  polynomial_input(input, "legendre_polynomial_p")
+  n = polynomial_degree(n, "legendre_polynomial_p")
+  if n == 0 then return torch.ones_like(input) end
+  if n == 1 then return input:clone() end
+  local previous = torch.ones_like(input)
+  local current = input:clone()
+  for k = 2, n do
+    local next_value = input:mul(current):mul(2 * k - 1)
+      :sub(previous:mul(k - 1)):div(k)
+    previous, current = current, next_value
+  end
+  return current
+end
+
+function torch.laguerre_polynomial_l(input, n)
+  polynomial_input(input, "laguerre_polynomial_l")
+  n = polynomial_degree(n, "laguerre_polynomial_l")
+  if n == 0 then return torch.ones_like(input) end
+  if n == 1 then return torch.ones_like(input):sub(input) end
+  local previous = torch.ones_like(input)
+  local current = torch.ones_like(input):sub(input)
+  for k = 2, n do
+    local factor = input:neg():add(2 * k - 1)
+    local next_value = factor:mul(current):sub(previous:mul(k - 1)):div(k)
+    previous, current = current, next_value
+  end
+  return current
+end
+
+local function shifted_polynomial(input, n, operation, name)
+  polynomial_input(input, name)
+  return operation(input:mul(2):sub(1), n)
+end
+
+function torch.shifted_chebyshev_polynomial_t(input, n)
+  return shifted_polynomial(input, n, torch.chebyshev_polynomial_t,
+    "shifted_chebyshev_polynomial_t")
+end
+
+function torch.shifted_chebyshev_polynomial_u(input, n)
+  return shifted_polynomial(input, n, torch.chebyshev_polynomial_u,
+    "shifted_chebyshev_polynomial_u")
+end
+
+function torch.shifted_chebyshev_polynomial_v(input, n)
+  return shifted_polynomial(input, n, torch.chebyshev_polynomial_v,
+    "shifted_chebyshev_polynomial_v")
+end
+
+function torch.shifted_chebyshev_polynomial_w(input, n)
+  return shifted_polynomial(input, n, torch.chebyshev_polynomial_w,
+    "shifted_chebyshev_polynomial_w")
+end
+
 torch.special = {
   erf = torch.erf,
   erfc = torch.erfc,
@@ -3179,6 +3234,12 @@ torch.special = {
   chebyshev_polynomial_v = torch.chebyshev_polynomial_v,
   chebyshev_polynomial_w = torch.chebyshev_polynomial_w,
   hermite_polynomial_h = torch.hermite_polynomial_h,
+  laguerre_polynomial_l = torch.laguerre_polynomial_l,
+  legendre_polynomial_p = torch.legendre_polynomial_p,
+  shifted_chebyshev_polynomial_t = torch.shifted_chebyshev_polynomial_t,
+  shifted_chebyshev_polynomial_u = torch.shifted_chebyshev_polynomial_u,
+  shifted_chebyshev_polynomial_v = torch.shifted_chebyshev_polynomial_v,
+  shifted_chebyshev_polynomial_w = torch.shifted_chebyshev_polynomial_w,
 }
 
 return torch

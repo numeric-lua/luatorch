@@ -69,7 +69,10 @@ test("documented public functions exist", function()
       "pairwise_distance", "pdist", "cdist", "normal", "uniform", "poisson",
       "randint_like", "bernoulli_like", "chebyshev_polynomial_t",
       "chebyshev_polynomial_u", "chebyshev_polynomial_v",
-      "chebyshev_polynomial_w", "hermite_polynomial_h" }) do
+      "chebyshev_polynomial_w", "hermite_polynomial_h",
+      "laguerre_polynomial_l", "legendre_polynomial_p",
+      "shifted_chebyshev_polynomial_t", "shifted_chebyshev_polynomial_u",
+      "shifted_chebyshev_polynomial_v", "shifted_chebyshev_polynomial_w" }) do
     assert_true(api:find("torch." .. name, 1, true) ~= nil,
       "docs/api.md does not mention torch." .. name)
     assert_eq(type(torch[name]), "function", "torch." .. name .. " is missing")
