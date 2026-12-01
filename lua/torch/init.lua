@@ -2951,6 +2951,54 @@ function torch.baddbmm(input, batch1, batch2, beta, alpha)
   return input:baddbmm(batch1, batch2, beta, alpha)
 end
 
+function torch.inner(first, second)
+  if not Tensor.is_tensor(first) or not Tensor.is_tensor(second) then
+    error("torch.inner expects two tensors", 2)
+  end
+  if first:size(-1) ~= second:size(-1) then
+    error("torch.inner expects matching last dimensions", 2)
+  end
+  return first:mul(second):sum(-1)
+end
+
+function torch.addmv(input, matrix, vector, beta, alpha)
+  beta = beta or 1
+  alpha = alpha or 1
+  return input:mul(beta):add(matrix:mv(vector):mul(alpha))
+end
+
+function torch.addbmm(input, batch1, batch2, beta, alpha)
+  beta = beta or 1
+  alpha = alpha or 1
+  return input:mul(beta):add(torch.bmm(batch1, batch2):sum(1):mul(alpha))
+end
+
+function torch.addr(input, first, second, beta, alpha)
+  beta = beta or 1
+  alpha = alpha or 1
+  return input:mul(beta):add(first:outer(second):mul(alpha))
+end
+
+function torch.bilinear(first, second, weight, bias)
+  if not Tensor.is_tensor(first) or not Tensor.is_tensor(second) or
+      not Tensor.is_tensor(weight) then
+    error("torch.bilinear expects input tensors and a weight tensor", 2)
+  end
+  if first:dim() ~= 2 or second:dim() ~= 2 or weight:dim() ~= 3 then
+    error("torch.bilinear expects 2-D inputs and a 3-D weight", 2)
+  end
+  local output = torch.einsum("bi,oij,bj->bo", first, weight, second)
+  if bias ~= nil then
+    if not Tensor.is_tensor(bias) or bias:dim() ~= 1 or
+        bias:size(1) ~= weight:size(1) then
+      error("torch.bilinear bias must be a 1-D tensor matching the output",
+        2)
+    end
+    output = output:add(bias)
+  end
+  return output
+end
+
 -- threading ------------------------------------------------------------------
 
 function torch.set_num_threads(count)

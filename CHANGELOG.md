@@ -155,6 +155,8 @@ All notable changes to luatorch are recorded here. The format follows
   for same-dtype 1-D inputs, supporting `"ij"` and `"xy"` indexing;
 - `torch.numel(t)` and `torch.is_nonzero(t)` add the element-count and
   single-element truthiness helpers;
+- `torch.inner`, `torch.addmv`, `torch.addbmm`, `torch.addr`, and
+  `torch.bilinear` add BLAS-style contraction and affine-update helpers;
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
   and `torch.log_normal` add scalar-parameter random distributions with shape
   and floating-dtype options;
@@ -302,6 +304,8 @@ All notable changes to luatorch are recorded here. The format follows
   degrees, aliases, dtype/shape/gradients, and validation;
 - `tests/test_polynomials_extra2.lua` covers Legendre, Laguerre, and shifted
   Chebyshev T/U/V/W values, aliases, gradients, and validation;
+- `tests/test_blas_extra.lua` covers inner/addmv/addbmm/addr/bilinear values,
+  scaling, bias, gradients, and validation;
 - `tests/test_api_misc.lua` covers rectangular `eye`, `meshgrid` indexing and
   validation, `numel`, and `is_nonzero`;
 - `tests/test_distributions.lua` covers shapes, ranges, dtype options,
@@ -390,8 +394,9 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds five pooling modules; a previous batch adds five
   normalization modules; a previous batch adds the distance/similarity
   helpers; a previous batch adds the random samplers and like-helpers; a
-  previous batch adds the first orthogonal polynomials; this cycle adds
-  Legendre, Laguerre, and the shifted Chebyshev family.
+  previous batch adds the first orthogonal polynomials; a previous batch adds
+  Legendre, Laguerre, and the shifted Chebyshev family; this cycle adds the
+  BLAS-style helpers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -409,6 +414,7 @@ All notable changes to luatorch are recorded here. The format follows
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,
+  `inner`/`addmv`/`addbmm`/`addr`/`bilinear`,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

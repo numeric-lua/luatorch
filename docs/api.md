@@ -660,6 +660,12 @@ torch.linalg.matrix_exp(a)
 `torch.outer`/`Tensor:outer`. They keep broadcasting, dtype promotion, and
 autograd, and each rejects a non-tensor operand with a Lua error.
 
+`torch.inner(first, second)` contracts the last dimension. `torch.addmv`,
+`torch.addbmm`, and `torch.addr` implement the corresponding BLAS-style
+updates with optional `beta`/`alpha` scaling. `torch.bilinear(first, second,
+weight, bias?)` evaluates the bilinear form for 2-D inputs and a 3-D weight.
+All are differentiable and validate their shapes.
+
 `torch.kron` / `Tensor:kron(other)` computes the Kronecker product with shapes
 aligned from the right; missing leading dimensions count as 1 and each output
 dimension is the product of the corresponding input dimensions. Scalars,
