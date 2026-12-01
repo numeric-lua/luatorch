@@ -179,10 +179,18 @@ torch.exponential(rate, shape..., opts?)  -- exponential waiting times
 torch.geometric(p, shape..., opts?)       -- failures before success, p in (0, 1]
 torch.cauchy(median, scale, shape..., opts?)
 torch.log_normal(mean, std, shape..., opts?)
+torch.normal(mean, std, shape..., opts?)
+torch.uniform(low, high, shape..., opts?)
+torch.poisson(rate, shape..., opts?)
+torch.randint_like(t, low, high, opts?)
+torch.bernoulli_like(t, p?, opts?)
 ```
 
 Samples are drawn in `float64` and cast to the requested floating dtype.
 `bernoulli` returns `0`/`1` rather than booleans; `geometric(1)` is all zeros.
+`normal` and `uniform` take scalar parameters; `poisson` uses Knuth's method
+and is intended for small rates. `randint_like` and `bernoulli_like` preserve
+the source tensor shape and default to its dtype.
 
 Like-constructors:
 

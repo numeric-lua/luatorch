@@ -66,7 +66,8 @@ test("documented public functions exist", function()
       "modified_bessel_k0", "modified_bessel_k1", "spherical_bessel_j0",
       "numel", "is_nonzero", "meshgrid", "bernoulli", "exponential",
       "geometric", "cauchy", "log_normal", "cosine_similarity",
-      "pairwise_distance", "pdist", "cdist" }) do
+      "pairwise_distance", "pdist", "cdist", "normal", "uniform", "poisson",
+      "randint_like", "bernoulli_like" }) do
     assert_true(api:find("torch." .. name, 1, true) ~= nil,
       "docs/api.md does not mention torch." .. name)
     assert_eq(type(torch[name]), "function", "torch." .. name .. " is missing")

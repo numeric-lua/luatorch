@@ -438,6 +438,97 @@ function torch.log_normal(mean, std, ...)
   return normal:mul(std):add(mean):exp():to(dtype)
 end
 
+function torch.normal(mean, std, ...)
+  if type(mean) ~= "number" or mean ~= mean or mean == math.huge or
+      mean == -math.huge then
+    error("normal mean must be finite", 2)
+  end
+  if type(std) ~= "number" or std ~= std or std < 0 or std == math.huge then
+    error("normal std must be non-negative and finite", 2)
+  end
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and Tensor._is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local shape = distribution_shape(args, "normal")
+  local dtype = distribution_dtype(opts, "normal")
+  local samples = torch.randn(shape, { dtype = torch.float64 })
+  return samples:mul(std):add(mean):to(dtype)
+end
+
+function torch.uniform(low, high, ...)
+  if type(low) ~= "number" or low ~= low or low == math.huge or
+      low == -math.huge then
+    error("uniform low must be finite", 2)
+  end
+  if type(high) ~= "number" or high ~= high or high <= low or
+      high == math.huge then
+    error("uniform high must be finite and greater than low", 2)
+  end
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and Tensor._is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local shape = distribution_shape(args, "uniform")
+  local dtype = distribution_dtype(opts, "uniform")
+  return unit_samples(shape):mul(high - low):add(low):to(dtype)
+end
+
+function torch.poisson(rate, ...)
+  if type(rate) ~= "number" or rate ~= rate or rate < 0 or
+      rate == math.huge then
+    error("poisson rate must be non-negative and finite", 2)
+  end
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and Tensor._is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local shape = distribution_shape(args, "poisson")
+  local dtype = distribution_dtype(opts, "poisson")
+  local count = 1
+  for i = 1, #shape do count = count * shape[i] end
+  if count == 0 or rate == 0 then
+    return torch.zeros(shape, { dtype = dtype })
+  end
+  local uniforms = unit_samples({ count }):totable()
+  local values = {}
+  local limit = math.exp(-rate)
+  for i = 1, count do
+    local product = 1
+    local k = 0
+    repeat
+      k = k + 1
+      product = product * uniforms[i]
+    until product <= limit
+    values[i] = k - 1
+  end
+  return torch.tensor(values, { dtype = dtype }):reshape(shape)
+end
+
+function torch.randint_like(tensor, low, high, opts)
+  if not Tensor.is_tensor(tensor) then
+    error("randint_like expects a tensor", 2)
+  end
+  if high == nil then
+    error("randint_like expects low and high bounds", 2)
+  end
+  opts = opts or {}
+  return torch.randint(low, high, tensor:sizes(),
+    { dtype = opts.dtype or tensor:dtype() })
+end
+
+function torch.bernoulli_like(tensor, probability, opts)
+  if not Tensor.is_tensor(tensor) then
+    error("bernoulli_like expects a tensor", 2)
+  end
+  opts = opts or {}
+  return torch.bernoulli(probability or 0.5, tensor:sizes(),
+    { dtype = opts.dtype or tensor:dtype() })
+end
+
 -- window functions -----------------------------------------------------------
 
 local function window_arguments(window_length, periodic, opts, name)

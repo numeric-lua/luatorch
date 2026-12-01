@@ -152,6 +152,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
   and `torch.log_normal` add scalar-parameter random distributions with shape
   and floating-dtype options;
+- `torch.normal`, `torch.uniform`, and `torch.poisson` add the remaining
+  scalar random samplers, and `torch.randint_like`/`torch.bernoulli_like`
+  preserve a source tensor shape and dtype;
 - `torch.promote_types(first, second)` and `torch.result_type(first, second)`
   expose dtype promotion as numeric dtype ids, covering bool/integer/float
   categories, widening, and `uint8` plus signed 8-bit promotion;
@@ -293,6 +296,8 @@ All notable changes to luatorch are recorded here. The format follows
   validation, `numel`, and `is_nonzero`;
 - `tests/test_distributions.lua` covers shapes, ranges, dtype options,
   reproducibility with a fixed seed, and validation for the five distributions;
+- `tests/test_random_extra.lua` covers normal/uniform/poisson sampling,
+  `randint_like`/`bernoulli_like`, dtypes, reproducibility, and validation;
 - `tests/test_namespace_extra.lua` covers `mode`, `nanmedian`/`nanquantile`,
   the `torch.special` aliases, and the new `nn.functional` activation wrappers,
   including in-place forms;
@@ -373,7 +378,8 @@ All notable changes to luatorch are recorded here. The format follows
   padding modules; a previous batch adds the remaining padding variants; a
   previous batch adds the LR schedulers; a previous batch adds five losses;
   a previous batch adds five pooling modules; a previous batch adds five
-  normalization modules; this cycle adds the distance/similarity helpers.
+  normalization modules; a previous batch adds the distance/similarity
+  helpers; this cycle adds the random samplers and like-helpers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -387,6 +393,7 @@ All notable changes to luatorch are recorded here. The format follows
   `AdaptiveMaxPool2d`/`LPPool2d`, `BatchNorm1d`/`BatchNorm3d`/
   `InstanceNorm2d`/`LocalResponseNorm`/`CrossMapLRN2d`,
   `cosine_similarity`/`pairwise_distance`/`pdist`/`cdist`,
+  `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 
