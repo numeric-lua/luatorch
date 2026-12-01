@@ -1517,6 +1517,41 @@ function torch.nansum(t, dim, keepdim)
   return t:nansum(dim, keepdim)
 end
 
+function torch.nanprod(t, dim, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.nanprod expects a tensor", 2)
+  end
+  return t:nanprod(dim, keepdim)
+end
+
+function torch.nanargmax(t, dim, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.nanargmax expects a tensor", 2)
+  end
+  return t:nanargmax(dim, keepdim)
+end
+
+function torch.nanargmin(t, dim, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.nanargmin expects a tensor", 2)
+  end
+  return t:nanargmin(dim, keepdim)
+end
+
+function torch.nancumsum(t, dim)
+  if not Tensor.is_tensor(t) then
+    error("torch.nancumsum expects a tensor", 2)
+  end
+  return t:nancumsum(dim)
+end
+
+function torch.nancumprod(t, dim)
+  if not Tensor.is_tensor(t) then
+    error("torch.nancumprod expects a tensor", 2)
+  end
+  return t:nancumprod(dim)
+end
+
 function torch.nanmean(t, dim, keepdim)
   if not Tensor.is_tensor(t) then
     error("torch.nanmean expects a tensor", 2)

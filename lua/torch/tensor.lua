@@ -3780,6 +3780,15 @@ function Tensor:prod(dim, keepdim)
   return reduction(self, lib.lt_prod, dim, keepdim)
 end
 
+function Tensor:nanprod(dim, keepdim)
+  if not is_dtype_floating(self:dtype_id()) then
+    return self:prod(dim, keepdim)
+  end
+  local cleaned = wrap(lib.lt_where(self:isnan().h,
+    full_like_value(self, 1).h, self.h))
+  return cleaned:prod(dim, keepdim)
+end
+
 function Tensor:max(dim, keepdim)
   local values = reduction(self, lib.lt_max, dim, keepdim)
   if dim == nil then
@@ -3988,6 +3997,24 @@ function Tensor:argmin(dim, keepdim)
   return reduction(self, lib.lt_argmin, dim, keepdim):add(1)
 end
 
+function Tensor:nanargmax(dim, keepdim)
+  if not is_dtype_floating(self:dtype_id()) then
+    return self:argmax(dim, keepdim)
+  end
+  local cleaned = wrap(lib.lt_where(self:isnan().h,
+    full_like_value(self, -math.huge).h, self.h))
+  return cleaned:argmax(dim, keepdim)
+end
+
+function Tensor:nanargmin(dim, keepdim)
+  if not is_dtype_floating(self:dtype_id()) then
+    return self:argmin(dim, keepdim)
+  end
+  local cleaned = wrap(lib.lt_where(self:isnan().h,
+    full_like_value(self, math.huge).h, self.h))
+  return cleaned:argmin(dim, keepdim)
+end
+
 function Tensor:var(dim, unbiased, keepdim)
   if unbiased == nil then unbiased = true end
   return wrap(lib.lt_var(self.h, self:_cdim(dim), keepdim and 1 or 0, unbiased and 1 or 0))
@@ -4012,6 +4039,18 @@ end
 
 function Tensor:cumprod(dim)
   return wrap(lib.lt_cumprod(self.h, self:_cdim(dim or 1)))
+end
+
+function Tensor:nancumsum(dim)
+  local cleaned = wrap(lib.lt_where(self:isnan().h,
+    full_like_value(self, 0).h, self.h))
+  return cleaned:cumsum(dim)
+end
+
+function Tensor:nancumprod(dim)
+  local cleaned = wrap(lib.lt_where(self:isnan().h,
+    full_like_value(self, 1).h, self.h))
+  return cleaned:cumprod(dim)
 end
 
 function Tensor:cummax(dim)

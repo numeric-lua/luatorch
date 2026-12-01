@@ -14,6 +14,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.nansum` / `Tensor:nansum(dim?, keepdim?)` sums while treating NaNs as
   missing, returns zero for an all-NaN slice, keeps infinities as ordinary
   values, and passes gradients only through non-NaN entries;
+- `torch.nanprod`, `torch.nanargmax`, `torch.nanargmin`,
+  `torch.nancumsum`, and `torch.nancumprod` add the remaining NaN-aware
+  reductions, with Tensor methods and integer pass-through;
 - `torch.nanmean` / `Tensor:nanmean(dim?, keepdim?)` averages over the
   non-NaN entries per slice, returns NaN when a slice has no valid entries,
   requires float16/float32/float64, and passes gradients only through non-NaN
@@ -279,6 +282,8 @@ All notable changes to luatorch are recorded here. The format follows
   gradients, `kthvalue` values/indices and errors, `unique_consecutive`
   inverse/counts and empty/bool inputs, and `logcumsumexp` values and
   gradients;
+- `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
+  nancumsum/nancumprod values, integer paths, gradients, and aliases;
 - `tests/test_binary_extra.lua` covers `fmod` vs `remainder`, negative
   `floor_divide`, all `atan2` quadrants, `copysign` signed zero, scalar/tensor
   `heaviside`, float16 behavior, and validation errors;
@@ -395,8 +400,8 @@ All notable changes to luatorch are recorded here. The format follows
   normalization modules; a previous batch adds the distance/similarity
   helpers; a previous batch adds the random samplers and like-helpers; a
   previous batch adds the first orthogonal polynomials; a previous batch adds
-  Legendre, Laguerre, and the shifted Chebyshev family; this cycle adds the
-  BLAS-style helpers.
+  Legendre, Laguerre, and the shifted Chebyshev family; a previous batch adds
+  the BLAS-style helpers; this cycle adds the NaN-aware reductions.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -415,6 +420,7 @@ All notable changes to luatorch are recorded here. The format follows
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,
   `inner`/`addmv`/`addbmm`/`addr`/`bilinear`,
+  `nanprod`/`nanargmax`/`nanargmin`/`nancumsum`/`nancumprod`,
   the `nn.init` helpers, the window creators, the
   creation helpers, the distributions, and dtype promotion are pure Lua.
 

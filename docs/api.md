@@ -1466,6 +1466,11 @@ t:nansum(dim?, keepdim?)       -- sum ignoring NaN
 t:nanmean(dim?, keepdim?)      -- mean ignoring NaN (floating dtypes)
 t:nanvar(dim?, unbiased?, keepdim?)  -- variance ignoring NaN
 t:nanstd(dim?, unbiased?, keepdim?)  -- standard deviation ignoring NaN
+t:nanprod(dim?, keepdim?)      -- product ignoring NaN
+t:nanargmax(dim?, keepdim?)    -- 1-based argmax ignoring NaN
+t:nanargmin(dim?, keepdim?)    -- 1-based argmin ignoring NaN
+t:nancumsum(dim?)             -- cumulative sum ignoring NaN
+t:nancumprod(dim?)            -- cumulative product ignoring NaN
 t:argmax(dim?, keepdim?)       -- 1-based indices
 t:argmin(dim?, keepdim?)
 t:var(dim?, unbiased?, keepdim?)
@@ -1545,6 +1550,12 @@ print(t:nanvar():item())                 -- 2
 print(t:nanvar(nil, false):item())       -- 1
 print(t:nanstd():item())                 -- 1.4142
 ```
+
+`nanprod` treats NaNs as the multiplicative identity (`1`), while
+`nancumsum`/`nancumprod` replace them with `0`/`1` before accumulating.
+`nanargmax`/`nanargmin` replace NaNs with infinities and return 1-based
+indices; all-NaN slices therefore resolve to the first position. Integer
+inputs pass through the non-NaN paths.
 
 `logcumsumexp(dim?)` accumulates `log(sum(exp(...)))` along the selected
 dimension (the last by default) using stable `logaddexp` steps, so large
@@ -1792,6 +1803,9 @@ torch.entr(t) / torch.xlogy(a, b) / torch.xlog1py(a, b)
 torch.count_nonzero(t, dim?)     -- non-zero count (int64; dim int or table)
 torch.nansum(t, dim?, keepdim?) / torch.nanmean(t, dim?, keepdim?)
 torch.nanvar(t, dim?, unbiased?, keepdim?) / torch.nanstd(...)
+torch.nanprod(t, dim?, keepdim?) / torch.nanargmax(t, dim?, keepdim?)
+torch.nanargmin(t, dim?, keepdim?) / torch.nancumsum(t, dim?)
+torch.nancumprod(t, dim?)
 torch.addcmul(input, t1, t2, value?) / torch.addcdiv(input, t1, t2, value?)
 torch.lerp(input, end_tensor, weight)
 torch.logaddexp(a, b) / torch.logaddexp2(a, b) / torch.hypot(a, b)
