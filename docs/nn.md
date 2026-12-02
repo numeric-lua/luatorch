@@ -120,7 +120,11 @@ supports square or rectangular tensors. All initializers run under
 | `nn.ConvTranspose2d(in, out, kernel, stride, padding, output_padding, groups, bias?)` | transposed convolution; output padding must be smaller than stride |
 | `nn.Embedding(num_embeddings, dim)` | 1-based index lookup; `padding_idx` not supported yet |
 | `nn.Dropout(p?, inplace?)` | inverted dropout |
-| `nn.Dropout2d(p?, inplace?)` | elementwise dropout with a 2-D name |
+| `nn.Dropout1d(p?, inplace?)` | drops whole CL/NCL channels |
+| `nn.Dropout2d(p?, inplace?)` | drops whole CHW/NCHW channels |
+| `nn.Dropout3d(p?, inplace?)` | drops whole CDHW/NCDHW channels |
+| `nn.AlphaDropout(p?, inplace?)` | SELU-preserving elementwise dropout |
+| `nn.FeatureAlphaDropout(p?, inplace?)` | SELU-preserving channel dropout |
 | `nn.ReLU(inplace?)` | rectifier |
 | `nn.LeakyReLU(slope?, inplace?)` | leaky rectifier |
 | `nn.Sigmoid()` / `nn.Tanh()` | elementwise activations |
@@ -520,7 +524,8 @@ local accuracy = model(test_inputs):argmax(2):eq(test_targets)
   `LocalResponseNorm`/`CrossMapLRN2d` use a channel window with
   `(k + alpha/size * sum(x^2))^beta`.
 - `Dropout` is identity in `eval()` and scales survivors by `1/(1-p)` in
-  training.
+  training. `Dropout1d`/`2d`/`3d` drop whole channels, while
+  `AlphaDropout`/`FeatureAlphaDropout` use the SELU-preserving affine.
 
 ## Current limitations
 

@@ -148,6 +148,8 @@ All notable changes to luatorch are recorded here. The format follows
   `Bilinear`, plus `F.mish` and `F.relu6`;
 - `torch.nn.functional` gains `max_pool1d`, `avg_pool1d`,
   `adaptive_avg_pool1d`, `adaptive_max_pool2d`, and `lp_pool2d`;
+- `torch.nn` gains channel-wise `Dropout1d`/`Dropout2d`/`Dropout3d` and the
+  SELU-preserving `AlphaDropout`/`FeatureAlphaDropout`;
 - `torch.nn` gains `BatchNorm1d`, `BatchNorm3d`, `InstanceNorm2d`,
   `LocalResponseNorm`, and `CrossMapLRN2d` normalization modules;
 - `torch.cosine_similarity`, `torch.pairwise_distance`, `torch.pdist`, and
@@ -370,6 +372,8 @@ All notable changes to luatorch are recorded here. The format follows
   AdaptiveMaxPool1d, LPPool1d, F.mish/F.relu6, dtypes, and validation;
 - `tests/test_pooling_functional.lua` covers the five functional pooling
   wrappers, shapes, gradients, and validation;
+- `tests/test_dropout_extra.lua` covers channel dropout, alpha dropout,
+  inplace/eval behavior, float16, and validation;
 - `tests/test_nn_normalization_extra.lua` covers BatchNorm1d/3d,
   InstanceNorm2d, LocalResponseNorm/CrossMapLRN2d, running stats, gradients,
   and validation;
@@ -427,8 +431,8 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds the 1-D adaptive/Lp pooling and bilinear/softmax
   modules; a previous batch adds the sinc/signbit/ldexp/frexp helpers; this
   cycle adds the paired reductions and covariance helpers; this cycle adds
-  a previous batch adds the unary aliases and erfcx; this cycle adds the
-  functional pooling wrappers.
+  a previous batch adds the unary aliases and erfcx; a previous batch adds
+  the functional pooling wrappers; this cycle adds the dropout variants.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -441,7 +445,9 @@ All notable changes to luatorch are recorded here. The format follows
   `MultiLabelSoftMarginLoss`, `MaxPool1d`/`AvgPool1d`/`AdaptiveAvgPool1d`/
   `AdaptiveMaxPool1d`/`AdaptiveMaxPool2d`/`LPPool1d`/`LPPool2d`,
   `max_pool1d`/`avg_pool1d`/`adaptive_avg_pool1d`/`adaptive_max_pool2d`/
-  `lp_pool2d`, `Softmax2d`/`Bilinear`, `BatchNorm1d`/`BatchNorm3d`/
+  `lp_pool2d`, `Softmax2d`/`Bilinear`, `Dropout1d`/`Dropout2d`/
+  `Dropout3d`/`AlphaDropout`/`FeatureAlphaDropout`,
+  `BatchNorm1d`/`BatchNorm3d`/
   `InstanceNorm2d`/`LocalResponseNorm`/`CrossMapLRN2d`,
   `cosine_similarity`/`pairwise_distance`/`pdist`/`cdist`,
   `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,
