@@ -1485,6 +1485,9 @@ t:argmax(dim?, keepdim?)       -- 1-based indices
 t:argmin(dim?, keepdim?)
 t:var(dim?, unbiased?, keepdim?)
 t:std(dim?, unbiased?, keepdim?)
+t:var_mean(dim?, unbiased?, keepdim?)  -- variance, mean
+t:std_mean(dim?, unbiased?, keepdim?)  -- std, mean
+t:remainder(other)             -- Python-style modulo
 t:norm(p?, dim?, keepdim?)     -- p defaults to 2; math.huge supported
 t:logsumexp(dim?, keepdim?)
 t:cumsum(dim?)                 -- dim defaults to 1
@@ -1566,6 +1569,11 @@ print(t:nanstd():item())                 -- 1.4142
 `nanargmax`/`nanargmin` replace NaNs with infinities and return 1-based
 indices; all-NaN slices therefore resolve to the first position. Integer
 inputs pass through the non-NaN paths.
+
+`var_mean`/`std_mean` return the reduction and its mean. `remainder` follows
+the divisor sign, unlike `fmod`. `torch.cov(x, correction?)` expects a 2-D
+`(variables, observations)` tensor and `torch.corrcoef(x)` normalizes it by
+the per-variable standard deviations.
 
 `logcumsumexp(dim?)` accumulates `log(sum(exp(...)))` along the selected
 dimension (the last by default) using stable `logaddexp` steps, so large
@@ -1816,6 +1824,8 @@ torch.nanvar(t, dim?, unbiased?, keepdim?) / torch.nanstd(...)
 torch.nanprod(t, dim?, keepdim?) / torch.nanargmax(t, dim?, keepdim?)
 torch.nanargmin(t, dim?, keepdim?) / torch.nancumsum(t, dim?)
 torch.nancumprod(t, dim?)
+torch.var_mean(t, dim?, unbiased?, keepdim?) / torch.std_mean(...)
+torch.remainder(a, b) / torch.cov(x, correction?) / torch.corrcoef(x)
 torch.addcmul(input, t1, t2, value?) / torch.addcdiv(input, t1, t2, value?)
 torch.lerp(input, end_tensor, weight)
 torch.logaddexp(a, b) / torch.logaddexp2(a, b) / torch.hypot(a, b)

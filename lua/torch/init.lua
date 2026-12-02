@@ -1252,6 +1252,43 @@ torch.bmm = function(a, b) return a:bmm(b) end
 torch.dot = function(a, b) return a:dot(b) end
 torch.sum = function(t, dim, keepdim) return t:sum(dim, keepdim) end
 torch.mean = function(t, dim, keepdim) return t:mean(dim, keepdim) end
+
+torch.var_mean = function(t, dim, unbiased, keepdim)
+  return t:var_mean(dim, unbiased, keepdim)
+end
+torch.std_mean = function(t, dim, unbiased, keepdim)
+  return t:std_mean(dim, unbiased, keepdim)
+end
+torch.remainder = function(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.remainder expects a tensor", 2)
+  end
+  return a:remainder(b)
+end
+torch.cov = function(input, correction)
+  if not Tensor.is_tensor(input) then
+    error("torch.cov expects a tensor", 2)
+  end
+  if input:dim() ~= 2 then
+    error("torch.cov expects a 2-D tensor", 2)
+  end
+  correction = correction or 1
+  local count = input:size(2)
+  if count - correction <= 0 then
+    error("torch.cov correction must be smaller than the observation count",
+      2)
+  end
+  local centered = input:sub(input:mean(2, true))
+  return centered:matmul(centered:t()):div(count - correction)
+end
+torch.corrcoef = function(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.corrcoef expects a tensor", 2)
+  end
+  local covariance = torch.cov(input)
+  local deviations = covariance:diag():sqrt()
+  return covariance:div(deviations:outer(deviations))
+end
 torch.prod = function(t, dim, keepdim) return t:prod(dim, keepdim) end
 torch.max = function(t, dim, keepdim) return t:max(dim, keepdim) end
 torch.min = function(t, dim, keepdim) return t:min(dim, keepdim) end

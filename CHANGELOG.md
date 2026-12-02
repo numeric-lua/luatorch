@@ -39,6 +39,9 @@ All notable changes to luatorch are recorded here. The format follows
   defaults to true, slices with too few valid entries return NaN, only
   floating-point dtypes are accepted, and gradients pass only through non-NaN
   entries;
+- `torch.var_mean`/`torch.std_mean`, `torch.remainder`, `torch.cov`, and
+  `torch.corrcoef` add paired reductions, Python-style modulo, and covariance
+  helpers, with Tensor methods where applicable;
 - `torch.logaddexp` / `Tensor:logaddexp(other)` and `torch.logaddexp2` /
   `Tensor:logaddexp2(other)` compute `log(exp(a) + exp(b))` in base e or 2 with
   a max shift, broadcasting, shared floating dtype, and autograd;
@@ -288,6 +291,8 @@ All notable changes to luatorch are recorded here. The format follows
   gradients;
 - `tests/test_numeric_extra.lua` covers sinc/signbit/ldexp/frexp/logsumexp
   values, dtypes, gradients, and validation;
+- `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
+  corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
   nancumsum/nancumprod values, integer paths, gradients, and aliases;
 - `tests/test_binary_extra.lua` covers `fmod` vs `remainder`, negative
@@ -411,7 +416,8 @@ All notable changes to luatorch are recorded here. The format follows
   Legendre, Laguerre, and the shifted Chebyshev family; a previous batch adds
   the BLAS-style helpers; a previous batch adds the NaN-aware reductions;
   a previous batch adds the 1-D adaptive/Lp pooling and bilinear/softmax
-  modules; this cycle adds the sinc/signbit/ldexp/frexp helpers.
+  modules; a previous batch adds the sinc/signbit/ldexp/frexp helpers; this
+  cycle adds the paired reductions and covariance helpers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -428,6 +434,7 @@ All notable changes to luatorch are recorded here. The format follows
   `cosine_similarity`/`pairwise_distance`/`pdist`/`cdist`,
   `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,
   `sinc`/`signbit`/`ldexp`/`frexp`/`logsumexp`,
+  `var_mean`/`std_mean`/`remainder`/`cov`/`corrcoef`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,

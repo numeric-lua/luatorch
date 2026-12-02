@@ -4062,6 +4062,19 @@ function Tensor:std(dim, unbiased, keepdim)
   return wrap(lib.lt_std(self.h, self:_cdim(dim), keepdim and 1 or 0, unbiased and 1 or 0))
 end
 
+function Tensor:var_mean(dim, unbiased, keepdim)
+  return self:var(dim, unbiased, keepdim), self:mean(dim, keepdim)
+end
+
+function Tensor:std_mean(dim, unbiased, keepdim)
+  return self:std(dim, unbiased, keepdim), self:mean(dim, keepdim)
+end
+
+function Tensor:remainder(other)
+  local quotient = self:div(other):floor()
+  return self:sub(quotient:mul(other))
+end
+
 function Tensor:norm(p, dim, keepdim)
   if p == nil then p = 2 end
   if type(p) ~= "number" then
