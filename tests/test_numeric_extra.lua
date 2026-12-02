@@ -1,0 +1,73 @@
+-- Numeric helpers: sinc, signbit, ldexp, frexp, and logsumexp.
+
+local torch = require("torch")
+
+test("sinc evaluates sin(pi*x)/(pi*x)", function()
+  local x = torch.tensor({0, 1, -1, 2}, {dtype = torch.float64})
+  local values = x:sinc()
+  assert_near(values:get(1), 1, 1e-12)
+  assert_near(values:get(2), 0, 1e-12)
+  assert_near(values:get(3), 0, 1e-12)
+  assert_near(values:get(4), 0, 1e-12)
+  assert_eq(torch.sinc(x):totable(), values:totable())
+end)
+
+test("signbit reports negative entries", function()
+  local x = torch.tensor({-2, -0.5, 0, 1}, {dtype = torch.float64})
+  assert_eq(x:signbit():totable(), {true, true, false, false})
+  assert_eq(torch.signbit(x):totable(), {true, true, false, false})
+end)
+
+test("ldexp multiplies by powers of two", function()
+  local x = torch.tensor({0.5, 1, 2}, {dtype = torch.float64})
+  local exponent = torch.tensor({1, 2, 3}, {dtype = torch.int32})
+  assert_eq(x:ldexp(exponent):totable(), {1, 4, 16})
+  assert_eq(torch.ldexp(x, 2):totable(), {2, 4, 8})
+end)
+
+test("frexp returns a normalized mantissa and integer exponent", function()
+  local x = torch.tensor({0, 1, 3, -3, 0.5, 1 / 0, 0 / 0},
+    {dtype = torch.float64})
+  local mantissa, exponent = x:frexp()
+  assert_near(mantissa:get(1), 0, 1e-12)
+  assert_near(mantissa:get(2), 0.5, 1e-12)
+  assert_near(mantissa:get(3), 0.75, 1e-12)
+  assert_near(mantissa:get(4), -0.75, 1e-12)
+  assert_near(mantissa:get(5), 0.5, 1e-12)
+  assert_true(mantissa:get(6) == math.huge)
+  assert_true(mantissa:get(7) ~= mantissa:get(7))
+  assert_eq(exponent:totable(), {0, 1, 2, 2, 0, 0, 0})
+  assert_eq(exponent:dtype(), "int32")
+end)
+
+test("logsumexp reduces with a stable module alias", function()
+  local x = torch.tensor({{1, 2}, {3, 4}}, {dtype = torch.float64})
+  local values = torch.logsumexp(x, 2)
+  assert_near(values:get(1), math.log(math.exp(1) + math.exp(2)), 1e-12)
+  assert_near(values:get(2), math.log(math.exp(3) + math.exp(4)), 1e-12)
+  assert_shape(torch.logsumexp(x, 2, true), {2, 1})
+end)
+
+test("numeric helpers preserve dtype and gradients", function()
+  local x = torch.tensor({0.5, 1}, {dtype = torch.float64,
+    requires_grad = true})
+  x:sinc():sum():backward()
+  assert_shape(x:grad(), {2})
+
+  local y = torch.tensor({1, 2}, {dtype = torch.float64,
+    requires_grad = true})
+  y:ldexp(1):sum():backward()
+  assert_shape(y:grad(), {2})
+  assert_eq(torch.frexp(y):dtype(), "float64")
+end)
+
+test("numeric helpers validate inputs", function()
+  assert_error(function() torch.sinc(1) end, "expects a tensor")
+  assert_error(function() torch.signbit(1) end, "expects a tensor")
+  assert_error(function() torch.ldexp(1, 2) end, "expects a tensor")
+  assert_error(function() torch.frexp(1) end, "expects a tensor")
+  assert_error(function() torch.logsumexp(torch.zeros(2)) end, "dimension")
+  assert_error(function()
+    torch.tensor({1, 2}, {dtype = torch.int64}):frexp()
+  end, "floating")
+end)

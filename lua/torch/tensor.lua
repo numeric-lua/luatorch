@@ -1305,6 +1305,43 @@ function Tensor:frac()
   return self:sub(self:trunc())
 end
 
+function Tensor:sinc()
+  if not is_dtype_floating(self:dtype_id()) then
+    error("sinc requires a floating-point tensor", 3)
+  end
+  local scaled = self:mul(math.pi)
+  local result = scaled:sin():div(scaled)
+  return wrap(lib.lt_where(self:abs():lt(1e-8).h,
+    full_like_value(self, 1).h, result.h))
+end
+
+function Tensor:signbit()
+  return self:lt(0)
+end
+
+function Tensor:ldexp(exponent)
+  local powers = full_like_value(self, 2):pow(exponent)
+  return self:mul(powers)
+end
+
+function Tensor:frexp()
+  if not is_dtype_floating(self:dtype_id()) then
+    error("frexp requires a floating-point tensor", 3)
+  end
+  local absolute = self:abs()
+  local safe = wrap(lib.lt_where(absolute:gt(0).h, absolute.h,
+    full_like_value(self, 1).h))
+  local exponent = safe:log():div(math.log(2)):floor():add(1)
+  exponent = wrap(lib.lt_where(absolute:gt(0).h, exponent.h,
+    full_like_value(self, 0).h))
+  exponent = wrap(lib.lt_where(absolute:isfinite().h, exponent.h,
+    full_like_value(self, 0).h))
+  local powers = full_like_value(self, 2):pow(exponent)
+  local mantissa = self:div(powers)
+  mantissa = wrap(lib.lt_where(absolute:isfinite().h, mantissa.h, self.h))
+  return mantissa, exponent:to("int32")
+end
+
 local function activation_dtype(tensor, name)
   local dtype = tensor:dtype()
   if dtype ~= "float16" and dtype ~= "float32" and dtype ~= "float64" then

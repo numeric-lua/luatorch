@@ -1208,6 +1208,44 @@ function torch.frac(input)
   end
   return input:frac()
 end
+
+function torch.sinc(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.sinc expects a tensor", 2)
+  end
+  return input:sinc()
+end
+
+function torch.signbit(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.signbit expects a tensor", 2)
+  end
+  return input:signbit()
+end
+
+function torch.ldexp(input, exponent)
+  if not Tensor.is_tensor(input) then
+    error("torch.ldexp expects a tensor", 2)
+  end
+  return input:ldexp(exponent)
+end
+
+function torch.frexp(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.frexp expects a tensor", 2)
+  end
+  return input:frexp()
+end
+
+function torch.logsumexp(t, dim, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.logsumexp expects a tensor", 2)
+  end
+  if dim == nil then
+    error("torch.logsumexp expects a dimension", 2)
+  end
+  return t:logsumexp(dim, keepdim)
+end
 torch.matmul = function(a, b) return a:matmul(b) end
 torch.mm = function(a, b) return a:mm(b) end
 torch.bmm = function(a, b) return a:bmm(b) end
@@ -1414,7 +1452,6 @@ torch.digamma = function(t) return t:digamma() end
 torch.ndtr = function(t) return t:ndtr() end
 torch.log_ndtr = function(t) return t:log_ndtr() end
 torch.ndtri = function(t) return t:ndtri() end
-torch.sinc = function(t) return t:sinc() end
 torch.sqrt = function(t) return t:sqrt() end
 torch.abs = function(t) return t:abs() end
 

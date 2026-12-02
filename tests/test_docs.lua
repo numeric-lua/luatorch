@@ -74,7 +74,8 @@ test("documented public functions exist", function()
       "shifted_chebyshev_polynomial_t", "shifted_chebyshev_polynomial_u",
       "shifted_chebyshev_polynomial_v", "shifted_chebyshev_polynomial_w",
       "inner", "addmv", "addbmm", "addr", "bilinear", "nanprod",
-      "nanargmax", "nanargmin", "nancumsum", "nancumprod" }) do
+      "nanargmax", "nanargmin", "nancumsum", "nancumprod", "sinc",
+      "signbit", "ldexp", "frexp", "logsumexp" }) do
     assert_true(api:find("torch." .. name, 1, true) ~= nil,
       "docs/api.md does not mention torch." .. name)
     assert_eq(type(torch[name]), "function", "torch." .. name .. " is missing")

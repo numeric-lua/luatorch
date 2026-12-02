@@ -173,6 +173,7 @@ local files = {
   "test_split_extra.lua",
   "test_linalg_construction.lua",
   "test_reduce_extra.lua",
+  "test_numeric_extra.lua",
   "test_nan_reduce_extra.lua",
   "test_binary_extra.lua",
   "test_activation2.lua",

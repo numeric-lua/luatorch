@@ -48,6 +48,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.frac` / `Tensor:frac()` returns `self - trunc(self)`, the signed
   fractional part for floating dtypes and zero for integer dtypes, with
   autograd through the subtraction;
+- `torch.sinc`, `torch.signbit`, `torch.ldexp`, `torch.frexp`, and
+  `torch.logsumexp` add the remaining numeric helpers with Tensor methods;
 - `log2` and `log10` Tensor methods (with `_` in-place variants) compute
   base-2 and base-10 logarithms through ATen, alongside `torch.log2` and
   `torch.log10`;
@@ -284,6 +286,8 @@ All notable changes to luatorch are recorded here. The format follows
   gradients, `kthvalue` values/indices and errors, `unique_consecutive`
   inverse/counts and empty/bool inputs, and `logcumsumexp` values and
   gradients;
+- `tests/test_numeric_extra.lua` covers sinc/signbit/ldexp/frexp/logsumexp
+  values, dtypes, gradients, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
   nancumsum/nancumprod values, integer paths, gradients, and aliases;
 - `tests/test_binary_extra.lua` covers `fmod` vs `remainder`, negative
@@ -406,7 +410,8 @@ All notable changes to luatorch are recorded here. The format follows
   previous batch adds the first orthogonal polynomials; a previous batch adds
   Legendre, Laguerre, and the shifted Chebyshev family; a previous batch adds
   the BLAS-style helpers; a previous batch adds the NaN-aware reductions;
-  this cycle adds the 1-D adaptive/Lp pooling and bilinear/softmax modules.
+  a previous batch adds the 1-D adaptive/Lp pooling and bilinear/softmax
+  modules; this cycle adds the sinc/signbit/ldexp/frexp helpers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -422,6 +427,7 @@ All notable changes to luatorch are recorded here. The format follows
   `InstanceNorm2d`/`LocalResponseNorm`/`CrossMapLRN2d`,
   `cosine_similarity`/`pairwise_distance`/`pdist`/`cdist`,
   `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,
+  `sinc`/`signbit`/`ldexp`/`frexp`/`logsumexp`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,
