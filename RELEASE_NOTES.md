@@ -1,3 +1,63 @@
+# luatorch 0.35.0
+
+- the largest parity cycle so far: eight days of work add the `torch.special`
+  namespace, the remaining activation functions and their `nn` modules, the
+  missing 1-D pooling, padding, normalization, and dropout layers, more losses
+  and learning-rate schedulers, NaN-aware reductions and statistics, and a
+  broad batch of constructors, shape helpers, and comparison/indexing
+  utilities. `CHANGELOG.md` lists every addition;
+- `torch.special` mirrors PyTorch's special-function namespace: `erf`,
+  `erfc`, `erfinv`, `i0`, `i1`, `log_ndtr`, `ndtri`, `polygamma`,
+  `mvlgamma`, `igamma`, `igammac`, the Bessel functions
+  `j0`/`j1`/`y0`/`y1`/`i0`/`i1`/`k0`/`k1`, and the Chebyshev,
+  Laguerre, and Legendre polynomial families, with the top-level aliases
+  PyTorch also provides;
+- activations reach parity: `softplus`, `elu`, `selu`, `silu`, `gelu`,
+  `softsign`, `hardsigmoid`, `hardswish`, `relu6`, `mish`, `hardtanh`,
+  `celu`, `softmin`, `logsigmoid`, and `threshold` are available as
+  functions, as `torch.nn.functional` forms, and as modules;
+- `torch.nn` gains the missing 1-D and adaptive pooling layers
+  (`MaxPool1d`, `AvgPool1d`, `AdaptiveAvgPool1d`, `AdaptiveMaxPool1d`,
+  `LPPool1d`, `Softmax2d`), the constant/reflection/replication/circular
+  padding layers, `Unflatten`, `PixelShuffle`/`PixelUnshuffle`,
+  `Bilinear`, channel-wise `Dropout1d`/`Dropout2d`/`Dropout3d` plus alpha
+  dropout, and `BatchNorm1d`/`BatchNorm3d`/`InstanceNorm2d`;
+- losses and optimizers fill their gaps: `SmoothL1Loss`, `HuberLoss`,
+  `MarginRankingLoss`, `PoissonNLLLoss`, `KLDivLoss`, and
+  `HingeEmbeddingLoss` join the loss module, and `ConstantLR`, `LinearLR`,
+  and `MultiplicativeLR` join the schedulers; `nn.init` gains the Xavier and
+  Kaiming uniform/normal initializers;
+- NaN-aware reductions are complete: `nansum`, `nanprod`, `nanargmax`,
+  `nanargmin`, `nancumsum`, `nancumprod`, `nanmean`, `nanvar`, `nanstd`, and
+  `nanmedian`, each passing gradients only through the non-NaN entries and
+  documenting its all-NaN and integer behavior;
+- statistics and reductions gain `var_mean`, `std_mean`, `cov`, `corrcoef`,
+  `mode`, `amin`/`amax`, `fmax`/`fmin`, `cummax`/`cummin`, and the
+  infinity-splitting `isposinf`/`isneginf` predicates;
+- creation and random coverage grows: `empty_like`, `logspace`, `randint`,
+  `randint_like`, `bernoulli_like`, `normal`, `uniform`, `poisson`,
+  `bernoulli`, `exponential`, `geometric`, and `cauchy`, plus the
+  `hann`/`hamming`/`bartlett`/`blackman` windows, 2-D `eye`, and
+  `meshgrid(indexing=)`;
+- shape and indexing helpers: `argsort`, `diff`, `roll`, `tile`,
+  `repeat_interleave`, `split`, `chunk`, `unbind`, `swapaxes`,
+  `atleast_1d`/`2d`/`3d`, `kron`, `cartesian_prod`,
+  `hstack`/`vstack`/`dstack`/`column_stack`, `searchsorted`, `take`,
+  `broadcast_shapes`, `numel`, and `is_nonzero`;
+- dtype introspection and combination: `promote_types`, `result_type`,
+  `is_signed`, `is_complex`, `is_conj`, and `is_neg`;
+- math fill-ins: `logaddexp`/`logaddexp2`, `hypot`, `frac`, `sinc`,
+  `signbit`, `ldexp`, `frexp`, `log1p`, `square`, `reciprocal`, `negative`,
+  `log2`/`log10`, `expm1`, `deg2rad`/`rad2deg`, `clamp_min`/`clamp_max`,
+  `logit`, `entr`, `xlogy`, `addcmul`/`addcdiv`, `lerp`, and the
+  `inner`/`addmv`/`addbmm`/`addr`/`bilinear` family;
+- the native shim is unchanged: every addition in this cycle is pure Lua over
+  the existing ATen bindings and autograd engine, and every fused path keeps
+  its eager fallback;
+- `./scripts/test.sh` is green with **907 tests**, up from 557 at 0.34.0;
+- docs (`docs/api.md`, `docs/nn.md`), the docs guards, README status/build
+  count, roadmap, CHANGELOG, and the `0.35.0` rockspec are updated.
+
 # luatorch 0.34.0
 
 - five real-valued linalg/API gaps are covered: `diag_embed`, `diagflat`,

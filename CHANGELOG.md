@@ -5,6 +5,8 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.35.0] — 2026-12-02
+
 ### Added
 
 - `torch.isposinf` / `Tensor:isposinf()` and `torch.isneginf` /

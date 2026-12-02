@@ -51,7 +51,7 @@ concrete: each milestone should leave `scripts/test.sh` green and documented.
 - [ ] Richer indexing: tensor-of-indices ranges, `index_put_`,
   `take_along_dim`, advanced assignment
 - [x] `sort`, `topk`, `unique` (with inverse/counts)
-- [ ] `bincount`, `histc`
+- [x] `bincount`, `histc`
 - [x] Linear algebra: `inverse`, `det`, `solve`, `lstsq`, `cholesky`, `svd`, `qr`
 - [x] `matrix_norm`, `vector_norm`, `cond`, `matrix_rank`, `slogdet`
 - [x] `lu` with partial pivoting, batching, and autograd
@@ -74,9 +74,12 @@ concrete: each milestone should leave `scripts/test.sh` green and documented.
   `torch.linalg.solve` option with autograd and validation
 - [x] `diag_embed`/`diagflat`, `tril_indices`/`triu_indices`, `tensordot`, and
   relative `rtol` support in `matrix_rank`
+- [x] 0.35 parity sweep: `torch.special`, activation functions and modules,
+  1-D/adaptive pooling, padding, normalization, dropout variants, losses,
+  lr schedulers, NaN-aware reductions, and constructor/shape helpers
 - [ ] complex `eig`/`eigvals` and remaining `linalg.*` bindings
 - [x] Random: `normal_`, `exponential_`, `bernoulli_`, `uniform_`, `multinomial`
-- [ ] More distributions: `poisson`, `geometric`, `cauchy`, tensor-weighted
+- [x] More distributions: `poisson`, `geometric`, `cauchy`, tensor-weighted
   `normal`
 - [x] `mv`, `outer`, `addmm`, `baddbmm`
 - [x] `einsum` (including ellipsis, repeated-label, and empty/scalar edges), `ger`
