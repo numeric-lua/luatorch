@@ -209,6 +209,92 @@ function F.adaptive_avg_pool2d(input, output_size)
   return input:mean(3, true):mean(4, true)
 end
 
+function F.max_pool1d(input, kernel_size, stride, padding, dilation,
+    ceil_mode)
+  if input:dim() ~= 3 then
+    error("max_pool1d expects an NCL tensor", 3)
+  end
+  local output = torch.max_pool2d(input:unsqueeze(3),
+    { 1, kernel_size }, { 1, stride or kernel_size }, { 0, padding or 0 },
+    { 1, dilation or 1 }, ceil_mode)
+  return output:squeeze(3)
+end
+
+function F.avg_pool1d(input, kernel_size, stride, padding, ceil_mode,
+    count_include_pad)
+  if input:dim() ~= 3 then
+    error("avg_pool1d expects an NCL tensor", 3)
+  end
+  local output = torch.avg_pool2d(input:unsqueeze(3),
+    { 1, kernel_size }, { 1, stride or kernel_size }, { 0, padding or 0 },
+    ceil_mode, count_include_pad ~= false)
+  return output:squeeze(3)
+end
+
+function F.adaptive_avg_pool1d(input, output_size)
+  if type(output_size) ~= "number" or output_size < 1 or
+      output_size % 1 ~= 0 then
+    error("adaptive_avg_pool1d output_size must be a positive integer", 3)
+  end
+  local dim = input:dim()
+  local length = input:size(dim)
+  local parts = {}
+  for i = 1, output_size do
+    local start = math.floor((i - 1) * length / output_size) + 1
+    local stop = math.ceil(i * length / output_size)
+    parts[i] = input:narrow(dim, start, stop - start + 1)
+      :mean(dim, true)
+  end
+  return torch.cat(parts, dim)
+end
+
+function F.adaptive_max_pool2d(input, output_size)
+  if input:dim() ~= 4 then
+    error("adaptive_max_pool2d expects an NCHW tensor", 3)
+  end
+  local out_h, out_w = output_size, output_size
+  if type(output_size) == "table" then
+    out_h, out_w = output_size[1], output_size[2]
+  end
+  if type(out_h) ~= "number" or type(out_w) ~= "number" or out_h < 1 or
+      out_w < 1 or out_h % 1 ~= 0 or out_w % 1 ~= 0 then
+    error("adaptive_max_pool2d output_size must contain positive integers",
+      3)
+  end
+  local height, width = input:size(3), input:size(4)
+  local rows = {}
+  for i = 1, out_h do
+    local start_h = math.floor((i - 1) * height / out_h) + 1
+    local stop_h = math.ceil(i * height / out_h)
+    local columns = {}
+    for j = 1, out_w do
+      local start_w = math.floor((j - 1) * width / out_w) + 1
+      local stop_w = math.ceil(j * width / out_w)
+      local block = input:narrow(3, start_h, stop_h - start_h + 1)
+        :narrow(4, start_w, stop_w - start_w + 1)
+      columns[j] = block:max(3, true):max(4, true)
+    end
+    rows[i] = torch.cat(columns, 4)
+  end
+  return torch.cat(rows, 3)
+end
+
+function F.lp_pool2d(input, norm_type, kernel_size, stride, padding,
+    ceil_mode)
+  if type(norm_type) ~= "number" or norm_type <= 0 or
+      norm_type == math.huge then
+    error("lp_pool2d norm_type must be positive and finite", 3)
+  end
+  local powered = input:abs():pow(norm_type)
+  local pooled = torch.avg_pool2d(powered, kernel_size, stride, padding,
+    ceil_mode, true)
+  local kernel_h, kernel_w = kernel_size, kernel_size
+  if type(kernel_size) == "table" then
+    kernel_h, kernel_w = kernel_size[1], kernel_size[2]
+  end
+  return pooled:mul(kernel_h * kernel_w):pow(1 / norm_type)
+end
+
 -- Losses ---------------------------------------------------------------------
 
 function F.mse_loss(input, target, reduction)

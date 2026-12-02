@@ -146,6 +146,8 @@ All notable changes to luatorch are recorded here. The format follows
   `AdaptiveMaxPool2d`, and `LPPool2d` pooling modules;
 - `torch.nn` gains `AdaptiveMaxPool1d`, `LPPool1d`, `Softmax2d`, and
   `Bilinear`, plus `F.mish` and `F.relu6`;
+- `torch.nn.functional` gains `max_pool1d`, `avg_pool1d`,
+  `adaptive_avg_pool1d`, `adaptive_max_pool2d`, and `lp_pool2d`;
 - `torch.nn` gains `BatchNorm1d`, `BatchNorm3d`, `InstanceNorm2d`,
   `LocalResponseNorm`, and `CrossMapLRN2d` normalization modules;
 - `torch.cosine_similarity`, `torch.pairwise_distance`, `torch.pdist`, and
@@ -366,6 +368,8 @@ All notable changes to luatorch are recorded here. The format follows
   adaptive 2-D max pooling, Lp pooling, batch/channel shapes, and validation;
 - `tests/test_nn_modules_extra.lua` covers Softmax2d, Bilinear,
   AdaptiveMaxPool1d, LPPool1d, F.mish/F.relu6, dtypes, and validation;
+- `tests/test_pooling_functional.lua` covers the five functional pooling
+  wrappers, shapes, gradients, and validation;
 - `tests/test_nn_normalization_extra.lua` covers BatchNorm1d/3d,
   InstanceNorm2d, LocalResponseNorm/CrossMapLRN2d, running stats, gradients,
   and validation;
@@ -423,7 +427,8 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds the 1-D adaptive/Lp pooling and bilinear/softmax
   modules; a previous batch adds the sinc/signbit/ldexp/frexp helpers; this
   cycle adds the paired reductions and covariance helpers; this cycle adds
-  the unary aliases and erfcx.
+  a previous batch adds the unary aliases and erfcx; this cycle adds the
+  functional pooling wrappers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -435,7 +440,8 @@ All notable changes to luatorch are recorded here. The format follows
   `PoissonNLLLoss`/`KLDivLoss`/`HingeEmbeddingLoss`/`SoftMarginLoss`/
   `MultiLabelSoftMarginLoss`, `MaxPool1d`/`AvgPool1d`/`AdaptiveAvgPool1d`/
   `AdaptiveMaxPool1d`/`AdaptiveMaxPool2d`/`LPPool1d`/`LPPool2d`,
-  `Softmax2d`/`Bilinear`, `BatchNorm1d`/`BatchNorm3d`/
+  `max_pool1d`/`avg_pool1d`/`adaptive_avg_pool1d`/`adaptive_max_pool2d`/
+  `lp_pool2d`, `Softmax2d`/`Bilinear`, `BatchNorm1d`/`BatchNorm3d`/
   `InstanceNorm2d`/`LocalResponseNorm`/`CrossMapLRN2d`,
   `cosine_similarity`/`pairwise_distance`/`pdist`/`cdist`,
   `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,
