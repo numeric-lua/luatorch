@@ -404,6 +404,52 @@ function LogSoftmax:forward(input)
   return input:log_softmax(self.dim)
 end
 
+local Softmax2d = class("Softmax2d")
+
+function Softmax2d.new()
+  return setmetatable(Module.new(), Softmax2d)
+end
+
+function Softmax2d:forward(input)
+  if input:dim() ~= 3 and input:dim() ~= 4 then
+    error("Softmax2d expects a CHW or NCHW tensor", 3)
+  end
+  return input:softmax(2)
+end
+
+local Bilinear = class("Bilinear")
+
+function Bilinear.new(in1_features, in2_features, out_features, bias)
+  if type(in1_features) ~= "number" or type(in2_features) ~= "number" or
+      type(out_features) ~= "number" then
+    error("Bilinear(in1, in2, out, bias?)", 3)
+  end
+  local self = setmetatable(Module.new(), Bilinear)
+  self.in1_features = in1_features
+  self.in2_features = in2_features
+  self.out_features = out_features
+  local bound = 1 / math.sqrt(in1_features)
+  local weight = torch.empty(out_features, in1_features, in2_features)
+    :uniform_(-bound, bound)
+  self:register_parameter("weight", weight)
+  self.weight = self._parameters.weight
+  if bias ~= false then
+    local bias_tensor = torch.empty(out_features):uniform_(-bound, bound)
+    self:register_parameter("bias", bias_tensor)
+    self.bias = self._parameters.bias
+  end
+  return self
+end
+
+function Bilinear:forward(first, second)
+  return torch.bilinear(first, second, self.weight, self.bias)
+end
+
+function Bilinear:format()
+  return string.format("Bilinear(%d, %d -> %d)",
+    self.in1_features, self.in2_features, self.out_features)
+end
+
 local Identity = class("Identity")
 
 function Identity.new()
@@ -1025,7 +1071,9 @@ return {
   LogSigmoid = LogSigmoid,
   Threshold = Threshold,
   Softmax = Softmax,
+  Softmax2d = Softmax2d,
   LogSoftmax = LogSoftmax,
+  Bilinear = Bilinear,
   Identity = Identity,
   CosineSimilarity = CosineSimilarity,
   PairwiseDistance = PairwiseDistance,

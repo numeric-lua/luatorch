@@ -105,7 +105,9 @@ supports square or rectangular tensors. All initializers run under
 | `nn.MaxPool1d(kernel, stride?, padding?, dilation?, ceil_mode?)` | max pooling for NCL |
 | `nn.AvgPool1d(kernel, stride?, padding?, ceil_mode?, count_include_pad?)` | average pooling for NCL |
 | `nn.AdaptiveAvgPool1d(output_size)` | adaptive average pooling for NCL |
+| `nn.AdaptiveMaxPool1d(output_size)` | adaptive max pooling for NCL |
 | `nn.AdaptiveMaxPool2d(output_size)` | adaptive max pooling for NCHW |
+| `nn.LPPool1d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling for NCL |
 | `nn.LPPool2d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling over the kernel |
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
 | `nn.BatchNorm1d(features, opts?)` | NC/NCL batch normalization |
@@ -138,6 +140,8 @@ supports square or rectangular tensors. All initializers run under
 | `nn.LogSigmoid()` | numerically stable `log(sigmoid(x))` |
 | `nn.Threshold(threshold?, value?, inplace?)` | replaces values `<= threshold` with `value` |
 | `nn.Softmax(dim?)` / `nn.LogSoftmax(dim?)` | default dim is the last one |
+| `nn.Softmax2d()` | channel softmax for CHW/NCHW inputs |
+| `nn.Bilinear(in1, in2, out, bias?)` | bilinear form on two 2-D inputs |
 | `nn.Flatten(start_dim?, end_dim?)` | defaults `start_dim = 2`, `end_dim = -1` |
 | `nn.Unflatten(dim, sizes)` | inverse of flatten; one `-1` size may be inferred |
 | `nn.PixelShuffle(upscale_factor)` | rearranges `C*r^2` channels into `r x r` blocks |
@@ -309,6 +313,7 @@ F.gelu(x, approximate)
 F.hardsigmoid(x, inplace)  F.hardswish(x, inplace)  F.softsign(x)
 F.hardtanh(x, min_val?, max_val?, inplace?)  F.celu(x, alpha?, inplace?)
 F.softmin(x, dim?)  F.logsigmoid(x)  F.threshold(x, threshold?, value?, inplace?)
+F.mish(x)  F.relu6(x, inplace?)
 F.cosine_similarity(x1, x2, dim?, eps?)  F.pairwise_distance(x1, x2, p?, eps?, keepdim?)
 F.pdist(x, p?)  F.cdist(x1, x2, p?)
 F.softmax(x, dim)   F.log_softmax(x, dim)

@@ -103,6 +103,14 @@ function F.softsign(input)
   return input:softsign()
 end
 
+function F.mish(input)
+  return input:mul(input:softplus():tanh())
+end
+
+function F.relu6(input, inplace)
+  return activation_inplace(input, input:clamp(0, 6), inplace)
+end
+
 function F.hardtanh(input, min_val, max_val, inplace)
   min_val = min_val == nil and -1 or min_val
   max_val = max_val == nil and 1 or max_val

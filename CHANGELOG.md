@@ -136,6 +136,8 @@ All notable changes to luatorch are recorded here. The format follows
   `SoftMarginLoss`, and `MultiLabelSoftMarginLoss`, with functional forms;
 - `torch.nn` gains `MaxPool1d`, `AvgPool1d`, `AdaptiveAvgPool1d`,
   `AdaptiveMaxPool2d`, and `LPPool2d` pooling modules;
+- `torch.nn` gains `AdaptiveMaxPool1d`, `LPPool1d`, `Softmax2d`, and
+  `Bilinear`, plus `F.mish` and `F.relu6`;
 - `torch.nn` gains `BatchNorm1d`, `BatchNorm3d`, `InstanceNorm2d`,
   `LocalResponseNorm`, and `CrossMapLRN2d` normalization modules;
 - `torch.cosine_similarity`, `torch.pairwise_distance`, `torch.pdist`, and
@@ -348,6 +350,8 @@ All notable changes to luatorch are recorded here. The format follows
   validation;
 - `tests/test_nn_pooling_extra.lua` covers 1-D max/average/adaptive pooling,
   adaptive 2-D max pooling, Lp pooling, batch/channel shapes, and validation;
+- `tests/test_nn_modules_extra.lua` covers Softmax2d, Bilinear,
+  AdaptiveMaxPool1d, LPPool1d, F.mish/F.relu6, dtypes, and validation;
 - `tests/test_nn_normalization_extra.lua` covers BatchNorm1d/3d,
   InstanceNorm2d, LocalResponseNorm/CrossMapLRN2d, running stats, gradients,
   and validation;
@@ -401,7 +405,8 @@ All notable changes to luatorch are recorded here. The format follows
   helpers; a previous batch adds the random samplers and like-helpers; a
   previous batch adds the first orthogonal polynomials; a previous batch adds
   Legendre, Laguerre, and the shifted Chebyshev family; a previous batch adds
-  the BLAS-style helpers; this cycle adds the NaN-aware reductions.
+  the BLAS-style helpers; a previous batch adds the NaN-aware reductions;
+  this cycle adds the 1-D adaptive/Lp pooling and bilinear/softmax modules.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -412,7 +417,8 @@ All notable changes to luatorch are recorded here. The format follows
   `MultiplicativeLR`/`CosineAnnealingWarmRestarts`/`CyclicLR` schedulers,
   `PoissonNLLLoss`/`KLDivLoss`/`HingeEmbeddingLoss`/`SoftMarginLoss`/
   `MultiLabelSoftMarginLoss`, `MaxPool1d`/`AvgPool1d`/`AdaptiveAvgPool1d`/
-  `AdaptiveMaxPool2d`/`LPPool2d`, `BatchNorm1d`/`BatchNorm3d`/
+  `AdaptiveMaxPool1d`/`AdaptiveMaxPool2d`/`LPPool1d`/`LPPool2d`,
+  `Softmax2d`/`Bilinear`, `BatchNorm1d`/`BatchNorm3d`/
   `InstanceNorm2d`/`LocalResponseNorm`/`CrossMapLRN2d`,
   `cosine_similarity`/`pairwise_distance`/`pdist`/`cdist`,
   `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,

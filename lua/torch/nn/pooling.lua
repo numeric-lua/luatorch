@@ -225,6 +225,62 @@ function AdaptiveMaxPool2d:forward(input)
   return torch.cat(rows, 3)
 end
 
+local AdaptiveMaxPool1d = Module.class("AdaptiveMaxPool1d")
+
+function AdaptiveMaxPool1d.new(output_size)
+  if type(output_size) ~= "number" or output_size < 1 or
+      output_size % 1 ~= 0 then
+    error("AdaptiveMaxPool1d output_size must be a positive integer", 3)
+  end
+  local self = setmetatable(Module.new(), AdaptiveMaxPool1d)
+  self.output_size = output_size
+  return self
+end
+
+function AdaptiveMaxPool1d:forward(input)
+  if input:dim() < 2 then
+    error("AdaptiveMaxPool1d expects a tensor with at least 2 dimensions", 3)
+  end
+  local dim = input:dim()
+  local length = input:size(dim)
+  local output_size = self.output_size
+  local parts = {}
+  for i = 1, output_size do
+    local start = math.floor((i - 1) * length / output_size) + 1
+    local stop = math.ceil(i * length / output_size)
+    parts[i] = input:narrow(dim, start, stop - start + 1)
+      :max(dim, true)
+  end
+  return torch.cat(parts, dim)
+end
+
+local LPPool1d = Module.class("LPPool1d")
+
+function LPPool1d.new(norm_type, kernel_size, stride, padding, ceil_mode)
+  if type(norm_type) ~= "number" or norm_type <= 0 or
+      norm_type == math.huge then
+    error("LPPool1d norm_type must be positive and finite", 3)
+  end
+  local self = setmetatable(Module.new(), LPPool1d)
+  self.norm_type = norm_type
+  self.kernel_size = kernel_size
+  self.stride = stride or kernel_size
+  self.padding = padding or 0
+  self.ceil_mode = ceil_mode and true or false
+  return self
+end
+
+function LPPool1d:forward(input)
+  if input:dim() ~= 3 then
+    error("LPPool1d expects an NCL tensor", 3)
+  end
+  local powered = input:abs():pow(self.norm_type)
+  local pooled = torch.avg_pool2d(powered:unsqueeze(3),
+    { 1, self.kernel_size }, { 1, self.stride }, { 0, self.padding },
+    self.ceil_mode, true)
+  return pooled:squeeze(3):mul(self.kernel_size):pow(1 / self.norm_type)
+end
+
 local LPPool2d = Module.class("LPPool2d")
 
 function LPPool2d.new(norm_type, kernel_size, stride, padding, ceil_mode)
@@ -260,6 +316,8 @@ return {
   MaxPool1d = MaxPool1d,
   AvgPool1d = AvgPool1d,
   AdaptiveAvgPool1d = AdaptiveAvgPool1d,
+  AdaptiveMaxPool1d = AdaptiveMaxPool1d,
   AdaptiveMaxPool2d = AdaptiveMaxPool2d,
+  LPPool1d = LPPool1d,
   LPPool2d = LPPool2d,
 }
