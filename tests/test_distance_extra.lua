@@ -62,7 +62,8 @@ test("functional distance wrappers delegate correctly", function()
   assert_near(F.pairwise_distance(first, second):get(1), math.sqrt(2), 1e-5)
   assert_eq(F.pdist(torch.tensor({{0}, {1}}, {dtype = torch.float64}))
     :totable(), {{0, 1}, {1, 0}})
-  assert_eq(F.cdist(first, second):totable(), {{math.sqrt(2)}})
+  -- ATen's sqrt and the C library's may differ by one ulp; compare loosely.
+  assert_near(F.cdist(first, second):totable(), {{math.sqrt(2)}}, 1e-12)
 end)
 
 test("distance helpers remain differentiable", function()
