@@ -53,6 +53,9 @@ All notable changes to luatorch are recorded here. The format follows
   autograd through the subtraction;
 - `torch.sinc`, `torch.signbit`, `torch.ldexp`, `torch.frexp`, and
   `torch.logsumexp` add the remaining numeric helpers with Tensor methods;
+- `torch.log1p`, `torch.square`, `torch.reciprocal`, `torch.negative`, and
+  `torch.erfcx` add module aliases and the scaled complementary error
+  function, also under `torch.special`;
 - `log2` and `log10` Tensor methods (with `_` in-place variants) compute
   base-2 and base-10 logarithms through ATen, alongside `torch.log2` and
   `torch.log10`;
@@ -291,6 +294,8 @@ All notable changes to luatorch are recorded here. The format follows
   gradients;
 - `tests/test_numeric_extra.lua` covers sinc/signbit/ldexp/frexp/logsumexp
   values, dtypes, gradients, and validation;
+- `tests/test_unary_aliases.lua` covers log1p/square/reciprocal/negative/
+  erfcx values, aliases, dtypes, gradients, and validation;
 - `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
   corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
@@ -417,7 +422,8 @@ All notable changes to luatorch are recorded here. The format follows
   the BLAS-style helpers; a previous batch adds the NaN-aware reductions;
   a previous batch adds the 1-D adaptive/Lp pooling and bilinear/softmax
   modules; a previous batch adds the sinc/signbit/ldexp/frexp helpers; this
-  cycle adds the paired reductions and covariance helpers.
+  cycle adds the paired reductions and covariance helpers; this cycle adds
+  the unary aliases and erfcx.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -435,6 +441,7 @@ All notable changes to luatorch are recorded here. The format follows
   `normal`/`uniform`/`poisson`/`randint_like`/`bernoulli_like`,
   `sinc`/`signbit`/`ldexp`/`frexp`/`logsumexp`,
   `var_mean`/`std_mean`/`remainder`/`cov`/`corrcoef`,
+  `log1p`/`square`/`reciprocal`/`negative`/`erfcx`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,

@@ -1216,6 +1216,41 @@ function torch.sinc(input)
   return input:sinc()
 end
 
+function torch.log1p(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.log1p expects a tensor", 2)
+  end
+  return input:log1p()
+end
+
+function torch.square(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.square expects a tensor", 2)
+  end
+  return input:square()
+end
+
+function torch.reciprocal(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.reciprocal expects a tensor", 2)
+  end
+  return input:reciprocal()
+end
+
+function torch.negative(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.negative expects a tensor", 2)
+  end
+  return input:neg()
+end
+
+function torch.erfcx(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.erfcx expects a tensor", 2)
+  end
+  return input:erfcx()
+end
+
 function torch.signbit(input)
   if not Tensor.is_tensor(input) then
     error("torch.signbit expects a tensor", 2)
@@ -3359,6 +3394,7 @@ end
 torch.special = {
   erf = torch.erf,
   erfc = torch.erfc,
+  erfcx = torch.erfcx,
   erfinv = torch.erfinv,
   i0 = torch.i0,
   i0e = torch.i0e,

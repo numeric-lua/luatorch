@@ -1324,6 +1324,10 @@ function Tensor:ldexp(exponent)
   return self:mul(powers)
 end
 
+function Tensor:erfcx()
+  return self:pow(2):exp():mul(self:erfc())
+end
+
 function Tensor:frexp()
   if not is_dtype_floating(self:dtype_id()) then
     error("frexp requires a floating-point tensor", 3)

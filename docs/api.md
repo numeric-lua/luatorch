@@ -449,6 +449,9 @@ t:sinc()                    -- sin(pi*x)/(pi*x), 1 at 0
 t:signbit()                 -- true where the value is negative
 t:ldexp(exponent)           -- self * 2^exponent
 t:frexp()                   -- mantissa, int32 exponent
+t:log1p()                   -- log(1 + self)
+t:square() / t:reciprocal() / t:neg()
+t:erfcx()                   -- exp(self^2) * erfc(self)
 t:entr()                    -- -x log(x), 0 at 0, -inf below 0
 t:xlogy(other)              -- x log(y), 0 when x == 0
 t:xlog1py(other)            -- x log1p(y), 0 when x == 0
@@ -490,6 +493,10 @@ forms.
 multiplies by powers of two, and `torch.frexp` returns a normalized mantissa
 plus an `int32` exponent (`0,0` for zero and non-finite inputs).
 `torch.logsumexp(t, dim, keepdim?)` exposes the stable reduction.
+
+`torch.log1p`, `torch.square`, `torch.reciprocal`, and `torch.negative` are
+thin module-level wrappers. `torch.erfcx(x)` computes `exp(x^2) * erfc(x)`
+and is also exposed as `torch.special.erfcx`.
 
 `entr` is the entropy term `-x log(x)`: it returns `0` at zero, `-inf` for
 negative inputs, and NaN for NaN. `xlogy` computes `x log(y)` and `xlog1py`
@@ -1831,6 +1838,8 @@ torch.lerp(input, end_tensor, weight)
 torch.logaddexp(a, b) / torch.logaddexp2(a, b) / torch.hypot(a, b)
 torch.frac(t)
 torch.sinc(t) / torch.signbit(t) / torch.ldexp(t, exponent) / torch.frexp(t)
+torch.log1p(t) / torch.square(t) / torch.reciprocal(t) / torch.negative(t)
+torch.erfcx(t)
 torch.logit(t, eps?) / torch.clamp_min(t, v) / torch.clamp_max(t, v)
 torch.softplus(t, beta?, threshold?) / torch.elu(t, alpha?)
 torch.selu(t) / torch.silu(t) / torch.gelu(t, approximate?)
