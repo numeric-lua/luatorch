@@ -243,6 +243,7 @@ local files = {
   "test_compare_edges.lua",
   "test_utils_api.lua",
   "test_unary_wrappers.lua",
+  "test_functional_ops.lua",
   "test_special_aliases.lua",
 }
 

@@ -1553,6 +1553,68 @@ for _, name in ipairs({
 }) do
   torch[name] = unary_wrapper(name)
 end
+
+local function tensor_binary_wrapper(name)
+  return function(left, right)
+    if not Tensor.is_tensor(left) then
+      error("torch." .. name .. " expects a tensor", 2)
+    end
+    return left[name](left, right)
+  end
+end
+
+for _, name in ipairs({
+  "eq", "ne", "lt", "le", "gt", "ge",
+  "logical_and", "logical_or", "maximum", "minimum",
+}) do
+  torch[name] = tensor_binary_wrapper(name)
+end
+
+torch.clone = unary_wrapper("clone")
+torch.detach = unary_wrapper("detach")
+torch.logical_not = unary_wrapper("logical_not")
+
+torch.all = function(t, dim, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.all expects a tensor", 2)
+  end
+  return t:all(dim, keepdim)
+end
+
+torch.any = function(t, dim, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.any expects a tensor", 2)
+  end
+  return t:any(dim, keepdim)
+end
+
+torch.cumsum = function(t, dim)
+  if not Tensor.is_tensor(t) then
+    error("torch.cumsum expects a tensor", 2)
+  end
+  return t:cumsum(dim)
+end
+
+torch.cumprod = function(t, dim)
+  if not Tensor.is_tensor(t) then
+    error("torch.cumprod expects a tensor", 2)
+  end
+  return t:cumprod(dim)
+end
+
+torch.std = function(t, dim, unbiased, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.std expects a tensor", 2)
+  end
+  return t:std(dim, unbiased, keepdim)
+end
+
+torch.var = function(t, dim, unbiased, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.var expects a tensor", 2)
+  end
+  return t:var(dim, unbiased, keepdim)
+end
 torch.log2 = function(t) return t:log2() end
 torch.log10 = function(t) return t:log10() end
 torch.erf = function(t) return t:erf() end

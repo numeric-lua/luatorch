@@ -16,6 +16,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.put` / `Tensor:put` and the in-place `put_` write flat positions
   with optional accumulation, and `torch.tensor_split` divides a tensor into
   contiguous pieces by section count or by 1-based split points;
+- functional forms for comparisons (`torch.eq/ne/lt/le/gt/ge`), logical ops,
+  `maximum`/`minimum`, `clone`/`detach`, `cumsum`/`cumprod` and the
+  `all`/`any`/`std`/`var` reductions;
 - functional wrappers for the unary methods that only existed as `Tensor:`
   calls: `torch.neg`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`,
   `cosh`, `rsqrt`, `floor`, `ceil`, `round`, `trunc` and `sign`, each with the
