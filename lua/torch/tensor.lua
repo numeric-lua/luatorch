@@ -995,6 +995,49 @@ function Tensor:index_add_(dim, index, source, alpha)
   return self
 end
 
+local REDUCE_MODES = {
+  sum = true, prod = true, mean = true, amax = true, amin = true,
+}
+
+local function reduce_mode(reduce)
+  reduce = reduce or "sum"
+  if type(reduce) ~= "string" or not REDUCE_MODES[reduce] then
+    error("reduce must be one of sum, prod, mean, amax, amin", 4)
+  end
+  return reduce
+end
+
+function Tensor:scatter_reduce(dim, index, source, reduce, include_self)
+  if not is_tensor(index) or not is_tensor(source) then
+    error("scatter_reduce expects index and source Tensors", 3)
+  end
+  local mode = reduce_mode(reduce)
+  local zero_based = index:to(2):sub(1)
+  return wrap(lib.lt_scatter_reduce(self.h, self:_cdim(dim), zero_based.h,
+    source.h, mode, include_self ~= false and 1 or 0))
+end
+
+function Tensor:index_reduce(dim, index, source, reduce, include_self)
+  if not is_tensor(index) or not is_tensor(source) then
+    error("index_reduce expects index and source Tensors", 3)
+  end
+  if index:dim() ~= 1 then
+    error("index_reduce index must be 1-D", 3)
+  end
+  local mode = reduce_mode(reduce)
+  if mode == "sum" then
+    error("index_reduce reduce must be prod, mean, amax or amin; "
+      .. "use index_add for sums", 3)
+  end
+  local zero_based = index:to(2):sub(1)
+  return wrap(lib.lt_index_reduce(self.h, self:_cdim(dim), zero_based.h,
+    source.h, mode, include_self ~= false and 1 or 0))
+end
+
+function Tensor:narrow_copy(dim, start, length)
+  return self:narrow(dim, start, length):clone()
+end
+
 function Tensor:scatter_add(dim, index, source)
   if not is_tensor(index) or not is_tensor(source) then
     error("scatter_add expects index and source Tensors", 3)

@@ -2249,6 +2249,18 @@ function torch.index_add_(input, dim, index, source, alpha)
   return input:index_add_(dim, index, source, alpha)
 end
 
+function torch.scatter_reduce(input, dim, index, source, reduce, include_self)
+  return input:scatter_reduce(dim, index, source, reduce, include_self)
+end
+
+function torch.index_reduce(input, dim, index, source, reduce, include_self)
+  return input:index_reduce(dim, index, source, reduce, include_self)
+end
+
+function torch.narrow_copy(input, dim, start, length)
+  return input:narrow_copy(dim, start, length)
+end
+
 function torch.put(input, index, source, accumulate)
   if not Tensor.is_tensor(input) then
     error("torch.put expects a tensor", 2)

@@ -328,6 +328,9 @@ t:index_select_batch(dim, {i1,i2}) -- one C call for several index tensors
 t:scatter(dim, index, source)      -- out-of-place, 1-based index tensor
 t:scatter_add(dim, index, source)  -- add instead of overwrite
 t:scatter_add_(dim, index, source) -- in-place version
+t:scatter_reduce(dim, index, source, reduce?, include_self?)
+t:index_reduce(dim, index, source, reduce?, include_self?)
+t:narrow_copy(dim, start, length)  -- contiguous copy of a narrow view
 t:index_add_(dim, index, source, alpha?) -- in-place version
 t:put(index, source, accumulate?)   -- flat writes, last duplicate wins
 t:put_(index, source, accumulate?)  -- in-place version
@@ -1821,6 +1824,8 @@ torch.masked_fill(t, mask, value) / torch.masked_scatter(t, mask, source)
 torch.index_fill(t, dim, index, value) / torch.take_along_dim(t, indices, dim)
 torch.index_add(t, dim, index, source, alpha?) / torch.index_add_(...)
 torch.put(t, index, source, accumulate?) / torch.put_(...)
+torch.scatter_reduce(t, dim, index, source, reduce?, include_self?)
+torch.index_reduce(t, dim, index, source, reduce?, include_self?)
 torch.tensor_split(t, sections_or_points, dim?)  -- 1-based split points
 torch.nextafter(t, other)
 torch.median(t, dim?) / torch.quantile(t, q, dim?, keepdim?)
