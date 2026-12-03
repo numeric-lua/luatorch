@@ -484,6 +484,12 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Performance
 
+- fused `into`/`run` no longer call `contiguous()` for inputs that are
+  already contiguous (only non-contiguous ones are copied): the 16-element
+  fused chain drops from ~0.90 ms to ~0.0095 ms per call and the
+  1M-element chain from ~2.8 ms to ~0.97 ms (bench/luatorch_bench.lua,
+  best-of-N);
+
 - `searchsorted` (and `bucketize`) now call the ATen kernel instead of a
   Lua binary search; 100k queries run in milliseconds.
 

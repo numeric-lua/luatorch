@@ -456,7 +456,10 @@ function Fused:_execute(given_output, ...)
   local pointers = {}
   for index = 1, count do
     if signature_parts[index] == "T" then
-      local copy = args[index]:contiguous()
+      -- Avoid a fresh wrapper when the input is already contiguous; the
+      -- allocation shows up as GC pressure in tight fused loops.
+      local value = args[index]
+      local copy = value:is_contiguous() and value or value:contiguous()
       contiguous[index] = copy
       local pointer = lib.lt_data_ptr(copy.h)
       if pointer == nil then
