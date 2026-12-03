@@ -3605,6 +3605,27 @@ function torch.view_as_real(tensor)
   return tensor:view_as_real()
 end
 
+torch.pi = math.pi
+
+function torch.is_same_size(left, right)
+  if not Tensor.is_tensor(left) or not Tensor.is_tensor(right) then
+    error("torch.is_same_size expects two tensors", 2)
+  end
+  local first, second = left:sizes(), right:sizes()
+  if #first ~= #second then return false end
+  for dimension = 1, #first do
+    if first[dimension] ~= second[dimension] then return false end
+  end
+  return true
+end
+
+function torch.is_floating_point(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.is_floating_point expects a tensor", 2)
+  end
+  return tensor:is_floating_point()
+end
+
 function torch.is_complex(tensor)
   if not Tensor.is_tensor(tensor) then
     error("torch.is_complex expects a tensor", 2)

@@ -241,6 +241,7 @@ local files = {
   "test_histogram.lua",
   "test_isin_scale.lua",
   "test_compare_edges.lua",
+  "test_utils_api.lua",
 }
 
 print("luatorch " .. torch.version .. " - " .. root)

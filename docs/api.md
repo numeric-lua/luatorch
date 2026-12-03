@@ -1817,6 +1817,7 @@ Other module helpers:
 ```lua
 torch.is_tensor(x)
 torch.is_signed(t) / torch.is_complex(t) / torch.is_conj(t) / torch.is_neg(t)
+torch.is_floating_point(t) / torch.is_same_size(a, b) / torch.pi
 torch.numel(t) / torch.is_nonzero(t)
 torch.argwhere(t) / torch.positive(t) / torch.ravel(t)
 torch.swapaxes(t, d0, d1) / torch.swapdims(t, d0, d1)

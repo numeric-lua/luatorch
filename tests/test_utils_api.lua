@@ -1,0 +1,26 @@
+local torch = require("torch")
+
+test("is_same_size compares shapes", function()
+  local left = torch.zeros(2, 3)
+  local right = torch.ones(2, 3, {dtype = torch.float64})
+  assert_true(torch.is_same_size(left, right))
+  assert_false(torch.is_same_size(left, torch.zeros(3, 2)))
+  assert_false(torch.is_same_size(left, torch.zeros(6)))
+  assert_true(torch.is_same_size(torch.tensor(1), torch.tensor(2)))
+  assert_error(function() torch.is_same_size(left, 1) end,
+    "expects two tensors")
+end)
+
+test("torch.pi is the Lua pi constant", function()
+  assert_eq(type(torch.pi), "number")
+  assert_near(torch.pi, math.pi, 0)
+end)
+
+test("is_floating_point answers for each dtype family", function()
+  assert_true(torch.is_floating_point(torch.zeros(1, {dtype = torch.float16})))
+  assert_true(torch.is_floating_point(torch.zeros(1, {dtype = torch.float32})))
+  assert_true(torch.is_floating_point(torch.zeros(1, {dtype = torch.float64})))
+  assert_false(torch.is_floating_point(torch.zeros(1, {dtype = torch.int64})))
+  assert_false(torch.is_floating_point(torch.zeros(1, {dtype = torch.bool})))
+  assert_error(function() torch.is_floating_point(1) end, "expects a tensor")
+end)
