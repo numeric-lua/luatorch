@@ -7,6 +7,10 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Added
 
+- `torch.index_fill` / `Tensor:index_fill` and `torch.masked_scatter` /
+  `Tensor:masked_scatter` (shim entries `lt_index_fill` and
+  `lt_masked_scatter`); index_fill fills the selected slices with a scalar and
+  masked_scatter consumes source values in row-major order;
 - `torch.scatter_add` / `Tensor:scatter_add` and `torch.index_copy` /
   `Tensor:index_copy` (with the ATen shim entries `lt_scatter_add` and
   `lt_index_copy`); duplicate scatter indices accumulate, duplicate copy

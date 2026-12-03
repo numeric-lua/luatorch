@@ -3062,6 +3062,30 @@ lt_tensor* lt_masked_select(lt_tensor* a, lt_tensor* mask) {
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_masked_scatter(lt_tensor* a, lt_tensor* mask, lt_tensor* source) {
+  try {
+    clear_error();
+    if (mask->t.scalar_type() != at::kBool) {
+      throw std::runtime_error("masked_scatter: mask must be a bool tensor");
+    }
+    return wrap(a->t.masked_scatter(mask->t, source->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_index_fill(lt_tensor* a, int64_t dim, lt_tensor* index,
+                         double value) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "index_fill");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("index_fill: index must be int64");
+    }
+    return wrap(at::index_fill(a->t, d, index->t, at::Scalar(value)));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_index_select(lt_tensor* a, int64_t dim, lt_tensor* indices) {
   try {
     clear_error();

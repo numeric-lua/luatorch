@@ -232,6 +232,7 @@ local files = {
   "test_errors.lua",
   "test_combinations.lua",
   "test_scatter_index_ops.lua",
+  "test_index_fill_masked.lua",
 }
 
 print("luatorch " .. torch.version .. " - " .. root)

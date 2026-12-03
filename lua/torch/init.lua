@@ -2303,6 +2303,14 @@ function torch.scatter(tensor, dim, index, source)
   return tensor:scatter(dim, index, source)
 end
 
+function torch.index_fill(tensor, dim, index, value)
+  return tensor:index_fill(dim, index, value)
+end
+
+function torch.masked_scatter(tensor, mask, source)
+  return tensor:masked_scatter(mask, source)
+end
+
 function torch.scatter_add(tensor, dim, index, source)
   return tensor:scatter_add(dim, index, source)
 end

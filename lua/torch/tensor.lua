@@ -779,6 +779,24 @@ function Tensor:masked_select(mask)
   return wrap(lib.lt_masked_select(self.h, mask.h))
 end
 
+function Tensor:masked_scatter(mask, source)
+  if not is_tensor(mask) or not is_tensor(source) then
+    error("masked_scatter expects mask and source Tensors", 3)
+  end
+  return wrap(lib.lt_masked_scatter(self.h, mask.h, source.h))
+end
+
+function Tensor:index_fill(dim, index, value)
+  if not is_tensor(index) then
+    error("index_fill expects an index Tensor", 3)
+  end
+  if type(value) ~= "number" then
+    error("index_fill expects a numeric value", 3)
+  end
+  local zero_based = index:to(2):sub(1)
+  return wrap(lib.lt_index_fill(self.h, self:_cdim(dim), zero_based.h, value))
+end
+
 -- `indices` are 1-based, like every other Lua-facing index in this module.
 function Tensor:index_select(dim, indices)
   if not is_tensor(indices) then

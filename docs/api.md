@@ -319,6 +319,8 @@ t:flip(dim)
 t:masked_select(mask)
 t:index_select(dim, indices)       -- indices is an integer tensor, 1-based
 t:masked_fill(mask, value)
+t:masked_scatter(mask, source)     -- fill true positions from source
+t:index_fill(dim, index, value)    -- fill positions with a scalar
 t:gather(dim, index)               -- 1-based index tensor
 t:index_select_batch(dim, {i1,i2}) -- one C call for several index tensors
 t:scatter(dim, index, source)      -- out-of-place, 1-based index tensor
@@ -1807,7 +1809,8 @@ torch.t(t) / torch.msort(t) / torch.isin(a, b, assume_unique?, invert?)
 torch.flip(t, dim) / torch.fliplr(t) / torch.flipud(t)
 torch.rot90(t, k?, dims?) / torch.broadcast_to(t, shape)
 torch.index_select(t, dim, indices) / torch.masked_select(t, mask)
-torch.masked_fill(t, mask, value) / torch.take_along_dim(t, indices, dim)
+torch.masked_fill(t, mask, value) / torch.masked_scatter(t, mask, source)
+torch.index_fill(t, dim, index, value) / torch.take_along_dim(t, indices, dim)
 torch.index_add(t, dim, index, source, alpha?)
 torch.median(t, dim?) / torch.quantile(t, q, dim?, keepdim?)
 torch.div(a, b) / torch.divide(a, b) / torch.true_divide(a, b)
