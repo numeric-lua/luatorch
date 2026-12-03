@@ -1529,6 +1529,12 @@ function torch.hardswish(input)
   return input:hardswish()
 end
 torch.expm1 = function(t) return t:expm1() end
+torch.exp2 = function(t)
+  if not Tensor.is_tensor(t) then
+    error("torch.exp2 expects a tensor", 2)
+  end
+  return t:exp2()
+end
 torch.log2 = function(t) return t:log2() end
 torch.log10 = function(t) return t:log10() end
 torch.erf = function(t) return t:erf() end
@@ -3838,6 +3844,7 @@ torch.special = {
   modified_bessel_k1 = torch.modified_bessel_k1,
   spherical_bessel_j0 = torch.spherical_bessel_j0,
   lgamma = torch.lgamma,
+  gammaln = torch.lgamma,
   digamma = torch.digamma,
   psi = torch.digamma,
   polygamma = torch.polygamma,
@@ -3852,6 +3859,10 @@ torch.special = {
   xlog1py = torch.xlog1py,
   expit = torch.sigmoid,
   logit = torch.logit,
+  logsumexp = torch.logsumexp,
+  sinc = torch.sinc,
+  softmax = torch.softmax,
+  log_softmax = torch.log_softmax,
   chebyshev_polynomial_t = torch.chebyshev_polynomial_t,
   chebyshev_polynomial_u = torch.chebyshev_polynomial_u,
   chebyshev_polynomial_v = torch.chebyshev_polynomial_v,

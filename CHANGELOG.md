@@ -16,6 +16,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.put` / `Tensor:put` and the in-place `put_` write flat positions
   with optional accumulation, and `torch.tensor_split` divides a tensor into
   contiguous pieces by section count or by 1-based split points;
+- `torch.exp2` / `Tensor:exp2` and the missing `torch.special` aliases
+  (`gammaln`, `logsumexp`, `sinc`, `softmax`, `log_softmax`) complete the
+  PyTorch namespace;
 - `torch.is_same_size(a, b)`, `torch.is_floating_point(t)` and the
   `torch.pi` constant complete the common shape/dtype utilities;
 - `Tensor:nan_to_num_` and `torch.nan_to_num_` add the in-place form of the

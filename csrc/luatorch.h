@@ -157,6 +157,7 @@ lt_tensor* lt_neg(lt_tensor* a, int inplace);
 lt_tensor* lt_abs(lt_tensor* a, int inplace);
 lt_tensor* lt_exp(lt_tensor* a, int inplace);
 lt_tensor* lt_expm1(lt_tensor* a, int inplace);
+lt_tensor* lt_exp2(lt_tensor* a, int inplace);
 lt_tensor* lt_log(lt_tensor* a, int inplace);
 lt_tensor* lt_log1p(lt_tensor* a, int inplace);
 lt_tensor* lt_log2(lt_tensor* a, int inplace);

@@ -242,6 +242,7 @@ local files = {
   "test_isin_scale.lua",
   "test_compare_edges.lua",
   "test_utils_api.lua",
+  "test_special_aliases.lua",
 }
 
 print("luatorch " .. torch.version .. " - " .. root)

@@ -2010,7 +2010,8 @@ end
 
 local unary_fns = {
   neg = lib.lt_neg, abs = lib.lt_abs, exp = lib.lt_exp,
-  expm1 = lib.lt_expm1, log = lib.lt_log, log1p = lib.lt_log1p,
+  expm1 = lib.lt_expm1, exp2 = lib.lt_exp2, log = lib.lt_log,
+  log1p = lib.lt_log1p,
   log2 = lib.lt_log2, log10 = lib.lt_log10, erf = lib.lt_erf,
   erfc = lib.lt_erfc, erfinv = lib.lt_erfinv, i0 = lib.lt_i0,
   i0e = lib.lt_i0e, i1 = lib.lt_i1, i1e = lib.lt_i1e,

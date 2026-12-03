@@ -1,0 +1,31 @@
+local torch = require("torch")
+
+test("exp2 computes powers of two", function()
+  local input = torch.tensor({0, 1, 3, -1}, {dtype = torch.float64})
+  assert_near(torch.exp2(input):totable(), {1, 2, 8, 0.5}, 1e-12)
+  assert_eq(torch.exp2(input):dtype(), "float64")
+  local inplace = torch.tensor({2.0, 4.0}, {dtype = torch.float64})
+  local result = inplace:exp2_()
+  assert_true(rawequal(result, inplace), "exp2_ returns self")
+  assert_near(inplace:totable(), {4, 16}, 1e-12)
+  assert_error(function() torch.exp2(1) end, "tensor")
+end)
+
+test("special.gammaln matches lgamma", function()
+  local input = torch.tensor({0.5, 1, 5}, {dtype = torch.float64})
+  assert_near(torch.special.gammaln(input):totable(),
+    torch.lgamma(input):totable(), 0)
+  assert_near(torch.special.gammaln(input)[3]:item(), math.log(24), 1e-12)
+end)
+
+test("special mirrors logsumexp, sinc, softmax and log_softmax", function()
+  local input = torch.tensor({1, 2, 3}, {dtype = torch.float64})
+  assert_near(torch.special.logsumexp(input, 1):item(),
+    torch.logsumexp(input, 1):item(), 0)
+  assert_near(torch.special.sinc(input):totable(),
+    torch.sinc(input):totable(), 0)
+  assert_near(torch.special.softmax(input, 1):totable(),
+    torch.softmax(input, 1):totable(), 0)
+  assert_near(torch.special.log_softmax(input, 1):totable(),
+    torch.log_softmax(input, 1):totable(), 0)
+end)
