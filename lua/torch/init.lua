@@ -1973,6 +1973,41 @@ function torch.swapdims(tensor, dim0, dim1)
   return tensor:swapdims(dim0, dim1)
 end
 
+function torch.flatten(tensor, start_dim, end_dim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.flatten expects a tensor", 2)
+  end
+  return tensor:flatten(start_dim, end_dim)
+end
+
+function torch.squeeze(tensor, dim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.squeeze expects a tensor", 2)
+  end
+  return tensor:squeeze(dim)
+end
+
+function torch.unsqueeze(tensor, dim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.unsqueeze expects a tensor", 2)
+  end
+  return tensor:unsqueeze(dim)
+end
+
+function torch.transpose(tensor, dim0, dim1)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.transpose expects a tensor", 2)
+  end
+  return tensor:transpose(dim0, dim1)
+end
+
+function torch.narrow(tensor, dim, start, length)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.narrow expects a tensor", 2)
+  end
+  return tensor:narrow(dim, start, length)
+end
+
 function torch.gather(tensor, dim, index)
   return tensor:gather(dim, index)
 end
