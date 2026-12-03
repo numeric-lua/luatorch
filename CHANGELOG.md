@@ -475,6 +475,12 @@ All notable changes to luatorch are recorded here. The format follows
   instead of materialising `numel(elements) * numel(test)` booleans; 20k
   elements against a 20k set now run in milliseconds.
 
+### Changed
+
+- `torch.cartesian_prod` now uses the ATen kernel; a single 1-D input is
+  returned as-is (1-D, matching PyTorch) instead of the previous `(n, 1)`
+  column.
+
 ### Fixed
 
 - `tensor_split` now calls the ATen kernel: it returns the requested number

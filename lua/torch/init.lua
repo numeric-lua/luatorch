@@ -929,35 +929,15 @@ function torch.cartesian_prod(...)
   if #tensors == 0 then
     error("cartesian_prod expects at least one tensor", 2)
   end
-  local sizes, after = {}, {}
-  for i = 1, #tensors do
-    local tensor = tensors[i]
+  local array = ffi.new("lt_tensor*[?]", #tensors)
+  for index, tensor in ipairs(tensors) do
     if not Tensor.is_tensor(tensor) or tensor:dim() ~= 1 then
       error("cartesian_prod expects 1-D tensors", 2)
     end
-    sizes[i] = tensor:size(1)
+    array[index - 1] = tensor.h
   end
-  local running = 1
-  for i = #tensors, 1, -1 do
-    after[i] = running
-    running = running * sizes[i]
-  end
-  local before = 1
-  local columns = {}
-  for i = 1, #tensors do
-    local column = tensors[i]
-    if after[i] ~= 1 then
-      column = column:repeat_interleave(after[i])
-    end
-    if before ~= 1 then
-      column = column:tile({ before })
-    end
-    columns[i] = column
-    before = before * sizes[i]
-  end
-  return torch.stack(columns, 2)
+  return Tensor._wrap(lib.lt_cartesian_prod(array, #tensors))
 end
-
 function torch.meshgrid(...)
   local args = { ... }
   local indexing = "ij"

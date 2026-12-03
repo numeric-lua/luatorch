@@ -90,7 +90,11 @@ test("cartesian_prod enumerates combinations with the first input slowest", func
   assert_eq(product:totable(), {
     {1, 3}, {1, 4}, {1, 5}, {2, 3}, {2, 4}, {2, 5},
   })
-  assert_shape(torch.cartesian_prod(torch.tensor({1, 2, 3})), {3, 1})
+  -- ATen returns the 1-D tensor unchanged for a single input, unlike the
+  -- previous Lua implementation that wrapped it in a column.
+  assert_shape(torch.cartesian_prod(torch.tensor({1, 2, 3})), {3})
+  assert_eq(torch.cartesian_prod(torch.tensor({1, 2, 3})):totable(),
+    {1, 2, 3})
   assert_shape(torch.cartesian_prod(
     torch.tensor({}, {dtype = torch.float64}),
     torch.tensor({1, 2}, {dtype = torch.float64})), {0, 2})

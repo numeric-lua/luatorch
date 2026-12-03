@@ -3263,6 +3263,23 @@ lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_cartesian_prod(lt_tensor* const* tensors, int64_t count) {
+  try {
+    clear_error();
+    if (count <= 0 || tensors == nullptr)
+      throw std::runtime_error("cartesian_prod: at least one tensor is required");
+    std::vector<at::Tensor> list;
+    list.reserve(static_cast<size_t>(count));
+    for (int64_t i = 0; i < count; ++i) {
+      if (tensors[i] == nullptr)
+        throw std::runtime_error("cartesian_prod: null tensor");
+      list.push_back(tensors[i]->t);
+    }
+    return wrap(at::cartesian_prod(at::TensorList(list)));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_searchsorted(lt_tensor* sorted, lt_tensor* values, int right) {
   try {
     clear_error();
