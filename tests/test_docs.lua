@@ -35,6 +35,32 @@ test("release version is consistent across docs and packaging", function()
     "README.md status does not name " .. version)
 end)
 
+test("every documented torch and Tensor entry exists", function()
+  local api = read("docs/api.md")
+  local missing = {}
+  for line in api:gmatch("[^\n]+") do
+    local path = line:match("^torch%.([%w_%.]+)")
+    if path then
+      local value, found = torch, true
+      for part in path:gmatch("[%w_]+") do
+        if type(value) == "table" and value[part] ~= nil then
+          value = value[part]
+        else
+          found = false
+          break
+        end
+      end
+      if not found then missing[#missing + 1] = "torch." .. path end
+    end
+    local method = line:match("^t:([%w_]+)")
+    if method and torch.Tensor[method] == nil then
+      missing[#missing + 1] = "Tensor:" .. method
+    end
+  end
+  assert_true(#missing == 0,
+    "documented but missing: " .. table.concat(missing, ", "))
+end)
+
 test("documented public functions exist", function()
   local api = read("docs/api.md")
   for _, name in ipairs({ "einsum", "isnan", "isinf", "isfinite", "from_blob",
