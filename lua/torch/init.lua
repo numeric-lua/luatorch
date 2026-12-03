@@ -1012,29 +1012,8 @@ local function searchsorted_values(sorted, values, right)
   if right ~= nil and type(right) ~= "boolean" then
     error("searchsorted right must be a boolean", 2)
   end
-  local sequence = sorted:totable()
-  local flat = values:reshape(-1):totable()
-  local result = {}
-  for i = 1, #flat do
-    local value = flat[i]
-    local low, high = 1, #sequence + 1
-    while low < high do
-      local middle = math.floor((low + high) / 2)
-      local move_right
-      if right then
-        move_right = sequence[middle] <= value
-      else
-        move_right = sequence[middle] < value
-      end
-      if move_right then
-        low = middle + 1
-      else
-        high = middle
-      end
-    end
-    result[i] = low
-  end
-  return Tensor.from_table(result, { dtype = 2 }):reshape(values:sizes())
+  return Tensor._wrap(lib.lt_searchsorted(sorted.h, values.h,
+    right and 1 or 0)):add(1)
 end
 
 function torch.searchsorted(sorted_sequence, values, right)

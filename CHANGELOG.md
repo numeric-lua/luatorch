@@ -464,6 +464,9 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Performance
 
+- `searchsorted` (and `bucketize`) now call the ATen kernel instead of a
+  Lua binary search; 100k queries run in milliseconds.
+
 - `unique_consecutive` now calls the ATen kernel instead of building Lua
   tables and re-creating tensors; 100k elements drop from ~17 ms to ~4 ms and
   the inverse/counts come back in the same call.

@@ -3263,6 +3263,14 @@ lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_searchsorted(lt_tensor* sorted, lt_tensor* values, int right) {
+  try {
+    clear_error();
+    return wrap(at::searchsorted(sorted->t, values->t, false, right != 0));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_put(lt_tensor* a, lt_tensor* index, lt_tensor* src,
                   int accumulate) {
   try {
