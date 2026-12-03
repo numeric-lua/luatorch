@@ -331,6 +331,10 @@ lt_tensor* lt_zeta(lt_tensor* a, lt_tensor* b);
 lt_tensor* lt_gammainc(lt_tensor* a, lt_tensor* b);
 lt_tensor* lt_gammaincc(lt_tensor* a, lt_tensor* b);
 lt_tensor* lt_multigammaln(lt_tensor* a, int64_t p);
+lt_tensor* lt_modified_bessel_i0(lt_tensor* a);
+lt_tensor* lt_modified_bessel_i1(lt_tensor* a);
+lt_tensor* lt_scaled_modified_bessel_k0(lt_tensor* a);
+lt_tensor* lt_scaled_modified_bessel_k1(lt_tensor* a);
 int lt_tensor_split_sections(lt_tensor* a, int64_t sections, int64_t dim,
                              int64_t max_outputs, lt_tensor** outputs,
                              int64_t* count);

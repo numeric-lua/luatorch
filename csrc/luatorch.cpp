@@ -3288,6 +3288,38 @@ lt_tensor* lt_gammaincc(lt_tensor* a, lt_tensor* b) {
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_modified_bessel_i0(lt_tensor* a) {
+  try {
+    clear_error();
+    return wrap(at::special_modified_bessel_i0(a->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_modified_bessel_i1(lt_tensor* a) {
+  try {
+    clear_error();
+    return wrap(at::special_modified_bessel_i1(a->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_scaled_modified_bessel_k0(lt_tensor* a) {
+  try {
+    clear_error();
+    return wrap(at::special_scaled_modified_bessel_k0(a->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_scaled_modified_bessel_k1(lt_tensor* a) {
+  try {
+    clear_error();
+    return wrap(at::special_scaled_modified_bessel_k1(a->t));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_multigammaln(lt_tensor* a, int64_t p) {
   try {
     clear_error();

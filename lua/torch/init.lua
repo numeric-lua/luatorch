@@ -3994,6 +3994,30 @@ torch.special = {
   bessel_y1 = torch.bessel_y1,
   modified_bessel_k0 = torch.modified_bessel_k0,
   modified_bessel_k1 = torch.modified_bessel_k1,
+  modified_bessel_i0 = function (t)
+    if not Tensor.is_tensor(t) then
+      error("torch.special.modified_bessel_i0 expects a tensor", 2)
+    end
+    return Tensor._wrap(lib.lt_modified_bessel_i0(t.h))
+  end,
+  modified_bessel_i1 = function (t)
+    if not Tensor.is_tensor(t) then
+      error("torch.special.modified_bessel_i1 expects a tensor", 2)
+    end
+    return Tensor._wrap(lib.lt_modified_bessel_i1(t.h))
+  end,
+  scaled_modified_bessel_k0 = function (t)
+    if not Tensor.is_tensor(t) then
+      error("torch.special.scaled_modified_bessel_k0 expects a tensor", 2)
+    end
+    return Tensor._wrap(lib.lt_scaled_modified_bessel_k0(t.h))
+  end,
+  scaled_modified_bessel_k1 = function (t)
+    if not Tensor.is_tensor(t) then
+      error("torch.special.scaled_modified_bessel_k1 expects a tensor", 2)
+    end
+    return Tensor._wrap(lib.lt_scaled_modified_bessel_k1(t.h))
+  end,
   spherical_bessel_j0 = torch.spherical_bessel_j0,
   lgamma = torch.lgamma,
   gammaln = torch.lgamma,

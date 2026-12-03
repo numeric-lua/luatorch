@@ -16,6 +16,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.put` / `Tensor:put` and the in-place `put_` write flat positions
   with optional accumulation, and `torch.tensor_split` divides a tensor into
   contiguous pieces by section count or by 1-based split points;
+- `torch.special.modified_bessel_i0/i1` and
+  `scaled_modified_bessel_k0/k1`;
 - `torch.special.zeta`, `gammainc`, `gammaincc` and `multigammaln` (ATen
   shims, with the multigammaln p argument validated as an integer);
 - linear algebra functional wrappers `torch.inverse`, `det`, `slogdet`,

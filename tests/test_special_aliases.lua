@@ -54,3 +54,18 @@ test("special zeta, incomplete gamma and multigammaln", function()
   assert_error(function() s.zeta(one, 1) end, "two tensors")
   assert_error(function() s.multigammaln(one, 1.5) end, "integer")
 end)
+
+test("special modified and scaled Bessel functions", function()
+  local s = torch.special
+  local zero = torch.tensor({0.0}, {dtype = torch.float64})
+  local one = torch.tensor({1.0}, {dtype = torch.float64})
+  assert_near(s.modified_bessel_i0(zero)[1]:item(), 1, 1e-12)
+  assert_near(s.modified_bessel_i1(zero)[1]:item(), 0, 1e-12)
+  assert_near(s.modified_bessel_i0(one)[1]:item(), 1.2660658777520084, 1e-12)
+  assert_near(s.modified_bessel_i1(one)[1]:item(), 0.5651591039924850, 1e-12)
+  assert_near(s.scaled_modified_bessel_k0(one)[1]:item(),
+    math.exp(1) * s.modified_bessel_k0(one)[1]:item(), 1e-12)
+  assert_near(s.scaled_modified_bessel_k1(one)[1]:item(),
+    math.exp(1) * s.modified_bessel_k1(one)[1]:item(), 1e-12)
+  assert_error(function() s.modified_bessel_i0(1) end, "expects a tensor")
+end)
