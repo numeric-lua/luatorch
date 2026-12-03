@@ -1,0 +1,62 @@
+-- Dimension helpers: permute, select, t, msort, isin.
+
+local torch = require("torch")
+
+test("permute reorders dimensions", function()
+  local x = torch.arange(24, {dtype = torch.float64}):reshape(2, 3, 4)
+  local output = torch.permute(x, 3, 1, 2)
+  assert_shape(output, {4, 2, 3})
+  assert_eq(output:get(1, 1, 1), 0)
+  assert_eq(output:get(4, 2, 3), 23)
+end)
+
+test("select picks a 1-based index", function()
+  local x = torch.tensor({{1, 2}, {3, 4}}, {dtype = torch.float64})
+  assert_eq(torch.select(x, 1, 2):totable(), {3, 4})
+  assert_eq(torch.select(x, 2, 1):totable(), {1, 3})
+  assert_shape(x:select(1, 1), {2})
+end)
+
+test("t transposes matrices and leaves vectors unchanged", function()
+  local matrix = torch.tensor({{1, 2}, {3, 4}}, {dtype = torch.float64})
+  assert_eq(torch.t(matrix):totable(), {{1, 3}, {2, 4}})
+  local vector = torch.tensor({1, 2, 3}, {dtype = torch.float64})
+  assert_eq(torch.t(vector):totable(), {1, 2, 3})
+end)
+
+test("msort sorts along the first dimension", function()
+  local x = torch.tensor({{3, 1}, {1, 2}}, {dtype = torch.float64})
+  assert_eq(torch.msort(x):totable(), {{1, 1}, {3, 2}})
+end)
+
+test("isin tests membership and inversion", function()
+  local elements = torch.tensor({1, 2, 3}, {dtype = torch.int64})
+  local tests = torch.tensor({2, 4}, {dtype = torch.int64})
+  assert_eq(torch.isin(elements, tests):totable(), {false, true, false})
+  assert_eq(torch.isin(elements, tests, false, true):totable(),
+    {true, false, true})
+  assert_eq(torch.isin(elements, torch.tensor({}, {dtype = torch.int64}))
+    :totable(), {false, false, false})
+end)
+
+test("dimension helpers preserve dtype and gradients", function()
+  local x = torch.tensor({{1, 2}, {3, 4}}, {dtype = torch.float64,
+    requires_grad = true})
+  torch.permute(x, 2, 1):sum():backward()
+  assert_shape(x:grad(), {2, 2})
+  assert_eq(torch.t(x):dtype(), "float64")
+  assert_eq(torch.select(x, 1, 1):dtype(), "float64")
+  assert_eq(torch.isin(x, torch.tensor({1}, {dtype = torch.float64}))
+    :dtype(), "bool")
+end)
+
+test("dimension helpers validate tensors and shapes", function()
+  assert_error(function() torch.permute(1, 1) end, "expects a tensor")
+  assert_error(function() torch.select(1, 1, 1) end, "expects a tensor")
+  assert_error(function() torch.t(1) end, "expects a tensor")
+  assert_error(function() torch.msort(1) end, "expects a tensor")
+  assert_error(function() torch.isin(1, 2) end, "two tensors")
+  assert_error(function()
+    torch.permute(torch.zeros(2, 2), 1)
+  end, "dimensions")
+end)

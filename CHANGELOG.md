@@ -178,6 +178,8 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.swapdims` add shape/index aliases with Tensor methods;
 - `torch.flatten`, `torch.squeeze`, `torch.unsqueeze`, `torch.transpose`, and
   `torch.narrow` add module-level dimension helpers;
+- `torch.permute`, `torch.select`, `torch.t`, `torch.msort`, and `torch.isin`
+  add reordering, selection, sorting, and membership helpers;
 - `torch.inner`, `torch.addmv`, `torch.addbmm`, `torch.addr`, and
   `torch.bilinear` add BLAS-style contraction and affine-update helpers;
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
@@ -310,6 +312,8 @@ All notable changes to luatorch are recorded here. The format follows
   swapaxes/swapdims, dtypes, gradients, and validation;
 - `tests/test_dim_ops.lua` covers flatten/squeeze/unsqueeze/transpose/narrow
   values, 1-based slicing, dtypes, gradients, and validation;
+- `tests/test_dim_ops2.lua` covers permute/select/t/msort/isin values,
+  inversion, dtypes, gradients, and validation;
 - `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
   corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
@@ -444,7 +448,8 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds the unary aliases and erfcx; a previous batch adds
   the functional pooling wrappers; a previous batch adds the dropout
   variants; a previous batch adds the shape/index aliases; this cycle adds
-  the dimension helpers.
+  a previous batch adds the dimension helpers; this cycle adds the
+  reordering/selection/sorting helpers.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -468,6 +473,7 @@ All notable changes to luatorch are recorded here. The format follows
   `log1p`/`square`/`reciprocal`/`negative`/`erfcx`,
   `argwhere`/`positive`/`ravel`/`swapaxes`/`swapdims`,
   `flatten`/`squeeze`/`unsqueeze`/`transpose`/`narrow`,
+  `permute`/`select`/`t`/`msort`/`isin`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,

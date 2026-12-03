@@ -2008,6 +2008,53 @@ function torch.narrow(tensor, dim, start, length)
   return tensor:narrow(dim, start, length)
 end
 
+function torch.permute(tensor, ...)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.permute expects a tensor", 2)
+  end
+  return tensor:permute(...)
+end
+
+function torch.select(tensor, dim, index)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.select expects a tensor", 2)
+  end
+  return tensor:select(dim, index)
+end
+
+
+function torch.t(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.t expects a tensor", 2)
+  end
+  return tensor:t()
+end
+
+function torch.msort(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.msort expects a tensor", 2)
+  end
+  local values = tensor:sort(1)
+  return values
+end
+
+function torch.isin(elements, test_elements, assume_unique, invert)
+  if not Tensor.is_tensor(elements) or not Tensor.is_tensor(test_elements) then
+    error("torch.isin expects two tensors", 2)
+  end
+  local result
+  if test_elements:numel() == 0 then
+    result = torch.zeros_like(elements, { dtype = torch.bool })
+  else
+    local expanded = elements:unsqueeze(elements:dim() + 1)
+    local tested = test_elements:reshape(1, test_elements:numel())
+    result = expanded:eq(tested):any(-1)
+    if elements:dim() == 0 then result = result:squeeze(1) end
+  end
+  if invert then result = result:logical_not() end
+  return result
+end
+
 function torch.gather(tensor, dim, index)
   return tensor:gather(dim, index)
 end

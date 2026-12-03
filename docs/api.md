@@ -1799,6 +1799,8 @@ torch.swapaxes(t, d0, d1) / torch.swapdims(t, d0, d1)
 torch.flatten(t, start_dim?, end_dim?) / torch.squeeze(t, dim?)
 torch.unsqueeze(t, dim) / torch.transpose(t, d0, d1)
 torch.narrow(t, dim, start, length)  -- 1-based start
+torch.permute(t, d1, d2, ...) / torch.select(t, dim, index)
+torch.t(t) / torch.msort(t) / torch.isin(a, b, assume_unique?, invert?)
 torch.meshgrid(t1, t2, ..., indexing?)
 torch.cosine_similarity(x1, x2, dim?, eps?)
 torch.pairwise_distance(x1, x2, p?, eps?, keepdim?)
