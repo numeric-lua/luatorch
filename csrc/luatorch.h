@@ -381,6 +381,8 @@ int lt_histogram(lt_tensor* a, int64_t bins, int has_range, double minimum,
 int lt_unique_consecutive(lt_tensor* a, int return_inverse,
                           int return_counts, lt_tensor** values,
                           lt_tensor** inverse, lt_tensor** counts);
+int lt_histogram_edges(lt_tensor* a, lt_tensor* bins, lt_tensor* weight,
+                       lt_tensor** hist, lt_tensor** edges);
 lt_tensor* lt_index_reduce(lt_tensor* a, int64_t dim, lt_tensor* index,
                            lt_tensor* src, const char* reduce,
                            int include_self);

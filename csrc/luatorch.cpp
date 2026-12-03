@@ -3344,6 +3344,24 @@ int lt_histogram(lt_tensor* a, int64_t bins, int has_range, double minimum,
   LT_CATCH_INT
 }
 
+int lt_histogram_edges(lt_tensor* a, lt_tensor* bins, lt_tensor* weight,
+                       lt_tensor** hist, lt_tensor** edges) {
+  try {
+    clear_error();
+    if (hist == nullptr || edges == nullptr) {
+      throw std::runtime_error("histogram: null output pointer");
+    }
+    std::optional<at::Tensor> optional_weight;
+    if (weight != nullptr)
+      optional_weight = weight->t;
+    auto result = at::histogram(a->t, bins->t, optional_weight, false);
+    *hist = wrap(std::get<0>(result));
+    *edges = wrap(std::get<1>(result));
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
 int lt_unique_consecutive(lt_tensor* a, int return_inverse,
                           int return_counts, lt_tensor** values,
                           lt_tensor** inverse, lt_tensor** counts) {

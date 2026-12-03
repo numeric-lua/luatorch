@@ -1102,6 +1102,22 @@ end
 -- Returns the histogram and the bin edges computed by ATen.
 function Tensor:histogram(bins, minimum, maximum, weight)
   bins = bins or 100
+  if is_tensor(bins) then
+    if bins:dim() ~= 1 then
+      error("histogram bins tensor must be 1-D", 3)
+    end
+    if minimum ~= nil or maximum ~= nil then
+      error("histogram bins tensor cannot be combined with a range", 3)
+    end
+    if weight ~= nil and not is_tensor(weight) then
+      error("histogram weight must be a tensor", 3)
+    end
+    local hist_pointer = ffi.new("lt_tensor*[1]")
+    local edges_pointer = ffi.new("lt_tensor*[1]")
+    check(lib.lt_histogram_edges(self.h, bins.h,
+      weight and weight.h or nil, hist_pointer, edges_pointer))
+    return wrap(hist_pointer[0]), wrap(edges_pointer[0])
+  end
   if type(bins) ~= "number" or bins ~= math.floor(bins) or bins < 1 then
     error("histogram bins must be a positive integer", 3)
   end
