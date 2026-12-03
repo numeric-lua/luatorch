@@ -320,11 +320,15 @@ t:masked_select(mask)
 t:index_select(dim, indices)       -- indices is an integer tensor, 1-based
 t:masked_fill(mask, value)
 t:masked_scatter(mask, source)     -- fill true positions from source
+t:masked_fill_(mask, value)        -- in-place version
 t:index_fill(dim, index, value)    -- fill positions with a scalar
+t:index_fill_(dim, index, value)   -- in-place version
 t:gather(dim, index)               -- 1-based index tensor
 t:index_select_batch(dim, {i1,i2}) -- one C call for several index tensors
 t:scatter(dim, index, source)      -- out-of-place, 1-based index tensor
 t:scatter_add(dim, index, source)  -- add instead of overwrite
+t:scatter_add_(dim, index, source) -- in-place version
+t:index_copy_(dim, index, source)  -- in-place version
 t:index_copy(dim, index, source)   -- copy rows/columns from source
 t:nonzero()                        -- 1-based coordinates, shape (N, ndim)
 t:sort(dim?, descending?)          -- values, 1-based indices

@@ -350,8 +350,11 @@ lt_tensor* lt_where(lt_tensor* cond, lt_tensor* a, lt_tensor* b);
 lt_tensor* lt_masked_fill(lt_tensor* a, lt_tensor* mask, double value);
 lt_tensor* lt_masked_select(lt_tensor* a, lt_tensor* mask);
 lt_tensor* lt_masked_scatter(lt_tensor* a, lt_tensor* mask, lt_tensor* source);
+lt_tensor* lt_masked_fill_(lt_tensor* a, lt_tensor* mask, double value);
 lt_tensor* lt_index_fill(lt_tensor* a, int64_t dim, lt_tensor* index,
                          double value);
+lt_tensor* lt_index_fill_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                          double value);
 lt_tensor* lt_index_select(lt_tensor* a, int64_t dim, lt_tensor* indices);
 int lt_index_select_batch(lt_tensor* a, int64_t dim,
                           lt_tensor* const* indices, int64_t count,
@@ -360,7 +363,9 @@ lt_tensor* lt_nonzero(lt_tensor* a);
 lt_tensor* lt_gather(lt_tensor* a, int64_t dim, lt_tensor* index);
 lt_tensor* lt_scatter(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 lt_tensor* lt_scatter_add(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
+lt_tensor* lt_scatter_add_(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
+lt_tensor* lt_index_copy_(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 
 /* sorting and selection; indices are 0-based (the Lua layer adds one) */
 int lt_sort(lt_tensor* a, int64_t dim, int descending,

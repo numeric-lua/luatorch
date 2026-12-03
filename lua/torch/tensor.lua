@@ -786,6 +786,16 @@ function Tensor:masked_scatter(mask, source)
   return wrap(lib.lt_masked_scatter(self.h, mask.h, source.h))
 end
 
+function Tensor:masked_fill_(mask, value)
+  if not is_tensor(mask) then
+    error("masked_fill_ expects a boolean mask Tensor", 3)
+  end
+  if lib.lt_masked_fill_(self.h, mask.h, value) == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
 function Tensor:index_fill(dim, index, value)
   if not is_tensor(index) then
     error("index_fill expects an index Tensor", 3)
@@ -795,6 +805,20 @@ function Tensor:index_fill(dim, index, value)
   end
   local zero_based = index:to(2):sub(1)
   return wrap(lib.lt_index_fill(self.h, self:_cdim(dim), zero_based.h, value))
+end
+
+function Tensor:index_fill_(dim, index, value)
+  if not is_tensor(index) then
+    error("index_fill_ expects an index Tensor", 3)
+  end
+  if type(value) ~= "number" then
+    error("index_fill_ expects a numeric value", 3)
+  end
+  local zero_based = index:to(2):sub(1)
+  if lib.lt_index_fill_(self.h, self:_cdim(dim), zero_based.h, value) == nil then
+    error(last_error(), 3)
+  end
+  return self
 end
 
 -- `indices` are 1-based, like every other Lua-facing index in this module.
@@ -896,6 +920,17 @@ function Tensor:scatter_add(dim, index, source)
     source.h))
 end
 
+function Tensor:scatter_add_(dim, index, source)
+  if not is_tensor(index) or not is_tensor(source) then
+    error("scatter_add_ expects index and source Tensors", 3)
+  end
+  local zero_based = index:to(2):sub(1)
+  if lib.lt_scatter_add_(self.h, self:_cdim(dim), zero_based.h, source.h) == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
 function Tensor:index_copy(dim, index, source)
   if not is_tensor(index) or not is_tensor(source) then
     error("index_copy expects index and source Tensors", 3)
@@ -903,6 +938,17 @@ function Tensor:index_copy(dim, index, source)
   local zero_based = index:to(2):sub(1)
   return wrap(lib.lt_index_copy(self.h, self:_cdim(dim), zero_based.h,
     source.h))
+end
+
+function Tensor:index_copy_(dim, index, source)
+  if not is_tensor(index) or not is_tensor(source) then
+    error("index_copy_ expects index and source Tensors", 3)
+  end
+  local zero_based = index:to(2):sub(1)
+  if lib.lt_index_copy_(self.h, self:_cdim(dim), zero_based.h, source.h) == nil then
+    error(last_error(), 3)
+  end
+  return self
 end
 
 function Tensor:sort(dim, descending)

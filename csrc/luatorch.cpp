@@ -3073,6 +3073,15 @@ lt_tensor* lt_masked_scatter(lt_tensor* a, lt_tensor* mask, lt_tensor* source) {
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_masked_fill_(lt_tensor* a, lt_tensor* mask, double value) {
+  try {
+    clear_error();
+    a->t.masked_fill_(mask->t, value);
+    return wrap(a->t);
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_index_fill(lt_tensor* a, int64_t dim, lt_tensor* index,
                          double value) {
   try {
@@ -3082,6 +3091,20 @@ lt_tensor* lt_index_fill(lt_tensor* a, int64_t dim, lt_tensor* index,
       throw std::runtime_error("index_fill: index must be int64");
     }
     return wrap(at::index_fill(a->t, d, index->t, at::Scalar(value)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_index_fill_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                          double value) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "index_fill_");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("index_fill_: index must be int64");
+    }
+    a->t.index_fill_(d, index->t, at::Scalar(value));
+    return wrap(a->t);
   }
   LT_CATCH_NULL
 }
@@ -3174,6 +3197,20 @@ lt_tensor* lt_scatter_add(lt_tensor* a, int64_t dim, lt_tensor* index,
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_scatter_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                           lt_tensor* src) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "scatter_add_");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("scatter_add_: index must be int64");
+    }
+    a->t.scatter_add_(d, index->t, src->t);
+    return wrap(a->t);
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index,
                          lt_tensor* src) {
   try {
@@ -3183,6 +3220,20 @@ lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index,
       throw std::runtime_error("index_copy: index must be int64");
     }
     return wrap(at::index_copy(a->t, d, index->t, src->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_index_copy_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                          lt_tensor* src) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "index_copy_");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("index_copy_: index must be int64");
+    }
+    a->t.index_copy_(d, index->t, src->t);
+    return wrap(a->t);
   }
   LT_CATCH_NULL
 }

@@ -7,6 +7,9 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Added
 
+- in-place `Tensor:masked_fill_`, `Tensor:index_fill_`, `Tensor:index_copy_`
+  and `Tensor:scatter_add_` (shim `lt_*_` entries) return the same tensor and
+  are covered by identity, mutation, duplicate and validation tests;
 - `torch.index_fill` / `Tensor:index_fill` and `torch.masked_scatter` /
   `Tensor:masked_scatter` (shim entries `lt_index_fill` and
   `lt_masked_scatter`); index_fill fills the selected slices with a scalar and
