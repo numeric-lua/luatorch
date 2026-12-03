@@ -3312,6 +3312,14 @@ lt_tensor* lt_scaled_modified_bessel_k0(lt_tensor* a) {
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_airy_ai(lt_tensor* a) {
+  try {
+    clear_error();
+    return wrap(at::special_airy_ai(a->t));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_scaled_modified_bessel_k1(lt_tensor* a) {
   try {
     clear_error();

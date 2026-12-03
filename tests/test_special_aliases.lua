@@ -69,3 +69,12 @@ test("special modified and scaled Bessel functions", function()
     math.exp(1) * s.modified_bessel_k1(one)[1]:item(), 1e-12)
   assert_error(function() s.modified_bessel_i0(1) end, "expects a tensor")
 end)
+
+test("special airy_ai", function()
+  local s = torch.special
+  local zero = torch.tensor({0.0}, {dtype = torch.float64})
+  local one = torch.tensor({1.0}, {dtype = torch.float64})
+  assert_near(s.airy_ai(zero)[1]:item(), 0.3550280538878172, 1e-12)
+  assert_near(s.airy_ai(one)[1]:item(), 0.1352924163128814, 1e-12)
+  assert_error(function() s.airy_ai(1) end, "expects a tensor")
+end)

@@ -554,7 +554,8 @@ the input is clamped to `[eps, 1-eps]` first. Module-level forms are
 
 `torch.special` mirrors the PyTorch namespace with the same wrappers:
 `zeta(a, b)`, `gammainc(a, b)`, `gammaincc(a, b)` and `multigammaln(t, p)`,
-`modified_bessel_i0/i1(t)` and `scaled_modified_bessel_k0/k1(t)`
+`modified_bessel_i0/i1(t)`, `scaled_modified_bessel_k0/k1(t)` and
+`airy_ai(t)`
 run through ATen;
 
 ```lua

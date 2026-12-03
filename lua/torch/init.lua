@@ -4033,6 +4033,12 @@ torch.special = {
   entr = torch.entr,
   xlogy = torch.xlogy,
   xlog1py = torch.xlog1py,
+  airy_ai = function (t)
+    if not Tensor.is_tensor(t) then
+      error("torch.special.airy_ai expects a tensor", 2)
+    end
+    return Tensor._wrap(lib.lt_airy_ai(t.h))
+  end,
   zeta = special_zeta,
   gammainc = special_gammainc,
   gammaincc = special_gammaincc,
