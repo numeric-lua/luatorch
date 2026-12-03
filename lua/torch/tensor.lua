@@ -934,6 +934,46 @@ local function index_add_checks(self, dim, index, source)
   return dimension
 end
 
+local function put_checks(self, index, source)
+  if not is_tensor(index) or not is_tensor(source) then
+    error("put expects index and source Tensors", 4)
+  end
+  if index:dim() ~= 1 then
+    error("put index must be 1-D", 4)
+  end
+  if source:numel() ~= index:numel() then
+    error("put source must match the number of indices", 4)
+  end
+  if index:numel() > 0 then
+    local minimum = index:min():item()
+    local maximum = index:max():item()
+    if minimum < 1 or maximum > self:numel() then
+      error("put index is out of range", 4)
+    end
+  end
+end
+
+function Tensor:put(index, source, accumulate)
+  put_checks(self, index, source)
+  if index:numel() == 0 then return self:clone() end
+  local zero_based = index:to(2):sub(1)
+  local flat = source:reshape(index:numel())
+  return wrap(lib.lt_put(self.h, zero_based.h, flat.h,
+    accumulate and 1 or 0))
+end
+
+function Tensor:put_(index, source, accumulate)
+  put_checks(self, index, source)
+  if index:numel() == 0 then return self end
+  local zero_based = index:to(2):sub(1)
+  local flat = source:reshape(index:numel())
+  if lib.lt_put_(self.h, zero_based.h, flat.h,
+      accumulate and 1 or 0) == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
 function Tensor:index_add(dim, index, source, alpha)
   local dimension = index_add_checks(self, dim, index, source)
   alpha = alpha or 1

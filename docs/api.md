@@ -329,6 +329,8 @@ t:scatter(dim, index, source)      -- out-of-place, 1-based index tensor
 t:scatter_add(dim, index, source)  -- add instead of overwrite
 t:scatter_add_(dim, index, source) -- in-place version
 t:index_add_(dim, index, source, alpha?) -- in-place version
+t:put(index, source, accumulate?)   -- flat writes, last duplicate wins
+t:put_(index, source, accumulate?)  -- in-place version
 t:nextafter_(other)                -- in-place next representable float
 t:index_copy_(dim, index, source)  -- in-place version
 t:index_copy(dim, index, source)   -- copy rows/columns from source
@@ -1818,6 +1820,8 @@ torch.index_select(t, dim, indices) / torch.masked_select(t, mask)
 torch.masked_fill(t, mask, value) / torch.masked_scatter(t, mask, source)
 torch.index_fill(t, dim, index, value) / torch.take_along_dim(t, indices, dim)
 torch.index_add(t, dim, index, source, alpha?) / torch.index_add_(...)
+torch.put(t, index, source, accumulate?) / torch.put_(...)
+torch.tensor_split(t, sections_or_points, dim?)  -- 1-based split points
 torch.nextafter(t, other)
 torch.median(t, dim?) / torch.quantile(t, q, dim?, keepdim?)
 torch.div(a, b) / torch.divide(a, b) / torch.true_divide(a, b)

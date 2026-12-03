@@ -2249,6 +2249,65 @@ function torch.index_add_(input, dim, index, source, alpha)
   return input:index_add_(dim, index, source, alpha)
 end
 
+function torch.put(input, index, source, accumulate)
+  if not Tensor.is_tensor(input) then
+    error("torch.put expects a tensor", 2)
+  end
+  return input:put(index, source, accumulate)
+end
+
+function torch.put_(input, index, source, accumulate)
+  if not Tensor.is_tensor(input) then
+    error("torch.put_ expects a tensor", 2)
+  end
+  return input:put_(index, source, accumulate)
+end
+
+-- tensor_split(input, sections_or_points, dim=1): split points are 1-based
+-- positions where the next section starts.
+function torch.tensor_split(input, indices_or_sections, dim)
+  if not Tensor.is_tensor(input) then
+    error("tensor_split expects a tensor", 2)
+  end
+  local dimension = input:_cdim(dim or 1) + 1
+  local length = input:size(dimension)
+  local ranges = {}
+  if type(indices_or_sections) == "number" then
+    local sections = indices_or_sections
+    if sections ~= math.floor(sections) or sections < 1 then
+      error("tensor_split sections must be a positive integer", 2)
+    end
+    local size = math.ceil(length / sections)
+    local start = 1
+    while start <= length do
+      ranges[#ranges + 1] = { start, math.min(start + size - 1, length) }
+      start = start + size
+    end
+  elseif type(indices_or_sections) == "table" then
+    local start = 1
+    for _, point in ipairs(indices_or_sections) do
+      if type(point) ~= "number" or point ~= math.floor(point) then
+        error("tensor_split split points must be integers", 2)
+      end
+      if point < 1 or point > length + 1 then
+        error("tensor_split split point is out of range", 2)
+      end
+      if point > start then
+        ranges[#ranges + 1] = { start, point - 1 }
+        start = point
+      end
+    end
+    if start <= length then ranges[#ranges + 1] = { start, length } end
+  else
+    error("tensor_split expects a number or a table of split points", 2)
+  end
+  local pieces = {}
+  for index, range in ipairs(ranges) do
+    pieces[index] = input:narrow(dimension, range[1], range[2] - range[1] + 1)
+  end
+  return pieces
+end
+
 function torch.index_add(input, dim, index, source, alpha)
   if not Tensor.is_tensor(input) then
     error("torch.index_add expects input, index, and source tensors", 2)

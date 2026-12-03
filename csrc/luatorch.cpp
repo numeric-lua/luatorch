@@ -3263,6 +3263,31 @@ lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_put(lt_tensor* a, lt_tensor* index, lt_tensor* src,
+                  int accumulate) {
+  try {
+    clear_error();
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("put: index must be int64");
+    }
+    return wrap(at::put(a->t, index->t, src->t, accumulate != 0));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_put_(lt_tensor* a, lt_tensor* index, lt_tensor* src,
+                   int accumulate) {
+  try {
+    clear_error();
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("put_: index must be int64");
+    }
+    a->t.put_(index->t, src->t, accumulate != 0);
+    return wrap(a->t);
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index,
                          lt_tensor* src) {
   try {

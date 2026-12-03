@@ -13,6 +13,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.index_add` / `Tensor:index_add` now call ATen instead of building a
   one-hot matrix and multiplying it, and `Tensor:index_add_` /
   `torch.index_add_` add the in-place form;
+- `torch.put` / `Tensor:put` and the in-place `put_` write flat positions
+  with optional accumulation, and `torch.tensor_split` divides a tensor into
+  contiguous pieces by section count or by 1-based split points;
 - in-place `Tensor:masked_fill_`, `Tensor:index_fill_`, `Tensor:index_copy_`
   and `Tensor:scatter_add_` (shim `lt_*_` entries) return the same tensor and
   are covered by identity, mutation, duplicate and validation tests;
