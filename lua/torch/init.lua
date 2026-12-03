@@ -2038,6 +2038,29 @@ function torch.msort(tensor)
   return values
 end
 
+function torch.median(tensor, dim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.median expects a tensor", 2)
+  end
+  return tensor:median(dim)
+end
+
+function torch.quantile(tensor, q, dim, keepdim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.quantile expects a tensor", 2)
+  end
+  return tensor:quantile(q, dim, keepdim)
+end
+
+function torch.div(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.div expects a tensor", 2)
+  end
+  return a:div(b)
+end
+torch.divide = torch.div
+torch.true_divide = torch.div
+
 function torch.flip(tensor, dim)
   if not Tensor.is_tensor(tensor) then
     error("torch.flip expects a tensor", 2)
