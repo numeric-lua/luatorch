@@ -7,6 +7,11 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Added
 
+- `torch.scatter_add` / `Tensor:scatter_add` and `torch.index_copy` /
+  `Tensor:index_copy` (with the ATen shim entries `lt_scatter_add` and
+  `lt_index_copy`); duplicate scatter indices accumulate, duplicate copy
+  indices keep the last write, and both differentiate through the shim;
+
 - `torch.combinations(input, r?, with_replacement?)` returns the r-length
   combinations of a 1-D tensor as rows in lexicographic order, preserves the
   dtype, supports replacement, and differentiates through the underlying

@@ -297,6 +297,8 @@ int lt_index_select_batch(lt_tensor* a, int64_t dim,
 lt_tensor* lt_nonzero(lt_tensor* a);
 lt_tensor* lt_gather(lt_tensor* a, int64_t dim, lt_tensor* index);
 lt_tensor* lt_scatter(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
+lt_tensor* lt_scatter_add(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
+lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 int lt_sort(lt_tensor* a, int64_t dim, int descending,
             lt_tensor** values, lt_tensor** indices);
 int lt_topk(lt_tensor* a, int64_t k, int64_t dim, int largest, int sorted,

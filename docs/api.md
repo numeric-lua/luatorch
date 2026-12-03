@@ -322,6 +322,8 @@ t:masked_fill(mask, value)
 t:gather(dim, index)               -- 1-based index tensor
 t:index_select_batch(dim, {i1,i2}) -- one C call for several index tensors
 t:scatter(dim, index, source)      -- out-of-place, 1-based index tensor
+t:scatter_add(dim, index, source)  -- add instead of overwrite
+t:index_copy(dim, index, source)   -- copy rows/columns from source
 t:nonzero()                        -- 1-based coordinates, shape (N, ndim)
 t:sort(dim?, descending?)          -- values, 1-based indices
 t:argsort(dim?, descending?)       -- 1-based sort indices only
@@ -1819,7 +1821,7 @@ torch.set_default_dtype(dtype)
 torch.get_default_dtype()
 torch.dtype_name(dtype)
 torch.get_num_threads() / torch.set_num_threads(n)
-torch.sort / topk / unique / median / quantile / bincount / histc / nonzero / gather / scatter / multinomial
+torch.sort / topk / unique / median / quantile / bincount / histc / nonzero / gather / scatter / scatter_add / index_copy / multinomial
 torch.argsort(t, dim?, descending?) / torch.diff(t, n?, dim?)
 torch.roll(t, shifts, dims?) / torch.tile(t, reps)
 torch.repeat_interleave(t, repeats, dim?)

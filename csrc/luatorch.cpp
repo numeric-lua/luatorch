@@ -3137,6 +3137,32 @@ lt_tensor* lt_scatter(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* sr
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_scatter_add(lt_tensor* a, int64_t dim, lt_tensor* index,
+                          lt_tensor* src) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "scatter_add");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("scatter_add: index must be int64");
+    }
+    return wrap(at::scatter_add(a->t, d, index->t, src->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index,
+                         lt_tensor* src) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "index_copy");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("index_copy: index must be int64");
+    }
+    return wrap(at::index_copy(a->t, d, index->t, src->t));
+  }
+  LT_CATCH_NULL
+}
+
 int lt_sort(lt_tensor* a, int64_t dim, int descending,
             lt_tensor** values, lt_tensor** indices) {
   try {

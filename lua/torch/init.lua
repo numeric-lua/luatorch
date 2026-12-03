@@ -2303,6 +2303,14 @@ function torch.scatter(tensor, dim, index, source)
   return tensor:scatter(dim, index, source)
 end
 
+function torch.scatter_add(tensor, dim, index, source)
+  return tensor:scatter_add(dim, index, source)
+end
+
+function torch.index_copy(tensor, dim, index, source)
+  return tensor:index_copy(dim, index, source)
+end
+
 function torch.unique(tensor, sorted_flag, return_inverse, return_counts)
   return tensor:unique(sorted_flag, return_inverse, return_counts)
 end

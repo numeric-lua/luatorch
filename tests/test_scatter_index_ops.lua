@@ -1,0 +1,63 @@
+local torch = require("torch")
+
+test("scatter_add accumulates duplicate indices", function()
+  local base = torch.tensor({1, 2, 3, 4})
+  local index = torch.tensor({1, 1, 3}, {dtype = torch.int64})
+  local source = torch.tensor({10, 20, 30})
+  assert_eq(torch.scatter_add(base, 1, index, source):totable(),
+    {31, 2, 33, 4})
+end)
+
+test("scatter_add works along the second dimension", function()
+  local base = torch.tensor({{1, 2}, {3, 4}})
+  local index = torch.tensor({{1, 2}}, {dtype = torch.int64})
+  local source = torch.tensor({{5, 6}})
+  assert_eq(base:scatter_add(2, index, source):totable(), {{6, 8}, {3, 4}})
+end)
+
+test("scatter_add differentiates to both inputs", function()
+  local base = torch.tensor({1, 2, 3}, {dtype = torch.float64,
+    requires_grad = true})
+  local index = torch.tensor({1, 1, 3}, {dtype = torch.int64})
+  local source = torch.tensor({10, 20, 30}, {dtype = torch.float64,
+    requires_grad = true})
+  base:scatter_add(1, index, source):sum():backward()
+  assert_near(base:grad():totable(), {1, 1, 1}, 1e-12)
+  assert_near(source:grad():totable(), {1, 1, 1}, 1e-12)
+end)
+
+test("index_copy writes sources and the last duplicate wins", function()
+  local base = torch.tensor({1, 2, 3, 4})
+  local index = torch.tensor({1, 1, 3}, {dtype = torch.int64})
+  local source = torch.tensor({10, 20, 30})
+  assert_eq(torch.index_copy(base, 1, index, source):totable(),
+    {20, 2, 30, 4})
+end)
+
+test("index_copy works along the second dimension", function()
+  local base = torch.tensor({{1, 2}, {3, 4}})
+  local index = torch.tensor({1}, {dtype = torch.int64})
+  local source = torch.tensor({{5}, {6}})
+  assert_eq(base:index_copy(2, index, source):totable(), {{5, 2}, {6, 4}})
+end)
+
+test("index_copy keeps the dtype and leaves the input untouched", function()
+  local base = torch.tensor({1, 2, 3}, {dtype = torch.float64})
+  local index = torch.tensor({2}, {dtype = torch.int64})
+  local source = torch.tensor({9}, {dtype = torch.float64})
+  local result = base:index_copy(1, index, source)
+  assert_eq(result:dtype(), "float64")
+  assert_near(result:totable(), {1, 9, 3}, 0)
+  assert_near(base:totable(), {1, 2, 3}, 0)
+end)
+
+test("the new operations reject bad dimensions and shapes", function()
+  local base = torch.tensor({1, 2, 3})
+  local source = torch.tensor({5})
+  local index = torch.tensor({1}, {dtype = torch.int64})
+  assert_error(function() base:index_copy(1, index, torch.tensor({5, 6})) end)
+  assert_error(function() base:scatter_add(3, index, source) end, "dim")
+  assert_error(function() base:index_copy(3, index, source) end, "dim")
+  assert_error(function() base:scatter_add(1, index, "nope") end, "Tensors")
+  assert_error(function() base:index_copy("nope", index, source) end, "dim")
+end)

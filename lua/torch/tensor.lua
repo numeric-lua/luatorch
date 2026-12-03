@@ -869,6 +869,24 @@ function Tensor:scatter(dim, index, source)
   return wrap(lib.lt_scatter(self.h, self:_cdim(dim), zero_based.h, source.h))
 end
 
+function Tensor:scatter_add(dim, index, source)
+  if not is_tensor(index) or not is_tensor(source) then
+    error("scatter_add expects index and source Tensors", 3)
+  end
+  local zero_based = index:to(2):sub(1)
+  return wrap(lib.lt_scatter_add(self.h, self:_cdim(dim), zero_based.h,
+    source.h))
+end
+
+function Tensor:index_copy(dim, index, source)
+  if not is_tensor(index) or not is_tensor(source) then
+    error("index_copy expects index and source Tensors", 3)
+  end
+  local zero_based = index:to(2):sub(1)
+  return wrap(lib.lt_index_copy(self.h, self:_cdim(dim), zero_based.h,
+    source.h))
+end
+
 function Tensor:sort(dim, descending)
   local d = self:_cdim(dim or self:dim())
   local values_pointer = ffi.new("lt_tensor*[1]")
