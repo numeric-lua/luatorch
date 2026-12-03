@@ -1794,6 +1794,31 @@ LT_BINOP(pow, pow)
 
 #undef LT_BINOP
 
+lt_tensor* lt_nextafter(lt_tensor* a, lt_tensor* b, int inplace) {
+  try {
+    clear_error();
+    if (inplace) {
+      a->t.nextafter_(b->t);
+      return wrap(a->t);
+    }
+    return wrap(at::nextafter(a->t, b->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_nextafter_scalar(lt_tensor* a, double v, int inplace) {
+  try {
+    clear_error();
+    at::Tensor other = at::full_like(a->t, at::Scalar(v));
+    if (inplace) {
+      a->t.nextafter_(other);
+      return wrap(a->t);
+    }
+    return wrap(at::nextafter(a->t, other));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_remainder(lt_tensor* a, lt_tensor* b, int inplace) {
   try {
     clear_error();
@@ -3206,6 +3231,33 @@ lt_tensor* lt_scatter_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
       throw std::runtime_error("scatter_add_: index must be int64");
     }
     a->t.scatter_add_(d, index->t, src->t);
+    return wrap(a->t);
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_index_add(lt_tensor* a, int64_t dim, lt_tensor* index,
+                        lt_tensor* src, double alpha) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "index_add");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("index_add: index must be int64");
+    }
+    return wrap(at::index_add(a->t, d, index->t, src->t, at::Scalar(alpha)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                         lt_tensor* src, double alpha) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "index_add_");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("index_add_: index must be int64");
+    }
+    a->t.index_add_(d, index->t, src->t, at::Scalar(alpha));
     return wrap(a->t);
   }
   LT_CATCH_NULL

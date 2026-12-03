@@ -70,6 +70,8 @@ lt_tensor* lt_mul(lt_tensor* a, lt_tensor* b, int inplace);
 lt_tensor* lt_div(lt_tensor* a, lt_tensor* b, int inplace);
 lt_tensor* lt_pow(lt_tensor* a, lt_tensor* b, int inplace);
 lt_tensor* lt_remainder(lt_tensor* a, lt_tensor* b, int inplace);
+lt_tensor* lt_nextafter(lt_tensor* a, lt_tensor* b, int inplace);
+lt_tensor* lt_nextafter_scalar(lt_tensor* a, double v, int inplace);
 lt_tensor* lt_fmod(lt_tensor* a, lt_tensor* b, int inplace);
 lt_tensor* lt_atan2(lt_tensor* a, lt_tensor* b, int inplace);
 lt_tensor* lt_copysign(lt_tensor* a, lt_tensor* b, int inplace);
@@ -305,6 +307,10 @@ lt_tensor* lt_gather(lt_tensor* a, int64_t dim, lt_tensor* index);
 lt_tensor* lt_scatter(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 lt_tensor* lt_scatter_add(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 lt_tensor* lt_scatter_add_(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
+lt_tensor* lt_index_add(lt_tensor* a, int64_t dim, lt_tensor* index,
+                        lt_tensor* src, double alpha);
+lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                         lt_tensor* src, double alpha);
 lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 lt_tensor* lt_index_copy_(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 int lt_sort(lt_tensor* a, int64_t dim, int descending,

@@ -911,6 +911,50 @@ function Tensor:scatter(dim, index, source)
   return wrap(lib.lt_scatter(self.h, self:_cdim(dim), zero_based.h, source.h))
 end
 
+local function index_add_checks(self, dim, index, source)
+  if not is_tensor(index) or not is_tensor(source) then
+    error("index_add expects index and source Tensors", 4)
+  end
+  if index:dim() ~= 1 then
+    error("index_add index must be 1-D", 4)
+  end
+  local dimension = self:_cdim(dim) + 1
+  local count = self:size(dimension)
+  local length = index:numel()
+  if source:size(dimension) ~= length then
+    error("index_add source dimension must match the index length", 4)
+  end
+  if length > 0 then
+    local minimum = index:min():item()
+    local maximum = index:max():item()
+    if minimum < 1 or maximum > count then
+      error("index_add index is out of range", 4)
+    end
+  end
+  return dimension
+end
+
+function Tensor:index_add(dim, index, source, alpha)
+  local dimension = index_add_checks(self, dim, index, source)
+  alpha = alpha or 1
+  if index:numel() == 0 then return self:clone() end
+  local zero_based = index:to(2):sub(1)
+  return wrap(lib.lt_index_add(self.h, dimension - 1, zero_based.h,
+    source.h, alpha))
+end
+
+function Tensor:index_add_(dim, index, source, alpha)
+  local dimension = index_add_checks(self, dim, index, source)
+  alpha = alpha or 1
+  if index:numel() == 0 then return self end
+  local zero_based = index:to(2):sub(1)
+  if lib.lt_index_add_(self.h, dimension - 1, zero_based.h, source.h,
+      alpha) == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
 function Tensor:scatter_add(dim, index, source)
   if not is_tensor(index) or not is_tensor(source) then
     error("scatter_add expects index and source Tensors", 3)
@@ -1193,6 +1237,8 @@ binary_method("div", lib.lt_div, lib.lt_div_scalar, true)
 binary_method("pow", lib.lt_pow, lib.lt_pow_scalar, false)
 binary_method("pow", lib.lt_pow, lib.lt_pow_scalar, true)
 binary_method("remainder", lib.lt_remainder, lib.lt_remainder_scalar, false)
+binary_method("nextafter", lib.lt_nextafter, lib.lt_nextafter_scalar, false)
+binary_method("nextafter", lib.lt_nextafter, lib.lt_nextafter_scalar, true)
 binary_method("remainder", lib.lt_remainder, lib.lt_remainder_scalar, true)
 binary_method("maximum", lib.lt_maximum, nil, false)
 binary_method("minimum", lib.lt_minimum, nil, false)

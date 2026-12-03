@@ -1376,6 +1376,13 @@ end
 torch.std_mean = function(t, dim, unbiased, keepdim)
   return t:std_mean(dim, unbiased, keepdim)
 end
+torch.nextafter = function(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.nextafter expects a tensor", 2)
+  end
+  return a:nextafter(b)
+end
+
 torch.remainder = function(a, b)
   if not Tensor.is_tensor(a) then
     error("torch.remainder expects a tensor", 2)
@@ -2235,40 +2242,18 @@ function torch.take_along_dim(tensor, indices, dim)
   return tensor:take_along_dim(indices, dim)
 end
 
+function torch.index_add_(input, dim, index, source, alpha)
+  if not Tensor.is_tensor(input) then
+    error("torch.index_add_ expects input, index, and source tensors", 2)
+  end
+  return input:index_add_(dim, index, source, alpha)
+end
+
 function torch.index_add(input, dim, index, source, alpha)
-  if not Tensor.is_tensor(input) or not Tensor.is_tensor(index) or
-      not Tensor.is_tensor(source) then
+  if not Tensor.is_tensor(input) then
     error("torch.index_add expects input, index, and source tensors", 2)
   end
-  alpha = alpha or 1
-  dim = input:_cdim(dim) + 1
-  if index:dim() ~= 1 then
-    error("torch.index_add index must be 1-D", 2)
-  end
-  local count = input:size(dim)
-  local length = index:numel()
-  if source:size(dim) ~= length then
-    error("torch.index_add source dimension must match the index length", 2)
-  end
-  if length == 0 then return input:clone() end
-  local minimum = index:min():item()
-  local maximum = index:max():item()
-  if minimum < 1 or maximum > count then
-    error("torch.index_add index is out of range", 2)
-  end
-  local moved_input = input:moveaxis(dim, 1)
-  local moved_source = source:moveaxis(dim, 1)
-  local rest = moved_input:numel() / count
-  local onehot = torch.zeros(count, length, { dtype = input:dtype() })
-  torch.no_grad(function()
-    for i = 1, length do
-      local position = index:get(i)
-      onehot:narrow(1, position, 1):narrow(2, i, 1):fill_(1)
-    end
-  end)
-  local update = onehot:matmul(moved_source:reshape(length, rest))
-  local output = moved_input:reshape(count, rest):add(update:mul(alpha))
-  return output:reshape(moved_input:sizes()):moveaxis(1, dim)
+  return input:index_add(dim, index, source, alpha)
 end
 
 function torch.isin(elements, test_elements, assume_unique, invert)

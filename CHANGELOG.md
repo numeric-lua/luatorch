@@ -7,6 +7,12 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Added
 
+- `torch.nextafter` / `Tensor:nextafter` (and the in-place form) move each
+  float one representable step toward the other operand, promoting integer
+  inputs to float32;
+- `torch.index_add` / `Tensor:index_add` now call ATen instead of building a
+  one-hot matrix and multiplying it, and `Tensor:index_add_` /
+  `torch.index_add_` add the in-place form;
 - in-place `Tensor:masked_fill_`, `Tensor:index_fill_`, `Tensor:index_copy_`
   and `Tensor:scatter_add_` (shim `lt_*_` entries) return the same tensor and
   are covered by identity, mutation, duplicate and validation tests;
