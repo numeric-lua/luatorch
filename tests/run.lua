@@ -178,6 +178,7 @@ local files = {
   "test_shape_extra.lua",
   "test_dim_ops.lua",
   "test_dim_ops2.lua",
+  "test_flip_extra.lua",
   "test_stats_extra.lua",
   "test_nan_reduce_extra.lua",
   "test_binary_extra.lua",

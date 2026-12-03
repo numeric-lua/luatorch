@@ -180,6 +180,8 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.narrow` add module-level dimension helpers;
 - `torch.permute`, `torch.select`, `torch.t`, `torch.msort`, and `torch.isin`
   add reordering, selection, sorting, and membership helpers;
+- `torch.flip`, `torch.fliplr`, `torch.flipud`, `torch.rot90`, and
+  `torch.broadcast_to` add array transforms and explicit broadcasting;
 - `torch.inner`, `torch.addmv`, `torch.addbmm`, `torch.addr`, and
   `torch.bilinear` add BLAS-style contraction and affine-update helpers;
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
@@ -314,6 +316,8 @@ All notable changes to luatorch are recorded here. The format follows
   values, 1-based slicing, dtypes, gradients, and validation;
 - `tests/test_dim_ops2.lua` covers permute/select/t/msort/isin values,
   inversion, dtypes, gradients, and validation;
+- `tests/test_flip_extra.lua` covers flip/fliplr/flipud/rot90/broadcast_to
+  values, custom dimensions, dtypes, gradients, and validation;
 - `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
   corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
@@ -448,8 +452,8 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds the unary aliases and erfcx; a previous batch adds
   the functional pooling wrappers; a previous batch adds the dropout
   variants; a previous batch adds the shape/index aliases; this cycle adds
-  a previous batch adds the dimension helpers; this cycle adds the
-  reordering/selection/sorting helpers.
+  a previous batch adds the dimension helpers; a previous batch adds the
+  reordering/selection/sorting helpers; this cycle adds the array transforms.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -474,6 +478,7 @@ All notable changes to luatorch are recorded here. The format follows
   `argwhere`/`positive`/`ravel`/`swapaxes`/`swapdims`,
   `flatten`/`squeeze`/`unsqueeze`/`transpose`/`narrow`,
   `permute`/`select`/`t`/`msort`/`isin`,
+  `flip`/`fliplr`/`flipud`/`rot90`/`broadcast_to`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,

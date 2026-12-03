@@ -2038,6 +2038,75 @@ function torch.msort(tensor)
   return values
 end
 
+function torch.flip(tensor, dim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.flip expects a tensor", 2)
+  end
+  if type(dim) == "table" then
+    local result = tensor
+    for i = 1, #dim do result = result:flip(dim[i]) end
+    return result
+  end
+  return tensor:flip(dim)
+end
+
+function torch.fliplr(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.fliplr expects a tensor", 2)
+  end
+  if tensor:dim() < 2 then
+    error("torch.fliplr expects at least 2 dimensions", 2)
+  end
+  return tensor:flip(2)
+end
+
+function torch.flipud(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.flipud expects a tensor", 2)
+  end
+  if tensor:dim() < 1 then
+    error("torch.flipud expects at least 1 dimension", 2)
+  end
+  return tensor:flip(1)
+end
+
+function torch.rot90(tensor, k, dims)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.rot90 expects a tensor", 2)
+  end
+  k = k or 1
+  if type(k) ~= "number" or k % 1 ~= 0 then
+    error("torch.rot90 k must be an integer", 2)
+  end
+  dims = dims or { 1, 2 }
+  if type(dims) ~= "table" or #dims ~= 2 or dims[1] == dims[2] then
+    error("torch.rot90 dims must contain two distinct dimensions", 2)
+  end
+  if tensor:dim() < math.max(dims[1], dims[2]) then
+    error("torch.rot90 dimensions are out of range", 2)
+  end
+  local turns = k % 4
+  if turns < 0 then turns = turns + 4 end
+  local first, second = dims[1], dims[2]
+  if turns == 0 then return tensor end
+  if turns == 1 then
+    return tensor:transpose(first, second):flip(first)
+  elseif turns == 2 then
+    return tensor:flip(first):flip(second)
+  end
+  return tensor:transpose(first, second):flip(second)
+end
+
+function torch.broadcast_to(tensor, shape)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.broadcast_to expects a tensor", 2)
+  end
+  if type(shape) ~= "table" then
+    error("torch.broadcast_to expects a shape table", 2)
+  end
+  return tensor:expand(shape)
+end
+
 function torch.isin(elements, test_elements, assume_unique, invert)
   if not Tensor.is_tensor(elements) or not Tensor.is_tensor(test_elements) then
     error("torch.isin expects two tensors", 2)
