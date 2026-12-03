@@ -5,6 +5,8 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.36.0] — 2026-12-03
+
 ### Added
 
 - `torch.nextafter` / `Tensor:nextafter` (and the in-place form) move each
@@ -66,6 +68,38 @@ All notable changes to luatorch are recorded here. The format follows
   combinations of a 1-D tensor as rows in lexicographic order, preserves the
   dtype, supports replacement, and differentiates through the underlying
   index selection;
+
+### Performance
+
+- fused `into`/`run` no longer call `contiguous()` for inputs that are
+  already contiguous (only non-contiguous ones are copied): the 16-element
+  fused chain drops from ~0.90 ms to ~0.0095 ms per call and the
+  1M-element chain from ~2.8 ms to ~0.97 ms (bench/luatorch_bench.lua,
+  best-of-N);
+
+- `searchsorted` (and `bucketize`) now call the ATen kernel instead of a
+  Lua binary search; 100k queries run in milliseconds.
+
+- `unique_consecutive` now calls the ATen kernel instead of building Lua
+  tables and re-creating tensors; 100k elements drop from ~17 ms to ~4 ms and
+  the inverse/counts come back in the same call.
+
+- `torch.isin` now sorts the test set once and binary-searches each element
+  instead of materialising `numel(elements) * numel(test)` booleans; 20k
+  elements against a 20k set now run in milliseconds.
+
+### Changed
+
+- `torch.cartesian_prod` now uses the ATen kernel; a single 1-D input is
+  returned as-is (1-D, matching PyTorch) instead of the previous `(n, 1)`
+  column.
+
+### Fixed
+
+- `tensor_split` now calls the ATen kernel: it returns the requested number
+  of sections (empty trailing chunks when `sections` exceeds the length) and
+  keeps empty chunks for duplicate split points, matching PyTorch; the Lua
+  version silently dropped those sections.
 
 ## [0.35.0] — 2026-12-02
 
@@ -482,38 +516,7 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_windows.lua` covers periodic/symmetric hann, hamming, bartlett,
   blackman, kaiser values, dtype options, empty windows, and validation.
 
-### Performance
-
-- fused `into`/`run` no longer call `contiguous()` for inputs that are
-  already contiguous (only non-contiguous ones are copied): the 16-element
-  fused chain drops from ~0.90 ms to ~0.0095 ms per call and the
-  1M-element chain from ~2.8 ms to ~0.97 ms (bench/luatorch_bench.lua,
-  best-of-N);
-
-- `searchsorted` (and `bucketize`) now call the ATen kernel instead of a
-  Lua binary search; 100k queries run in milliseconds.
-
-- `unique_consecutive` now calls the ATen kernel instead of building Lua
-  tables and re-creating tensors; 100k elements drop from ~17 ms to ~4 ms and
-  the inverse/counts come back in the same call.
-
-- `torch.isin` now sorts the test set once and binary-searches each element
-  instead of materialising `numel(elements) * numel(test)` booleans; 20k
-  elements against a 20k set now run in milliseconds.
-
-### Changed
-
-- `torch.cartesian_prod` now uses the ATen kernel; a single 1-D input is
-  returned as-is (1-D, matching PyTorch) instead of the previous `(n, 1)`
-  column.
-
 ### Fixed
-
-- `tensor_split` now calls the ATen kernel: it returns the requested number
-  of sections (empty trailing chunks when `sections` exceeds the length) and
-  keeps empty chunks for duplicate split points, matching PyTorch; the Lua
-  version silently dropped those sections.
-
 
 - `Tensor:totable` and `Tensor:iter` feature-detect the optional Luar bulk
   helpers and fall back to the scalar reader when they are unavailable,

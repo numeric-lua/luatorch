@@ -1,3 +1,38 @@
+# luatorch 0.36.0
+
+- a parity cycle focused on the last commonly used PyTorch entry points and
+  on measurable kernel dispatch: everything new runs through the existing
+  ATen shim and autograd engine, with eager fallbacks preserved;
+- `torch.histogram` / `Tensor:histogram` return counts and bin edges from
+  ATen, with an optional explicit range, weights, or a 1-D tensor of bin
+  edges;
+- `torch.special` completes its ATen-backed surface: `airy_ai`,
+  `modified_bessel_i0/i1`, `scaled_modified_bessel_k0/k1`, `zeta`,
+  `gammainc`, `gammaincc`, `multigammaln`, plus the `gammaln`, `logsumexp`,
+  `sinc`, `softmax` and `log_softmax` aliases;
+- `torch.isin` sorts the test set once and binary-searches each element
+  (O(n log m)); `searchsorted`/`bucketize` and `unique_consecutive` call the
+  ATen kernels, and `torch.tensor_split` matches PyTorch's section semantics
+  (empty chunks for duplicate points and trailing empty sections);
+- `torch.cartesian_prod` uses ATen; a single 1-D input is returned as-is;
+- functional wrappers fill the PyTorch spelling: the missing unary methods
+  (`sin`, `cos`, `floor`, `round`, `sign`, ...), comparisons and logical ops,
+  `maximum`/`minimum`, `clone`/`detach`, `cumsum`/`cumprod`, `all`/`any`/
+  `std`/`var`, and the linalg aliases `inverse`, `det`, `slogdet`,
+  `matrix_exp`, `svdvals`, `pinv`, `matrix_power`, `norm`, `vecdot`,
+  `select`;
+- `torch.exp2`, `torch.is_same_size`, `torch.is_floating_point`, `torch.pi`,
+  `nan_to_num_`, and the `scatter_reduce`/`index_reduce`/`narrow_copy` and
+  in-place indexing family complete the remaining gaps from the parity scan;
+- fusion dispatch is faster: already-contiguous inputs skip the per-call
+  `contiguous()` wrapper, taking the 16-element fused chain from ~0.90 ms to
+  ~0.0095 ms and the 1M-element chain from ~2.79 ms to ~0.97 ms
+  (`bench/luatorch_bench.lua`, best-of-N);
+- `scripts/compare.sh` works again against current PyTorch (the logsumexp
+  benchmark passes `dim`), and the docs test now audits all documented
+  `torch.*`/`t:*` entries instead of a hardcoded list;
+- `./scripts/test.sh` is green with **1044 tests**, up from 907 at 0.35.0.
+
 # luatorch 0.35.0
 
 - the largest parity cycle so far: eight days of work add the `torch.special`
