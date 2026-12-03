@@ -634,6 +634,7 @@ torch.linalg.mv(a, v)      -- matrix-vector product
 torch.linalg.outer(a, b)   -- outer product of two 1-D tensors
 torch.kron(a, b)           -- Kronecker product
 torch.cartesian_prod(t1, t2, ...)  -- combinations as rows
+torch.combinations(t, r?, with_replacement?)  -- r-length combinations of a 1-D tensor
 torch.linalg.inv(a)      torch.linalg.inv_ex(a, opts?)
 torch.linalg.tensorinv(a, ind?)
 torch.linalg.tensorsolve(a, b, dims?)

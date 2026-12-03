@@ -870,6 +870,53 @@ end
 
 torch.row_stack = torch.vstack
 
+-- torch.combinations(input, r=2, with_replacement=false)
+-- Returns the r-length combinations of a 1-D tensor as rows, in the same
+-- lexicographic order as PyTorch (the last column varies fastest).
+function torch.combinations(input, r, with_replacement)
+  if not Tensor.is_tensor(input) then
+    error("torch.combinations expects a tensor", 2)
+  end
+  if input:dim() ~= 1 then
+    error("torch.combinations expects a 1-D tensor", 2)
+  end
+  r = r == nil and 2 or r
+  if type(r) ~= "number" or r ~= math.floor(r) or r < 1 then
+    error("torch.combinations r must be a positive integer", 2)
+  end
+  if with_replacement ~= nil and type(with_replacement) ~= "boolean" then
+    error("torch.combinations with_replacement must be a boolean", 2)
+  end
+  local n = input:size(1)
+  if not with_replacement and r > n then
+    error("torch.combinations needs r <= input length without replacement", 2)
+  end
+
+  local indices = {}
+  local current = {}
+  local function collect(start, depth)
+    if depth == r then
+      for position = 1, r do
+        indices[#indices + 1] = current[position]
+      end
+      return
+    end
+    local last = with_replacement and n or (n - (r - depth - 1))
+    for value = start, last do
+      current[depth + 1] = value
+      collect(with_replacement and value or (value + 1), depth + 1)
+    end
+  end
+  collect(1, 0)
+
+  local rows = #indices / r
+  local index_tensor = torch.tensor(indices, { dtype = torch.int64 })
+  if rows == 0 then
+    return input:index_select(1, index_tensor):reshape(0, r)
+  end
+  return torch.index_select(input, 1, index_tensor):reshape(rows, r)
+end
+
 function torch.cartesian_prod(...)
   local tensors = { ... }
   if #tensors == 0 then

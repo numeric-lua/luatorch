@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `torch.combinations(input, r?, with_replacement?)` returns the r-length
+  combinations of a 1-D tensor as rows in lexicographic order, preserves the
+  dtype, supports replacement, and differentiates through the underlying
+  index selection;
+
 ## [0.35.0] — 2026-12-02
 
 ### Added
