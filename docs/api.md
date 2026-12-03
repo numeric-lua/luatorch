@@ -1823,6 +1823,7 @@ torch.unsqueeze(t, dim) / torch.transpose(t, d0, d1)
 torch.narrow(t, dim, start, length)  -- 1-based start
 torch.permute(t, d1, d2, ...) / torch.select(t, dim, index)
 torch.t(t) / torch.msort(t) / torch.isin(a, b, assume_unique?, invert?)
+-- isin sorts the test set once and binary-searches each element (O(n log m))
 torch.flip(t, dim) / torch.fliplr(t) / torch.flipud(t)
 torch.rot90(t, k?, dims?) / torch.broadcast_to(t, shape)
 torch.index_select(t, dim, indices) / torch.masked_select(t, mask)

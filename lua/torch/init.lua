@@ -2338,15 +2338,40 @@ function torch.isin(elements, test_elements, assume_unique, invert)
   if not Tensor.is_tensor(elements) or not Tensor.is_tensor(test_elements) then
     error("torch.isin expects two tensors", 2)
   end
-  local result
-  if test_elements:numel() == 0 then
-    result = torch.zeros_like(elements, { dtype = torch.bool })
-  else
-    local expanded = elements:unsqueeze(elements:dim() + 1)
-    local tested = test_elements:reshape(1, test_elements:numel())
-    result = expanded:eq(tested):any(-1)
-    if elements:dim() == 0 then result = result:squeeze(1) end
+  -- Sort the test set once and binary-search each element: the previous
+  -- broadcast comparison materialised numel(elements) * numel(test) booleans,
+  -- which is unusable for large inputs.
+  local sequence = {}
+  if test_elements:numel() > 0 then
+    sequence = test_elements:reshape({ test_elements:numel() }):sort()
+      :totable()
   end
+  local function contains(value)
+    local low, high = 1, #sequence
+    while low <= high do
+      local middle = math.floor((low + high) / 2)
+      local candidate = sequence[middle]
+      if candidate == value then
+        return true
+      elseif candidate < value then
+        low = middle + 1
+      else
+        high = middle - 1
+      end
+    end
+    return false
+  end
+  if elements:dim() == 0 then
+    local result = torch.tensor(contains(elements:item()),
+      { dtype = torch.bool })
+    if invert then result = result:logical_not() end
+    return result
+  end
+  local flat = elements:reshape({ elements:numel() }):totable()
+  local flags = {}
+  for index = 1, #flat do flags[index] = contains(flat[index]) end
+  local result = torch.tensor(flags, { dtype = torch.bool })
+    :reshape(elements:sizes())
   if invert then result = result:logical_not() end
   return result
 end

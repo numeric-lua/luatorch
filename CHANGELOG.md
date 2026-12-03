@@ -459,6 +459,12 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_windows.lua` covers periodic/symmetric hann, hamming, bartlett,
   blackman, kaiser values, dtype options, empty windows, and validation.
 
+### Performance
+
+- `torch.isin` now sorts the test set once and binary-searches each element
+  instead of materialising `numel(elements) * numel(test)` booleans; 20k
+  elements against a 20k set now run in milliseconds.
+
 ### Fixed
 
 - `Tensor:totable` and `Tensor:iter` feature-detect the optional Luar bulk
