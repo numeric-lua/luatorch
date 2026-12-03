@@ -474,6 +474,12 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Fixed
 
+- `tensor_split` now calls the ATen kernel: it returns the requested number
+  of sections (empty trailing chunks when `sections` exceeds the length) and
+  keeps empty chunks for duplicate split points, matching PyTorch; the Lua
+  version silently dropped those sections.
+
+
 - `Tensor:totable` and `Tensor:iter` feature-detect the optional Luar bulk
   helpers and fall back to the scalar reader when they are unavailable,
   restoring all tests on stock LuaJIT.

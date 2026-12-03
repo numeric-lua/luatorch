@@ -1099,6 +1099,49 @@ function Tensor:index_copy_(dim, index, source)
   return self
 end
 
+-- Splits along a dimension using ATen's tensor_split: sections are
+-- computed by the kernel, including empty ones for duplicate split points.
+function Tensor:tensor_split(indices_or_sections, dim)
+  local dimension = self:_cdim(dim or 1)
+  local outputs, maximum, count
+  if type(indices_or_sections) == "number" then
+    local sections = indices_or_sections
+    if sections ~= math.floor(sections) or sections < 1 then
+      error("tensor_split sections must be a positive integer", 3)
+    end
+    maximum = sections
+    outputs = ffi.new("lt_tensor*[?]", maximum)
+    local out = ffi.new("int64_t[1]")
+    check(lib.lt_tensor_split_sections(self.h, sections, dimension, maximum,
+      outputs, out))
+    count = tonumber(out[0])
+  elseif type(indices_or_sections) == "table" then
+    local points = indices_or_sections
+    local length = self:size(dimension + 1)
+    local indices = ffi.new("int64_t[?]", #points)
+    for index, point in ipairs(points) do
+      if type(point) ~= "number" or point ~= math.floor(point) then
+        error("tensor_split split points must be integers", 3)
+      end
+      if point < 1 or point > length + 1 then
+        error("tensor_split split point is out of range", 3)
+      end
+      indices[index - 1] = point - 1
+    end
+    maximum = #points + 1
+    outputs = ffi.new("lt_tensor*[?]", maximum)
+    local out = ffi.new("int64_t[1]")
+    check(lib.lt_tensor_split_indices(self.h, indices, #points, dimension,
+      maximum, outputs, out))
+    count = tonumber(out[0])
+  else
+    error("tensor_split expects a number or a table of split points", 3)
+  end
+  local pieces = {}
+  for index = 1, count do pieces[index] = wrap(outputs[index - 1]) end
+  return pieces
+end
+
 -- Returns the histogram and the bin edges computed by ATen.
 function Tensor:histogram(bins, minimum, maximum, weight)
   bins = bins or 100

@@ -383,6 +383,13 @@ int lt_unique_consecutive(lt_tensor* a, int return_inverse,
                           lt_tensor** inverse, lt_tensor** counts);
 int lt_histogram_edges(lt_tensor* a, lt_tensor* bins, lt_tensor* weight,
                        lt_tensor** hist, lt_tensor** edges);
+int lt_tensor_split_sections(lt_tensor* a, int64_t sections, int64_t dim,
+                             int64_t max_outputs, lt_tensor** outputs,
+                             int64_t* count);
+int lt_tensor_split_indices(lt_tensor* a, const int64_t* indices,
+                            int64_t count, int64_t dim,
+                            int64_t max_outputs, lt_tensor** outputs,
+                            int64_t* out_count);
 lt_tensor* lt_index_reduce(lt_tensor* a, int64_t dim, lt_tensor* index,
                            lt_tensor* src, const char* reduce,
                            int include_self);

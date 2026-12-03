@@ -3344,6 +3344,52 @@ int lt_histogram(lt_tensor* a, int64_t bins, int has_range, double minimum,
   LT_CATCH_INT
 }
 
+int lt_tensor_split_sections(lt_tensor* a, int64_t sections, int64_t dim,
+                             int64_t max_outputs, lt_tensor** outputs,
+                             int64_t* count) {
+  try {
+    clear_error();
+    if (count == nullptr || (max_outputs > 0 && outputs == nullptr)) {
+      throw std::runtime_error("tensor_split: null output");
+    }
+    int64_t d = resolve_dim(dim, a->t.dim(), "tensor_split");
+    auto parts = at::tensor_split(a->t, sections, d);
+    if (static_cast<int64_t>(parts.size()) > max_outputs) {
+      throw std::runtime_error("tensor_split: too many sections");
+    }
+    for (size_t i = 0; i < parts.size(); ++i) {
+      outputs[i] = wrap(std::move(parts[i]));
+    }
+    *count = static_cast<int64_t>(parts.size());
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_tensor_split_indices(lt_tensor* a, const int64_t* indices,
+                            int64_t count, int64_t dim,
+                            int64_t max_outputs, lt_tensor** outputs,
+                            int64_t* out_count) {
+  try {
+    clear_error();
+    if (out_count == nullptr || (max_outputs > 0 && outputs == nullptr) ||
+        (count > 0 && indices == nullptr)) {
+      throw std::runtime_error("tensor_split: null output");
+    }
+    int64_t d = resolve_dim(dim, a->t.dim(), "tensor_split");
+    auto parts = at::tensor_split(a->t, at::IntArrayRef(indices, count), d);
+    if (static_cast<int64_t>(parts.size()) > max_outputs) {
+      throw std::runtime_error("tensor_split: too many sections");
+    }
+    for (size_t i = 0; i < parts.size(); ++i) {
+      outputs[i] = wrap(std::move(parts[i]));
+    }
+    *out_count = static_cast<int64_t>(parts.size());
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
 int lt_histogram_edges(lt_tensor* a, lt_tensor* bins, lt_tensor* weight,
                        lt_tensor** hist, lt_tensor** edges) {
   try {

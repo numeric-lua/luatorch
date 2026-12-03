@@ -1836,6 +1836,7 @@ torch.put(t, index, source, accumulate?) / torch.put_(...)
 torch.scatter_reduce(t, dim, index, source, reduce?, include_self?)
 torch.index_reduce(t, dim, index, source, reduce?, include_self?)
 torch.tensor_split(t, sections_or_points, dim?)  -- 1-based split points
+-- returns the requested number of sections, keeping empty chunks for duplicates
 torch.nextafter(t, other)
 torch.median(t, dim?) / torch.quantile(t, q, dim?, keepdim?)
 torch.div(a, b) / torch.divide(a, b) / torch.true_divide(a, b)
