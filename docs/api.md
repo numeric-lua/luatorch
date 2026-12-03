@@ -265,6 +265,9 @@ the tensor-only form; it promotes the two tensor dtypes and rejects scalars.
 | --- | --- |
 | `t:dim()` / `t:ndimension()` | number of dimensions |
 | `t:numel()` | number of elements |
+| `t:ravel()` | flatten to one dimension |
+| `t:positive()` | unary plus (returns a copy) |
+| `t:swapaxes(d0, d1)` / `t:swapdims(d0, d1)` | swap two dimensions |
 | `t:size(dim?)` | one dimension, or a table of all sizes |
 | `t:sizes()` / `t:shape()` | table of sizes |
 | `t:dtype()` | dtype string |
@@ -1791,6 +1794,8 @@ Other module helpers:
 torch.is_tensor(x)
 torch.is_signed(t) / torch.is_complex(t) / torch.is_conj(t) / torch.is_neg(t)
 torch.numel(t) / torch.is_nonzero(t)
+torch.argwhere(t) / torch.positive(t) / torch.ravel(t)
+torch.swapaxes(t, d0, d1) / torch.swapdims(t, d0, d1)
 torch.meshgrid(t1, t2, ..., indexing?)
 torch.cosine_similarity(x1, x2, dim?, eps?)
 torch.pairwise_distance(x1, x2, p?, eps?, keepdim?)

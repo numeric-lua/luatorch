@@ -174,6 +174,8 @@ All notable changes to luatorch are recorded here. The format follows
   for same-dtype 1-D inputs, supporting `"ij"` and `"xy"` indexing;
 - `torch.numel(t)` and `torch.is_nonzero(t)` add the element-count and
   single-element truthiness helpers;
+- `torch.argwhere`, `torch.positive`, `torch.ravel`, `torch.swapaxes`, and
+  `torch.swapdims` add shape/index aliases with Tensor methods;
 - `torch.inner`, `torch.addmv`, `torch.addbmm`, `torch.addr`, and
   `torch.bilinear` add BLAS-style contraction and affine-update helpers;
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
@@ -302,6 +304,8 @@ All notable changes to luatorch are recorded here. The format follows
   values, dtypes, gradients, and validation;
 - `tests/test_unary_aliases.lua` covers log1p/square/reciprocal/negative/
   erfcx values, aliases, dtypes, gradients, and validation;
+- `tests/test_shape_extra.lua` covers argwhere, positive, ravel,
+  swapaxes/swapdims, dtypes, gradients, and validation;
 - `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
   corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
@@ -434,7 +438,8 @@ All notable changes to luatorch are recorded here. The format follows
   modules; a previous batch adds the sinc/signbit/ldexp/frexp helpers; this
   cycle adds the paired reductions and covariance helpers; this cycle adds
   a previous batch adds the unary aliases and erfcx; a previous batch adds
-  the functional pooling wrappers; this cycle adds the dropout variants.
+  the functional pooling wrappers; a previous batch adds the dropout
+  variants; this cycle adds the shape/index aliases.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -456,6 +461,7 @@ All notable changes to luatorch are recorded here. The format follows
   `sinc`/`signbit`/`ldexp`/`frexp`/`logsumexp`,
   `var_mean`/`std_mean`/`remainder`/`cov`/`corrcoef`,
   `log1p`/`square`/`reciprocal`/`negative`/`erfcx`,
+  `argwhere`/`positive`/`ravel`/`swapaxes`/`swapdims`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,

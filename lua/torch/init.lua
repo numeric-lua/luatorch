@@ -1938,6 +1938,41 @@ function torch.nonzero(tensor)
   return tensor:nonzero()
 end
 
+function torch.argwhere(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.argwhere expects a tensor", 2)
+  end
+  return tensor:nonzero()
+end
+
+function torch.positive(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.positive expects a tensor", 2)
+  end
+  return tensor:positive()
+end
+
+function torch.ravel(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.ravel expects a tensor", 2)
+  end
+  return tensor:ravel()
+end
+
+function torch.swapaxes(tensor, dim0, dim1)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.swapaxes expects a tensor", 2)
+  end
+  return tensor:swapaxes(dim0, dim1)
+end
+
+function torch.swapdims(tensor, dim0, dim1)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.swapdims expects a tensor", 2)
+  end
+  return tensor:swapdims(dim0, dim1)
+end
+
 function torch.gather(tensor, dim, index)
   return tensor:gather(dim, index)
 end

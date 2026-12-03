@@ -3513,6 +3513,18 @@ function Tensor:swapaxes(dim0, dim1)
   return self:transpose(dim0, dim1)
 end
 
+function Tensor:swapdims(dim0, dim1)
+  return self:swapaxes(dim0, dim1)
+end
+
+function Tensor:ravel()
+  return self:reshape(self:numel())
+end
+
+function Tensor:positive()
+  return self:clone()
+end
+
 local function axis_list(value, name)
   if type(value) == "number" then
     return { value }
