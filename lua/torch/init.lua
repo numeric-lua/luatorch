@@ -1251,6 +1251,41 @@ function torch.erfcx(input)
   return input:erfcx()
 end
 
+function torch.relu(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.relu expects a tensor", 2)
+  end
+  return input:relu()
+end
+
+function torch.sigmoid(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.sigmoid expects a tensor", 2)
+  end
+  return input:sigmoid()
+end
+
+function torch.tanh(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.tanh expects a tensor", 2)
+  end
+  return input:tanh()
+end
+
+function torch.exp(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.exp expects a tensor", 2)
+  end
+  return input:exp()
+end
+
+function torch.log(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.log expects a tensor", 2)
+  end
+  return input:log()
+end
+
 function torch.signbit(input)
   if not Tensor.is_tensor(input) then
     error("torch.signbit expects a tensor", 2)
@@ -1413,9 +1448,6 @@ function torch.logit(input, eps)
   end
   return input:logit(eps)
 end
-torch.relu = function(t) return t:relu() end
-torch.sigmoid = function(t) return t:sigmoid() end
-torch.tanh = function(t) return t:tanh() end
 function torch.softplus(input, beta, threshold)
   if not Tensor.is_tensor(input) then
     error("torch.softplus expects a tensor", 2)
@@ -1476,9 +1508,7 @@ function torch.hardswish(input)
   end
   return input:hardswish()
 end
-torch.exp = function(t) return t:exp() end
 torch.expm1 = function(t) return t:expm1() end
-torch.log = function(t) return t:log() end
 torch.log2 = function(t) return t:log2() end
 torch.log10 = function(t) return t:log10() end
 torch.erf = function(t) return t:erf() end
