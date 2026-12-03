@@ -287,6 +287,12 @@ the tensor-only form; it promotes the two tensor dtypes and rejects scalars.
 the module-level forms. Since only real dtypes are built, the latter three
 always return `false`; `is_signed` is false for `uint8` and `bool`.
 
+The real projections of the complex API are available: `torch.real(t)` /
+`t:real()` returns the tensor, `torch.imag(t)` / `t:imag()` returns a detached
+zero tensor, `torch.adjoint(t)` / `t:adjoint()` transposes the last two
+dimensions (a copy for vectors), and `torch.view_as_real` raises an error
+because there is no complex dtype.
+
 ## Dtype conversion and copies
 
 ```lua

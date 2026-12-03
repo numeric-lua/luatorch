@@ -237,6 +237,7 @@ local files = {
   "test_inplace_index_ops.lua",
   "test_put_split.lua",
   "test_reduce_ops.lua",
+  "test_complex_api.lua",
 }
 
 print("luatorch " .. torch.version .. " - " .. root)

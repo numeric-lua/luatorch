@@ -495,6 +495,27 @@ function Tensor:is_complex()
   return false
 end
 
+-- Real-tensor projections of the complex API.  Luatorch has no complex
+-- dtype, so real() is the tensor itself, imag() is zeros, adjoint() is the
+-- conjugate transpose (plain transpose here) and view_as_real() must fail.
+function Tensor:real()
+  return self
+end
+
+function Tensor:imag()
+  return self:detach():clone():zero_()
+end
+
+function Tensor:adjoint()
+  local dimensions = self:dim()
+  if dimensions < 2 then return self:clone() end
+  return self:transpose(dimensions - 1, dimensions)
+end
+
+function Tensor:view_as_real()
+  error("view_as_real is only supported for complex tensors", 3)
+end
+
 function Tensor:is_conj()
   return false
 end

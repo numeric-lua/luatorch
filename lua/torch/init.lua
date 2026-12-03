@@ -3618,6 +3618,34 @@ function torch.is_signed(tensor)
   return tensor:is_signed()
 end
 
+function torch.real(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.real expects a tensor", 2)
+  end
+  return tensor:real()
+end
+
+function torch.imag(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.imag expects a tensor", 2)
+  end
+  return tensor:imag()
+end
+
+function torch.adjoint(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.adjoint expects a tensor", 2)
+  end
+  return tensor:adjoint()
+end
+
+function torch.view_as_real(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.view_as_real expects a tensor", 2)
+  end
+  return tensor:view_as_real()
+end
+
 function torch.is_complex(tensor)
   if not Tensor.is_tensor(tensor) then
     error("torch.is_complex expects a tensor", 2)
