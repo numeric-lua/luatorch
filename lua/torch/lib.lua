@@ -316,6 +316,9 @@ lt_tensor* lt_put(lt_tensor* a, lt_tensor* index, lt_tensor* src,
 lt_tensor* lt_scatter_reduce(lt_tensor* a, int64_t dim, lt_tensor* index,
                              lt_tensor* src, const char* reduce,
                              int include_self);
+int lt_histogram(lt_tensor* a, int64_t bins, int has_range, double minimum,
+                 double maximum, lt_tensor* weight, lt_tensor** hist,
+                 lt_tensor** edges);
 lt_tensor* lt_index_reduce(lt_tensor* a, int64_t dim, lt_tensor* index,
                            lt_tensor* src, const char* reduce,
                            int include_self);

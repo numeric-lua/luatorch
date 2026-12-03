@@ -1847,6 +1847,7 @@ torch.get_default_dtype()
 torch.dtype_name(dtype)
 torch.get_num_threads() / torch.set_num_threads(n)
 torch.sort / topk / unique / median / quantile / bincount / histc / nonzero / gather / scatter / scatter_add / index_copy / multinomial
+torch.histogram(t, bins?, min?, max?, weight?)  -- hist plus bin edges
 torch.argsort(t, dim?, descending?) / torch.diff(t, n?, dim?)
 torch.roll(t, shifts, dims?) / torch.tile(t, reps)
 torch.repeat_interleave(t, repeats, dim?)

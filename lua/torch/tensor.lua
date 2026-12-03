@@ -1099,6 +1099,28 @@ function Tensor:index_copy_(dim, index, source)
   return self
 end
 
+-- Returns the histogram and the bin edges computed by ATen.
+function Tensor:histogram(bins, minimum, maximum, weight)
+  bins = bins or 100
+  if type(bins) ~= "number" or bins ~= math.floor(bins) or bins < 1 then
+    error("histogram bins must be a positive integer", 3)
+  end
+  local has_range = minimum ~= nil or maximum ~= nil
+  if has_range and (type(minimum) ~= "number" or
+      type(maximum) ~= "number") then
+    error("histogram range needs both minimum and maximum", 3)
+  end
+  if weight ~= nil and not is_tensor(weight) then
+    error("histogram weight must be a tensor", 3)
+  end
+  local hist_pointer = ffi.new("lt_tensor*[1]")
+  local edges_pointer = ffi.new("lt_tensor*[1]")
+  check(lib.lt_histogram(self.h, bins, has_range and 1 or 0,
+    minimum or 0, maximum or 0, weight and weight.h or nil,
+    hist_pointer, edges_pointer))
+  return wrap(hist_pointer[0]), wrap(edges_pointer[0])
+end
+
 function Tensor:sort(dim, descending)
   local d = self:_cdim(dim or self:dim())
   local values_pointer = ffi.new("lt_tensor*[1]")

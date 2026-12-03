@@ -16,6 +16,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.put` / `Tensor:put` and the in-place `put_` write flat positions
   with optional accumulation, and `torch.tensor_split` divides a tensor into
   contiguous pieces by section count or by 1-based split points;
+- `torch.histogram` / `Tensor:histogram` return the counts and bin edges
+  computed by ATen, with optional explicit range and weights;
 - `torch.real` / `torch.imag` / `torch.adjoint` / `torch.view_as_real` (and
   the Tensor methods) project the complex API onto real tensors: real is the
   tensor, imag is zeros, adjoint transposes the last two dimensions and

@@ -709,6 +709,13 @@ function torch.bincount(input, weights, minlength)
   return torch.tensor(counts, { dtype = weights and torch.float64 or torch.int64 })
 end
 
+function torch.histogram(input, bins, minimum, maximum, weight)
+  if not Tensor.is_tensor(input) then
+    error("torch.histogram expects a tensor", 2)
+  end
+  return input:histogram(bins, minimum, maximum, weight)
+end
+
 function torch.histc(input, bins, min, max)
   input = vector_values(input, "histc")
   bins = bins or 100

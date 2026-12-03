@@ -3318,6 +3318,32 @@ lt_tensor* lt_index_reduce(lt_tensor* a, int64_t dim, lt_tensor* index,
   LT_CATCH_NULL
 }
 
+int lt_histogram(lt_tensor* a, int64_t bins, int has_range, double minimum,
+                 double maximum, lt_tensor* weight, lt_tensor** hist,
+                 lt_tensor** edges) {
+  try {
+    clear_error();
+    if (hist == nullptr || edges == nullptr) {
+      throw std::runtime_error("histogram: null output pointer");
+    }
+    std::optional<at::ArrayRef<double>> range;
+    double bounds[2];
+    if (has_range) {
+      bounds[0] = minimum;
+      bounds[1] = maximum;
+      range = at::ArrayRef<double>(bounds, 2);
+    }
+    std::optional<at::Tensor> optional_weight;
+    if (weight != nullptr)
+      optional_weight = weight->t;
+    auto result = at::histogram(a->t, bins, range, optional_weight, false);
+    *hist = wrap(std::get<0>(result));
+    *edges = wrap(std::get<1>(result));
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
 lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index,
                          lt_tensor* src) {
   try {
