@@ -2107,6 +2107,70 @@ function torch.broadcast_to(tensor, shape)
   return tensor:expand(shape)
 end
 
+function torch.index_select(tensor, dim, indices)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.index_select expects a tensor", 2)
+  end
+  return tensor:index_select(dim, indices)
+end
+
+function torch.masked_select(tensor, mask)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.masked_select expects a tensor", 2)
+  end
+  return tensor:masked_select(mask)
+end
+
+function torch.masked_fill(tensor, mask, value)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.masked_fill expects a tensor", 2)
+  end
+  return tensor:masked_fill(mask, value)
+end
+
+function torch.take_along_dim(tensor, indices, dim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.take_along_dim expects a tensor", 2)
+  end
+  return tensor:take_along_dim(indices, dim)
+end
+
+function torch.index_add(input, dim, index, source, alpha)
+  if not Tensor.is_tensor(input) or not Tensor.is_tensor(index) or
+      not Tensor.is_tensor(source) then
+    error("torch.index_add expects input, index, and source tensors", 2)
+  end
+  alpha = alpha or 1
+  dim = input:_cdim(dim) + 1
+  if index:dim() ~= 1 then
+    error("torch.index_add index must be 1-D", 2)
+  end
+  local count = input:size(dim)
+  local length = index:numel()
+  if source:size(dim) ~= length then
+    error("torch.index_add source dimension must match the index length", 2)
+  end
+  if length == 0 then return input:clone() end
+  local minimum = index:min():item()
+  local maximum = index:max():item()
+  if minimum < 1 or maximum > count then
+    error("torch.index_add index is out of range", 2)
+  end
+  local moved_input = input:moveaxis(dim, 1)
+  local moved_source = source:moveaxis(dim, 1)
+  local rest = moved_input:numel() / count
+  local onehot = torch.zeros(count, length, { dtype = input:dtype() })
+  torch.no_grad(function()
+    for i = 1, length do
+      local position = index:get(i)
+      onehot:narrow(1, position, 1):narrow(2, i, 1):fill_(1)
+    end
+  end)
+  local update = onehot:matmul(moved_source:reshape(length, rest))
+  local output = moved_input:reshape(count, rest):add(update:mul(alpha))
+  return output:reshape(moved_input:sizes()):moveaxis(1, dim)
+end
+
 function torch.isin(elements, test_elements, assume_unique, invert)
   if not Tensor.is_tensor(elements) or not Tensor.is_tensor(test_elements) then
     error("torch.isin expects two tensors", 2)
