@@ -1615,6 +1615,47 @@ torch.var = function(t, dim, unbiased, keepdim)
   end
   return t:var(dim, unbiased, keepdim)
 end
+
+torch.inverse = unary_wrapper("inverse")
+torch.det = unary_wrapper("det")
+torch.slogdet = unary_wrapper("slogdet")
+torch.matrix_exp = unary_wrapper("matrix_exp")
+torch.svdvals = unary_wrapper("svdvals")
+
+torch.select = function(t, dim, index)
+  if not Tensor.is_tensor(t) then
+    error("torch.select expects a tensor", 2)
+  end
+  return t:select(dim, index)
+end
+
+torch.pinv = function(t, opts)
+  if not Tensor.is_tensor(t) then
+    error("torch.pinv expects a tensor", 2)
+  end
+  return t:pinv(opts)
+end
+
+torch.matrix_power = function(t, exponent)
+  if not Tensor.is_tensor(t) then
+    error("torch.matrix_power expects a tensor", 2)
+  end
+  return t:matrix_power(exponent)
+end
+
+torch.vecdot = function(left, right, dim)
+  if not Tensor.is_tensor(left) or not Tensor.is_tensor(right) then
+    error("torch.vecdot expects two tensors", 2)
+  end
+  return left:vecdot(right, dim)
+end
+
+torch.norm = function(t, p, dim, keepdim)
+  if not Tensor.is_tensor(t) then
+    error("torch.norm expects a tensor", 2)
+  end
+  return t:norm(p, dim, keepdim)
+end
 torch.log2 = function(t) return t:log2() end
 torch.log10 = function(t) return t:log10() end
 torch.erf = function(t) return t:erf() end

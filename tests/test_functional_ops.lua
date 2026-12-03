@@ -56,3 +56,33 @@ test("functional wrappers reject non-tensors", function()
     assert_error(function() torch[name](1) end, "expects a tensor")
   end
 end)
+
+test("linear algebra functional wrappers", function()
+  local matrix = torch.tensor({{4, 7}, {2, 6}}, {dtype = torch.float64})
+  assert_near(torch.inverse(matrix):totable(), {{0.6, -0.7}, {-0.2, 0.4}},
+    1e-12)
+  assert_near(torch.det(matrix):item(), 10, 1e-12)
+  local sign, logabsdet = torch.slogdet(matrix)
+  assert_near(sign:item(), 1, 1e-12)
+  assert_near(logabsdet:item(), math.log(10), 1e-12)
+
+  local diagonal = torch.tensor({{3, 0}, {0, 2}}, {dtype = torch.float64})
+  assert_near(torch.svdvals(diagonal):totable(), {3, 2}, 1e-12)
+  assert_near(torch.pinv(torch.tensor({{2, 0}, {0, 4}},
+    {dtype = torch.float64})):totable(), {{0.5, 0}, {0, 0.25}}, 1e-12)
+  assert_near(torch.matrix_power(matrix, 2):totable(), {{30, 70}, {20, 50}},
+    1e-12)
+  assert_near(torch.vecdot(torch.tensor({1, 2}), torch.tensor({3, 4})):item(),
+    11, 1e-12)
+  assert_near(torch.norm(torch.tensor({3, 4}), 2):item(), 5, 1e-12)
+  assert_eq(torch.select(torch.tensor({{1, 2}, {3, 4}}), 1, 2):totable(),
+    {3, 4})
+end)
+
+test("linear algebra wrappers reject non-tensors", function()
+  for _, name in ipairs({"inverse", "det", "slogdet", "matrix_exp",
+      "svdvals", "select", "pinv", "matrix_power", "norm"}) do
+    assert_error(function() torch[name](1) end, "expects a tensor")
+  end
+  assert_error(function() torch.vecdot(1, 2) end, "two tensors")
+end)

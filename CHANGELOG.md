@@ -16,6 +16,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.put` / `Tensor:put` and the in-place `put_` write flat positions
   with optional accumulation, and `torch.tensor_split` divides a tensor into
   contiguous pieces by section count or by 1-based split points;
+- linear algebra functional wrappers `torch.inverse`, `det`, `slogdet`,
+  `matrix_exp`, `svdvals`, `pinv`, `matrix_power`, `norm`, `vecdot` and
+  `select`;
 - functional forms for comparisons (`torch.eq/ne/lt/le/gt/ge`), logical ops,
   `maximum`/`minimum`, `clone`/`detach`, `cumsum`/`cumprod` and the
   `all`/`any`/`std`/`var` reductions;
