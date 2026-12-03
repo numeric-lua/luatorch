@@ -1535,6 +1535,24 @@ torch.exp2 = function(t)
   end
   return t:exp2()
 end
+
+-- Functional forms for the unary Tensor methods that were only reachable as
+-- methods (PyTorch exposes both spellings).
+local function unary_wrapper(name)
+  return function(t)
+    if not Tensor.is_tensor(t) then
+      error("torch." .. name .. " expects a tensor", 2)
+    end
+    return t[name](t)
+  end
+end
+
+for _, name in ipairs({
+  "neg", "rsqrt", "sin", "cos", "tan", "asin", "acos", "atan",
+  "sinh", "cosh", "floor", "ceil", "round", "trunc", "sign",
+}) do
+  torch[name] = unary_wrapper(name)
+end
 torch.log2 = function(t) return t:log2() end
 torch.log10 = function(t) return t:log10() end
 torch.erf = function(t) return t:erf() end
@@ -3859,6 +3877,10 @@ torch.special = {
   xlog1py = torch.xlog1py,
   expit = torch.sigmoid,
   logit = torch.logit,
+  exp2 = torch.exp2,
+  expm1 = torch.expm1,
+  log1p = torch.log1p,
+  round = torch.round,
   logsumexp = torch.logsumexp,
   sinc = torch.sinc,
   softmax = torch.softmax,

@@ -29,3 +29,16 @@ test("special mirrors logsumexp, sinc, softmax and log_softmax", function()
   assert_near(torch.special.log_softmax(input, 1):totable(),
     torch.log_softmax(input, 1):totable(), 0)
 end)
+
+test("special mirrors exp2, expm1, log1p and round", function()
+  local input = torch.tensor({0.5, 1, 2}, {dtype = torch.float64})
+  assert_near(torch.special.exp2(input):totable(),
+    torch.exp2(input):totable(), 0)
+  assert_near(torch.special.expm1(input):totable(),
+    torch.expm1(input):totable(), 0)
+  assert_near(torch.special.log1p(input):totable(),
+    torch.log1p(input):totable(), 0)
+  local halves = torch.tensor({0.5, 1.5, 2.5, -0.5}, {dtype = torch.float64})
+  assert_near(torch.special.round(halves):totable(),
+    torch.round(halves):totable(), 0)
+end)
