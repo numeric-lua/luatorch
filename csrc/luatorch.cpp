@@ -3264,6 +3264,38 @@ lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_zeta(lt_tensor* a, lt_tensor* b) {
+  try {
+    clear_error();
+    return wrap(at::special_zeta(a->t, b->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_gammainc(lt_tensor* a, lt_tensor* b) {
+  try {
+    clear_error();
+    return wrap(at::special_gammainc(a->t, b->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_gammaincc(lt_tensor* a, lt_tensor* b) {
+  try {
+    clear_error();
+    return wrap(at::special_gammaincc(a->t, b->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_multigammaln(lt_tensor* a, int64_t p) {
+  try {
+    clear_error();
+    return wrap(at::special_multigammaln(a->t, p));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_cartesian_prod(lt_tensor* const* tensors, int64_t count) {
   try {
     clear_error();

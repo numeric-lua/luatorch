@@ -42,3 +42,15 @@ test("special mirrors exp2, expm1, log1p and round", function()
   assert_near(torch.special.round(halves):totable(),
     torch.round(halves):totable(), 0)
 end)
+
+test("special zeta, incomplete gamma and multigammaln", function()
+  local s = torch.special
+  local two = torch.tensor({2.0}, {dtype = torch.float64})
+  local one = torch.tensor({1.0}, {dtype = torch.float64})
+  assert_near(s.zeta(two, one)[1]:item(), math.pi ^ 2 / 6, 1e-10)
+  assert_near(s.gammainc(one, one)[1]:item(), 1 - math.exp(-1), 1e-10)
+  assert_near(s.gammaincc(one, one)[1]:item(), math.exp(-1), 1e-10)
+  assert_near(s.multigammaln(two, 2)[1]:item(), math.log(math.pi / 2), 1e-10)
+  assert_error(function() s.zeta(one, 1) end, "two tensors")
+  assert_error(function() s.multigammaln(one, 1.5) end, "integer")
+end)

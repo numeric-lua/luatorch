@@ -327,6 +327,10 @@ int lt_histogram_edges(lt_tensor* a, lt_tensor* bins, lt_tensor* weight,
                        lt_tensor** hist, lt_tensor** edges);
 lt_tensor* lt_searchsorted(lt_tensor* sorted, lt_tensor* values, int right);
 lt_tensor* lt_cartesian_prod(lt_tensor* const* tensors, int64_t count);
+lt_tensor* lt_zeta(lt_tensor* a, lt_tensor* b);
+lt_tensor* lt_gammainc(lt_tensor* a, lt_tensor* b);
+lt_tensor* lt_gammaincc(lt_tensor* a, lt_tensor* b);
+lt_tensor* lt_multigammaln(lt_tensor* a, int64_t p);
 int lt_tensor_split_sections(lt_tensor* a, int64_t sections, int64_t dim,
                              int64_t max_outputs, lt_tensor** outputs,
                              int64_t* count);

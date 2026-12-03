@@ -3948,6 +3948,37 @@ function torch.shifted_chebyshev_polynomial_w(input, n)
     "shifted_chebyshev_polynomial_w")
 end
 
+local function special_zeta(left, right)
+  if not Tensor.is_tensor(left) or not Tensor.is_tensor(right) then
+    error("torch.special.zeta expects two tensors", 2)
+  end
+  return Tensor._wrap(lib.lt_zeta(left.h, right.h))
+end
+
+local function special_gammainc(left, right)
+  if not Tensor.is_tensor(left) or not Tensor.is_tensor(right) then
+    error("torch.special.gammainc expects two tensors", 2)
+  end
+  return Tensor._wrap(lib.lt_gammainc(left.h, right.h))
+end
+
+local function special_gammaincc(left, right)
+  if not Tensor.is_tensor(left) or not Tensor.is_tensor(right) then
+    error("torch.special.gammaincc expects two tensors", 2)
+  end
+  return Tensor._wrap(lib.lt_gammaincc(left.h, right.h))
+end
+
+local function special_multigammaln(t, p)
+  if not Tensor.is_tensor(t) then
+    error("torch.special.multigammaln expects a tensor", 2)
+  end
+  if type(p) ~= "number" or p ~= math.floor(p) then
+    error("torch.special.multigammaln p must be an integer", 2)
+  end
+  return Tensor._wrap(lib.lt_multigammaln(t.h, p))
+end
+
 torch.special = {
   erf = torch.erf,
   erfc = torch.erfc,
@@ -3978,6 +4009,10 @@ torch.special = {
   entr = torch.entr,
   xlogy = torch.xlogy,
   xlog1py = torch.xlog1py,
+  zeta = special_zeta,
+  gammainc = special_gammainc,
+  gammaincc = special_gammaincc,
+  multigammaln = special_multigammaln,
   expit = torch.sigmoid,
   logit = torch.logit,
   exp2 = torch.exp2,
