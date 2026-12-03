@@ -1957,6 +1957,12 @@ function Tensor:nan_to_num(nan, posinf, neginf)
   return result
 end
 
+function Tensor:nan_to_num_(nan, posinf, neginf)
+  local result = self:nan_to_num(nan, posinf, neginf)
+  if result ~= self then self:copy_(result) end
+  return self
+end
+
 local unary_fns = {
   neg = lib.lt_neg, abs = lib.lt_abs, exp = lib.lt_exp,
   expm1 = lib.lt_expm1, log = lib.lt_log, log1p = lib.lt_log1p,

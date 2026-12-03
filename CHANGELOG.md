@@ -16,6 +16,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.put` / `Tensor:put` and the in-place `put_` write flat positions
   with optional accumulation, and `torch.tensor_split` divides a tensor into
   contiguous pieces by section count or by 1-based split points;
+- `Tensor:nan_to_num_` and `torch.nan_to_num_` add the in-place form of the
+  NaN/Inf replacement (a no-op for integer tensors);
 - `torch.histogram` / `Tensor:histogram` return the counts and bin edges
   computed by ATen, with optional explicit range and weights;
 - `torch.real` / `torch.imag` / `torch.adjoint` / `torch.view_as_real` (and

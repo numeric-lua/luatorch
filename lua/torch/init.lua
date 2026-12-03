@@ -1694,6 +1694,13 @@ function torch.nan_to_num(t, nan, posinf, neginf)
   return t:nan_to_num(nan, posinf, neginf)
 end
 
+function torch.nan_to_num_(t, nan, posinf, neginf)
+  if not Tensor.is_tensor(t) then
+    error("torch.nan_to_num_ expects a tensor", 2)
+  end
+  return t:nan_to_num_(nan, posinf, neginf)
+end
+
 -- Reductions -----------------------------------------------------------------
 
 function torch.aminmax(t, dim, keepdim)

@@ -1757,7 +1757,9 @@ neither. `torch.isposinf`/`torch.isneginf` are the module-level forms.
 
 ```lua
 t:nan_to_num(nan?, posinf?, neginf?)
+t:nan_to_num_(nan?, posinf?, neginf?)   -- in-place, returns self
 torch.nan_to_num(t, nan?, posinf?, neginf?)
+torch.nan_to_num_(t, nan?, posinf?, neginf?)
 ```
 
 For float16/32/64 the defaults are `nan = 0`, `posinf =` the largest finite
