@@ -1300,31 +1300,17 @@ end
 -- Collapse only adjacent equal elements. The input is treated as flattened;
 -- optional inverse and counts match torch.unique_consecutive.
 function Tensor:unique_consecutive(return_inverse, return_counts)
-  local data = self:reshape(-1):totable()
-  local values, inverse, counts = {}, {}, {}
-  local current
-  for i = 1, #data do
-    local value = data[i]
-    if i == 1 or value ~= current then
-      current = value
-      values[#values + 1] = value
-      counts[#counts + 1] = 1
-    else
-      counts[#counts] = counts[#counts] + 1
-    end
-    inverse[i] = #values
-  end
-  local value_tensor = Tensor.from_table(values, { dtype = self:dtype_id() })
-  local inverse_tensor = Tensor.from_table(inverse, { dtype = 2 })
-  local count_tensor = Tensor.from_table(counts, { dtype = 2 })
-  if return_inverse and return_counts then
-    return value_tensor, inverse_tensor, count_tensor
-  elseif return_inverse then
-    return value_tensor, inverse_tensor
-  elseif return_counts then
-    return value_tensor, count_tensor
-  end
-  return value_tensor
+  local values_pointer = ffi.new("lt_tensor*[1]")
+  local inverse_pointer = ffi.new("lt_tensor*[1]")
+  local counts_pointer = ffi.new("lt_tensor*[1]")
+  check(lib.lt_unique_consecutive(self.h, return_inverse and 1 or 0,
+    return_counts and 1 or 0, values_pointer, inverse_pointer,
+    counts_pointer))
+  local values = wrap(values_pointer[0])
+  local inverse = inverse_pointer[0] ~= nil and
+    wrap(inverse_pointer[0]):add(1) or nil
+  local counts = counts_pointer[0] ~= nil and wrap(counts_pointer[0]) or nil
+  return values, inverse, counts
 end
 
 -- ---------------------------------------------------------------------------

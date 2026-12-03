@@ -3344,6 +3344,25 @@ int lt_histogram(lt_tensor* a, int64_t bins, int has_range, double minimum,
   LT_CATCH_INT
 }
 
+int lt_unique_consecutive(lt_tensor* a, int return_inverse,
+                          int return_counts, lt_tensor** values,
+                          lt_tensor** inverse, lt_tensor** counts) {
+  try {
+    clear_error();
+    if (values == nullptr)
+      throw std::runtime_error("unique_consecutive: null output pointer");
+    auto result = at::unique_consecutive(a->t, return_inverse != 0,
+                                         return_counts != 0, std::nullopt);
+    *values = wrap(std::get<0>(result));
+    if (inverse != nullptr && return_inverse)
+      *inverse = wrap(std::get<1>(result));
+    if (counts != nullptr && return_counts)
+      *counts = wrap(std::get<2>(result));
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
 lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index,
                          lt_tensor* src) {
   try {

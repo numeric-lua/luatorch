@@ -463,6 +463,10 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Performance
 
+- `unique_consecutive` now calls the ATen kernel instead of building Lua
+  tables and re-creating tensors; 100k elements drop from ~17 ms to ~4 ms and
+  the inverse/counts come back in the same call.
+
 - `torch.isin` now sorts the test set once and binary-searches each element
   instead of materialising `numel(elements) * numel(test)` booleans; 20k
   elements against a 20k set now run in milliseconds.
