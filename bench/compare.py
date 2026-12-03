@@ -142,14 +142,14 @@ def run_pytorch(compile_chain):
     results["mse_train_eager"] = best_of(30, mse_train_eager)
 
     results["logsumexp_eager"] = best_of(
-        30, lambda: (reduce_a * reduce_b).logsumexp())
+        30, lambda: (reduce_a * reduce_b).logsumexp(dim=0))
     logsumexp_p = torch.randn(1_000_000, requires_grad=True)
     logsumexp_q = torch.randn(1_000_000, requires_grad=True)
 
     def logsumexp_train_eager():
         logsumexp_p.grad = None
         logsumexp_q.grad = None
-        loss = (logsumexp_p * logsumexp_q).logsumexp()
+        loss = (logsumexp_p * logsumexp_q).logsumexp(dim=0)
         loss.backward()
 
     results["logsumexp_train_eager"] = best_of(30, logsumexp_train_eager)
