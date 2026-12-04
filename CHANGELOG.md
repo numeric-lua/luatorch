@@ -5,6 +5,58 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.37.0] — 2026-12-04
+
+### Added
+
+- module-level aliases now forward to the existing Tensor methods and ATen
+  shims, so this cycle adds spellings without new kernels or autograd paths;
+- `torch.cos`, `torch.sin`, `torch.tan`, `torch.acos`, and `torch.asin` add
+  module-level trigonometric aliases;
+- `torch.atan`, `torch.sinh`, `torch.cosh`, `torch.floor`, and `torch.ceil`
+  add the remaining elementwise aliases;
+- `torch.round`, `torch.trunc`, `torch.rsqrt`, `torch.neg`, and `torch.clamp`
+  add rounding, reciprocal-root, negation, and clamping aliases;
+- `torch.softmin`, `torch.logsigmoid`, `torch.threshold`, `torch.celu`, and
+  `torch.hardtanh` add module-level activation aliases;
+- `torch.relu6`, `torch.mish`, `torch.row_stack`, `torch.hsplit`, and
+  `torch.vsplit` add activation and stacking/splitting aliases;
+- `torch.mse_loss`, `torch.l1_loss`, `torch.smooth_l1_loss`,
+  `torch.huber_loss`, and `torch.hinge_embedding_loss` add loss aliases;
+- `torch.margin_ranking_loss`, `torch.cosine_embedding_loss`,
+  `torch.triplet_margin_loss`, `torch.binary_cross_entropy`, and
+  `torch.kl_div` add the remaining loss aliases;
+- `torch.poisson_nll_loss`, `torch.soft_margin_loss`,
+  `torch.multilabel_soft_margin_loss`, `torch.dim`, and `torch.dsplit` add
+  the final loss and metadata aliases;
+- `torch.greater`, `torch.less`, `torch.greater_equal`,
+  `torch.less_equal`, and `torch.not_equal` add comparison aliases;
+- `torch.clone`, `torch.contiguous`, `torch.detach`,
+  `torch.is_contiguous`, and `torch.is_cuda` add tensor metadata aliases.
+
+### Tests
+
+- `tests/test_trig_aliases.lua` covers cos/sin/tan/acos/asin values,
+  inverses, domain NaNs, float16/gradients, and validation;
+- `tests/test_more_math_aliases.lua` covers atan/sinh/cosh/floor/ceil
+  values, hyperbolic identities, float16, gradients, and validation;
+- `tests/test_round_aliases.lua` covers round/trunc/rsqrt/neg/clamp values,
+  one-sided clamping, float16/gradients, and validation;
+- `tests/test_activation_aliases.lua` covers softmin/logsigmoid/threshold/
+  celu/hardtanh values, float16/gradients, and validation;
+- `tests/test_more_aliases2.lua` covers relu6/mish/row_stack/hsplit/vsplit
+  values, uneven splits, dtypes/gradients, and validation;
+- `tests/test_loss_aliases.lua` covers mse/l1/smooth_l1/huber/hinge losses,
+  reductions, dtypes/gradients, and validation;
+- `tests/test_loss_aliases2.lua` covers margin/cosine/triplet/BCE/KL losses,
+  reductions, gradients, and validation;
+- `tests/test_misc_aliases.lua` covers poisson/soft/multilabel losses,
+  `dim`, `dsplit`, gradients, and validation;
+- `tests/test_compare_aliases.lua` covers greater/less/ge/le/ne values,
+  broadcasting, NaN behavior, and validation;
+- `tests/test_tensor_meta_aliases.lua` covers clone independence,
+  contiguous layout, detach, is_contiguous/is_cuda, and validation.
+
 ## [0.36.0] — 2026-12-03
 
 ### Added
@@ -284,28 +336,6 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.true_divide` add reduction and division aliases;
 - `torch.relu`, `torch.sigmoid`, `torch.tanh`, `torch.exp`, and `torch.log`
   add module-level elementwise aliases;
-- `torch.cos`, `torch.sin`, `torch.tan`, `torch.acos`, and `torch.asin` add
-  module-level trigonometric aliases;
-- `torch.atan`, `torch.sinh`, `torch.cosh`, `torch.floor`, and `torch.ceil`
-  add the remaining elementwise aliases;
-- `torch.round`, `torch.trunc`, `torch.rsqrt`, `torch.neg`, and `torch.clamp`
-  add rounding, reciprocal-root, negation, and clamping aliases;
-- `torch.softmin`, `torch.logsigmoid`, `torch.threshold`, `torch.celu`, and
-  `torch.hardtanh` add module-level activation aliases;
-- `torch.relu6`, `torch.mish`, `torch.row_stack`, `torch.hsplit`, and
-  `torch.vsplit` add activation and stacking/splitting aliases;
-- `torch.mse_loss`, `torch.l1_loss`, `torch.smooth_l1_loss`,
-  `torch.huber_loss`, and `torch.hinge_embedding_loss` add loss aliases;
-- `torch.margin_ranking_loss`, `torch.cosine_embedding_loss`,
-  `torch.triplet_margin_loss`, `torch.binary_cross_entropy`, and
-  `torch.kl_div` add the remaining loss aliases;
-- `torch.poisson_nll_loss`, `torch.soft_margin_loss`,
-  `torch.multilabel_soft_margin_loss`, `torch.dim`, and `torch.dsplit` add
-  the final loss and metadata aliases;
-- `torch.greater`, `torch.less`, `torch.greater_equal`,
-  `torch.less_equal`, and `torch.not_equal` add comparison aliases;
-- `torch.clone`, `torch.contiguous`, `torch.detach`,
-  `torch.is_contiguous`, and `torch.is_cuda` add tensor metadata aliases;
 - `torch.inner`, `torch.addmv`, `torch.addbmm`, `torch.addr`, and
   `torch.bilinear` add BLAS-style contraction and affine-update helpers;
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
@@ -448,26 +478,6 @@ All notable changes to luatorch are recorded here. The format follows
   true_divide values, broadcasting, dtypes, gradients, and validation;
 - `tests/test_elementwise_aliases.lua` covers relu/sigmoid/tanh/exp/log
   values, float16/integer paths, gradients, and validation;
-- `tests/test_trig_aliases.lua` covers cos/sin/tan/acos/asin values,
-  inverses, domain NaNs, float16/gradients, and validation;
-- `tests/test_more_math_aliases.lua` covers atan/sinh/cosh/floor/ceil
-  values, hyperbolic identities, float16, gradients, and validation;
-- `tests/test_round_aliases.lua` covers round/trunc/rsqrt/neg/clamp values,
-  one-sided clamping, float16/gradients, and validation;
-- `tests/test_activation_aliases.lua` covers softmin/logsigmoid/threshold/
-  celu/hardtanh values, float16/gradients, and validation;
-- `tests/test_more_aliases2.lua` covers relu6/mish/row_stack/hsplit/vsplit
-  values, uneven splits, dtypes/gradients, and validation;
-- `tests/test_loss_aliases.lua` covers mse/l1/smooth_l1/huber/hinge losses,
-  reductions, dtypes/gradients, and validation;
-- `tests/test_loss_aliases2.lua` covers margin/cosine/triplet/BCE/KL losses,
-  reductions, gradients, and validation;
-- `tests/test_misc_aliases.lua` covers poisson/soft/multilabel losses,
-  `dim`, `dsplit`, gradients, and validation;
-- `tests/test_compare_aliases.lua` covers greater/less/ge/le/ne values,
-  broadcasting, NaN behavior, and validation;
-- `tests/test_tensor_meta_aliases.lua` covers clone independence,
-  contiguous layout, detach, is_contiguous/is_cuda, and validation;
 - `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
   corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
@@ -605,16 +615,8 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds the dimension helpers; a previous batch adds the
   reordering/selection/sorting helpers; a previous batch adds the array
   transforms; a previous batch adds the indexing helpers; this cycle adds
-  a previous batch adds the reduction/division aliases; a previous batch adds
-  the elementwise aliases; a previous batch adds the trigonometric aliases;
-  a previous batch adds the remaining elementwise aliases; this cycle adds
-  a previous batch adds the rounding/clamping aliases; this cycle adds the
-  a previous batch adds the activation aliases; this cycle adds the
-  a previous batch adds the relu6/mish/stacking/splitting aliases; this cycle
-  adds the loss aliases; a previous batch adds the remaining loss aliases;
-  a previous batch adds the final loss/metadata aliases; this cycle adds the
-  a previous batch adds the comparison aliases; this cycle adds the tensor
-  metadata aliases.
+  a previous batch adds the reduction/division aliases; this cycle adds the
+  elementwise aliases.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -642,16 +644,7 @@ All notable changes to luatorch are recorded here. The format follows
   `flip`/`fliplr`/`flipud`/`rot90`/`broadcast_to`,
   `index_select`/`masked_select`/`masked_fill`/`take_along_dim`/`index_add`,
   `median`/`quantile`/`div`/`divide`/`true_divide`,
-  `relu`/`sigmoid`/`tanh`/`exp`/`log`, `cos`/`sin`/`tan`/`acos`/`asin`,
-  `atan`/`sinh`/`cosh`/`floor`/`ceil`, `round`/`trunc`/`rsqrt`/`neg`/`clamp`,
-  `softmin`/`logsigmoid`/`threshold`/`celu`/`hardtanh`,
-  `relu6`/`mish`/`row_stack`/`hsplit`/`vsplit`,
-  `mse_loss`/`l1_loss`/`smooth_l1_loss`/`huber_loss`/`hinge_embedding_loss`,
-  `margin_ranking_loss`/`cosine_embedding_loss`/`triplet_margin_loss`/
-  `binary_cross_entropy`/`kl_div`,
-  `poisson_nll_loss`/`soft_margin_loss`/`multilabel_soft_margin_loss`/
-  `dim`/`dsplit`, `greater`/`less`/`greater_equal`/`less_equal`/`not_equal`,
-  `clone`/`contiguous`/`detach`/`is_contiguous`/`is_cuda`,
+  `relu`/`sigmoid`/`tanh`/`exp`/`log`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,

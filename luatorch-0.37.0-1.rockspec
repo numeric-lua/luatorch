@@ -1,9 +1,9 @@
 package = "luatorch"
-version = "0.36.0-1"
+version = "0.37.0-1"
 
 source = {
   url = "git+https://github.com/numeric-lua/luatorch.git",
-  tag = "v0.36.0",
+  tag = "v0.37.0",
 }
 
 description = {

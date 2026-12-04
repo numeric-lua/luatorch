@@ -1,3 +1,30 @@
+# luatorch 0.37.0
+
+- an alias-completion cycle: the remaining PyTorch module-level spellings now
+  forward to the existing `Tensor:` methods and ATen shims, with no new
+  kernels and no autograd changes;
+- elementwise aliases: `torch.cos`, `sin`, `tan`, `acos`, `asin`, `atan`,
+  `sinh`, `cosh`, `floor`, `ceil`, `round`, `trunc`, `rsqrt`, `neg` and
+  `clamp`; each validates the input tensor and forwards with error level 2;
+- activation aliases: `torch.softmin`, `logsigmoid`, `threshold`, `celu`,
+  `hardtanh`, `relu6` and `mish`;
+- stacking/splitting: `torch.row_stack`, `hsplit`, `vsplit` and `dsplit`,
+  with the usual uneven-split and invalid-dimension checks;
+- losses: `torch.mse_loss`, `l1_loss`, `smooth_l1_loss`, `huber_loss`,
+  `hinge_embedding_loss`, `margin_ranking_loss`, `cosine_embedding_loss`,
+  `triplet_margin_loss`, `binary_cross_entropy`, `kl_div`,
+  `poisson_nll_loss`, `soft_margin_loss` and `multilabel_soft_margin_loss`,
+  preserving reduction, weight and dtype/gradient behavior;
+- comparisons: `torch.greater`, `less`, `greater_equal`, `less_equal` and
+  `not_equal`, with broadcasting and NaN semantics;
+- tensor metadata: `torch.clone`, `contiguous`, `detach`, `is_contiguous`,
+  `is_cuda` and `dim`;
+- ten new test files cover values, broadcasting, domain NaNs, uneven splits,
+  reductions, dtypes, gradients and validation; `docs/api.md` lists every
+  alias and the CHANGELOG has the 0.37.0 section;
+- version bumped to 0.37.0 (torch.VERSION, docs heading, README status,
+  profiler test and the versioned rockspec).
+
 # luatorch 0.36.0
 
 - a parity cycle focused on the last commonly used PyTorch entry points and
