@@ -1369,6 +1369,43 @@ function torch.ceil(input)
   return input:ceil()
 end
 
+function torch.round(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.round expects a tensor", 2)
+  end
+  return input:round()
+end
+
+function torch.trunc(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.trunc expects a tensor", 2)
+  end
+  return input:trunc()
+end
+
+function torch.rsqrt(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.rsqrt expects a tensor", 2)
+  end
+  return input:rsqrt()
+end
+
+function torch.neg(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.neg expects a tensor", 2)
+  end
+  return input:neg()
+end
+
+function torch.clamp(input, minimum, maximum)
+  if not Tensor.is_tensor(input) then
+    error("torch.clamp expects a tensor", 2)
+  end
+  if maximum == nil then return input:clamp_min(minimum) end
+  if minimum == nil then return input:clamp_max(maximum) end
+  return input:clamp(minimum, maximum)
+end
+
 function torch.signbit(input)
   if not Tensor.is_tensor(input) then
     error("torch.signbit expects a tensor", 2)
@@ -1519,7 +1556,6 @@ function torch.atleast_1d(...) return atleast_rank(1, { ... }) end
 function torch.atleast_2d(...) return atleast_rank(2, { ... }) end
 function torch.atleast_3d(...) return atleast_rank(3, { ... }) end
 torch.reshape = function(t, ...) return t:reshape(...) end
-torch.clamp = function(t, lo, hi) return t:clamp(lo, hi) end
 function torch.clamp_min(input, minimum)
   if not Tensor.is_tensor(input) then
     error("torch.clamp_min expects a tensor", 2)

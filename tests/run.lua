@@ -184,6 +184,7 @@ local files = {
   "test_elementwise_aliases.lua",
   "test_trig_aliases.lua",
   "test_more_math_aliases.lua",
+  "test_round_aliases.lua",
   "test_stats_extra.lua",
   "test_nan_reduce_extra.lua",
   "test_binary_extra.lua",
