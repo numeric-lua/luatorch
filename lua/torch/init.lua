@@ -1397,6 +1397,45 @@ function torch.neg(input)
   return input:neg()
 end
 
+local function activation_functional()
+  return require("torch.nn.functional")
+end
+
+function torch.softmin(input, dim)
+  if not Tensor.is_tensor(input) then
+    error("torch.softmin expects a tensor", 2)
+  end
+  return activation_functional().softmin(input, dim)
+end
+
+function torch.logsigmoid(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.logsigmoid expects a tensor", 2)
+  end
+  return activation_functional().logsigmoid(input)
+end
+
+function torch.threshold(input, threshold, value, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.threshold expects a tensor", 2)
+  end
+  return activation_functional().threshold(input, threshold, value, inplace)
+end
+
+function torch.celu(input, alpha, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.celu expects a tensor", 2)
+  end
+  return activation_functional().celu(input, alpha, inplace)
+end
+
+function torch.hardtanh(input, minimum, maximum, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.hardtanh expects a tensor", 2)
+  end
+  return activation_functional().hardtanh(input, minimum, maximum, inplace)
+end
+
 function torch.clamp(input, minimum, maximum)
   if not Tensor.is_tensor(input) then
     error("torch.clamp expects a tensor", 2)

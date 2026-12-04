@@ -290,6 +290,8 @@ All notable changes to luatorch are recorded here. The format follows
   add the remaining elementwise aliases;
 - `torch.round`, `torch.trunc`, `torch.rsqrt`, `torch.neg`, and `torch.clamp`
   add rounding, reciprocal-root, negation, and clamping aliases;
+- `torch.softmin`, `torch.logsigmoid`, `torch.threshold`, `torch.celu`, and
+  `torch.hardtanh` add module-level activation aliases;
 - `torch.inner`, `torch.addmv`, `torch.addbmm`, `torch.addr`, and
   `torch.bilinear` add BLAS-style contraction and affine-update helpers;
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
@@ -438,6 +440,8 @@ All notable changes to luatorch are recorded here. The format follows
   values, hyperbolic identities, float16, gradients, and validation;
 - `tests/test_round_aliases.lua` covers round/trunc/rsqrt/neg/clamp values,
   one-sided clamping, float16/gradients, and validation;
+- `tests/test_activation_aliases.lua` covers softmin/logsigmoid/threshold/
+  celu/hardtanh values, float16/gradients, and validation;
 - `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
   corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
@@ -578,7 +582,8 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds the reduction/division aliases; a previous batch adds
   the elementwise aliases; a previous batch adds the trigonometric aliases;
   a previous batch adds the remaining elementwise aliases; this cycle adds
-  the rounding/clamping aliases.
+  a previous batch adds the rounding/clamping aliases; this cycle adds the
+  activation aliases.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -608,6 +613,7 @@ All notable changes to luatorch are recorded here. The format follows
   `median`/`quantile`/`div`/`divide`/`true_divide`,
   `relu`/`sigmoid`/`tanh`/`exp`/`log`, `cos`/`sin`/`tan`/`acos`/`asin`,
   `atan`/`sinh`/`cosh`/`floor`/`ceil`, `round`/`trunc`/`rsqrt`/`neg`/`clamp`,
+  `softmin`/`logsigmoid`/`threshold`/`celu`/`hardtanh`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,
