@@ -1299,6 +1299,41 @@ function torch.log(input)
   return input:log()
 end
 
+function torch.cos(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.cos expects a tensor", 2)
+  end
+  return input:cos()
+end
+
+function torch.sin(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.sin expects a tensor", 2)
+  end
+  return input:sin()
+end
+
+function torch.tan(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.tan expects a tensor", 2)
+  end
+  return input:tan()
+end
+
+function torch.acos(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.acos expects a tensor", 2)
+  end
+  return input:acos()
+end
+
+function torch.asin(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.asin expects a tensor", 2)
+  end
+  return input:asin()
+end
+
 function torch.signbit(input)
   if not Tensor.is_tensor(input) then
     error("torch.signbit expects a tensor", 2)
