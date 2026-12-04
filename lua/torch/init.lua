@@ -1452,6 +1452,45 @@ function torch.hinge_embedding_loss(input, target, margin, reduction)
     reduction)
 end
 
+function torch.margin_ranking_loss(first, second, target, margin, reduction)
+  if not Tensor.is_tensor(first) then
+    error("torch.margin_ranking_loss expects tensors", 2)
+  end
+  return activation_functional().margin_ranking_loss(first, second, target,
+    margin, reduction)
+end
+
+function torch.cosine_embedding_loss(first, second, target, margin, reduction)
+  if not Tensor.is_tensor(first) then
+    error("torch.cosine_embedding_loss expects tensors", 2)
+  end
+  return activation_functional().cosine_embedding_loss(first, second, target,
+    margin, reduction)
+end
+
+function torch.triplet_margin_loss(anchor, positive, negative, margin, p, eps,
+    reduction)
+  if not Tensor.is_tensor(anchor) then
+    error("torch.triplet_margin_loss expects tensors", 2)
+  end
+  return activation_functional().triplet_margin_loss(anchor, positive,
+    negative, margin, p, eps, reduction)
+end
+
+function torch.binary_cross_entropy(input, target, reduction)
+  if not Tensor.is_tensor(input) then
+    error("torch.binary_cross_entropy expects a tensor", 2)
+  end
+  return activation_functional().binary_cross_entropy(input, target, reduction)
+end
+
+function torch.kl_div(input, target, reduction, log_target)
+  if not Tensor.is_tensor(input) then
+    error("torch.kl_div expects a tensor", 2)
+  end
+  return activation_functional().kl_div(input, target, reduction, log_target)
+end
+
 function torch.row_stack(tensors)
   return torch.vstack(tensors)
 end
