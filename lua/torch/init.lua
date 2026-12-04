@@ -1401,6 +1401,45 @@ local function activation_functional()
   return require("torch.nn.functional")
 end
 
+function torch.relu6(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.relu6 expects a tensor", 2)
+  end
+  return activation_functional().relu6(input)
+end
+
+function torch.mish(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.mish expects a tensor", 2)
+  end
+  return activation_functional().mish(input)
+end
+
+function torch.row_stack(tensors)
+  return torch.vstack(tensors)
+end
+
+local function split_sections(input, sections, dim)
+  if type(sections) == "number" then
+    return torch.chunk(input, sections, dim)
+  end
+  return torch.split(input, sections, dim)
+end
+
+function torch.hsplit(input, sections)
+  if not Tensor.is_tensor(input) then
+    error("torch.hsplit expects a tensor", 2)
+  end
+  return split_sections(input, sections, input:dim() == 1 and 1 or 2)
+end
+
+function torch.vsplit(input, sections)
+  if not Tensor.is_tensor(input) then
+    error("torch.vsplit expects a tensor", 2)
+  end
+  return split_sections(input, sections, 1)
+end
+
 function torch.softmin(input, dim)
   if not Tensor.is_tensor(input) then
     error("torch.softmin expects a tensor", 2)
