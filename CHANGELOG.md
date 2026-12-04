@@ -294,6 +294,8 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.hardtanh` add module-level activation aliases;
 - `torch.relu6`, `torch.mish`, `torch.row_stack`, `torch.hsplit`, and
   `torch.vsplit` add activation and stacking/splitting aliases;
+- `torch.mse_loss`, `torch.l1_loss`, `torch.smooth_l1_loss`,
+  `torch.huber_loss`, and `torch.hinge_embedding_loss` add loss aliases;
 - `torch.inner`, `torch.addmv`, `torch.addbmm`, `torch.addr`, and
   `torch.bilinear` add BLAS-style contraction and affine-update helpers;
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
@@ -446,6 +448,8 @@ All notable changes to luatorch are recorded here. The format follows
   celu/hardtanh values, float16/gradients, and validation;
 - `tests/test_more_aliases2.lua` covers relu6/mish/row_stack/hsplit/vsplit
   values, uneven splits, dtypes/gradients, and validation;
+- `tests/test_loss_aliases.lua` covers mse/l1/smooth_l1/huber/hinge losses,
+  reductions, dtypes/gradients, and validation;
 - `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
   corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
@@ -588,7 +592,8 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds the remaining elementwise aliases; this cycle adds
   a previous batch adds the rounding/clamping aliases; this cycle adds the
   a previous batch adds the activation aliases; this cycle adds the
-  relu6/mish/stacking/splitting aliases.
+  a previous batch adds the relu6/mish/stacking/splitting aliases; this cycle
+  adds the loss aliases.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -620,6 +625,7 @@ All notable changes to luatorch are recorded here. The format follows
   `atan`/`sinh`/`cosh`/`floor`/`ceil`, `round`/`trunc`/`rsqrt`/`neg`/`clamp`,
   `softmin`/`logsigmoid`/`threshold`/`celu`/`hardtanh`,
   `relu6`/`mish`/`row_stack`/`hsplit`/`vsplit`,
+  `mse_loss`/`l1_loss`/`smooth_l1_loss`/`huber_loss`/`hinge_embedding_loss`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,

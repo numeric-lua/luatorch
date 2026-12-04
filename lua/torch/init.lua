@@ -1415,6 +1415,43 @@ function torch.mish(input)
   return activation_functional().mish(input)
 end
 
+function torch.mse_loss(input, target, reduction)
+  if not Tensor.is_tensor(input) then
+    error("torch.mse_loss expects a tensor", 2)
+  end
+  return activation_functional().mse_loss(input, target, reduction)
+end
+
+function torch.l1_loss(input, target, reduction)
+  if not Tensor.is_tensor(input) then
+    error("torch.l1_loss expects a tensor", 2)
+  end
+  return activation_functional().l1_loss(input, target, reduction)
+end
+
+function torch.smooth_l1_loss(input, target, reduction, beta)
+  if not Tensor.is_tensor(input) then
+    error("torch.smooth_l1_loss expects a tensor", 2)
+  end
+  return activation_functional().smooth_l1_loss(input, target, reduction,
+    beta)
+end
+
+function torch.huber_loss(input, target, reduction, delta)
+  if not Tensor.is_tensor(input) then
+    error("torch.huber_loss expects a tensor", 2)
+  end
+  return activation_functional().huber_loss(input, target, reduction, delta)
+end
+
+function torch.hinge_embedding_loss(input, target, margin, reduction)
+  if not Tensor.is_tensor(input) then
+    error("torch.hinge_embedding_loss expects a tensor", 2)
+  end
+  return activation_functional().hinge_embedding_loss(input, target, margin,
+    reduction)
+end
+
 function torch.row_stack(tensors)
   return torch.vstack(tensors)
 end

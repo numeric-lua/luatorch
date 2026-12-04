@@ -187,6 +187,7 @@ local files = {
   "test_round_aliases.lua",
   "test_activation_aliases.lua",
   "test_more_aliases2.lua",
+  "test_loss_aliases.lua",
   "test_stats_extra.lua",
   "test_nan_reduce_extra.lua",
   "test_binary_extra.lua",
