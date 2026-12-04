@@ -1491,6 +1491,50 @@ function torch.kl_div(input, target, reduction, log_target)
   return activation_functional().kl_div(input, target, reduction, log_target)
 end
 
+function torch.poisson_nll_loss(input, target, reduction, log_input, full,
+    eps)
+  if not Tensor.is_tensor(input) then
+    error("torch.poisson_nll_loss expects a tensor", 2)
+  end
+  return activation_functional().poisson_nll_loss(input, target, reduction,
+    log_input, full, eps)
+end
+
+function torch.soft_margin_loss(input, target, reduction)
+  if not Tensor.is_tensor(input) then
+    error("torch.soft_margin_loss expects a tensor", 2)
+  end
+  return activation_functional().soft_margin_loss(input, target, reduction)
+end
+
+function torch.multilabel_soft_margin_loss(input, target, reduction)
+  if not Tensor.is_tensor(input) then
+    error("torch.multilabel_soft_margin_loss expects a tensor", 2)
+  end
+  return activation_functional().multilabel_soft_margin_loss(input, target,
+    reduction)
+end
+
+function torch.dim(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.dim expects a tensor", 2)
+  end
+  return tensor:dim()
+end
+
+function torch.dsplit(input, sections)
+  if not Tensor.is_tensor(input) then
+    error("torch.dsplit expects a tensor", 2)
+  end
+  if input:dim() < 3 then
+    error("torch.dsplit expects at least 3 dimensions", 2)
+  end
+  if type(sections) == "number" then
+    return torch.chunk(input, sections, 3)
+  end
+  return torch.split(input, sections, 3)
+end
+
 function torch.row_stack(tensors)
   return torch.vstack(tensors)
 end

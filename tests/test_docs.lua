@@ -116,7 +116,9 @@ test("documented public functions exist", function()
       "vsplit", "mse_loss", "l1_loss", "smooth_l1_loss", "huber_loss",
       "hinge_embedding_loss", "margin_ranking_loss",
       "cosine_embedding_loss", "triplet_margin_loss",
-      "binary_cross_entropy", "kl_div" }) do
+      "binary_cross_entropy", "kl_div", "poisson_nll_loss",
+      "soft_margin_loss", "multilabel_soft_margin_loss", "dim",
+      "dsplit" }) do
     assert_true(api:find("torch." .. name, 1, true) ~= nil,
       "docs/api.md does not mention torch." .. name)
     assert_eq(type(torch[name]), "function", "torch." .. name .. " is missing")
