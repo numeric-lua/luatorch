@@ -1522,6 +1522,41 @@ function torch.dim(tensor)
   return tensor:dim()
 end
 
+function torch.clone(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.clone expects a tensor", 2)
+  end
+  return tensor:clone()
+end
+
+function torch.contiguous(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.contiguous expects a tensor", 2)
+  end
+  return tensor:contiguous()
+end
+
+function torch.detach(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.detach expects a tensor", 2)
+  end
+  return tensor:detach()
+end
+
+function torch.is_contiguous(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.is_contiguous expects a tensor", 2)
+  end
+  return tensor:is_contiguous()
+end
+
+function torch.is_cuda(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.is_cuda expects a tensor", 2)
+  end
+  return tensor:is_cuda()
+end
+
 function torch.dsplit(input, sections)
   if not Tensor.is_tensor(input) then
     error("torch.dsplit expects a tensor", 2)

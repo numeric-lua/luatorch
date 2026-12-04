@@ -1866,6 +1866,8 @@ torch.binary_cross_entropy(a, b, reduction?) / torch.kl_div(a, b, reduction?, lo
 torch.poisson_nll_loss(a, b, reduction?, log_input?, full?, eps?)
 torch.soft_margin_loss(a, b, reduction?) / torch.multilabel_soft_margin_loss(a, b, reduction?)
 torch.dim(t) / torch.dsplit(t, sections)
+torch.clone(t) / torch.contiguous(t) / torch.detach(t)
+torch.is_contiguous(t) / torch.is_cuda(t)
 torch.meshgrid(t1, t2, ..., indexing?)
 torch.cosine_similarity(x1, x2, dim?, eps?)
 torch.pairwise_distance(x1, x2, p?, eps?, keepdim?)
