@@ -1334,6 +1334,41 @@ function torch.asin(input)
   return input:asin()
 end
 
+function torch.atan(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.atan expects a tensor", 2)
+  end
+  return input:atan()
+end
+
+function torch.sinh(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.sinh expects a tensor", 2)
+  end
+  return input:sinh()
+end
+
+function torch.cosh(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.cosh expects a tensor", 2)
+  end
+  return input:cosh()
+end
+
+function torch.floor(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.floor expects a tensor", 2)
+  end
+  return input:floor()
+end
+
+function torch.ceil(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.ceil expects a tensor", 2)
+  end
+  return input:ceil()
+end
+
 function torch.signbit(input)
   if not Tensor.is_tensor(input) then
     error("torch.signbit expects a tensor", 2)
