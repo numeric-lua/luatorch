@@ -1714,6 +1714,8 @@ a:equal(b)              -- same shape and exactly equal values
 a:isclose(b, rtol?, atol?, equal_nan?)   -- elementwise bool tensor
 a:allclose(b, rtol?, atol?, equal_nan?)  -- one bool for the whole tensor
 torch.equal(a, b)
+torch.greater(a, b) / torch.less(a, b)
+torch.greater_equal(a, b) / torch.less_equal(a, b) / torch.not_equal(a, b)
 torch.isclose(a, b, rtol?, atol?, equal_nan?)
 torch.allclose(a, b, rtol?, atol?, equal_nan?)
 ```

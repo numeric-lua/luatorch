@@ -302,6 +302,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.poisson_nll_loss`, `torch.soft_margin_loss`,
   `torch.multilabel_soft_margin_loss`, `torch.dim`, and `torch.dsplit` add
   the final loss and metadata aliases;
+- `torch.greater`, `torch.less`, `torch.greater_equal`,
+  `torch.less_equal`, and `torch.not_equal` add comparison aliases;
 - `torch.inner`, `torch.addmv`, `torch.addbmm`, `torch.addr`, and
   `torch.bilinear` add BLAS-style contraction and affine-update helpers;
 - `torch.bernoulli`, `torch.exponential`, `torch.geometric`, `torch.cauchy`,
@@ -460,6 +462,8 @@ All notable changes to luatorch are recorded here. The format follows
   reductions, gradients, and validation;
 - `tests/test_misc_aliases.lua` covers poisson/soft/multilabel losses,
   `dim`, `dsplit`, gradients, and validation;
+- `tests/test_compare_aliases.lua` covers greater/less/ge/le/ne values,
+  broadcasting, NaN behavior, and validation;
 - `tests/test_stats_extra.lua` covers var_mean/std_mean, remainder, cov,
   corrcoef, gradients, dtypes, and validation;
 - `tests/test_nan_reduce_extra.lua` covers nanprod, nanargmax/nanargmin,
@@ -604,7 +608,8 @@ All notable changes to luatorch are recorded here. The format follows
   a previous batch adds the activation aliases; this cycle adds the
   a previous batch adds the relu6/mish/stacking/splitting aliases; this cycle
   adds the loss aliases; a previous batch adds the remaining loss aliases;
-  this cycle adds the final loss/metadata aliases.
+  a previous batch adds the final loss/metadata aliases; this cycle adds the
+  comparison aliases.
   The `torch.special` namespace, `nn.functional` wrappers, the
   `Softplus`/`ELU`/`SELU`/`SiLU`/`GELU`/`Hardsigmoid`/`Hardswish`/`Softsign`/
   `ReLU6`/`Mish`/`Hardtanh`/`CELU`/`Softmin`/`LogSigmoid`/`Threshold` modules,
@@ -640,7 +645,7 @@ All notable changes to luatorch are recorded here. The format follows
   `margin_ranking_loss`/`cosine_embedding_loss`/`triplet_margin_loss`/
   `binary_cross_entropy`/`kl_div`,
   `poisson_nll_loss`/`soft_margin_loss`/`multilabel_soft_margin_loss`/
-  `dim`/`dsplit`,
+  `dim`/`dsplit`, `greater`/`less`/`greater_equal`/`less_equal`/`not_equal`,
   `chebyshev_polynomial_t`/`u`/`v`/`w`/`hermite_polynomial_h`,
   `laguerre_polynomial_l`/`legendre_polynomial_p` and the
   `shifted_chebyshev_polynomial_t`/`u`/`v`/`w` family,
