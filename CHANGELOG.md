@@ -5,6 +5,21 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.40.0] — 2026-12-05
+
+### Added
+
+- `Tensor:select_scatter`, `Tensor:diagonal_scatter`, and
+  `Tensor:slice_scatter` return a copy with `src` written into a selected
+  index, diagonal, or inclusive 1-based range, wrapping ATen's structural
+  scatter ops;
+- the structural scatters support negative indices and bounds, diagonal
+  offsets, slice steps, empty-range clones, and autograd for both inputs;
+- `torch.select_scatter`, `torch.diagonal_scatter`, and `torch.slice_scatter`
+  add the module-level wrappers;
+- `tests/test_scatter_structural.lua` covers values, offsets, steps, negative
+  bounds, gradients, selection-shape mismatches, and validation.
+
 ## [0.39.0] — 2026-12-05
 
 ### Added

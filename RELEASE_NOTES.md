@@ -1,3 +1,24 @@
+# luatorch 0.40.0
+
+- a structural-assignment cycle: `select_scatter`, `diagonal_scatter`, and
+  `slice_scatter` fill the remaining gap in the indexing roadmap, with ATen
+  as the only backend and no new kernels;
+- `Tensor:select_scatter(src, dim, index)` writes `src` into one index;
+  negative indices count from the end and the original tensor is unchanged;
+- `Tensor:diagonal_scatter(src, offset?, dim1?, dim2?)` writes `src` into the
+  main diagonal (`offset = 0`) or an offset diagonal, with 1-based dimensions;
+- `Tensor:slice_scatter(src, dim?, start?, stop?, step?)` writes `src` into a
+  1-based inclusive range, supporting negative bounds, positive steps,
+  defaults for the whole dimension, and an empty range (returns a clone);
+- `src` must match the selected shape, which ATen validates; gradients flow
+  to both inputs, and `torch.select_scatter`, `torch.diagonal_scatter`, and
+  `torch.slice_scatter` expose the module-level spelling;
+- `tests/test_scatter_structural.lua` covers values, offsets, steps, negative
+  bounds, gradients, shape mismatches, and validation; `docs/api.md`
+  documents the helpers and aliases;
+- version bumped to 0.40.0 (torch.VERSION, docs heading, README status,
+  profiler test and the versioned rockspec).
+
 # luatorch 0.39.0
 
 - an advanced-indexing cycle: `index_put` fills the roadmap gap for
