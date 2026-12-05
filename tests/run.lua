@@ -205,6 +205,7 @@ local files = {
   "test_arith_aliases.lua",
   "test_inplace_aliases.lua",
   "test_inplace_fill_aliases.lua",
+  "test_inplace_unary.lua",
   "test_stats_extra.lua",
   "test_nan_reduce_extra.lua",
   "test_binary_extra.lua",

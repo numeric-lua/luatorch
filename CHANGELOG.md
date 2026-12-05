@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `torch.abs_`, `torch.neg_`, `torch.sqrt_`, `torch.relu_`, and
+  `torch.sigmoid_` add in-place unary aliases.
+
+### Tests
+
+- `tests/test_inplace_unary.lua` covers in-place absolute, negation, square
+  root, ReLU, and sigmoid mutation, dtypes, and validation;
+
 ## [0.50.0] — 2026-12-05
 
 ### Added

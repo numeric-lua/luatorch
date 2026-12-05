@@ -3137,6 +3137,41 @@ function torch.quantile(tensor, q, dim, keepdim)
   return tensor:quantile(q, dim, keepdim)
 end
 
+function torch.abs_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.abs_ expects a tensor", 2)
+  end
+  return tensor:abs_()
+end
+
+function torch.neg_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.neg_ expects a tensor", 2)
+  end
+  return tensor:neg_()
+end
+
+function torch.sqrt_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.sqrt_ expects a tensor", 2)
+  end
+  return tensor:sqrt_()
+end
+
+function torch.relu_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.relu_ expects a tensor", 2)
+  end
+  return tensor:relu_()
+end
+
+function torch.sigmoid_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.sigmoid_ expects a tensor", 2)
+  end
+  return tensor:sigmoid_()
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)
