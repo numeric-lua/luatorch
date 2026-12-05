@@ -122,7 +122,8 @@ test("documented public functions exist", function()
       "dsplit", "greater", "less", "greater_equal", "less_equal",
       "not_equal", "clone", "contiguous", "detach", "is_contiguous",
       "is_cuda", "ndimension", "device", "dtype", "element_size",
-      "nbytes", "gt", "lt", "ge", "le", "ne" }) do
+      "nbytes", "gt", "lt", "ge", "le", "ne", "eq", "logical_and",
+      "logical_or", "logical_not", "logical_xor" }) do
     assert_true(api:find("torch." .. name, 1, true) ~= nil,
       "docs/api.md does not mention torch." .. name)
     assert_eq(type(torch[name]), "function", "torch." .. name .. " is missing")

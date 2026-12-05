@@ -2095,6 +2095,44 @@ function torch.trapezoid(y, x, opts)
   return y:trapezoid(x, opts)
 end
 
+function torch.logical_and(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.logical_and expects a tensor", 2)
+  end
+  return a:logical_and(b)
+end
+
+function torch.logical_or(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.logical_or expects a tensor", 2)
+  end
+  return a:logical_or(b)
+end
+
+function torch.logical_not(a)
+  if not Tensor.is_tensor(a) then
+    error("torch.logical_not expects a tensor", 2)
+  end
+  return a:logical_not()
+end
+
+function torch.logical_xor(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.logical_xor expects a tensor", 2)
+  end
+  local left = a:ne(0)
+  local right = b:ne(0)
+  return left:logical_or(right):logical_and(
+    left:logical_and(right):logical_not())
+end
+
+function torch.eq(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.eq expects a tensor", 2)
+  end
+  return a:eq(b)
+end
+
 function torch.gt(a, b)
   if not Tensor.is_tensor(a) then
     error("torch.gt expects a tensor", 2)

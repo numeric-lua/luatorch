@@ -192,6 +192,7 @@ local files = {
   "test_misc_aliases.lua",
   "test_compare_aliases.lua",
   "test_compare_ops.lua",
+  "test_logical_aliases.lua",
   "test_tensor_meta_aliases.lua",
   "test_meta_aliases2.lua",
   "test_arith_aliases.lua",

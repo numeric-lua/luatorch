@@ -13,7 +13,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.add`, `torch.sub`, `torch.mul`, `torch.pow`, and `torch.mod` add
   module-level arithmetic aliases with scalar `alpha` support for add/sub;
 - `torch.gt`, `torch.lt`, `torch.ge`, `torch.le`, and `torch.ne` add the
-  short comparison aliases alongside the longer spellings.
+  short comparison aliases alongside the longer spellings;
+- `torch.eq`, `torch.logical_and`, `torch.logical_or`, `torch.logical_not`,
+  and `torch.logical_xor` add logical aliases.
 
 ### Tests
 
@@ -23,6 +25,8 @@ All notable changes to luatorch are recorded here. The format follows
   broadcasting, dtypes, gradients, and validation;
 - `tests/test_compare_ops.lua` covers gt/lt/ge/le/ne values, broadcasting,
   NaN behavior, parity with longer aliases, and validation;
+- `tests/test_logical_aliases.lua` covers and/or/not/xor/eq truth tables,
+  numeric truthiness, broadcasting, and validation;
 
 ## [0.37.0] — 2026-12-04
 
