@@ -1369,14 +1369,16 @@ function torch.autograd.functional.jacobian(func, inputs, opts)
     local clones = clone_requires_grad(inputs)
     local output = func(unpack(clones))
     local selected = output:reshape(-1):select(1, row)
-    local grads = torch.autograd.grad(selected, clones)
-    for index, input in ipairs(inputs) do
-      local grad = grads[index]
-      if grad ~= nil then
-        local flat = grad:reshape(-1)
-        local target = jacobian[index]
-        for col = 1, input:numel() do
-          target:set(row, col, flat:get(col))
+    if selected:requires_grad() then
+      local grads = torch.autograd.grad(selected, clones)
+      for index, input in ipairs(inputs) do
+        local grad = grads[index]
+        if grad ~= nil then
+          local flat = grad:reshape(-1)
+          local target = jacobian[index]
+          for col = 1, input:numel() do
+            target:set(row, col, flat:get(col))
+          end
         end
       end
     end
@@ -1405,15 +1407,18 @@ function torch.autograd.functional.hessian(func, inputs, opts)
       end
       local grads = torch.autograd.grad(output, clones, nil,
         { create_graph = true, retain_graph = true })
-      local selected = grads[index]:reshape(-1):select(1, row)
-      local second = torch.autograd.grad(selected, clones)
-      for other, other_input in ipairs(inputs) do
-        local grad = second[other]
-        if grad ~= nil then
-          local flat = grad:reshape(-1)
-          local target = blocks[index][other]
-          for col = 1, other_input:numel() do
-            target:set(row, col, flat:get(col))
+      local first = grads[index]
+      if first ~= nil and first:requires_grad() then
+        local selected = first:reshape(-1):select(1, row)
+        local second = torch.autograd.grad(selected, clones)
+        for other, other_input in ipairs(inputs) do
+          local grad = second[other]
+          if grad ~= nil then
+            local flat = grad:reshape(-1)
+            local target = blocks[index][other]
+            for col = 1, other_input:numel() do
+              target:set(row, col, flat:get(col))
+            end
           end
         end
       end
