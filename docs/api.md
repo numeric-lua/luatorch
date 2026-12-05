@@ -1847,6 +1847,8 @@ torch.tensor_split(t, sections_or_points, dim?)  -- 1-based split points
 torch.nextafter(t, other)
 torch.median(t, dim?) / torch.quantile(t, q, dim?, keepdim?)
 torch.div(a, b) / torch.divide(a, b) / torch.true_divide(a, b)
+torch.add(a, b, alpha?) / torch.sub(a, b, alpha?) / torch.mul(a, b)
+torch.pow(a, b) / torch.mod(a, b)
 torch.relu(t) / torch.sigmoid(t) / torch.tanh(t) / torch.exp(t) / torch.log(t)
 torch.cos(t) / torch.sin(t) / torch.tan(t) / torch.acos(t) / torch.asin(t)
 torch.atan(t) / torch.sinh(t) / torch.cosh(t) / torch.floor(t) / torch.ceil(t)

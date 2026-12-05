@@ -9,12 +9,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 - `torch.ndimension`, `torch.device`, `torch.dtype`, `torch.element_size`,
   and `torch.nbytes` add metadata aliases for tensor rank, backend, dtype,
-  and storage size.
+  and storage size;
+- `torch.add`, `torch.sub`, `torch.mul`, `torch.pow`, and `torch.mod` add
+  module-level arithmetic aliases with scalar `alpha` support for add/sub.
 
 ### Tests
 
 - `tests/test_meta_aliases2.lua` covers rank/device/dtype/element-size/nbytes
   values, method parity, and validation;
+- `tests/test_arith_aliases.lua` covers add/sub/mul/pow/mod values,
+  broadcasting, dtypes, gradients, and validation;
 
 ## [0.37.0] — 2026-12-04
 
