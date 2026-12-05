@@ -1,3 +1,16 @@
+# luatorch 0.44.0
+
+- the REPL now soft-wraps long input across terminal rows: it reads the terminal
+  width through `ioctl(TIOCGWINSZ)` (80-column fallback), redraws from the prompt
+  row, clears the previous wrapped block and positions the cursor on the correct
+  visual line;
+- multiline pending input, bracketed paste, completion and history keep working
+  with wrapped lines;
+- tests: 1204 passed, 0 failures (`scripts/test.sh`); PTY smoke covers a
+  120-character line and cursor restoration;
+- remaining: PTY/golden harness, grapheme-aware cursor movement, startup
+  latency budget.
+
 # luatorch 0.43.0
 
 - the REPL now handles terminal **bracketed paste**: a single-line paste is

@@ -452,6 +452,8 @@ local function setup_ffi()
     int tcgetattr(int fd, struct termios *termios_p);
     int tcsetattr(int fd, int optional_actions, const struct termios *termios_p);
     int isatty(int fd);
+    struct winsize { unsigned short ws_row, ws_col, ws_xpixel, ws_ypixel; };
+    int ioctl(int fd, unsigned long request, ...);
   ]]
   return true
 end
@@ -460,6 +462,17 @@ local function is_tty()
   if not setup_ffi() then return false end
   if os.getenv("TERM") == "dumb" then return false end
   return ffi.C.isatty(0) ~= 0
+end
+
+local function terminal_width()
+  if ok_ffi then
+    local ws = ffi.new("struct winsize")
+    local TIOCGWINSZ = 0x5413
+    if ffi.C.ioctl(0, TIOCGWINSZ, ws) == 0 and ws.ws_col > 0 then
+      return tonumber(ws.ws_col)
+    end
+  end
+  return 80
 end
 
 local function raw_on()
@@ -580,16 +593,31 @@ function M.start(opts)
     local history_index = #history + 1
     local saved_line = ""
     local last_tab = ""
+    local last_cursor_row = 0
     local function prompt_text()
       return pending == "" and settings.prompt or settings.continuation
     end
     local function render()
       local prompt = prompt_text()
       local shown, state = M.highlight(buffer, pending_state)
-      io.write("\r", theme.prompt, prompt, RESET, shown, ESC .. "[K")
-      local column = M.visual_width(prompt) + cursor - 1
-      io.write("\r")
-      if column > 0 then io.write(ESC .. "[" .. column .. "C") end
+      local width = math.max(20, terminal_width())
+      local prompt_width = M.visual_width(prompt)
+      local total = prompt_width + M.visual_width(buffer)
+      local end_row = math.max(0, math.floor((total - 1) / width))
+      local target_cell = prompt_width + M.visual_width(buffer:sub(1, cursor - 1)) - 1
+      local target_row = math.max(0, math.floor(target_cell / width))
+      local target_col = target_cell % width
+      if last_cursor_row > 0 then
+        io.write("\r", ESC .. "[" .. last_cursor_row .. "A")
+      else
+        io.write("\r")
+      end
+      io.write(ESC .. "[0J", theme.prompt, prompt, RESET, shown, "\r")
+      if end_row > target_row then
+        io.write(ESC .. "[" .. (end_row - target_row) .. "A")
+      end
+      if target_col > 0 then io.write(ESC .. "[" .. target_col .. "C") end
+      last_cursor_row = target_row
       io.flush()
       return state
     end
@@ -597,6 +625,7 @@ function M.start(opts)
       buffer, cursor, pending, pending_state = "", 1, "", {}
       history_index = #history + 1
       saved_line = ""
+      last_cursor_row = 0
     end
     local function insert(text)
       buffer = buffer:sub(1, cursor - 1) .. text .. buffer:sub(cursor)
@@ -698,6 +727,7 @@ function M.start(opts)
         cursor = 1
       elseif byte == 12 then
         io.write(ESC .. "[2J", ESC .. "[H")
+        last_cursor_row = 0
       elseif byte == 27 then
         local function read_escape()
           local seq = ""

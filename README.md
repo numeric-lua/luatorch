@@ -313,7 +313,7 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.43.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.44.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, the fusion JIT, fused optimizer updates,
 > first-order fused backward, fused reductions, and **1204 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
@@ -467,11 +467,12 @@ tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
 
 The prompt is a real line editor: raw-mode key handling, history, Tab
 completion of globals, `torch.` fields, `Tensor` methods after `:` and file
-paths,
+paths, soft wrapping across terminal rows,
 multiline continuation, Ctrl-C/D,
 and **ANSI syntax highlighting** for keywords, strings, comments, numbers,
-operators and globals, `_` for the last result, bracketed paste, `--eval CODE`
-and `--no-banner` options, plus a plain fallback when there is no TTY.  The same
+operators and globals, `_` for the last result, bracketed paste, soft wrapping
+across rows, `--eval CODE` and `--no-banner` options, plus a plain fallback when
+there is no TTY.  The same
 import works in any session:
 
 ```lua
@@ -479,8 +480,8 @@ require("torch")()   -- installs torch, tensor and Tensor globally
 require("fun")()     -- installs the luafun helpers globally
 ```
 
-Remaining polish (path completion, soft wrapping, bracketed paste, golden PTY
-tests) is tracked in [docs/repl.md](docs/repl.md) and [ROADMAP.md](ROADMAP.md).
+Remaining polish (golden PTY tests, grapheme-aware cursor movement, startup
+budget) is tracked in [docs/repl.md](docs/repl.md) and [ROADMAP.md](ROADMAP.md).
 
 If libtorch is already installed: `Torch_DIR=/path/to/libtorch/cmake scripts/build.sh`.
 

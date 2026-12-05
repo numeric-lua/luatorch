@@ -5,6 +5,21 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.44.0] — 2026-12-05
+
+### Added
+
+- the REPL soft-wraps long input across terminal rows using the terminal width
+  (ioctl/`winsize`, fallback 80 columns), tracks the prompt row while redrawing
+  and positions the cursor on the correct wrapped line;
+- `tests/test_repl.lua` continues to cover the editor primitives (1204 tests).
+
+### Changed
+
+- README, `docs/repl.md` and `ROADMAP.md` mark soft wrapping as shipped; the
+  remaining REPL work is the PTY/golden harness, grapheme-aware cursor and the
+  startup latency budget.
+
 ## [0.43.0] — 2026-12-05
 
 ### Added
