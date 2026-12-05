@@ -1,4 +1,4 @@
-# luatorch API reference (0.49.0)
+# luatorch API reference (0.50.0)
 
 All examples assume:
 
@@ -1716,8 +1716,12 @@ analytic gradient, then compares every element with a central finite
 difference of `fn`. The function must return a tensor with exactly one element;
 inputs are never mutated. `raise = false` returns `false, message` instead of
 raising. Use `float64` inputs for the tight defaults; `float32` needs a larger
-`eps`/`rtol`. `torch.autograd.gradgradcheck` is present but reports that it is not
-implemented yet.
+`eps`/`rtol`. `torch.autograd.gradgradcheck(fn, inputs, opts?)` checks the Hessian: it builds
+the first gradient with `create_graph`, differentiates each component a second
+time, and compares every entry with a central difference of the first-gradient
+function.  It is O(n²) graph evaluations and is intended for small inputs; the
+same `eps`/`atol`/`rtol` and `raise=false` options apply.  Both checkers are
+designed for `float64`.
 
 ### Explicit gradients
 
@@ -2073,6 +2077,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.49.0")
+torch.VERSION             -- luatorch version string ("0.50.0")
 torch.version             -- libtorch version string
 ```

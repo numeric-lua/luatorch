@@ -1,3 +1,14 @@
+# luatorch 0.50.0
+
+- `torch.autograd.gradgradcheck(fn, inputs, opts?)` checks second derivatives:
+  it differentiates the first gradient (built with `create_graph`) and compares
+  the Hessian entries with central differences of the first-gradient function;
+- mixed/off-diagonal Hessian entries and the `raise=false` path are covered;
+- the checker is O(n²) graph evaluations, intended for small debug inputs, and
+  uses the same `eps`/`atol`/`rtol` defaults as `gradcheck`;
+- 1219 tests, 0 failures; README/API/roadmap updated; remaining autograd work is
+  hooks and true forward-mode AD.
+
 # luatorch 0.49.0
 
 - `Tensor:backward(gradient?, opts?)` supports `create_graph` and

@@ -5,6 +5,23 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.50.0] — 2026-12-05
+
+### Added
+
+- `torch.autograd.gradgradcheck(fn, inputs, opts?)` checks the Hessian: it
+  builds the first gradient with `create_graph`, differentiates each component
+  again, and compares every entry with a central difference of the
+  first-gradient function; `raise=false`, `eps`, `atol` and `rtol` mirror
+  `gradcheck`;
+- tests cover the cubic Hessian, a mixed (off-diagonal) Hessian, validation and
+  the non-raising path (1219 tests total).
+
+### Changed
+
+- README, `docs/api.md` and `ROADMAP.md` document the Hessian checker; the
+  autograd phase now lists only hooks and true forward-mode AD as remaining.
+
 ## [0.49.0] — 2026-12-05
 
 ### Added

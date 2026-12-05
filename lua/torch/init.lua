@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.49.0"
+torch.VERSION = "0.50.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1356,8 +1356,88 @@ torch.gradcheck = torch.autograd_gradcheck
 torch.autograd.grad = torch.autograd_grad
 torch.autograd.backward = torch.autograd_backward
 
-function torch.autograd_gradgradcheck()
-  error("gradgradcheck is not implemented yet", 3)
+function torch.autograd_gradgradcheck(fn, inputs, opts)
+  opts = opts or {}
+  local name = "gradgradcheck"
+  autograd_check_inputs(inputs, name)
+  if type(fn) ~= "function" then error(name .. " expects a function", 3) end
+  torch.autograd_gradcheck(fn, inputs, opts)
+  local eps = opts.eps or 1e-6
+  local atol = opts.atol or 1e-5
+  local rtol = opts.rtol or 1e-4
+  local function clone_inputs(values)
+    local clones = {}
+    for index, value in ipairs(values) do
+      clones[index] = value:clone():requires_grad_(true)
+    end
+    return clones
+  end
+  local function first_gradients(values, graph, retain)
+    local clones = clone_inputs(values)
+    local output = fn(unpack(clones))
+    if not torch.is_tensor(output) or output:numel() ~= 1 then
+      error(name .. " function must return a tensor with one element", 3)
+    end
+    return torch.autograd.grad(output, clones, nil,
+      { create_graph = graph, retain_graph = retain })
+  end
+  local function perturbed(index, position, delta)
+    local values = {}
+    for i, value in ipairs(inputs) do
+      values[i] = value:clone():detach()
+    end
+    local flat = values[index]:reshape(-1)
+    flat:set(position, flat:get(position) + delta)
+    return values
+  end
+  local analytic = {}
+  for index, value in ipairs(inputs) do
+    analytic[index] = {}
+    for position = 1, value:numel() do
+      local clones = clone_inputs(inputs)
+      local output = fn(unpack(clones))
+      local grads = torch.autograd.grad(output, clones, nil,
+        { create_graph = true, retain_graph = true })
+      local selected = grads[index]:reshape(-1):select(1, position)
+      local second = torch.autograd.grad(selected, clones)
+      analytic[index][position] = second
+    end
+  end
+  local failures = {}
+  for index, value in ipairs(inputs) do
+    for position = 1, value:numel() do
+      local plus = first_gradients(perturbed(index, position, eps), false, false)
+      local minus = first_gradients(perturbed(index, position, -eps), false, false)
+      for other, other_input in ipairs(inputs) do
+        local p = plus[other] and plus[other]:reshape(-1) or nil
+        local m = minus[other] and minus[other]:reshape(-1) or nil
+        local a = analytic[index][position][other]
+        if p == nil or m == nil or a == nil then
+          failures[#failures + 1] = string.format(
+            "input %d position %d: missing second gradient for input %d",
+            index, position, other)
+        else
+          local ar = a:reshape(-1)
+          for slot = 1, other_input:numel() do
+            local numeric = (p:get(slot) - m:get(slot)) / (2 * eps)
+            local got = ar:get(slot)
+            local tolerance = atol + rtol * math.abs(numeric)
+            if math.abs(got - numeric) > tolerance then
+              failures[#failures + 1] = string.format(
+                "input %d pos %d / input %d pos %d: analytic %.10g numeric %.10g",
+                index, position, other, slot, got, numeric)
+            end
+          end
+        end
+      end
+    end
+  end
+  if #failures > 0 then
+    local message = name .. " failed:\n" .. table.concat(failures, "\n")
+    if opts.raise == false then return false, message end
+    error(message, 3)
+  end
+  return true
 end
 torch.autograd.gradgradcheck = torch.autograd_gradgradcheck
 
