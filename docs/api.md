@@ -1,4 +1,4 @@
-# luatorch API reference (0.47.0)
+# luatorch API reference (0.48.0)
 
 All examples assume:
 
@@ -1732,6 +1732,19 @@ torch.autograd.backward(outputs, grad_outputs?)
 `grad_outputs` tensor. `create_graph` and `retain_graph` are rejected until
 higher-order support lands. `backward` is the thin alias for the output method.
 
+### Functional products
+
+```lua
+local output, grads = torch.autograd.functional.vjp(fn, { x }, v?)
+local output, jvp = torch.autograd.functional.jvp(fn, { x }, { v },
+                                                  { eps = 1e-6 })
+```
+
+`vjp` runs the public backward pass and returns the output plus one gradient per
+input (a vector-Jacobian product). `jvp` evaluates a directional derivative with
+a central finite difference and returns the base output plus the directional
+result; it is a numerical approximation, not a forward-mode AD engine.
+
 Gradients keep the tensor dtype: a `float16` graph produces `float16`
 gradients, and casts promote the gradient back to the source dtype. `float16`
 autograd covers elementwise math, reductions, matmul and einsum, `nn.Linear`,
@@ -2057,6 +2070,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.47.0")
+torch.VERSION             -- luatorch version string ("0.48.0")
 torch.version             -- libtorch version string
 ```

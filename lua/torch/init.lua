@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.47.0"
+torch.VERSION = "0.48.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1272,6 +1272,82 @@ function torch.autograd_backward(outputs, grad_outputs)
 end
 
 torch.autograd = torch.autograd or {}
+torch.autograd.functional = torch.autograd.functional or {}
+
+local function autograd_functional_inputs(inputs, name)
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error(name .. " expects a non-empty table of tensors", 3)
+  end
+  for index, input in ipairs(inputs) do
+    if not torch.is_tensor(input) then
+      error(name .. ": input " .. index .. " is not a tensor", 3)
+    end
+  end
+end
+
+local function clone_requires_grad(inputs)
+  local clones = {}
+  for index, input in ipairs(inputs) do
+    clones[index] = input:clone():requires_grad_(true)
+  end
+  return clones
+end
+
+local function vector_like(input, vector, name)
+  if vector == nil then return nil end
+  if not torch.is_tensor(vector) then
+    error(name .. ": tangent/vector must be a tensor", 3)
+  end
+  if vector:numel() ~= input:numel() then
+    error(name .. ": tangent/vector size mismatch", 3)
+  end
+  return vector
+end
+
+function torch.autograd.functional.vjp(func, inputs, v, opts)
+  opts = opts or {}
+  if type(func) ~= "function" then error("vjp expects a function", 3) end
+  autograd_functional_inputs(inputs, "vjp")
+  if v ~= nil and not torch.is_tensor(v) then
+    error("vjp: v must be a tensor", 3)
+  end
+  local clones = clone_requires_grad(inputs)
+  local output = func(unpack(clones))
+  if not torch.is_tensor(output) then
+    error("vjp: function must return a tensor", 3)
+  end
+  local grads = torch.autograd.grad(output, clones, v, opts)
+  return output, grads
+end
+
+function torch.autograd.functional.jvp(func, inputs, v, opts)
+  opts = opts or {}
+  if type(func) ~= "function" then error("jvp expects a function", 3) end
+  autograd_functional_inputs(inputs, "jvp")
+  if type(v) ~= "table" or #v ~= #inputs then
+    error("jvp: v must be a table with one tangent per input", 3)
+  end
+  local eps = opts.eps or 1e-6
+  local base_output = func(unpack(inputs))
+  if not torch.is_tensor(base_output) then
+    error("jvp: function must return a tensor", 3)
+  end
+  local plus, minus = {}, {}
+  for index, input in ipairs(inputs) do
+    local tangent = vector_like(input, v[index], "jvp")
+    plus[index] = input + tangent * eps
+    minus[index] = input - tangent * eps
+  end
+  local out_plus = func(unpack(plus))
+  local out_minus = func(unpack(minus))
+  local jvp = (out_plus - out_minus) / (2 * eps)
+  return base_output, jvp
+end
+
+torch.autograd = torch.autograd or {}
+torch.autograd.functional = torch.autograd.functional or {}
+torch.autograd.functional.vjp = torch.autograd.functional.vjp
+torch.autograd.functional.jvp = torch.autograd.functional.jvp
 torch.autograd.gradcheck = torch.autograd_gradcheck
 torch.gradcheck = torch.autograd_gradcheck
 torch.autograd.grad = torch.autograd_grad

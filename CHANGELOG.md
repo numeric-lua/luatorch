@@ -5,6 +5,24 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.48.0] — 2026-12-05
+
+### Added
+
+- `torch.autograd.functional.vjp(fn, inputs, v?, opts?)` returns the output and
+  one vector-Jacobian product per input through the public backward pass;
+- `torch.autograd.functional.jvp(fn, inputs, tangents, opts?)` returns the base
+  output and a central-finite-difference directional derivative (explicitly a
+  numerical approximation, not forward-mode AD);
+- both validate input/tangent tensors, sizes and function results;
+- `tests/test_autograd_functional.lua` covers vjp, jvp and the validation paths
+  (1215 tests total).
+
+### Changed
+
+- README, `docs/api.md` and `ROADMAP.md` document the functional products; the
+  phase-2 autograd summary now lists vjp/jvp as done.
+
 ## [0.47.0] — 2026-12-05
 
 ### Added

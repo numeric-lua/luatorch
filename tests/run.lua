@@ -149,6 +149,7 @@ local files = {
   "test_repl.lua",
   "test_gradcheck.lua",
   "test_autograd_grad.lua",
+  "test_autograd_functional.lua",
   "test_repl_fuzz.lua",
   "test_math.lua",
   "test_shape.lua",

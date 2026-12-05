@@ -1,3 +1,14 @@
+# luatorch 0.48.0
+
+- `torch.autograd.functional.vjp(fn, inputs, v?, opts?)` returns the output and
+  vector-Jacobian products for every input via the public backward pass;
+- `torch.autograd.functional.jvp(fn, inputs, tangents, opts?)` returns the base
+  output and a central-finite-difference directional derivative; it is a
+  numerical product, not forward-mode AD;
+- inputs, tangents, sizes and function results are validated;
+- 1215 tests, 0 failures; docs/API/roadmap updated; higher-order gradients and
+  true forward-mode remain the next autograd items.
+
 # luatorch 0.47.0
 
 - `torch.autograd.grad(outputs, inputs, grad_outputs?, opts?)` returns one
