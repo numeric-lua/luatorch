@@ -314,6 +314,10 @@ lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
                          lt_tensor* src, double alpha);
 lt_tensor* lt_put(lt_tensor* a, lt_tensor* index, lt_tensor* src,
                   int accumulate);
+lt_tensor* lt_index_put(lt_tensor* a, lt_tensor* const* indices,
+                        int64_t count, lt_tensor* values, int accumulate);
+lt_tensor* lt_index_put_(lt_tensor* a, lt_tensor* const* indices,
+                         int64_t count, lt_tensor* values, int accumulate);
 lt_tensor* lt_scatter_reduce(lt_tensor* a, int64_t dim, lt_tensor* index,
                              lt_tensor* src, const char* reduce,
                              int include_self);

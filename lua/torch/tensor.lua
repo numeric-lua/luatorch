@@ -995,6 +995,70 @@ function Tensor:put_(index, source, accumulate)
   return self
 end
 
+local function index_put_checks(self, indices, values)
+  if type(indices) ~= "table" or #indices == 0 then
+    error("index_put expects a non-empty table of index Tensors", 4)
+  end
+  if #indices > self:dim() then
+    error("index_put received more index tensors than dimensions", 4)
+  end
+  if not is_tensor(values) then
+    error("index_put expects a values Tensor", 4)
+  end
+  local converted = {}
+  local array = ffi.new("lt_tensor*[?]", #indices)
+  for axis = 1, #indices do
+    local index = indices[axis]
+    if not is_tensor(index) then
+      error("index_put index " .. axis .. " is not a Tensor", 4)
+    end
+    if index:dim() ~= 1 then
+      error("index_put index " .. axis .. " must be 1-D", 4)
+    end
+    local dtype = index:dtype_id()
+    if dtype ~= 2 and dtype ~= 3 and dtype ~= 4 and dtype ~= 5 then
+      error("index_put index " .. axis .. " must be an integer Tensor", 4)
+    end
+    local size = self:size(axis)
+    local minimum, maximum = 0, 0
+    if index:numel() > 0 then
+      minimum = index:min():item()
+      maximum = index:max():item()
+      if minimum < -size or maximum > size or minimum == 0 then
+        error("index_put index " .. axis ..
+          " is out of range for dimension " .. axis, 4)
+      end
+    end
+    local converted_index = index:to(2)
+    if minimum < 0 then
+      -- 1-based negative index n -> 0-based n + size.
+      local negative = converted_index:lt(0):to(2):mul(size + 1)
+      converted_index = converted_index:add(negative)
+    end
+    converted[axis] = converted_index:sub(1)
+    array[axis - 1] = converted[axis].h
+  end
+  return array, #indices
+end
+
+-- Advanced assignment from coordinate tensors: indices[k] addresses dimension
+-- k and every index tensor must have the same length.  values is broadcast by
+-- ATen over the remaining dimensions; accumulate sums duplicate coordinates.
+function Tensor:index_put(indices, values, accumulate)
+  local array, count = index_put_checks(self, indices, values)
+  return wrap(lib.lt_index_put(self.h, array, count, values.h,
+    accumulate and 1 or 0))
+end
+
+function Tensor:index_put_(indices, values, accumulate)
+  local array, count = index_put_checks(self, indices, values)
+  if lib.lt_index_put_(self.h, array, count, values.h,
+      accumulate and 1 or 0) == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
 function Tensor:index_add(dim, index, source, alpha)
   local dimension = index_add_checks(self, dim, index, source)
   alpha = alpha or 1

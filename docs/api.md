@@ -340,6 +340,8 @@ t:narrow_copy(dim, start, length)  -- contiguous copy of a narrow view
 t:index_add_(dim, index, source, alpha?) -- in-place version
 t:put(index, source, accumulate?)   -- flat writes, last duplicate wins
 t:put_(index, source, accumulate?)  -- in-place version
+t:index_put({i1, i2}, values, accumulate?)  -- advanced assignment
+t:index_put_({i1, i2}, values, accumulate?) -- in-place advanced assignment
 t:nextafter_(other)                -- in-place next representable float
 t:index_copy_(dim, index, source)  -- in-place version
 t:index_copy(dim, index, source)   -- copy rows/columns from source
@@ -375,6 +377,15 @@ dimension (the last one) and `descending` flag as `sort`. `diff(n?, dim?)`
 computes the `n`-th discrete difference along the last dimension by default;
 `n = 0` returns a clone, empty or length-1 dimensions produce an empty result,
 and subtraction carries autograd.
+
+`index_put({i1, i2, ...}, values, accumulate?)` writes to the coordinates named
+by the integer tensors `i1, i2, ...` (one per dimension, 1-based, negative
+indices count from the end, all the same length). `values` is broadcast over
+the trailing dimensions by ATen; `accumulate = true` sums duplicate
+coordinates. The module-level `torch.index_put` / `torch.index_put_` wrappers
+and the in-place aliases `torch.index_copy_`, `torch.index_fill_`,
+`torch.masked_fill_`, and `torch.scatter_add_` forward to the corresponding
+`Tensor:` methods.
 
 `kthvalue(k, dim?, keepdim?)` sorts along the selected dimension (the last by
 default), returns the k-th smallest value and its 1-based index, and requires a
@@ -1843,6 +1854,9 @@ torch.masked_fill(t, mask, value) / torch.masked_scatter(t, mask, source)
 torch.index_fill(t, dim, index, value) / torch.take_along_dim(t, indices, dim)
 torch.index_add(t, dim, index, source, alpha?) / torch.index_add_(...)
 torch.put(t, index, source, accumulate?) / torch.put_(...)
+torch.index_put(t, {i1, i2}, values, accumulate?) / torch.index_put_(...)
+torch.index_copy_(t, dim, index, source) / torch.index_fill_(t, dim, index, v)
+torch.masked_fill_(t, mask, value) / torch.scatter_add_(t, dim, index, source)
 torch.scatter_reduce(t, dim, index, source, reduce?, include_self?)
 torch.index_reduce(t, dim, index, source, reduce?, include_self?)
 torch.tensor_split(t, sections_or_points, dim?)  -- 1-based split points

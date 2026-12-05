@@ -3016,6 +3016,48 @@ function torch.put_(input, index, source, accumulate)
   return input:put_(index, source, accumulate)
 end
 
+function torch.index_put(input, indices, values, accumulate)
+  if not Tensor.is_tensor(input) then
+    error("torch.index_put expects a tensor", 2)
+  end
+  return input:index_put(indices, values, accumulate)
+end
+
+function torch.index_put_(input, indices, values, accumulate)
+  if not Tensor.is_tensor(input) then
+    error("torch.index_put_ expects a tensor", 2)
+  end
+  return input:index_put_(indices, values, accumulate)
+end
+
+function torch.index_copy_(input, dim, index, source)
+  if not Tensor.is_tensor(input) then
+    error("torch.index_copy_ expects a tensor", 2)
+  end
+  return input:index_copy_(dim, index, source)
+end
+
+function torch.index_fill_(input, dim, index, value)
+  if not Tensor.is_tensor(input) then
+    error("torch.index_fill_ expects a tensor", 2)
+  end
+  return input:index_fill_(dim, index, value)
+end
+
+function torch.masked_fill_(input, mask, value)
+  if not Tensor.is_tensor(input) then
+    error("torch.masked_fill_ expects a tensor", 2)
+  end
+  return input:masked_fill_(mask, value)
+end
+
+function torch.scatter_add_(input, dim, index, source)
+  if not Tensor.is_tensor(input) then
+    error("torch.scatter_add_ expects a tensor", 2)
+  end
+  return input:scatter_add_(dim, index, source)
+end
+
 function torch.tensor_split(input, indices_or_sections, dim)
   if not Tensor.is_tensor(input) then
     error("tensor_split expects a tensor", 2)

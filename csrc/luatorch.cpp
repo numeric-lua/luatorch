@@ -3386,6 +3386,44 @@ lt_tensor* lt_put_(lt_tensor* a, lt_tensor* index, lt_tensor* src,
   LT_CATCH_NULL
 }
 
+static c10::List<std::optional<at::Tensor>> index_put_indices(
+    lt_tensor* const* indices, int64_t count) {
+  if (count <= 0 || indices == nullptr) {
+    throw std::runtime_error(
+        "index_put: at least one index tensor is required");
+  }
+  c10::List<std::optional<at::Tensor>> list;
+  list.reserve(count);
+  for (int64_t i = 0; i < count; ++i) {
+    if (indices[i] == nullptr) {
+      throw std::runtime_error("index_put: null index tensor");
+    }
+    list.push_back(indices[i]->t);
+  }
+  return list;
+}
+
+lt_tensor* lt_index_put(lt_tensor* a, lt_tensor* const* indices,
+                        int64_t count, lt_tensor* values, int accumulate) {
+  try {
+    clear_error();
+    auto list = index_put_indices(indices, count);
+    return wrap(at::index_put(a->t, list, values->t, accumulate != 0));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_index_put_(lt_tensor* a, lt_tensor* const* indices,
+                         int64_t count, lt_tensor* values, int accumulate) {
+  try {
+    clear_error();
+    auto list = index_put_indices(indices, count);
+    a->t.index_put_(list, values->t, accumulate != 0);
+    return a;
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_scatter_reduce(lt_tensor* a, int64_t dim, lt_tensor* index,
                              lt_tensor* src, const char* reduce,
                              int include_self) {
