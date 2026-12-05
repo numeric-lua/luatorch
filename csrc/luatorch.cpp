@@ -3424,6 +3424,37 @@ lt_tensor* lt_index_put_(lt_tensor* a, lt_tensor* const* indices,
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_select_scatter(lt_tensor* a, lt_tensor* src, int64_t dim,
+                             int64_t index) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "select_scatter");
+    return wrap(at::select_scatter(a->t, src->t, d, index));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_diagonal_scatter(lt_tensor* a, lt_tensor* src, int64_t offset,
+                               int64_t dim1, int64_t dim2) {
+  try {
+    clear_error();
+    int64_t d1 = resolve_dim(dim1, a->t.dim(), "diagonal_scatter");
+    int64_t d2 = resolve_dim(dim2, a->t.dim(), "diagonal_scatter");
+    return wrap(at::diagonal_scatter(a->t, src->t, offset, d1, d2));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_slice_scatter(lt_tensor* a, lt_tensor* src, int64_t dim,
+                            int64_t start, int64_t end, int64_t step) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "slice_scatter");
+    return wrap(at::slice_scatter(a->t, src->t, d, start, end, step));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_scatter_reduce(lt_tensor* a, int64_t dim, lt_tensor* index,
                              lt_tensor* src, const char* reduce,
                              int include_self) {

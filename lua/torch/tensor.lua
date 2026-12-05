@@ -1059,6 +1059,66 @@ function Tensor:index_put_(indices, values, accumulate)
   return self
 end
 
+-- Structural scatter helpers: copy src into a selected slice while keeping the
+-- input intact.  ATen broadcasts src to the selected shape and carries autograd.
+function Tensor:select_scatter(src, dim, index)
+  if not is_tensor(src) then
+    error("select_scatter expects a source Tensor", 3)
+  end
+  if type(index) ~= "number" or index ~= math.floor(index) then
+    error("select_scatter index must be an integer", 3)
+  end
+  local d = self:_cdim(dim)
+  local n = self:size(d + 1)
+  if index == 0 or index < -n or index > n then
+    error("select_scatter index is out of range", 3)
+  end
+  if index < 0 then index = n + index + 1 end
+  return wrap(lib.lt_select_scatter(self.h, src.h, d, index - 1))
+end
+
+function Tensor:diagonal_scatter(src, offset, dim1, dim2)
+  if not is_tensor(src) then
+    error("diagonal_scatter expects a source Tensor", 3)
+  end
+  offset = offset or 0
+  if type(offset) ~= "number" or offset ~= math.floor(offset) then
+    error("diagonal_scatter offset must be an integer", 3)
+  end
+  local d1 = self:_cdim(dim1 or 1)
+  local d2 = self:_cdim(dim2 or 2)
+  if d1 == d2 then
+    error("diagonal_scatter dimensions must be different", 3)
+  end
+  return wrap(lib.lt_diagonal_scatter(self.h, src.h, offset, d1, d2))
+end
+
+function Tensor:slice_scatter(src, dim, start, stop, step)
+  if not is_tensor(src) then
+    error("slice_scatter expects a source Tensor", 3)
+  end
+  local d = self:_cdim(dim or 1)
+  local n = self:size(d + 1)
+  step = step or 1
+  if type(step) ~= "number" or step ~= math.floor(step) or step < 1 then
+    error("slice_scatter step must be a positive integer", 3)
+  end
+  local s = start or 1
+  local e = stop or n
+  if type(s) ~= "number" or s ~= math.floor(s) then
+    error("slice_scatter start must be an integer", 3)
+  end
+  if type(e) ~= "number" or e ~= math.floor(e) then
+    error("slice_scatter stop must be an integer", 3)
+  end
+  if s < 0 then s = n + s + 1 end
+  if e < 0 then e = n + e + 1 end
+  s = math.max(1, math.min(n, s))
+  e = math.min(n, e)
+  if e < s then return self:clone() end
+  return wrap(lib.lt_slice_scatter(self.h, src.h, d, s - 1, e, step))
+end
+
 function Tensor:index_add(dim, index, source, alpha)
   local dimension = index_add_checks(self, dim, index, source)
   alpha = alpha or 1

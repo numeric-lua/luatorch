@@ -411,6 +411,12 @@ lt_tensor* lt_index_put(lt_tensor* a, lt_tensor* const* indices,
                         int64_t count, lt_tensor* values, int accumulate);
 lt_tensor* lt_index_put_(lt_tensor* a, lt_tensor* const* indices,
                          int64_t count, lt_tensor* values, int accumulate);
+lt_tensor* lt_select_scatter(lt_tensor* a, lt_tensor* src, int64_t dim,
+                             int64_t index);
+lt_tensor* lt_diagonal_scatter(lt_tensor* a, lt_tensor* src, int64_t offset,
+                               int64_t dim1, int64_t dim2);
+lt_tensor* lt_slice_scatter(lt_tensor* a, lt_tensor* src, int64_t dim,
+                            int64_t start, int64_t end, int64_t step);
 lt_tensor* lt_index_copy(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 lt_tensor* lt_index_copy_(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 

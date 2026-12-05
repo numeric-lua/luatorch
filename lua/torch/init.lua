@@ -3030,6 +3030,27 @@ function torch.index_put_(input, indices, values, accumulate)
   return input:index_put_(indices, values, accumulate)
 end
 
+function torch.select_scatter(input, src, dim, index)
+  if not Tensor.is_tensor(input) then
+    error("torch.select_scatter expects a tensor", 2)
+  end
+  return input:select_scatter(src, dim, index)
+end
+
+function torch.diagonal_scatter(input, src, offset, dim1, dim2)
+  if not Tensor.is_tensor(input) then
+    error("torch.diagonal_scatter expects a tensor", 2)
+  end
+  return input:diagonal_scatter(src, offset, dim1, dim2)
+end
+
+function torch.slice_scatter(input, src, dim, start, stop, step)
+  if not Tensor.is_tensor(input) then
+    error("torch.slice_scatter expects a tensor", 2)
+  end
+  return input:slice_scatter(src, dim, start, stop, step)
+end
+
 function torch.index_copy_(input, dim, index, source)
   if not Tensor.is_tensor(input) then
     error("torch.index_copy_ expects a tensor", 2)

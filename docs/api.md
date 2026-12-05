@@ -342,6 +342,9 @@ t:put(index, source, accumulate?)   -- flat writes, last duplicate wins
 t:put_(index, source, accumulate?)  -- in-place version
 t:index_put({i1, i2}, values, accumulate?)  -- advanced assignment
 t:index_put_({i1, i2}, values, accumulate?) -- in-place advanced assignment
+t:select_scatter(src, dim, index)    -- copy src into one index
+t:diagonal_scatter(src, offset?, dim1?, dim2?) -- copy src into a diagonal
+t:slice_scatter(src, dim?, start?, stop?, step?) -- copy src into a range
 t:nextafter_(other)                -- in-place next representable float
 t:index_copy_(dim, index, source)  -- in-place version
 t:index_copy(dim, index, source)   -- copy rows/columns from source
@@ -386,6 +389,15 @@ coordinates. The module-level `torch.index_put` / `torch.index_put_` wrappers
 and the in-place aliases `torch.index_copy_`, `torch.index_fill_`,
 `torch.masked_fill_`, and `torch.scatter_add_` forward to the corresponding
 `Tensor:` methods.
+
+`select_scatter(src, dim, index)`, `diagonal_scatter(src, offset?, dim1?,
+dim2?)`, and `slice_scatter(src, dim?, start?, stop?, step?)` return a copy of
+the input with `src` written into the selected index, diagonal, or 1-based
+inclusive range. `src` must have exactly the shape of the selection (ATen
+validates it), which follows `select`, `diagonal`, and `slice` (negative
+indices count from the end, `offset = 0` is the main diagonal, an empty range
+returns a clone), and gradients flow to both inputs. `torch.select_scatter`,
+`torch.diagonal_scatter`, and `torch.slice_scatter` expose the same helpers.
 
 `kthvalue(k, dim?, keepdim?)` sorts along the selected dimension (the last by
 default), returns the k-th smallest value and its 1-based index, and requires a
@@ -1855,6 +1867,8 @@ torch.index_fill(t, dim, index, value) / torch.take_along_dim(t, indices, dim)
 torch.index_add(t, dim, index, source, alpha?) / torch.index_add_(...)
 torch.put(t, index, source, accumulate?) / torch.put_(...)
 torch.index_put(t, {i1, i2}, values, accumulate?) / torch.index_put_(...)
+torch.select_scatter(t, src, dim, index) / torch.diagonal_scatter(t, src, ...)
+torch.slice_scatter(t, src, dim?, start?, stop?, step?)
 torch.index_copy_(t, dim, index, source) / torch.index_fill_(t, dim, index, v)
 torch.masked_fill_(t, mask, value) / torch.scatter_add_(t, dim, index, source)
 torch.scatter_reduce(t, dim, index, source, reduce?, include_self?)
