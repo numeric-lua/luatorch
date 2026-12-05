@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.46.0"
+torch.VERSION = "0.47.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1227,9 +1227,55 @@ function torch.autograd_gradcheck(fn, inputs, opts)
   return true
 end
 
+function torch.autograd_grad(outputs, inputs, grad_outputs, opts)
+  opts = opts or {}
+  if not torch.is_tensor(outputs) then
+    error("autograd.grad expects an output tensor", 3)
+  end
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error("autograd.grad expects a non-empty table of inputs", 3)
+  end
+  for index, input in ipairs(inputs) do
+    if not torch.is_tensor(input) then
+      error("autograd.grad: input " .. index .. " is not a tensor", 3)
+    end
+  end
+  if opts.create_graph then
+    error("autograd.grad: create_graph is not supported yet", 3)
+  end
+  if opts.retain_graph then
+    error("autograd.grad: retain_graph is not supported yet", 3)
+  end
+  if not outputs:requires_grad() then
+    error("autograd.grad: output does not require grad", 3)
+  end
+  if grad_outputs ~= nil and not torch.is_tensor(grad_outputs) then
+    error("autograd.grad: grad_outputs must be a tensor", 3)
+  end
+  if grad_outputs == nil and outputs:numel() ~= 1 then
+    error("autograd.grad: non-scalar outputs need grad_outputs", 3)
+  end
+  outputs:backward(grad_outputs)
+  local grads = {}
+  for index, input in ipairs(inputs) do
+    local grad = input:grad()
+    grads[index] = grad and grad:clone() or nil
+  end
+  return grads
+end
+
+function torch.autograd_backward(outputs, grad_outputs)
+  if not torch.is_tensor(outputs) then
+    error("autograd.backward expects a tensor", 3)
+  end
+  outputs:backward(grad_outputs)
+end
+
 torch.autograd = torch.autograd or {}
 torch.autograd.gradcheck = torch.autograd_gradcheck
 torch.gradcheck = torch.autograd_gradcheck
+torch.autograd.grad = torch.autograd_grad
+torch.autograd.backward = torch.autograd_backward
 
 function torch.autograd_gradgradcheck()
   error("gradgradcheck requires create_graph, which luatorch does not support yet", 3)

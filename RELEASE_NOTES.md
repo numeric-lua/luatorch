@@ -1,3 +1,15 @@
+# luatorch 0.47.0
+
+- `torch.autograd.grad(outputs, inputs, grad_outputs?, opts?)` returns one
+  gradient per input through the public backward pass (`nil` for unused
+  inputs); non-scalar outputs require `grad_outputs`, and `create_graph`/
+  `retain_graph` fail explicitly until higher-order support exists;
+- `torch.autograd.backward(outputs, grad_outputs?)` is the module-level alias;
+- the REPL lexer/highlighter, `incomplete` and completion entry points now have
+  a deterministic 400-sample fuzz test (ANSI round-trip preserved);
+- 1212 tests, 0 failures; docs/API/roadmap updated; higher-order
+  `gradgradcheck`, hooks and forward-mode AD remain in phase 2.
+
 # luatorch 0.46.0
 
 - `torch.autograd.gradcheck(fn, inputs, opts)` is available: it clones the

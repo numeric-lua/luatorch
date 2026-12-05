@@ -1,4 +1,4 @@
-# luatorch API reference (0.46.0)
+# luatorch API reference (0.47.0)
 
 All examples assume:
 
@@ -1719,6 +1719,19 @@ raising. Use `float64` inputs for the tight defaults; `float32` needs a larger
 `eps`/`rtol`. `torch.autograd.gradgradcheck` is present but reports that
 `create_graph` is not supported yet.
 
+### Explicit gradients
+
+```lua
+local grads = torch.autograd.grad(loss, { x, y })
+torch.autograd.grad(outputs, inputs, grad_outputs?, opts?)
+torch.autograd.backward(outputs, grad_outputs?)
+```
+
+`grad` runs the public backward pass and returns one gradient per input (or
+`nil` when an input was unused); non-scalar outputs require an explicit
+`grad_outputs` tensor. `create_graph` and `retain_graph` are rejected until
+higher-order support lands. `backward` is the thin alias for the output method.
+
 Gradients keep the tensor dtype: a `float16` graph produces `float16`
 gradients, and casts promote the gradient back to the source dtype. `float16`
 autograd covers elementwise math, reductions, matmul and einsum, `nn.Linear`,
@@ -2044,6 +2057,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.46.0")
+torch.VERSION             -- luatorch version string ("0.47.0")
 torch.version             -- libtorch version string
 ```

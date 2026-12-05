@@ -148,6 +148,8 @@ local files = {
   "test_import_globals.lua",
   "test_repl.lua",
   "test_gradcheck.lua",
+  "test_autograd_grad.lua",
+  "test_repl_fuzz.lua",
   "test_math.lua",
   "test_shape.lua",
   "test_reductions.lua",

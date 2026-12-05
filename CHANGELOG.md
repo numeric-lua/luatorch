@@ -5,6 +5,27 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.47.0] — 2026-12-05
+
+### Added
+
+- `torch.autograd.grad(outputs, inputs, grad_outputs?, opts?)` runs the public
+  backward pass and returns one gradient per input (`nil` for unused inputs);
+  non-scalar outputs require explicit `grad_outputs`, and `create_graph`/
+  `retain_graph` are rejected until higher-order support lands;
+- `torch.autograd.backward(outputs, grad_outputs?)` is the thin module-level
+  alias for the output method;
+- `tests/test_autograd_grad.lua` covers scalar and explicit upstream gradients,
+  validation, unused inputs and the unsupported options;
+- `tests/test_repl_fuzz.lua` fuzzes the lexer/highlighter (400 deterministic
+  samples, ANSI round-trip) plus `incomplete` and completion entry points,
+  closing the 0.48 harness item.
+
+### Changed
+
+- README, `docs/api.md` and `ROADMAP.md` document explicit gradients and mark
+  the autograd/REPL harness items; 1212 tests total.
+
 ## [0.46.0] — 2026-12-05
 
 ### Added
