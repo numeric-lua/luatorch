@@ -366,6 +366,154 @@ function F.adaptive_max_pool3d(input, output_size)
   end, "adaptive_max_pool3d")
 end
 
+local function pool3d_triple(value, default, name)
+  if value == nil then return default, default, default end
+  if type(value) == "number" then return value, value, value end
+  if type(value) == "table" and #value == 3 then
+    return value[1], value[2], value[3]
+  end
+  error(name .. " must be a number or a table of three values", 3)
+end
+
+local function pad3d_dim(input, dim, before, after)
+  if before == 0 and after == 0 then return input end
+  local shape = input:sizes()
+  local parts = {}
+  if before > 0 then
+    shape[dim] = before
+    parts[#parts + 1] = torch.zeros(shape, { dtype = input:dtype() })
+  end
+  parts[#parts + 1] = input
+  if after > 0 then
+    shape[dim] = after
+    parts[#parts + 1] = torch.zeros(shape, { dtype = input:dtype() })
+  end
+  return torch.cat(parts, dim)
+end
+
+local function pool3d_geometry(input, kernel_size, stride, padding, dilation,
+    ceil_mode, name)
+  local kd, kh, kw = pool3d_triple(kernel_size, nil, name .. " kernel")
+  local sd, sh, sw = pool3d_triple(stride, nil, name .. " stride")
+  if sd == nil then sd, sh, sw = kd, kh, kw end
+  local pd, ph, pw = pool3d_triple(padding, 0, name .. " padding")
+  local dd, dh, dw = pool3d_triple(dilation, 1, name .. " dilation")
+  if kd < 1 or kh < 1 or kw < 1 or sd < 1 or sh < 1 or sw < 1 or
+      dd < 1 or dh < 1 or dw < 1 or pd < 0 or ph < 0 or pw < 0 then
+    error(name .. " expects positive kernels/strides and non-negative padding",
+      3)
+  end
+  local padded = pad3d_dim(pad3d_dim(pad3d_dim(input, 3, pd, pd), 4, ph, ph),
+    5, pw, pw)
+  local depth, height, width = padded:size(3), padded:size(4), padded:size(5)
+  local effective_d = dd * (kd - 1) + 1
+  local effective_h = dh * (kh - 1) + 1
+  local effective_w = dw * (kw - 1) + 1
+  local function axis(size, kernel, step, effective)
+    local output
+    if ceil_mode then
+      output = math.ceil((size - effective) / step) + 1
+      if (output - 1) * step + effective > size then output = output - 1 end
+    else
+      output = math.floor((size - effective) / step) + 1
+    end
+    if output < 1 then
+      error(name .. " kernel is larger than the padded input", 3)
+    end
+    return output
+  end
+  return padded,
+    axis(depth, kd, sd, effective_d),
+    axis(height, kh, sh, effective_h),
+    axis(width, kw, sw, effective_w),
+    kd, kh, kw, sd, sh, sw, dd, dh, dw
+end
+
+local function pool3d(input, kernel_size, stride, padding, dilation,
+    ceil_mode, name, reduce, mask)
+  local padded, out_d, out_h, out_w, kd, kh, kw, sd, sh, sw, dd, dh, dw =
+    pool3d_geometry(input, kernel_size, stride, padding, dilation,
+      ceil_mode, name)
+  local padded_mask = mask
+  if padded_mask then
+    padded_mask = pad3d_dim(
+      pad3d_dim(pad3d_dim(padded_mask, 3, (padded:size(3) - mask:size(3)) / 2,
+        (padded:size(3) - mask:size(3)) / 2), 4,
+        (padded:size(4) - mask:size(4)) / 2,
+        (padded:size(4) - mask:size(4)) / 2), 5,
+      (padded:size(5) - mask:size(5)) / 2,
+      (padded:size(5) - mask:size(5)) / 2)
+  end
+  local depths = {}
+  for i = 1, out_d do
+    local rows = {}
+    for j = 1, out_h do
+      local columns = {}
+      for k = 1, out_w do
+        local di, hi, wi = {}, {}, {}
+        for r = 0, kd - 1 do di[r + 1] = (i - 1) * sd + r * dd + 1 end
+        for r = 0, kh - 1 do hi[r + 1] = (j - 1) * sh + r * dh + 1 end
+        for r = 0, kw - 1 do wi[r + 1] = (k - 1) * sw + r * dw + 1 end
+        local block = padded:index_select(3, torch.tensor(di,
+          { dtype = torch.int64 })):index_select(4, torch.tensor(hi,
+          { dtype = torch.int64 })):index_select(5, torch.tensor(wi,
+          { dtype = torch.int64 }))
+        if mask then
+          local count = padded_mask:index_select(3, torch.tensor(di,
+            { dtype = torch.int64 })):index_select(4, torch.tensor(hi,
+            { dtype = torch.int64 })):index_select(5, torch.tensor(wi,
+            { dtype = torch.int64 })):sum(5, true):sum(4, true):sum(3, true)
+          columns[k] = block:sum(5, true):sum(4, true):sum(3, true):div(count)
+        else
+          columns[k] = reduce(block)
+        end
+      end
+      rows[j] = torch.cat(columns, 5)
+    end
+    depths[i] = torch.cat(rows, 4)
+  end
+  return torch.cat(depths, 3)
+end
+
+function F.max_pool3d(input, kernel_size, stride, padding, dilation,
+    ceil_mode)
+  if input:dim() ~= 5 then
+    error("max_pool3d expects an NCDHW tensor", 3)
+  end
+  return pool3d(input, kernel_size, stride, padding, dilation, ceil_mode,
+    "max_pool3d", function(block)
+      return block:max(5, true):max(4, true):max(3, true)
+    end)
+end
+
+function F.avg_pool3d(input, kernel_size, stride, padding, ceil_mode,
+    count_include_pad)
+  if input:dim() ~= 5 then
+    error("avg_pool3d expects an NCDHW tensor", 3)
+  end
+  local mask = nil
+  if count_include_pad == false then mask = torch.ones_like(input) end
+  return pool3d(input, kernel_size, stride, padding, 1, ceil_mode,
+    "avg_pool3d", function(block)
+      return block:mean(5, true):mean(4, true):mean(3, true)
+    end, mask)
+end
+
+function F.lp_pool3d(input, norm_type, kernel_size, stride, padding,
+    ceil_mode)
+  if input:dim() ~= 5 then
+    error("lp_pool3d expects an NCDHW tensor", 3)
+  end
+  if type(norm_type) ~= "number" or norm_type <= 0 or
+      norm_type == math.huge then
+    error("lp_pool3d norm_type must be positive and finite", 3)
+  end
+  local kd, kh, kw = pool3d_triple(kernel_size, nil, "lp_pool3d kernel")
+  local pooled = F.avg_pool3d(input:abs():pow(norm_type), kernel_size,
+    stride, padding, ceil_mode)
+  return pooled:mul(kd * kh * kw):pow(1 / norm_type)
+end
+
 -- Losses ---------------------------------------------------------------------
 
 function F.mse_loss(input, target, reduction)

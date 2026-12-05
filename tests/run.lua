@@ -228,6 +228,7 @@ local files = {
   "test_dropout_extra.lua",
   "test_pooling_functional.lua",
   "test_pool3d_extra.lua",
+  "test_pool3d_ops.lua",
   "test_nn_normalization_extra.lua",
   "test_distance_extra.lua",
   "test_loss_extra.lua",

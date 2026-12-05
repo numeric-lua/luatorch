@@ -109,8 +109,11 @@ supports square or rectangular tensors. All initializers run under
 | `nn.AdaptiveMaxPool2d(output_size)` | adaptive max pooling for NCHW |
 | `nn.AdaptiveAvgPool3d(output_size)` | adaptive average pooling for NCDHW |
 | `nn.AdaptiveMaxPool3d(output_size)` | adaptive max pooling for NCDHW |
+| `nn.MaxPool3d(kernel, stride?, padding?, dilation?, ceil_mode?)` | max pooling for NCDHW |
+| `nn.AvgPool3d(kernel, stride?, padding?, ceil_mode?, count_include_pad?)` | average pooling for NCDHW |
 | `nn.LPPool1d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling for NCL |
 | `nn.LPPool2d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling over the kernel |
+| `nn.LPPool3d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling for NCDHW |
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
 | `nn.BatchNorm1d(features, opts?)` | NC/NCL batch normalization |
 | `nn.BatchNorm3d(features, opts?)` | NCDHW batch normalization |
@@ -332,6 +335,9 @@ F.adaptive_max_pool2d(x, output_size)
 F.lp_pool2d(x, norm_type, kernel, stride?, padding?, ceil_mode?)
 F.lp_pool1d(x, norm_type, kernel, stride?, padding?, ceil_mode?)
 F.adaptive_avg_pool3d(x, output_size) / F.adaptive_max_pool3d(x, output_size)
+F.max_pool3d(x, kernel, stride?, padding?, dilation?, ceil_mode?)
+F.avg_pool3d(x, kernel, stride?, padding?, ceil_mode?, count_include_pad?)
+F.lp_pool3d(x, norm_type, kernel, stride?, padding?, ceil_mode?)
 F.adaptive_avg_pool2d(x, 1)
 F.mse_loss(x, target, reduction)
 F.l1_loss(x, target, reduction)

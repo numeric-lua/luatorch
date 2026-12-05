@@ -306,6 +306,58 @@ function LPPool1d:forward(input)
   return pooled:squeeze(3):mul(self.kernel_size):pow(1 / self.norm_type)
 end
 
+local MaxPool3d = Module.class("MaxPool3d")
+
+function MaxPool3d.new(kernel_size, stride, padding, dilation, ceil_mode)
+  local self = setmetatable(Module.new(), MaxPool3d)
+  self.kernel_size = kernel_size
+  self.stride = stride or kernel_size
+  self.padding = padding or 0
+  self.dilation = dilation or 1
+  self.ceil_mode = ceil_mode and true or false
+  return self
+end
+
+function MaxPool3d:forward(input)
+  return F.max_pool3d(input, self.kernel_size, self.stride, self.padding,
+    self.dilation, self.ceil_mode)
+end
+
+local AvgPool3d = Module.class("AvgPool3d")
+
+function AvgPool3d.new(kernel_size, stride, padding, ceil_mode,
+    count_include_pad)
+  local self = setmetatable(Module.new(), AvgPool3d)
+  self.kernel_size = kernel_size
+  self.stride = stride or kernel_size
+  self.padding = padding or 0
+  self.ceil_mode = ceil_mode and true or false
+  self.count_include_pad = count_include_pad ~= false
+  return self
+end
+
+function AvgPool3d:forward(input)
+  return F.avg_pool3d(input, self.kernel_size, self.stride, self.padding,
+    self.ceil_mode, self.count_include_pad)
+end
+
+local LPPool3d = Module.class("LPPool3d")
+
+function LPPool3d.new(norm_type, kernel_size, stride, padding, ceil_mode)
+  local self = setmetatable(Module.new(), LPPool3d)
+  self.norm_type = norm_type
+  self.kernel_size = kernel_size
+  self.stride = stride or kernel_size
+  self.padding = padding or 0
+  self.ceil_mode = ceil_mode and true or false
+  return self
+end
+
+function LPPool3d:forward(input)
+  return F.lp_pool3d(input, self.norm_type, self.kernel_size, self.stride,
+    self.padding, self.ceil_mode)
+end
+
 local LPPool2d = Module.class("LPPool2d")
 
 function LPPool2d.new(norm_type, kernel_size, stride, padding, ceil_mode)
@@ -347,4 +399,7 @@ return {
   AdaptiveMaxPool3d = AdaptiveMaxPool3d,
   LPPool1d = LPPool1d,
   LPPool2d = LPPool2d,
+  MaxPool3d = MaxPool3d,
+  AvgPool3d = AvgPool3d,
+  LPPool3d = LPPool3d,
 }

@@ -18,7 +18,9 @@ All notable changes to luatorch are recorded here. The format follows
   and `torch.logical_xor` add logical aliases;
 - `F.lp_pool1d`, `F.adaptive_avg_pool3d`, `F.adaptive_max_pool3d`,
   `nn.AdaptiveAvgPool3d`, and `nn.AdaptiveMaxPool3d` add 1-D Lp pooling and
-  3-D adaptive pooling.
+  3-D adaptive pooling;
+- `F.max_pool3d`, `F.avg_pool3d`, `F.lp_pool3d`, `nn.MaxPool3d`,
+  `nn.AvgPool3d`, and `nn.LPPool3d` add sliding-window 3-D pooling.
 
 ### Tests
 
@@ -32,6 +34,8 @@ All notable changes to luatorch are recorded here. The format follows
   numeric truthiness, broadcasting, and validation;
 - `tests/test_pool3d_extra.lua` covers 1-D Lp pooling, adaptive 3-D
   average/max pooling, modules, gradients, float16, and validation;
+- `tests/test_pool3d_ops.lua` covers sliding max/avg/Lp 3-D pooling,
+  padding/count-include-pad, modules, gradients, and validation;
 
 ## [0.37.0] — 2026-12-04
 
