@@ -1,4 +1,4 @@
-# luatorch API reference (0.50.0)
+# luatorch API reference (0.51.0)
 
 All examples assume:
 
@@ -1752,6 +1752,22 @@ input (a vector-Jacobian product). `jvp` evaluates a directional derivative with
 a central finite difference and returns the base output plus the directional
 result; it is a numerical approximation, not a forward-mode AD engine.
 
+### Jacobian and Hessian
+
+```lua
+local J = torch.autograd.functional.jacobian(fn, { x })[1]
+local H = torch.autograd.functional.hessian(fn, { x })
+local blocks = torch.autograd.functional.hessian(fn, { x, y })
+```
+
+`jacobian` returns one `output_numel x input_numel` matrix per input, built by
+differentiating each output component through the public backward pass.
+`hessian` returns one matrix for a single input and a table of `i, j` blocks for
+multiple inputs; it differentiates the first gradient built with
+`create_graph`.  Constant outputs and linear first gradients produce zero
+blocks instead of requiring a graph.  Both are exact (not finite differences)
+and cost one graph traversal per output/input component.
+
 Gradients keep the tensor dtype: a `float16` graph produces `float16`
 gradients, and casts promote the gradient back to the source dtype. `float16`
 autograd covers elementwise math, reductions, matmul and einsum, `nn.Linear`,
@@ -2078,6 +2094,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.50.0")
+torch.VERSION             -- luatorch version string ("0.51.0")
 torch.version             -- libtorch version string
 ```

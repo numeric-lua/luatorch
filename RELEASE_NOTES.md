@@ -1,3 +1,15 @@
+# luatorch 0.51.0
+
+- `torch.autograd.functional.jacobian(fn, inputs)` returns exact per-input
+  Jacobian matrices; `hessian(fn, inputs)` returns the Hessian for one input or
+  `i, j` blocks for several inputs, using `create_graph` internally;
+- constant outputs and linear first gradients produce zero Jacobian/Hessian
+  blocks instead of failing;
+- in-place unary aliases `torch.abs_`, `torch.neg_`, `torch.sqrt_`,
+  `torch.relu_` and `torch.sigmoid_` are available;
+- 1231 tests, 0 failures; docs/API/roadmap updated; remaining autograd work is
+  hooks and true forward-mode AD.
+
 # luatorch 0.50.0
 
 - `torch.autograd.gradgradcheck(fn, inputs, opts?)` checks second derivatives:

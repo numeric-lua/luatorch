@@ -5,7 +5,26 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.51.0] — 2026-12-05
+
 ### Added
+
+- `torch.autograd.functional.jacobian(fn, inputs, opts?)` returns exact
+  per-input Jacobian matrices by differentiating each output component through
+  the public backward pass;
+- `torch.autograd.functional.hessian(fn, inputs, opts?)` returns the Hessian
+  matrix for one input or `i, j` blocks for multiple inputs, using
+  `create_graph` for the second derivative; constant/linear cases return zero
+  blocks without requiring a graph;
+- `torch.abs_`, `torch.neg_`, `torch.sqrt_`, `torch.relu_`, and
+  `torch.sigmoid_` add in-place unary aliases;
+- tests cover Jacobian/Hessian values, multi-input blocks, constant/linear zero
+  derivatives, validation, and the in-place aliases (1231 tests total).
+
+### Changed
+
+- README, `docs/api.md` and `ROADMAP.md` document Jacobian/Hessian and the
+  in-place unary aliases.
 
 - `torch.abs_`, `torch.neg_`, `torch.sqrt_`, `torch.relu_`, and
   `torch.sigmoid_` add in-place unary aliases.

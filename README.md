@@ -313,9 +313,10 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.50.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
-> data loading, sorting/linalg, numerical `gradcheck`/`gradgradcheck`, higher-order `autograd.grad`, functional `vjp`/`jvp`, the fusion JIT, fused optimizer updates,
-> first-order fused backward, fused reductions, and **1219 tests**. The 0.35
+> **0.51.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> data loading, sorting/linalg, numerical `gradcheck`/`gradgradcheck`, higher-order `autograd.grad`, functional
+`vjp`/`jvp`/`jacobian`/`hessian`, in-place unary aliases, the fusion JIT, fused optimizer updates,
+> first-order fused backward, fused reductions, and **1231 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
 > functions, layer, pooling, normalization, loss, and lr-scheduler coverage,
 > NaN-aware reductions, and a large batch of constructors, shape helpers, and
@@ -445,7 +446,7 @@ fast fusion backend; without it, fusion falls back to LuaJIT loops.
 ```bash
 scripts/fetch_libtorch.sh     # downloads ~170 MB into third_party/libtorch
 scripts/build.sh              # builds build/libluatorch.so
-scripts/test.sh               # 1219 tests
+scripts/test.sh               # 1231 tests
 scripts/bench.sh              # micro-benchmarks
 scripts/repl.sh               # interactive REPL
 ```
