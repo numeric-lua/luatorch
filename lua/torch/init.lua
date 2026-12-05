@@ -2095,6 +2095,41 @@ function torch.trapezoid(y, x, opts)
   return y:trapezoid(x, opts)
 end
 
+function torch.gt(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.gt expects a tensor", 2)
+  end
+  return a:gt(b)
+end
+
+function torch.lt(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.lt expects a tensor", 2)
+  end
+  return a:lt(b)
+end
+
+function torch.ge(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.ge expects a tensor", 2)
+  end
+  return a:ge(b)
+end
+
+function torch.le(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.le expects a tensor", 2)
+  end
+  return a:le(b)
+end
+
+function torch.ne(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.ne expects a tensor", 2)
+  end
+  return a:ne(b)
+end
+
 function torch.greater(a, b)
   if not Tensor.is_tensor(a) then
     error("torch.greater expects a tensor", 2)

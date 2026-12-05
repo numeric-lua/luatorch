@@ -1,0 +1,51 @@
+-- Comparison method aliases: gt, lt, ge, le, ne.
+
+local torch = require("torch")
+
+test("gt and lt compare against scalars", function()
+  local x = torch.tensor({1, 2, 3}, {dtype = torch.float64})
+  assert_eq(torch.gt(x, 2):totable(), {false, false, true})
+  assert_eq(torch.lt(x, 2):totable(), {true, false, false})
+end)
+
+test("ge and le include equality", function()
+  local x = torch.tensor({1, 2, 3}, {dtype = torch.float64})
+  assert_eq(torch.ge(x, 2):totable(), {false, true, true})
+  assert_eq(torch.le(x, 2):totable(), {true, true, false})
+end)
+
+test("ne reports inequality", function()
+  local x = torch.tensor({1, 2, 3}, {dtype = torch.float64})
+  assert_eq(torch.ne(x, 2):totable(), {true, false, true})
+  assert_eq(torch.ne(x, 2):dtype(), "bool")
+end)
+
+test("comparison aliases broadcast tensor operands", function()
+  local x = torch.tensor({{1, 2}, {3, 4}}, {dtype = torch.float64})
+  local y = torch.tensor({2, 2}, {dtype = torch.float64})
+  assert_eq(torch.gt(x, y):totable(), {{false, false}, {true, true}})
+  assert_eq(torch.le(x, y):totable(), {{true, true}, {false, false}})
+end)
+
+test("comparison aliases match the longer spellings", function()
+  local x = torch.tensor({1, 2, 3}, {dtype = torch.float64})
+  assert_eq(torch.gt(x, 2):totable(), torch.greater(x, 2):totable())
+  assert_eq(torch.lt(x, 2):totable(), torch.less(x, 2):totable())
+  assert_eq(torch.ge(x, 2):totable(), torch.greater_equal(x, 2):totable())
+  assert_eq(torch.le(x, 2):totable(), torch.less_equal(x, 2):totable())
+  assert_eq(torch.ne(x, 2):totable(), torch.not_equal(x, 2):totable())
+end)
+
+test("comparison aliases handle NaN", function()
+  local x = torch.tensor({0 / 0, 1}, {dtype = torch.float64})
+  assert_eq(torch.ne(x, x):totable(), {true, false})
+  assert_eq(torch.ge(x, 0):totable(), {false, true})
+end)
+
+test("comparison aliases validate tensors", function()
+  assert_error(function() torch.gt(1, 2) end, "expects a tensor")
+  assert_error(function() torch.lt(1, 2) end, "expects a tensor")
+  assert_error(function() torch.ge(1, 2) end, "expects a tensor")
+  assert_error(function() torch.le(1, 2) end, "expects a tensor")
+  assert_error(function() torch.ne(1, 2) end, "expects a tensor")
+end)

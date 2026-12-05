@@ -11,7 +11,9 @@ All notable changes to luatorch are recorded here. The format follows
   and `torch.nbytes` add metadata aliases for tensor rank, backend, dtype,
   and storage size;
 - `torch.add`, `torch.sub`, `torch.mul`, `torch.pow`, and `torch.mod` add
-  module-level arithmetic aliases with scalar `alpha` support for add/sub.
+  module-level arithmetic aliases with scalar `alpha` support for add/sub;
+- `torch.gt`, `torch.lt`, `torch.ge`, `torch.le`, and `torch.ne` add the
+  short comparison aliases alongside the longer spellings.
 
 ### Tests
 
@@ -19,6 +21,8 @@ All notable changes to luatorch are recorded here. The format follows
   values, method parity, and validation;
 - `tests/test_arith_aliases.lua` covers add/sub/mul/pow/mod values,
   broadcasting, dtypes, gradients, and validation;
+- `tests/test_compare_ops.lua` covers gt/lt/ge/le/ne values, broadcasting,
+  NaN behavior, parity with longer aliases, and validation;
 
 ## [0.37.0] — 2026-12-04
 

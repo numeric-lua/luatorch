@@ -1716,6 +1716,7 @@ a:allclose(b, rtol?, atol?, equal_nan?)  -- one bool for the whole tensor
 torch.equal(a, b)
 torch.greater(a, b) / torch.less(a, b)
 torch.greater_equal(a, b) / torch.less_equal(a, b) / torch.not_equal(a, b)
+torch.gt(a, b) / torch.lt(a, b) / torch.ge(a, b) / torch.le(a, b) / torch.ne(a, b)
 torch.isclose(a, b, rtol?, atol?, equal_nan?)
 torch.allclose(a, b, rtol?, atol?, equal_nan?)
 ```
