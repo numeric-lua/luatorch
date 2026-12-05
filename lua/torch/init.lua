@@ -2760,6 +2760,47 @@ function torch.quantile(tensor, q, dim, keepdim)
   return tensor:quantile(q, dim, keepdim)
 end
 
+function torch.add_(a, b, alpha)
+  if not Tensor.is_tensor(a) then
+    error("torch.add_ expects a tensor", 2)
+  end
+  if alpha ~= nil and alpha ~= 1 then
+    if Tensor.is_tensor(b) then b = b:mul(alpha) else b = b * alpha end
+  end
+  return a:add_(b)
+end
+
+function torch.sub_(a, b, alpha)
+  if not Tensor.is_tensor(a) then
+    error("torch.sub_ expects a tensor", 2)
+  end
+  if alpha ~= nil and alpha ~= 1 then
+    if Tensor.is_tensor(b) then b = b:mul(alpha) else b = b * alpha end
+  end
+  return a:sub_(b)
+end
+
+function torch.mul_(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.mul_ expects a tensor", 2)
+  end
+  return a:mul_(b)
+end
+
+function torch.div_(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.div_ expects a tensor", 2)
+  end
+  return a:div_(b)
+end
+
+function torch.pow_(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.pow_ expects a tensor", 2)
+  end
+  return a:pow_(b)
+end
+
 function torch.add(a, b, alpha)
   if not Tensor.is_tensor(a) then
     error("torch.add expects a tensor", 2)

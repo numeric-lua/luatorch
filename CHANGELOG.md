@@ -22,7 +22,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.max_pool3d`, `F.avg_pool3d`, `F.lp_pool3d`, `nn.MaxPool3d`,
   `nn.AvgPool3d`, and `nn.LPPool3d` add sliding-window 3-D pooling;
 - `torch.all`, `torch.any`, `torch.argmax`, `torch.argmin`, `torch.nanmax`,
-  and `torch.nanmin` add reduction aliases.
+  and `torch.nanmin` add reduction aliases;
+- `torch.add_`, `torch.sub_`, `torch.mul_`, `torch.div_`, and `torch.pow_`
+  add in-place arithmetic aliases.
 
 ### Tests
 
@@ -40,6 +42,8 @@ All notable changes to luatorch are recorded here. The format follows
   padding/count-include-pad, modules, gradients, and validation;
 - `tests/test_reduce_aliases2.lua` covers all/any/argmax/argmin/nanmax/nanmin
   values, keepdim, bool/integer paths, and validation;
+- `tests/test_inplace_aliases.lua` covers add_/sub_/mul_/div_/pow_ mutation,
+  tensor operands, dtypes, and validation;
 
 ## [0.37.0] — 2026-12-04
 

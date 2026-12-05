@@ -109,7 +109,7 @@ test("documented public functions exist", function()
       "fliplr", "flipud", "rot90", "broadcast_to", "index_select",
       "masked_select", "masked_fill", "take_along_dim", "index_add",
       "median", "quantile", "div", "divide", "true_divide", "add", "sub",
-      "mul", "pow", "mod", "relu",
+      "mul", "pow", "mod", "add_", "sub_", "mul_", "div_", "pow_", "relu",
       "sigmoid", "tanh", "exp", "log", "cos", "sin", "tan", "acos",
       "asin", "atan", "sinh", "cosh", "floor", "ceil", "round", "trunc",
       "rsqrt", "neg", "clamp", "softmin", "logsigmoid", "threshold",
