@@ -5,8 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.38.0] — 2026-12-05
+
 ### Added
 
+- this cycle completes the remaining module-level aliases and 3-D pooling
+  forms, forwarding to the existing `Tensor:` methods and ATen shims without
+  new kernels or autograd paths;
 - `torch.ndimension`, `torch.device`, `torch.dtype`, `torch.element_size`,
   and `torch.nbytes` add metadata aliases for tensor rank, backend, dtype,
   and storage size;

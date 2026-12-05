@@ -1,3 +1,29 @@
+# luatorch 0.38.0
+
+- an alias-completion and 3-D pooling cycle: every addition forwards to the
+  existing `Tensor:` methods and ATen shims, with no new kernels and no
+  autograd changes;
+- metadata aliases: `torch.ndimension`, `device`, `dtype`, `element_size` and
+  `nbytes` report rank, backend, dtype and storage size;
+- arithmetic and comparison aliases: `torch.add`, `sub`, `mul`, `pow`, `mod`,
+  `gt`, `lt`, `ge`, `le` and `ne`, including scalar `alpha` and broadcasting;
+- logical aliases: `torch.eq`, `logical_and`, `logical_or`, `logical_not` and
+  `logical_xor`, with numeric truthiness and NaN semantics;
+- reduction aliases: `torch.all`, `any`, `argmax`, `argmin`, `nanmax` and
+  `nanmin`, preserving `keepdim`, 1-based indices and bool/integer paths;
+- in-place aliases: `torch.add_`, `sub_`, `mul_`, `div_`, `pow_`, `fill_`,
+  `zero_`, `normal_`, `uniform_` and `bernoulli_`, returning the same tensor;
+- 3-D pooling: `F.lp_pool1d`, `F.adaptive_avg_pool3d`,
+  `F.adaptive_max_pool3d`, `F.max_pool3d`, `F.avg_pool3d`, `F.lp_pool3d` and
+  the matching `nn.AdaptiveAvgPool3d`, `nn.AdaptiveMaxPool3d`,
+  `nn.MaxPool3d`, `nn.AvgPool3d` and `nn.LPPool3d` modules, with padding,
+  dilation, `count_include_pad` and gradients;
+- nine new test files cover values, broadcasting, dtype and gradient paths,
+  padding/ceil-mode edges, mutation, and validation; `docs/api.md` and
+  `docs/nn.md` document every addition;
+- version bumped to 0.38.0 (torch.VERSION, docs heading, README status,
+  profiler test and the versioned rockspec).
+
 # luatorch 0.37.0
 
 - an alias-completion cycle: the remaining PyTorch module-level spellings now
