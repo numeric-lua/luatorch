@@ -1,0 +1,58 @@
+-- Reduction aliases: all, any, argmax, argmin, nanmax, nanmin.
+
+local torch = require("torch")
+local nan = 0 / 0
+
+test("all reports whether every entry is true", function()
+  local x = torch.tensor({{1, 1}, {1, 0}}, {dtype = torch.float64})
+  assert_eq(torch.all(x):totable(), false)
+  assert_eq(torch.all(x, 2):totable(), {true, false})
+  assert_eq(torch.all(torch.ones(2), 1):item(), true)
+end)
+
+test("any reports whether an entry is true", function()
+  local x = torch.tensor({{0, 0}, {0, 1}}, {dtype = torch.float64})
+  assert_eq(torch.any(x):totable(), true)
+  assert_eq(torch.any(x, 2):totable(), {false, true})
+end)
+
+test("argmax and argmin return 1-based indices", function()
+  local x = torch.tensor({{1, 3}, {4, 2}}, {dtype = torch.float64})
+  assert_eq(torch.argmax(x, 2):totable(), {2, 1})
+  assert_eq(torch.argmin(x, 2):totable(), {1, 2})
+  assert_shape(torch.argmax(x, 2, true), {2, 1})
+end)
+
+test("nanmax and nanmin ignore NaNs", function()
+  local x = torch.tensor({1, nan, 3}, {dtype = torch.float64})
+  assert_near(torch.nanmax(x):item(), 3, 1e-12)
+  assert_near(torch.nanmin(x):item(), 1, 1e-12)
+  local matrix = torch.tensor({{nan, 2}, {3, nan}}, {dtype = torch.float64})
+  assert_eq(torch.nanmax(matrix, 2):totable(), {2, 3})
+  assert_eq(torch.nanmin(matrix, 2):totable(), {2, 3})
+end)
+
+test("reductions preserve shapes with keepdim", function()
+  local x = torch.tensor({{1, 0}, {0, 2}}, {dtype = torch.float64})
+  assert_shape(torch.all(x, 2, true), {2, 1})
+  assert_shape(torch.any(x, 2, true), {2, 1})
+  assert_shape(torch.nanmax(x, 2, true), {2, 1})
+end)
+
+test("reductions support bool and integer tensors", function()
+  local mask = torch.tensor({true, false, true})
+  assert_eq(torch.all(mask):totable(), false)
+  assert_eq(torch.any(mask):totable(), true)
+  local integers = torch.tensor({3, 1, 2}, {dtype = torch.int64})
+  assert_eq(torch.argmax(integers, 1):item(), 1)
+  assert_eq(torch.nanmax(integers):item(), 3)
+end)
+
+test("reduction aliases validate tensors", function()
+  assert_error(function() torch.all(1) end, "expects a tensor")
+  assert_error(function() torch.any(1) end, "expects a tensor")
+  assert_error(function() torch.argmax(1) end, "expects a tensor")
+  assert_error(function() torch.argmin(1) end, "expects a tensor")
+  assert_error(function() torch.nanmax(1) end, "expects a tensor")
+  assert_error(function() torch.nanmin(1) end, "expects a tensor")
+end)

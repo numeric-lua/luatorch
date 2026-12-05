@@ -2704,6 +2704,48 @@ function torch.msort(tensor)
   return values
 end
 
+function torch.all(tensor, dim, keepdim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.all expects a tensor", 2)
+  end
+  return tensor:all(dim, keepdim)
+end
+
+function torch.any(tensor, dim, keepdim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.any expects a tensor", 2)
+  end
+  return tensor:any(dim, keepdim)
+end
+
+function torch.argmax(tensor, dim, keepdim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.argmax expects a tensor", 2)
+  end
+  return tensor:argmax(dim, keepdim)
+end
+
+function torch.argmin(tensor, dim, keepdim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.argmin expects a tensor", 2)
+  end
+  return tensor:argmin(dim, keepdim)
+end
+
+function torch.nanmax(tensor, dim, keepdim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.nanmax expects a tensor", 2)
+  end
+  return tensor:nanmax(dim, keepdim)
+end
+
+function torch.nanmin(tensor, dim, keepdim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.nanmin expects a tensor", 2)
+  end
+  return tensor:nanmin(dim, keepdim)
+end
+
 function torch.median(tensor, dim)
   if not Tensor.is_tensor(tensor) then
     error("torch.median expects a tensor", 2)

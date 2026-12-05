@@ -4139,6 +4139,24 @@ function Tensor:prod(dim, keepdim)
   return reduction(self, lib.lt_prod, dim, keepdim)
 end
 
+function Tensor:nanmax(dim, keepdim)
+  if not is_dtype_floating(self:dtype_id()) then
+    return self:max(dim, keepdim)
+  end
+  local cleaned = wrap(lib.lt_where(self:isnan().h,
+    full_like_value(self, -math.huge).h, self.h))
+  return cleaned:max(dim, keepdim)
+end
+
+function Tensor:nanmin(dim, keepdim)
+  if not is_dtype_floating(self:dtype_id()) then
+    return self:min(dim, keepdim)
+  end
+  local cleaned = wrap(lib.lt_where(self:isnan().h,
+    full_like_value(self, math.huge).h, self.h))
+  return cleaned:min(dim, keepdim)
+end
+
 function Tensor:nanprod(dim, keepdim)
   if not is_dtype_floating(self:dtype_id()) then
     return self:prod(dim, keepdim)
