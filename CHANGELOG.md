@@ -15,7 +15,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.gt`, `torch.lt`, `torch.ge`, `torch.le`, and `torch.ne` add the
   short comparison aliases alongside the longer spellings;
 - `torch.eq`, `torch.logical_and`, `torch.logical_or`, `torch.logical_not`,
-  and `torch.logical_xor` add logical aliases.
+  and `torch.logical_xor` add logical aliases;
+- `F.lp_pool1d`, `F.adaptive_avg_pool3d`, `F.adaptive_max_pool3d`,
+  `nn.AdaptiveAvgPool3d`, and `nn.AdaptiveMaxPool3d` add 1-D Lp pooling and
+  3-D adaptive pooling.
 
 ### Tests
 
@@ -27,6 +30,8 @@ All notable changes to luatorch are recorded here. The format follows
   NaN behavior, parity with longer aliases, and validation;
 - `tests/test_logical_aliases.lua` covers and/or/not/xor/eq truth tables,
   numeric truthiness, broadcasting, and validation;
+- `tests/test_pool3d_extra.lua` covers 1-D Lp pooling, adaptive 3-D
+  average/max pooling, modules, gradients, float16, and validation;
 
 ## [0.37.0] — 2026-12-04
 

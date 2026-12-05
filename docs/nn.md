@@ -107,6 +107,8 @@ supports square or rectangular tensors. All initializers run under
 | `nn.AdaptiveAvgPool1d(output_size)` | adaptive average pooling for NCL |
 | `nn.AdaptiveMaxPool1d(output_size)` | adaptive max pooling for NCL |
 | `nn.AdaptiveMaxPool2d(output_size)` | adaptive max pooling for NCHW |
+| `nn.AdaptiveAvgPool3d(output_size)` | adaptive average pooling for NCDHW |
+| `nn.AdaptiveMaxPool3d(output_size)` | adaptive max pooling for NCDHW |
 | `nn.LPPool1d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling for NCL |
 | `nn.LPPool2d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling over the kernel |
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
@@ -328,6 +330,8 @@ F.avg_pool1d(x, kernel, stride?, padding?, ceil_mode?, count_include_pad?)
 F.adaptive_avg_pool1d(x, output_size)
 F.adaptive_max_pool2d(x, output_size)
 F.lp_pool2d(x, norm_type, kernel, stride?, padding?, ceil_mode?)
+F.lp_pool1d(x, norm_type, kernel, stride?, padding?, ceil_mode?)
+F.adaptive_avg_pool3d(x, output_size) / F.adaptive_max_pool3d(x, output_size)
 F.adaptive_avg_pool2d(x, 1)
 F.mse_loss(x, target, reduction)
 F.l1_loss(x, target, reduction)

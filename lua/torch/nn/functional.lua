@@ -295,6 +295,77 @@ function F.lp_pool2d(input, norm_type, kernel_size, stride, padding,
   return pooled:mul(kernel_h * kernel_w):pow(1 / norm_type)
 end
 
+function F.lp_pool1d(input, norm_type, kernel_size, stride, padding,
+    ceil_mode)
+  if input:dim() ~= 3 then
+    error("lp_pool1d expects an NCL tensor", 3)
+  end
+  if type(norm_type) ~= "number" or norm_type <= 0 or
+      norm_type == math.huge then
+    error("lp_pool1d norm_type must be positive and finite", 3)
+  end
+  local powered = input:abs():pow(norm_type)
+  local pooled = torch.avg_pool2d(powered:unsqueeze(3),
+    { 1, kernel_size }, { 1, stride or kernel_size }, { 0, padding or 0 },
+    ceil_mode, true)
+  return pooled:squeeze(3):mul(kernel_size):pow(1 / norm_type)
+end
+
+local function adaptive3d_size(output_size, name)
+  local depth, height, width = output_size, output_size, output_size
+  if type(output_size) == "table" then
+    depth, height, width = output_size[1], output_size[2], output_size[3]
+  end
+  if type(depth) ~= "number" or type(height) ~= "number" or
+      type(width) ~= "number" or depth < 1 or height < 1 or width < 1 or
+      depth % 1 ~= 0 or height % 1 ~= 0 or width % 1 ~= 0 then
+    error(name .. " output_size must contain positive integers", 3)
+  end
+  return depth, height, width
+end
+
+local function adaptive_pool3d(input, output_size, reduce, name)
+  if input:dim() ~= 5 then
+    error(name .. " expects an NCDHW tensor", 3)
+  end
+  local out_d, out_h, out_w = adaptive3d_size(output_size, name)
+  local depth, height, width = input:size(3), input:size(4), input:size(5)
+  local depths = {}
+  for i = 1, out_d do
+    local start_d = math.floor((i - 1) * depth / out_d) + 1
+    local stop_d = math.ceil(i * depth / out_d)
+    local rows = {}
+    for j = 1, out_h do
+      local start_h = math.floor((j - 1) * height / out_h) + 1
+      local stop_h = math.ceil(j * height / out_h)
+      local columns = {}
+      for k = 1, out_w do
+        local start_w = math.floor((k - 1) * width / out_w) + 1
+        local stop_w = math.ceil(k * width / out_w)
+        local block = input:narrow(3, start_d, stop_d - start_d + 1)
+          :narrow(4, start_h, stop_h - start_h + 1)
+          :narrow(5, start_w, stop_w - start_w + 1)
+        columns[k] = reduce(block)
+      end
+      rows[j] = torch.cat(columns, 5)
+    end
+    depths[i] = torch.cat(rows, 4)
+  end
+  return torch.cat(depths, 3)
+end
+
+function F.adaptive_avg_pool3d(input, output_size)
+  return adaptive_pool3d(input, output_size, function(block)
+    return block:mean(5, true):mean(4, true):mean(3, true)
+  end, "adaptive_avg_pool3d")
+end
+
+function F.adaptive_max_pool3d(input, output_size)
+  return adaptive_pool3d(input, output_size, function(block)
+    return block:max(5, true):max(4, true):max(3, true)
+  end, "adaptive_max_pool3d")
+end
+
 -- Losses ---------------------------------------------------------------------
 
 function F.mse_loss(input, target, reduction)

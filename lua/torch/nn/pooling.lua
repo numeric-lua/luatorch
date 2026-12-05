@@ -3,6 +3,7 @@
 --
 local torch = require("torch")
 local Module = require("torch.nn.module")
+local F = require("torch.nn.functional")
 
 local MaxPool2d = Module.class("MaxPool2d")
 
@@ -225,6 +226,30 @@ function AdaptiveMaxPool2d:forward(input)
   return torch.cat(rows, 3)
 end
 
+local AdaptiveAvgPool3d = Module.class("AdaptiveAvgPool3d")
+
+function AdaptiveAvgPool3d.new(output_size)
+  local self = setmetatable(Module.new(), AdaptiveAvgPool3d)
+  self.output_size = output_size
+  return self
+end
+
+function AdaptiveAvgPool3d:forward(input)
+  return F.adaptive_avg_pool3d(input, self.output_size)
+end
+
+local AdaptiveMaxPool3d = Module.class("AdaptiveMaxPool3d")
+
+function AdaptiveMaxPool3d.new(output_size)
+  local self = setmetatable(Module.new(), AdaptiveMaxPool3d)
+  self.output_size = output_size
+  return self
+end
+
+function AdaptiveMaxPool3d:forward(input)
+  return F.adaptive_max_pool3d(input, self.output_size)
+end
+
 local AdaptiveMaxPool1d = Module.class("AdaptiveMaxPool1d")
 
 function AdaptiveMaxPool1d.new(output_size)
@@ -318,6 +343,8 @@ return {
   AdaptiveAvgPool1d = AdaptiveAvgPool1d,
   AdaptiveMaxPool1d = AdaptiveMaxPool1d,
   AdaptiveMaxPool2d = AdaptiveMaxPool2d,
+  AdaptiveAvgPool3d = AdaptiveAvgPool3d,
+  AdaptiveMaxPool3d = AdaptiveMaxPool3d,
   LPPool1d = LPPool1d,
   LPPool2d = LPPool2d,
 }
