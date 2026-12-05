@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.45.0"
+torch.VERSION = "0.46.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1141,6 +1141,100 @@ function torch.no_grad(fn)
   end
   return result
 end
+
+-- Autograd numerical gradient checker.  Kept in Lua so it exercises the same
+-- public autograd path users rely on; inputs are cloned and never mutated.
+local function autograd_check_inputs(inputs, name)
+  if type(inputs) ~= "table" or #inputs == 0 then
+    error(name .. " expects a non-empty table of tensors", 3)
+  end
+  for index, value in ipairs(inputs) do
+    if not torch.is_tensor(value) then
+      error(name .. ": input " .. index .. " is not a tensor", 3)
+    end
+    local dtype = value:dtype()
+    if dtype ~= "float" and dtype ~= "float32" and dtype ~= "float64" then
+      error(name .. ": input " .. index .. " must be floating point", 3)
+    end
+  end
+end
+
+function torch.autograd_gradcheck(fn, inputs, opts)
+  opts = opts or {}
+  local name = "gradcheck"
+  autograd_check_inputs(inputs, name)
+  if type(fn) ~= "function" then
+    error(name .. " expects a function", 3)
+  end
+  local eps = opts.eps or 1e-6
+  local atol = opts.atol or 1e-5
+  local rtol = opts.rtol or 1e-4
+  local analytic_inputs = {}
+  for index, value in ipairs(inputs) do
+    analytic_inputs[index] = value:clone():requires_grad_(true)
+  end
+  local output = fn(unpack(analytic_inputs))
+  if not torch.is_tensor(output) or output:numel() ~= 1 then
+    error(name .. " function must return a tensor with one element", 3)
+  end
+  output:backward()
+  local analytic = {}
+  for index, value in ipairs(analytic_inputs) do
+    local grad = value:grad()
+    if grad == nil then
+      error(name .. ": input " .. index .. " has no gradient", 3)
+    end
+    analytic[index] = grad:clone():detach()
+  end
+  local function evaluate(index, position, delta)
+    local values = {}
+    for i, value in ipairs(inputs) do
+      values[i] = value:clone():detach()
+    end
+    local flat = values[index]:reshape(-1)
+    flat:set(position, flat:get(position) + delta)
+    local before = torch.is_grad_enabled()
+    torch.set_grad_enabled(false)
+    local ok, result = pcall(fn, unpack(values))
+    torch.set_grad_enabled(before)
+    if not ok then error(result, 0) end
+    if not torch.is_tensor(result) or result:numel() ~= 1 then
+      error(name .. " function must return a tensor with one element", 3)
+    end
+    return result:item()
+  end
+  local failures = {}
+  for index, value in ipairs(inputs) do
+    local size = value:numel()
+    local expected = analytic[index]:reshape(-1)
+    for position = 1, size do
+      local numeric = (evaluate(index, position, eps) -
+                       evaluate(index, position, -eps)) / (2 * eps)
+      local got = expected:get(position)
+      local tolerance = atol + rtol * math.abs(numeric)
+      if math.abs(got - numeric) > tolerance then
+        failures[#failures + 1] = string.format(
+          "input %d position %d: analytic %.10g numeric %.10g",
+          index, position, got, numeric)
+      end
+    end
+  end
+  if #failures > 0 then
+    local message = name .. " failed:\n" .. table.concat(failures, "\n")
+    if opts.raise == false then return false, message end
+    error(message, 3)
+  end
+  return true
+end
+
+torch.autograd = torch.autograd or {}
+torch.autograd.gradcheck = torch.autograd_gradcheck
+torch.gradcheck = torch.autograd_gradcheck
+
+function torch.autograd_gradgradcheck()
+  error("gradgradcheck requires create_graph, which luatorch does not support yet", 3)
+end
+torch.autograd.gradgradcheck = torch.autograd_gradgradcheck
 
 -- free-function aliases ------------------------------------------------------
 

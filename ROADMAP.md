@@ -1,6 +1,6 @@
 # luatorch roadmap to 0.500.0
 
-Current release: **0.45.0**.  Long-term target: **0.500.0**, the point where the
+Current release: **0.46.0**.  Long-term target: **0.500.0**, the point where the
 Lua API, the C ABI, the fusion compiler, the REPL and the release process are
 stable enough to call a long-term candidate.
 
@@ -26,7 +26,7 @@ update `CHANGELOG.md` and ship docs for new public surface.
 - **0.4** fusion compiler: elementwise C/LuaJIT kernels, `fused:into`, fused
   backward, reductions, softmax/log_softmax/cross-entropy, fused optimizer
   updates, profiler, CI matrix.
-- **0.5–0.45** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
+- **0.5–0.46** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
   advanced indexing (`index_put`, structural scatters), NaN-safe reads, release
   automation and the 1196-test suite.
 
@@ -72,8 +72,8 @@ help, and the same flow is covered by automated tests.
   reductions, half/quantized edges);
 - NaN/Inf and empty-tensor semantics audit across every op;
 - serialization: safe tensors, `.pt` round-trip coverage, versioned formats;
-- autograd: higher-order gradients, `gradcheck`/`gradgradcheck`, hooks,
-  forward-mode AD exploration.
+- autograd: numerical `gradcheck` (done), higher-order`gradgradcheck`, hooks
+  and forward-mode AD exploration.
 
 Exit criteria: the documented PyTorch tensor surface is complete for the
 supported dtypes, with differential tests against ATen and no silent fallbacks.

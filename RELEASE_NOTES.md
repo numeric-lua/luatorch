@@ -1,3 +1,17 @@
+# luatorch 0.46.0
+
+- `torch.autograd.gradcheck(fn, inputs, opts)` is available: it clones the
+  floating inputs, runs the public backward path for the analytic gradient and
+  compares every element with a central finite difference; `raise=false`
+  returns `false, message` and `torch.gradcheck` is the module-level alias;
+- `torch.autograd.gradgradcheck` fails explicitly because `create_graph` is not
+  supported yet;
+- `tests/test_gradcheck.lua` covers single- and two-input functions, the
+  non-raising path, non-scalar outputs, integer inputs, non-tensor inputs and
+  the gradgradcheck limitation; 1208 tests pass;
+- the README/API/roadmap document the checker and mark the gradcheck item in
+  the tensor/autograd phase as done.
+
 # luatorch 0.45.0
 
 - grapheme-aware REPL width and cursor movement: combining marks, variation

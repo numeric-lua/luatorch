@@ -1,4 +1,4 @@
-# luatorch API reference (0.45.0)
+# luatorch API reference (0.46.0)
 
 All examples assume:
 
@@ -1703,6 +1703,22 @@ local y = torch.no_grad(function()
 end)
 ```
 
+### Numerical gradient checking
+
+```lua
+torch.autograd.gradcheck(fn, { x, y }, { eps = 1e-6, atol = 1e-5,
+                                       rtol = 1e-4, raise = true })
+torch.gradcheck(fn, inputs, opts)            -- module-level alias
+```
+
+`gradcheck` clones the floating inputs, runs the public backward pass for the
+analytic gradient, then compares every element with a central finite
+difference of `fn`. The function must return a tensor with exactly one element;
+inputs are never mutated. `raise = false` returns `false, message` instead of
+raising. Use `float64` inputs for the tight defaults; `float32` needs a larger
+`eps`/`rtol`. `torch.autograd.gradgradcheck` is present but reports that
+`create_graph` is not supported yet.
+
 Gradients keep the tensor dtype: a `float16` graph produces `float16`
 gradients, and casts promote the gradient back to the source dtype. `float16`
 autograd covers elementwise math, reductions, matmul and einsum, `nn.Linear`,
@@ -2028,6 +2044,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.45.0")
+torch.VERSION             -- luatorch version string ("0.46.0")
 torch.version             -- libtorch version string
 ```

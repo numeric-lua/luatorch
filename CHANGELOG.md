@@ -5,6 +5,25 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.46.0] — 2026-12-05
+
+### Added
+
+- `torch.autograd.gradcheck(fn, inputs, opts)` clones floating inputs, takes
+  the analytic gradient through the public backward pass and compares every
+  element with a central finite difference; `raise=false` returns the failure
+  message, and `torch.gradcheck` is the module-level alias;
+- `torch.autograd.gradgradcheck` reports that `create_graph` is not supported
+  yet instead of silently succeeding;
+- `tests/test_gradcheck.lua` covers single- and two-input checks, the
+  `raise=false` path, non-scalar outputs, non-floating inputs, non-tensor
+  inputs and the gradgradcheck limitation (1208 tests total).
+
+### Changed
+
+- README, `docs/api.md` and `ROADMAP.md` document the checker; the gradcheck
+  item in the tensor/autograd phase is marked done.
+
 ## [0.45.0] — 2026-12-05
 
 ### Added
