@@ -5,6 +5,24 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.49.0] — 2026-12-05
+
+### Added
+
+- `Tensor:backward(gradient?, opts?)` accepts `create_graph` and
+  `retain_graph`; the C shim exposes `lt_backward_ex` for the flagged path;
+- `torch.autograd.grad` now calls `torch::autograd::grad` directly, so it does
+  not accumulate into `.grad`, supports `create_graph`/`retain_graph` and
+  returns differentiable gradients for higher-order chains;
+- `tests/test_autograd_grad.lua` covers a second-order `x^3` chain
+  (`6x` from the gradient of the gradient); the gradgradcheck stub now reports
+  "not implemented" instead of blaming `create_graph`.
+
+### Changed
+
+- README, `docs/api.md` and `ROADMAP.md` document higher-order gradients;
+  1216 tests total.
+
 ## [0.48.0] — 2026-12-05
 
 ### Added

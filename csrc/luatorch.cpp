@@ -25,6 +25,7 @@
 #include <ATen/Parallel.h>
 #include <c10/util/Logging.h>
 #include <torch/csrc/autograd/custom_function.h>
+#include <torch/csrc/autograd/autograd.h>
 #include <optional>
 
 extern "C" {
@@ -1677,6 +1678,60 @@ int lt_backward(lt_tensor* t, const lt_tensor* gradient) {
       t->t.backward(gradient->t);
     } else {
       t->t.backward();
+    }
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_backward_ex(lt_tensor* t, const lt_tensor* gradient,
+                   int retain_graph, int create_graph) {
+  try {
+    clear_error();
+    if (retain_graph == 0 && create_graph == 0) {
+      if (gradient != nullptr) {
+        t->t.backward(gradient->t);
+      } else {
+        t->t.backward();
+      }
+      return 0;
+    }
+    std::vector<torch::Tensor> outputs{t->t};
+    std::vector<torch::Tensor> grads;
+    if (gradient != nullptr) {
+      grads.push_back(gradient->t);
+    } else if (t->t.numel() == 1) {
+      grads.push_back(torch::ones_like(t->t));
+    }
+    torch::autograd::backward(outputs, grads, retain_graph != 0,
+                              create_graph != 0);
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_autograd_grad(const lt_tensor* output, const lt_tensor* grad_output,
+                      lt_tensor* const* inputs, int ninputs,
+                      int create_graph, int retain_graph,
+                      lt_tensor** out_grads) {
+  try {
+    clear_error();
+    std::vector<at::Tensor> outputs{output->t};
+    std::vector<at::Tensor> inputs_v;
+    for (int i = 0; i < ninputs; i++) {
+      inputs_v.push_back(inputs[i]->t);
+    }
+    std::vector<at::Tensor> grad_outputs;
+    if (grad_output != nullptr) {
+      grad_outputs.push_back(grad_output->t);
+    } else if (output->t.numel() == 1) {
+      grad_outputs.push_back(torch::ones_like(output->t));
+    }
+    auto grads = torch::autograd::grad(outputs, inputs_v, grad_outputs,
+                                       retain_graph != 0, create_graph != 0,
+                                       true);
+    for (int i = 0; i < ninputs; i++) {
+      out_grads[i] = grads[i].defined() ? wrap(grads[i]) : nullptr;
     }
     return 0;
   }

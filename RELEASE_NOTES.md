@@ -1,3 +1,17 @@
+# luatorch 0.49.0
+
+- `Tensor:backward(gradient?, opts?)` supports `create_graph` and
+  `retain_graph` through the new `lt_backward_ex` shim entry point;
+- `torch.autograd.grad` uses `torch::autograd::grad` directly: it no longer
+  accumulates into `.grad`, supports `create_graph`/`retain_graph`, and returns
+  differentiable gradients; a second `autograd.grad` on `x^3` correctly yields
+  `6x`;
+- `tests/test_autograd_grad.lua` covers the higher-order chain; the
+  gradgradcheck stub now reports "not implemented" (not a create_graph
+  limitation);
+- 1216 tests, 0 failures; the remaining autograd items are `gradgradcheck`,
+  hooks and true forward-mode AD.
+
 # luatorch 0.48.0
 
 - `torch.autograd.functional.vjp(fn, inputs, v?, opts?)` returns the output and

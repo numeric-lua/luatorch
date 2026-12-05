@@ -645,11 +645,23 @@ function Tensor:grad()
   return wrap(lib.lt_grad(self.h))
 end
 
-function Tensor:backward(gradient)
+function Tensor._wrap_pointer(pointer)
+  return wrap(pointer)
+end
+
+function Tensor:backward(gradient, opts)
   if gradient ~= nil and not is_tensor(gradient) then
     error("backward expects an optional gradient Tensor", 3)
   end
-  check(lib.lt_backward(self.h, gradient and gradient.h or nil))
+  opts = opts or {}
+  local retain = opts.retain_graph and 1 or 0
+  local create = opts.create_graph and 1 or 0
+  if retain ~= 0 or create ~= 0 then
+    check(lib.lt_backward_ex(self.h, gradient and gradient.h or nil,
+      retain, create))
+  else
+    check(lib.lt_backward(self.h, gradient and gradient.h or nil))
+  end
   return self
 end
 

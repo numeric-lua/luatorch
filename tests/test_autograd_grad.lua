@@ -23,10 +23,8 @@ test("autograd.grad validates arguments and reports unsupported options", functi
   local y = (x * x):sum()
   assert_error(function() torch.autograd.grad(y, {}) end, "non-empty")
   assert_error(function() torch.autograd.grad(y, { 1 }) end, "not a tensor")
-  assert_error(function() torch.autograd.grad(y, { x }, nil,
-    { create_graph = true }) end, "create_graph")
-  assert_error(function() torch.autograd.grad(y, { x }, nil,
-    { retain_graph = true }) end, "retain_graph")
+  local second = torch.autograd.grad(y, { x }, nil, { create_graph = true })
+  assert_tensor(second[1], { 2 })
   assert_error(function()
     local z = torch.tensor({ 1.0, 2.0 })
     torch.autograd.grad(z, { x })
@@ -37,4 +35,13 @@ test("autograd.grad validates arguments and reports unsupported options", functi
   end, "grad_outputs")
   torch.autograd.backward(y)
   assert_true(x:has_grad())
+end)
+
+test("autograd.grad supports second-order graphs", function()
+  local x = torch.tensor({ 1.0, 2.0, 3.0 }, { dtype = torch.float64 })
+  x:requires_grad_(true)
+  local y = (x * x * x):sum()
+  local first = torch.autograd.grad(y, { x }, nil, { create_graph = true })
+  local second = torch.autograd.grad(first[1]:sum(), { x })
+  assert_tensor(second[1], { 6, 12, 18 })
 end)

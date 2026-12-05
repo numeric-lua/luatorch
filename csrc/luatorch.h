@@ -95,6 +95,13 @@ int        lt_set_requires_grad(lt_tensor* t, int requires_grad);
 int        lt_has_grad(const lt_tensor* t);
 lt_tensor* lt_grad(const lt_tensor* t);            /* NULL if no .grad */
 int        lt_backward(lt_tensor* t, const lt_tensor* gradient);
+int        lt_backward_ex(lt_tensor* t, const lt_tensor* gradient,
+                          int retain_graph, int create_graph);
+int        lt_autograd_grad(const lt_tensor* output,
+                            const lt_tensor* grad_output,
+                            lt_tensor* const* inputs, int ninputs,
+                            int create_graph, int retain_graph,
+                            lt_tensor** out_grads);
 
 /* ------------------------------------------------------------------ */
 /* scalar element access (integer indices, 0-based, negative allowed) */

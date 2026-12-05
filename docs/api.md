@@ -1,4 +1,4 @@
-# luatorch API reference (0.48.0)
+# luatorch API reference (0.49.0)
 
 All examples assume:
 
@@ -1716,8 +1716,8 @@ analytic gradient, then compares every element with a central finite
 difference of `fn`. The function must return a tensor with exactly one element;
 inputs are never mutated. `raise = false` returns `false, message` instead of
 raising. Use `float64` inputs for the tight defaults; `float32` needs a larger
-`eps`/`rtol`. `torch.autograd.gradgradcheck` is present but reports that
-`create_graph` is not supported yet.
+`eps`/`rtol`. `torch.autograd.gradgradcheck` is present but reports that it is not
+implemented yet.
 
 ### Explicit gradients
 
@@ -1727,10 +1727,13 @@ torch.autograd.grad(outputs, inputs, grad_outputs?, opts?)
 torch.autograd.backward(outputs, grad_outputs?)
 ```
 
-`grad` runs the public backward pass and returns one gradient per input (or
-`nil` when an input was unused); non-scalar outputs require an explicit
-`grad_outputs` tensor. `create_graph` and `retain_graph` are rejected until
-higher-order support lands. `backward` is the thin alias for the output method.
+`grad` runs `torch::autograd::grad` directly (it does not accumulate into
+`.grad`) and returns one gradient per input (`nil` when an input was unused);
+non-scalar outputs require an explicit `grad_outputs` tensor.  `create_graph`
+builds a differentiable graph for higher-order calls and also retains the graph;
+`retain_graph` alone keeps it for another backward.  `backward` is the alias for
+the output method; `Tensor:backward(gradient?, opts?)` accepts the same two
+options.
 
 ### Functional products
 
@@ -2070,6 +2073,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.48.0")
+torch.VERSION             -- luatorch version string ("0.49.0")
 torch.version             -- libtorch version string
 ```

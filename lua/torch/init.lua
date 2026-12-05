@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.48.0"
+torch.VERSION = "0.49.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1240,12 +1240,6 @@ function torch.autograd_grad(outputs, inputs, grad_outputs, opts)
       error("autograd.grad: input " .. index .. " is not a tensor", 3)
     end
   end
-  if opts.create_graph then
-    error("autograd.grad: create_graph is not supported yet", 3)
-  end
-  if opts.retain_graph then
-    error("autograd.grad: retain_graph is not supported yet", 3)
-  end
   if not outputs:requires_grad() then
     error("autograd.grad: output does not require grad", 3)
   end
@@ -1255,11 +1249,20 @@ function torch.autograd_grad(outputs, inputs, grad_outputs, opts)
   if grad_outputs == nil and outputs:numel() ~= 1 then
     error("autograd.grad: non-scalar outputs need grad_outputs", 3)
   end
-  outputs:backward(grad_outputs)
+  local array = ffi.new("lt_tensor*[?]", #inputs)
+  local result = ffi.new("lt_tensor*[?]", #inputs)
+  for index, input in ipairs(inputs) do array[index - 1] = input.h end
+  local status = lib.lt_autograd_grad(outputs.h,
+    grad_outputs and grad_outputs.h or nil, array, #inputs,
+    opts.create_graph and 1 or 0,
+    (opts.retain_graph or opts.create_graph) and 1 or 0, result)
+  if status ~= 0 then error(ffi.string(lib.lt_last_error()), 3) end
   local grads = {}
-  for index, input in ipairs(inputs) do
-    local grad = input:grad()
-    grads[index] = grad and grad:clone() or nil
+  for index = 1, #inputs do
+    local pointer = result[index - 1]
+    if pointer ~= nil then
+      grads[index] = Tensor._wrap_pointer(pointer)
+    end
   end
   return grads
 end
@@ -1354,7 +1357,7 @@ torch.autograd.grad = torch.autograd_grad
 torch.autograd.backward = torch.autograd_backward
 
 function torch.autograd_gradgradcheck()
-  error("gradgradcheck requires create_graph, which luatorch does not support yet", 3)
+  error("gradgradcheck is not implemented yet", 3)
 end
 torch.autograd.gradgradcheck = torch.autograd_gradgradcheck
 
