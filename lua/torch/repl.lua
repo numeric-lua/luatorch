@@ -25,6 +25,38 @@ local theme = {
   hint    = ESC .. "[90m",
 }
 
+M.theme = theme
+local settings = {
+  prompt = "luatorch> ",
+  continuation = "... ",
+  history_limit = 1000,
+  history_file = nil,
+  rc_file = nil,
+}
+
+function M.configure(opts)
+  for key, value in pairs(opts or {}) do
+    if key == "theme" and type(value) == "table" then
+      for name, style in pairs(value) do theme[name] = style end
+    else
+      settings[key] = value
+    end
+  end
+  return settings
+end
+
+function M.load_rc(path, env)
+  if not path or path == "" then return true end
+  local file = io.open(path, "r")
+  if not file then return true end
+  file:close()
+  local chunk, err = loadfile(path)
+  if not chunk then return nil, err end
+  if setfenv then setfenv(chunk, env) end
+  local ok, run_err = pcall(chunk)
+  return ok, run_err
+end
+
 local keywords = {}
 for word in ([[and break do else elseif end false for function goto if in
               local nil not or repeat return then true until while]]):gmatch("%S+") do
@@ -238,7 +270,22 @@ end
 function M.complete(prefix, env)
   env = env or _G
   local token = prefix:match("[%w_%.]*$") or ""
-  if token:find(":", 1, true) then return {} end
+  local method_partial = prefix:match(":([%w_]*)$")
+  if method_partial then
+    local tensor_type = env.Tensor or
+      (type(env.torch) == "table" and env.torch.Tensor) or nil
+    local methods = {}
+    if type(tensor_type) == "table" then
+      for key, value in pairs(tensor_type) do
+        if type(key) == "string" and type(value) == "function" and
+           key:sub(1, #method_partial) == method_partial then
+          methods[#methods + 1] = key
+        end
+      end
+    end
+    table.sort(methods)
+    return methods
+  end
   local candidates = {}
   local base, partial = token:match("^(.*)%.([%w_]*)$")
   if base then
@@ -314,6 +361,7 @@ function M.eval(code, env)
   for i = 1, 5 do
     if values[i] ~= nil then results[#results + 1] = values[i] end
   end
+  if #results > 0 then env._ = results[#results] end
   return results
 end
 
@@ -439,14 +487,28 @@ end
 
 local HELP = [[
 Commands: exit/quit, ? for this help, Ctrl-C cancels a line, Ctrl-D exits.
-Editing: arrows, Home/End, Backspace/Delete, Ctrl-A/E/K/U/W, Ctrl-L, Tab.
+Editing: arrows, Home/End, Backspace/Delete, Ctrl-A/E/K/U/W, Ctrl-L.
+Completion: Tab for globals, torch.* fields and :methods; _ is the last result.
+Startup: ~/.luatorchrc (or LUATORCH_REPL_RC) runs before the banner.
+Configuration: require("torch.repl").configure{ prompt=..., theme={...} }.
 ]]
 
 function M.start(opts)
   opts = opts or {}
   local env = opts.env or _G
-  local limit = opts.history_limit or 1000
-  local path = opts.history_file or history_path()
+  M.configure(opts)
+  local limit = settings.history_limit
+  local path = settings.history_file or history_path()
+  local rc = settings.rc_file
+  if not rc then
+    rc = os.getenv("LUATORCH_REPL_RC")
+    if not rc then
+      local home = os.getenv("HOME")
+      rc = home and (home .. "/.luatorchrc") or nil
+    end
+  end
+  local rc_ok, rc_err = M.load_rc(rc, env)
+  if not rc_ok then io.stderr:write("luatorchrc: ", tostring(rc_err), "\n") end
   local history = load_history(path, limit)
   local torch = rawget(env, "torch")
   io.write("luatorch", torch and (" " .. tostring(torch.VERSION)) or "", " — ",
@@ -472,7 +534,7 @@ function M.start(opts)
     local saved_line = ""
     local last_tab = ""
     local function prompt_text()
-      return pending == "" and "luatorch> " or "... "
+      return pending == "" and settings.prompt or settings.continuation
     end
     local function render()
       local prompt = prompt_text()

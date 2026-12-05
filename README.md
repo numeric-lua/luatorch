@@ -313,9 +313,9 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.41.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.42.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, the fusion JIT, fused optimizer updates,
-> first-order fused backward, fused reductions, and **1201 tests**. The 0.35
+> first-order fused backward, fused reductions, and **1203 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
 > functions, layer, pooling, normalization, loss, and lr-scheduler coverage,
 > NaN-aware reductions, and a large batch of constructors, shape helpers, and
@@ -445,7 +445,7 @@ fast fusion backend; without it, fusion falls back to LuaJIT loops.
 ```bash
 scripts/fetch_libtorch.sh     # downloads ~170 MB into third_party/libtorch
 scripts/build.sh              # builds build/libluatorch.so
-scripts/test.sh               # 1201 tests
+scripts/test.sh               # 1203 tests
 scripts/bench.sh              # micro-benchmarks
 scripts/repl.sh               # interactive REPL
 ```
@@ -465,10 +465,12 @@ torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
 ```
 
-The 0.41.0 prompt is a real line editor: raw-mode key handling, history, Tab
-completion of globals and `torch.` fields, multiline continuation, Ctrl-C/D,
+The prompt is a real line editor: raw-mode key handling, history, Tab
+completion of globals, `torch.` fields and `Tensor` methods after `:`,
+multiline continuation, Ctrl-C/D,
 and **ANSI syntax highlighting** for keywords, strings, comments, numbers,
-operators and globals, with a plain fallback when there is no TTY.  The same
+operators and globals, `_` for the last result and a plain fallback when there
+is no TTY.  The same
 import works in any session:
 
 ```lua
@@ -476,8 +478,8 @@ require("torch")()   -- installs torch, tensor and Tensor globally
 require("fun")()     -- installs the luafun helpers globally
 ```
 
-Remaining polish (method completion, soft wrapping, `~/.luatorchrc`, `_`/`?`) is
-tracked in [docs/repl.md](docs/repl.md) and [ROADMAP.md](ROADMAP.md).
+Remaining polish (path completion, soft wrapping, bracketed paste, golden PTY
+tests) is tracked in [docs/repl.md](docs/repl.md) and [ROADMAP.md](ROADMAP.md).
 
 If libtorch is already installed: `Torch_DIR=/path/to/libtorch/cmake scripts/build.sh`.
 

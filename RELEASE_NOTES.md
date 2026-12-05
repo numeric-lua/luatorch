@@ -1,3 +1,19 @@
+# luatorch 0.42.0
+
+- REPL completion now understands `Tensor` methods after `:` in addition to
+  globals and `torch.*` fields;
+- `_` binds the last evaluated result, so `tensor({1,2,3}):sum()` followed by
+  `_ + 1` works as expected;
+- `~/.luatorchrc` (or `LUATORCH_REPL_RC`) is executed in the REPL environment
+  before the banner; `require("torch.repl").configure{...}` changes the prompt,
+  continuation prompt, history file/limit and ANSI theme;
+- `?` help documents editing, completion, startup and configuration;
+- `tests/test_repl.lua` now covers method completion, `_`, the rc loader and
+  configuration; `scripts/test.sh`: 1203 tests, 0 failures;
+- remaining REPL polish is path completion, soft wrapping, bracketed paste,
+  golden PTY tests and the startup-latency budget (tracked in docs/repl.md and
+  ROADMAP.md).
+
 # luatorch 0.41.0
 
 - the ergonomics cycle: a dependency-free, th/trepl-style interactive REPL with

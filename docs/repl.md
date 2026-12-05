@@ -1,6 +1,6 @@
 # Interactive REPL and Torch7-style import
 
-Status: **0.41.0** ships the v1 interactive REPL: raw-mode line editing,
+Status: **0.42.0** ships the interactive REPL: raw-mode line editing,
 history, completion, multiline input and ANSI syntax highlighting.  The
 remaining 0.42–0.49 polish (method completion, wrapping, startup file, themes,
 `_`/`?`) is tracked below and in `ROADMAP.md`.
@@ -12,7 +12,7 @@ scripts/repl.sh        # or: make repl
 ```
 
 ```text
-luatorch 0.41.0 — LuaJIT 2.1...
+luatorch 0.42.0 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -30,14 +30,13 @@ alone; `torch.install_globals()` is the explicit function behind the call.
 
 ## Current limitations
 
-- completion covers globals, `torch.` fields and file-ish prefixes, but not
-  `Tensor` methods after `:` yet;
+- completion covers globals, `torch.` fields and `Tensor` methods after `:`, but
+  path completion and user-defined method tables are not automatic yet;
 - a line longer than the terminal width is not soft-wrapped by the redraw
   logic;
-- there is no `~/.luatorchrc`, configurable prompt theme or `_` last-result
-  binding yet;
 - editing uses byte/codepoint positions, not full grapheme clusters; bracketed
-  paste is not enabled.
+  paste is not enabled;
+- golden PTY tests and startup-latency checks are still pending.
 
 ## Target: a th/trepl-like REPL
 
@@ -107,12 +106,12 @@ print a colored message and traceback, with the failing line echoed above.
   Ctrl-C/D, bracketed-paste-ready input, plain fallback.
 - [x] **0.43** incremental Lua lexer and ANSI syntax highlighting for keywords,
   strings/long strings, comments, numbers, operators, globals and `:methods`.
-- [ ] **0.44** completion: globals and `torch.` fields are done; `:` methods,
-  user globals and paths remain.
-- [ ] **0.45** multiline continuation and colored errors are done; `_`, `?`
-  help and traceback polish remain.
-- [ ] **0.46** `~/.luatorchrc`, prompt themes, `--eval`/`--no-banner`, startup
-  latency budget.
+- [x] **0.44** completion of globals, `torch.` fields and `Tensor` methods after
+  `:`; path completion remains.
+- [x] **0.45** multiline continuation, colored errors, `_` last result and `?`
+  help; traceback polish remains.
+- [ ] **0.46** `~/.luatorchrc`, prompt themes and `_` are done; `--eval`/
+  `--no-banner` and the startup latency budget remain.
 - [ ] **0.47** UX polish: pretty tensor display, timing, interrupt, paste mode.
 - [ ] **0.48** REPL test harness, fuzzed input, latency/startup checks in CI.
 - [ ] **0.49** documentation, examples, packaging of the `th`-style command.

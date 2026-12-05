@@ -5,6 +5,25 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.42.0] — 2026-12-05
+
+### Added
+
+- Tab completion now covers `Tensor` methods after `:` as well as globals and
+  `torch.*` fields;
+- `_` holds the last REPL result and can be used in the next expression;
+- `~/.luatorchrc` (or `LUATORCH_REPL_RC`) runs in the REPL environment before
+  the banner, and `require("torch.repl").configure{...}` customizes the prompt,
+  continuation prompt, history file/limit and ANSI theme;
+- `?` help lists the editing, completion, startup and configuration commands;
+- `tests/test_repl.lua` covers method completion, `_`, the rc loader and
+  configuration (1203 tests total).
+
+### Changed
+
+- README, `docs/repl.md`, `ROADMAP.md` and the API version were refreshed for
+  0.42.0; the shipped REPL phases (0.44/0.45, 0.46 partial) are marked.
+
 ## [0.41.0] — 2026-12-05
 
 ### Added
