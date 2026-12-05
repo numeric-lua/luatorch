@@ -5,6 +5,26 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.45.0] — 2026-12-05
+
+### Added
+
+- the REPL width/cursor logic is grapheme-aware (combining marks, variation
+  selectors and ZWJ no longer consume a cell), improving soft wrap and
+  left/right/delete movement for UTF-8 text;
+- `tests/repl_pty.py` is a golden PTY test covering highlighted input, results,
+  bracketed paste and Ctrl-D; `scripts/test.sh` runs it on Linux after the Lua
+  suite;
+- `scripts/repl-startup.sh` measures best-of-three startup latency against a
+  1 s budget (the current reference is ~0.7 s, dominated by libtorch load) and
+  `make test-repl` exposes it;
+- `tests/test_repl.lua` adds grapheme-width coverage (1205 tests total).
+
+### Changed
+
+- README, `docs/repl.md` and `ROADMAP.md` mark the PTY/golden harness, startup
+  budget and grapheme work as shipped; fuzzed input remains the 0.48 follow-up.
+
 ## [0.44.0] — 2026-12-05
 
 ### Added

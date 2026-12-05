@@ -220,34 +220,70 @@ function M.highlight(line, state)
   return table.concat(out), newstate
 end
 
+local function decode_utf8(text, i)
+  local c = text:byte(i)
+  if c == nil then return nil, 1 end
+  if c < 0x80 then return c, 1 end
+  if c < 0xE0 then
+    return (c % 0x20) * 0x40 + (text:byte(i + 1) or 0) % 0x40, 2
+  end
+  if c < 0xF0 then
+    return (c % 0x10) * 0x1000 + ((text:byte(i + 1) or 0) % 0x40) * 0x40 +
+           (text:byte(i + 2) or 0) % 0x40, 3
+  end
+  return (c % 0x08) * 0x40000 + ((text:byte(i + 1) or 0) % 0x40) * 0x1000 +
+         ((text:byte(i + 2) or 0) % 0x40) * 0x40 +
+         (text:byte(i + 3) or 0) % 0x40, 4
+end
+
+local function is_zero_width(codepoint)
+  return (codepoint >= 0x0300 and codepoint <= 0x036F) or
+         (codepoint >= 0x1AB0 and codepoint <= 0x1AFF) or
+         (codepoint >= 0x1DC0 and codepoint <= 0x1DFF) or
+         (codepoint >= 0x20D0 and codepoint <= 0x20FF) or
+         (codepoint >= 0xFE00 and codepoint <= 0xFE0F) or
+         codepoint == 0x200D
+end
+
 function M.visual_width(text)
   text = strip_ansi(text)
-  local count = 0
+  local width = 0
   local i = 1
   while i <= #text do
-    local c = text:byte(i)
-    if c < 0x80 or c >= 0xC0 then count = count + 1 end
-    i = i + 1
+    local codepoint, length = decode_utf8(text, i)
+    if codepoint and not is_zero_width(codepoint) then width = width + 1 end
+    i = i + (length or 1)
   end
-  return count
+  return width
+end
+
+local function previous_codepoint_start(s, pos)
+  local i, start = 1, 1
+  while i < pos do
+    start = i
+    local _, length = decode_utf8(s, i)
+    i = i + (length or 1)
+  end
+  return start
 end
 
 local function prev_char(s, pos)
-  pos = pos - 1
-  while pos > 1 do
-    local c = s:byte(pos)
-    if c and c < 0x80 or (c and c >= 0xC0) then break end
-    pos = pos - 1
+  local start = previous_codepoint_start(s, pos - 1)
+  while start > 1 do
+    local before = previous_codepoint_start(s, start - 1)
+    local codepoint = decode_utf8(s, before)
+    if is_zero_width(codepoint) then start = before else break end
   end
-  return pos
+  return start
 end
 
 local function next_char(s, pos)
-  pos = pos + 1
+  local _, length = decode_utf8(s, pos)
+  pos = pos + (length or 1)
   while pos <= #s do
-    local c = s:byte(pos)
-    if c and (c < 0x80 or c >= 0xC0) then break end
-    pos = pos + 1
+    local codepoint, extra = decode_utf8(s, pos)
+    if not is_zero_width(codepoint) then break end
+    pos = pos + (extra or 1)
   end
   return pos
 end

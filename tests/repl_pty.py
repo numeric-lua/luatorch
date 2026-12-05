@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Golden PTY test for the luatorch REPL.
+
+Runs scripts/repl.sh on a pseudo-terminal and checks that input is highlighted,
+expression results print, bracketed paste works and Ctrl-D exits cleanly.
+Linux only; invoked by scripts/test.sh when no test name is requested.
+"""
+import fcntl
+import os
+import pty
+import select
+import struct
+import sys
+import tempfile
+import termios
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TIMEOUT = 15.0
+
+
+def read_until(fd, needle, timeout=TIMEOUT):
+    buffer = b""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        ready, _, _ = select.select([fd], [], [], 0.2)
+        if ready:
+            try:
+                chunk = os.read(fd, 8192)
+            except OSError:
+                break
+            if not chunk:
+                break
+            buffer += chunk
+            if needle in buffer:
+                return buffer
+    raise AssertionError("REPL did not produce %r; got %r" %
+                         (needle, buffer[-400:]))
+
+
+def main():
+    home = tempfile.mkdtemp(prefix="luatorch-repl-home-")
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.environ["TERM"] = "xterm-256color"
+        os.environ["HOME"] = home
+        os.environ["LUA_PATH"] = os.path.join(ROOT, "lua", "?.lua") + ";" + \
+            os.path.join(ROOT, "lua", "?", "init.lua") + ";;"
+        os.chdir(ROOT)
+        os.execv(os.path.join(ROOT, "scripts", "repl.sh"),
+                 ["repl.sh", "--no-banner"])
+    fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+    try:
+        read_until(fd, b"luatorch> ")
+        os.write(fd, b"local x = 1 + 2\r")
+        typed = read_until(fd, b"\r\n", 5.0)
+        if b"\x1b[1;35m" not in typed:
+            raise AssertionError("keyword highlighting missing: %r" % typed)
+        os.write(fd, b"print('hi')\r")
+        read_until(fd, b"hi", 5.0)
+        os.write(fd, b"\x1b[200~print('paste')\x1b[201~\r")
+        pasted = read_until(fd, b"paste", 5.0)
+        if b"\x1b[32m" not in pasted:
+            raise AssertionError("string highlighting missing: %r" % pasted)
+        os.write(fd, b"\x04")
+        deadline = time.time() + 5.0
+        status = None
+        while time.time() < deadline:
+            done, code = os.waitpid(pid, os.WNOHANG)
+            if done:
+                status = code
+                break
+            time.sleep(0.1)
+        if status is None:
+            raise AssertionError("REPL did not exit on Ctrl-D")
+        if os.waitstatus_to_exitcode(status) != 0:
+            raise AssertionError("REPL exit status %r" % status)
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        try:
+            os.kill(pid, 9)
+        except ProcessLookupError:
+            pass
+        try:
+            os.waitpid(pid, 0)
+        except ChildProcessError:
+            pass
+    print("repl-pty: ok")
+
+
+if __name__ == "__main__":
+    main()

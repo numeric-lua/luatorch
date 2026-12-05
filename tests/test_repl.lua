@@ -99,3 +99,10 @@ test("repl path completion", function()
   assert_true(#candidates >= 1)
   assert_true(candidates[1]:find("repl.lua", 1, true) ~= nil)
 end)
+
+test("repl grapheme width", function()
+  local repl = require("torch.repl")
+  assert_eq(repl.visual_width("abc"), 3)
+  assert_eq(repl.visual_width("e\204\129"), 1) -- e + combining acute
+  assert_eq(repl.visual_width("a\204\129b"), 2)
+end)

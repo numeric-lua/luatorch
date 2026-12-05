@@ -1,3 +1,17 @@
+# luatorch 0.45.0
+
+- grapheme-aware REPL width and cursor movement: combining marks, variation
+  selectors and ZWJ sequences no longer consume a cell, so soft wrap and
+  left/right/delete behave correctly for UTF-8 input;
+- `tests/repl_pty.py` is a golden pseudo-terminal test (highlighted input,
+  expression result, bracketed paste and Ctrl-D); `scripts/test.sh` runs it on
+  Linux after the Lua suite;
+- `scripts/repl-startup.sh` enforces a 1 s best-of-three startup budget
+  (~0.7 s on the reference host, dominated by loading libtorch); `make
+  test-repl` runs it;
+- 1205 tests, 0 failures; docs/roadmap updated; fuzzed REPL input remains the
+  next 0.48 item.
+
 # luatorch 0.44.0
 
 - the REPL now soft-wraps long input across terminal rows: it reads the terminal

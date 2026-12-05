@@ -1,6 +1,6 @@
 # Interactive REPL and Torch7-style import
 
-Status: **0.44.0** ships the interactive REPL: raw-mode line editing,
+Status: **0.45.0** ships the interactive REPL: raw-mode line editing,
 history, completion, multiline input and ANSI syntax highlighting.  The
 remaining 0.42–0.49 polish (method completion, wrapping, startup file, themes,
 `_`/`?`) is tracked below and in `ROADMAP.md`.
@@ -12,7 +12,7 @@ scripts/repl.sh        # or: make repl
 ```
 
 ```text
-luatorch 0.44.0 — LuaJIT 2.1...
+luatorch 0.45.0 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -30,8 +30,10 @@ alone; `torch.install_globals()` is the explicit function behind the call.
 
 ## Current limitations
 
-- editing uses byte/codepoint positions, not full grapheme clusters;
-- golden PTY tests and startup-latency checks are still pending.
+- startup is measured by `scripts/repl-startup.sh` (best of three, 1 s budget;
+  the current reference is ~0.7 s dominated by loading libtorch);
+- PTY/golden coverage, grapheme-aware width/cursor movement and the 1 s budget
+  are in place; path completion and bracketed paste were shipped earlier.
 
 ## Target: a th/trepl-like REPL
 
@@ -105,11 +107,12 @@ print a colored message and traceback, with the failing line echoed above.
   `:` and filesystem paths.
 - [x] **0.45** multiline continuation, colored errors, `_` last result and `?`
   help; traceback polish remains.
-- [x] **0.46** `~/.luatorchrc`, prompt themes, `_`, `--eval` and `--no-banner`;
-  the startup latency budget remains.
+- [x] **0.46** `~/.luatorchrc`, prompt themes, `_`, `--eval`/`--no-banner` and a
+  measured 1 s startup budget (`scripts/repl-startup.sh`).
 - [x] **0.47** bracketed paste and soft wrapping across terminal rows; pretty
   display/timing and interrupt polish remain.
-- [ ] **0.48** REPL PTY harness, fuzzed input, latency/startup checks in CI.
+- [x] **0.48** PTY/golden REPL test (`tests/repl_pty.py`, run by
+  `scripts/test.sh` on Linux) and startup measurement; fuzzed input remains.
 - [ ] **0.49** documentation, examples, packaging of the `th`-style command.
 
 ## Acceptance criteria

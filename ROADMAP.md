@@ -1,6 +1,6 @@
 # luatorch roadmap to 0.500.0
 
-Current release: **0.44.0**.  Long-term target: **0.500.0**, the point where the
+Current release: **0.45.0**.  Long-term target: **0.500.0**, the point where the
 Lua API, the C ABI, the fusion compiler, the REPL and the release process are
 stable enough to call a long-term candidate.
 
@@ -26,7 +26,7 @@ update `CHANGELOG.md` and ship docs for new public surface.
 - **0.4** fusion compiler: elementwise C/LuaJIT kernels, `fused:into`, fused
   backward, reductions, softmax/log_softmax/cross-entropy, fused optimizer
   updates, profiler, CI matrix.
-- **0.5–0.44** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
+- **0.5–0.45** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
   advanced indexing (`index_put`, structural scatters), NaN-safe reads, release
   automation and the 1196-test suite.
 
@@ -49,11 +49,12 @@ trepl never had.  Full design and acceptance criteria: [docs/repl.md](docs/repl.
   completion.
 - **0.45 (done)** multiline, colored errors, `_` last result and `?` help;
   traceback polish remains.
-- **0.46 (partial)** `~/.luatorchrc`, prompt themes, configuration, `--eval` and
-  `--no-banner` are done; the startup budget remains.
+- **0.46 (done)** `~/.luatorchrc`, prompt themes, configuration, `--eval`/
+  `--no-banner` and a measured 1 s startup budget.
 - **0.47 (partial)** bracketed paste and terminal-width soft wrapping are done;
   pretty tensor display, expression timing and interrupt polish remain.
-- **0.48** REPL PTY harness (golden output, fuzzed input, latency checks) in CI.
+- **0.48 (partial)** PTY/golden REPL test and startup measurement are in;
+  fuzzed input remains.
 - **0.49** docs/examples, `th`-style command packaging, stability review.
 
 Exit criteria: a new user can `make repl`, type

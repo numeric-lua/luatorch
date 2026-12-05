@@ -1,4 +1,4 @@
-.PHONY: all build test bench compare clean repl install
+.PHONY: all build test test-repl bench compare clean repl install
 
 all: build
 
@@ -16,6 +16,9 @@ compare: build
 
 repl: build
 	./scripts/repl.sh
+
+test-repl: build
+	./scripts/repl-startup.sh
 
 clean:
 	rm -rf build
