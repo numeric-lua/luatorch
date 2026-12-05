@@ -4770,4 +4770,24 @@ torch.special = {
   shifted_chebyshev_polynomial_w = torch.shifted_chebyshev_polynomial_w,
 }
 
+-- Torch7-style global import: `require("torch")()` installs `torch`,
+-- `tensor` and `Tensor` in the global environment and returns the module.
+function torch.install_globals()
+  _G.torch = torch
+  _G.tensor = torch.tensor
+  _G.Tensor = torch.Tensor
+  return torch
+end
+
+local torch_mt = getmetatable(torch)
+if torch_mt == nil then
+  torch_mt = {}
+  setmetatable(torch, torch_mt)
+end
+if torch_mt.__call == nil then
+  torch_mt.__call = function(_, ...)
+    return torch.install_globals(...)
+  end
+end
+
 return torch

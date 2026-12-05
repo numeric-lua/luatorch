@@ -5,6 +5,25 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- the `torch` module is callable: `require("torch")()` installs `torch`,
+  `tensor` and `Tensor` globally and returns the module, matching the Torch7
+  import style (`torch.install_globals()` is the explicit form);
+- `scripts/repl.sh` / `make repl` now preload the Torch7-style globals
+  (`torch`, `tensor`, `Tensor`, luafun helpers and `fun`) and print a banner;
+  `tests/test_import_globals.lua` covers the call and the `tensor(...):cumsum()`
+  flow;
+- `docs/repl.md` specifies the th/trepl-like REPL, including syntax
+  highlighting, completion, history and multiline input; `ROADMAP.md` now maps
+  the path to 0.500.0.
+
+### Changed
+
+- README and `docs/torch7-compat.md` state explicitly that Torch7 is the
+  ergonomics/API reference, not a runtime dependency; the build section test
+  count and the documentation index were refreshed.
+
 ## [0.40.0] — 2026-12-05
 
 ### Added

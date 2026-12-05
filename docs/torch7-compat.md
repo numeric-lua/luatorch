@@ -5,6 +5,29 @@ made Torch7 pleasant, but the engine and several semantics are PyTorch's. This
 page lists what maps cleanly, what differs, and how to translate the functional
 utilities Torch7 code often imported from Moses.
 
+Torch7 is a **reference for ergonomics and API shape**, not a dependency:
+luatorch does not run the Torch7 runtime, does not load its C extensions, and
+does not use Lua 5.1 modules from it.  The Torch7-style global import and the
+`th`/trepl-like REPL are compatibility goals described in
+[docs/repl.md](repl.md).
+
+## Global import and the th-style REPL
+
+Torch7's `th` started with a script that imported modules into the global
+environment (`require 'torch' ()`, `require 'fun' ()`) and then offered a
+read-eval-print loop.  Luatorch supports the import style:
+
+```lua
+require("torch")()   -- torch, tensor and Tensor become globals
+require("fun")()     -- luafun helpers (map, filter, reduce, ...) become globals
+```
+
+`scripts/repl.sh` / `make repl` preloads both and prints a banner; the current
+prompt is LuaJIT's plain `-i`.  Line editing, completion, history and syntax
+highlighting are planned in [docs/repl.md](repl.md) and `ROADMAP.md`
+(0.41–0.49).  Torch7's `trepl` is the behavioural reference, not a shipped
+dependency.
+
 ## Naming and semantics
 
 | Torch7 | luatorch | Notes |

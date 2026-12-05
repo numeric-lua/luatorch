@@ -6,6 +6,20 @@ All examples assume:
 local torch = require("torch")
 ```
 
+## Loading and global import
+
+`require("torch")` returns the module and leaves the global environment alone.
+The module is callable for Torch7-style sessions:
+
+```lua
+require("torch")()   -- installs torch, tensor and Tensor globally
+require("fun")()     -- installs luafun helpers globally
+```
+
+The call returns the module, so `local torch = require("torch")()` also works.
+`torch.install_globals()` performs the same installation explicitly.
+`scripts/repl.sh` / `make repl` use this style; see [docs/repl.md](repl.md).
+
 ## Conventions
 
 - **Dimensions are 1-based.** `t:size(1)` is the first dimension, `t:sum(2)`
