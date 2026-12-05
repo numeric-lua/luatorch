@@ -24,7 +24,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.all`, `torch.any`, `torch.argmax`, `torch.argmin`, `torch.nanmax`,
   and `torch.nanmin` add reduction aliases;
 - `torch.add_`, `torch.sub_`, `torch.mul_`, `torch.div_`, and `torch.pow_`
-  add in-place arithmetic aliases.
+  add in-place arithmetic aliases;
+- `torch.fill_`, `torch.zero_`, `torch.normal_`, `torch.uniform_`, and
+  `torch.bernoulli_` add in-place filling/random aliases.
 
 ### Tests
 
@@ -44,6 +46,8 @@ All notable changes to luatorch are recorded here. The format follows
   values, keepdim, bool/integer paths, and validation;
 - `tests/test_inplace_aliases.lua` covers add_/sub_/mul_/div_/pow_ mutation,
   tensor operands, dtypes, and validation;
+- `tests/test_inplace_fill_aliases.lua` covers fill_/zero_/normal_/uniform_/
+  bernoulli_ mutation, ranges, dtypes, and validation;
 
 ## [0.37.0] — 2026-12-04
 

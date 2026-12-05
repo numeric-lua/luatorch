@@ -2760,6 +2760,41 @@ function torch.quantile(tensor, q, dim, keepdim)
   return tensor:quantile(q, dim, keepdim)
 end
 
+function torch.fill_(tensor, value)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.fill_ expects a tensor", 2)
+  end
+  return tensor:fill_(value)
+end
+
+function torch.zero_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.zero_ expects a tensor", 2)
+  end
+  return tensor:zero_()
+end
+
+function torch.normal_(tensor, mean, std)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.normal_ expects a tensor", 2)
+  end
+  return tensor:normal_(mean, std)
+end
+
+function torch.uniform_(tensor, low, high)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.uniform_ expects a tensor", 2)
+  end
+  return tensor:uniform_(low, high)
+end
+
+function torch.bernoulli_(tensor, probability)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.bernoulli_ expects a tensor", 2)
+  end
+  return tensor:bernoulli_(probability)
+end
+
 function torch.add_(a, b, alpha)
   if not Tensor.is_tensor(a) then
     error("torch.add_ expects a tensor", 2)
