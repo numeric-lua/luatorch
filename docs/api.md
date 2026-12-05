@@ -1868,6 +1868,8 @@ torch.soft_margin_loss(a, b, reduction?) / torch.multilabel_soft_margin_loss(a, 
 torch.dim(t) / torch.dsplit(t, sections)
 torch.clone(t) / torch.contiguous(t) / torch.detach(t)
 torch.is_contiguous(t) / torch.is_cuda(t)
+torch.ndimension(t) / torch.device(t) / torch.dtype(t)
+torch.element_size(t) / torch.nbytes(t)
 torch.meshgrid(t1, t2, ..., indexing?)
 torch.cosine_similarity(x1, x2, dim?, eps?)
 torch.pairwise_distance(x1, x2, p?, eps?, keepdim?)

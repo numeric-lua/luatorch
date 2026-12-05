@@ -1,0 +1,50 @@
+-- Metadata aliases: ndimension, device, dtype, element_size, nbytes.
+
+local torch = require("torch")
+
+test("ndimension reports the rank", function()
+  assert_eq(torch.ndimension(torch.tensor(1, {dtype = torch.float64})), 0)
+  assert_eq(torch.ndimension(torch.zeros(2, 3)), 2)
+  assert_eq(torch.ndimension(torch.zeros(2, 3, 4)), 3)
+end)
+
+test("device reports the CPU backend", function()
+  assert_eq(torch.device(torch.zeros(2)), "cpu")
+  assert_eq(torch.device(torch.zeros(2)), torch.zeros(2):device())
+end)
+
+test("dtype reports the dtype string", function()
+  assert_eq(torch.dtype(torch.zeros(2, {dtype = torch.float32})), "float32")
+  assert_eq(torch.dtype(torch.zeros(2, {dtype = torch.int64})), "int64")
+  assert_eq(torch.dtype(torch.zeros(2, {dtype = torch.bool})), "bool")
+end)
+
+test("element_size reports bytes per element", function()
+  assert_eq(torch.element_size(torch.zeros(1, {dtype = torch.float32})), 4)
+  assert_eq(torch.element_size(torch.zeros(1, {dtype = torch.float64})), 8)
+  assert_eq(torch.element_size(torch.zeros(1, {dtype = torch.int64})), 8)
+  assert_eq(torch.element_size(torch.zeros(1, {dtype = torch.bool})), 1)
+end)
+
+test("nbytes reports total storage size", function()
+  assert_eq(torch.nbytes(torch.zeros(2, 3, {dtype = torch.float32})), 24)
+  assert_eq(torch.nbytes(torch.zeros(2, 3, {dtype = torch.float64})), 48)
+  assert_eq(torch.nbytes(torch.zeros(2, 3, {dtype = torch.bool})), 6)
+end)
+
+test("metadata aliases match tensor methods", function()
+  local x = torch.zeros(2, 3, {dtype = torch.float16})
+  assert_eq(torch.ndimension(x), x:dim())
+  assert_eq(torch.device(x), x:device())
+  assert_eq(torch.dtype(x), x:dtype())
+  assert_eq(torch.element_size(x), x:element_size())
+  assert_eq(torch.nbytes(x), x:nbytes())
+end)
+
+test("metadata aliases validate tensors", function()
+  assert_error(function() torch.ndimension(1) end, "expects a tensor")
+  assert_error(function() torch.device(1) end, "expects a tensor")
+  assert_error(function() torch.dtype(1) end, "expects a tensor")
+  assert_error(function() torch.element_size(1) end, "expects a tensor")
+  assert_error(function() torch.nbytes(1) end, "expects a tensor")
+end)

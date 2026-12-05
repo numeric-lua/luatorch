@@ -1557,6 +1557,41 @@ function torch.is_cuda(tensor)
   return tensor:is_cuda()
 end
 
+function torch.ndimension(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.ndimension expects a tensor", 2)
+  end
+  return tensor:dim()
+end
+
+function torch.device(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.device expects a tensor", 2)
+  end
+  return tensor:device()
+end
+
+function torch.dtype(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.dtype expects a tensor", 2)
+  end
+  return tensor:dtype()
+end
+
+function torch.element_size(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.element_size expects a tensor", 2)
+  end
+  return tensor:element_size()
+end
+
+function torch.nbytes(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.nbytes expects a tensor", 2)
+  end
+  return tensor:nbytes()
+end
+
 function torch.dsplit(input, sections)
   if not Tensor.is_tensor(input) then
     error("torch.dsplit expects a tensor", 2)
