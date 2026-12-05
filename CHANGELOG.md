@@ -5,6 +5,24 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.43.0] — 2026-12-05
+
+### Added
+
+- the REPL supports **bracketed paste**: pasted text is inserted literally
+  (single line) or evaluated as a block when it contains newlines;
+- Tab completion now includes filesystem paths (`./`, `../`, absolute and `~/`
+  prefixes) alongside globals, `torch.*` fields and `Tensor` methods;
+- `scripts/repl.sh` accepts `--eval CODE` / `-e CODE` and `--no-banner`, with a
+  non-zero exit status when the evaluated code fails;
+- `tests/test_repl.lua` covers path completion (1204 tests total).
+
+### Changed
+
+- README, `docs/repl.md` and `ROADMAP.md` reflect the 0.43.0 prompt; the
+  remaining REPL polish is soft wrapping, golden PTY tests and the startup
+  latency budget.
+
 ## [0.42.0] — 2026-12-05
 
 ### Added

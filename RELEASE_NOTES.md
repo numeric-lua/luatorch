@@ -1,3 +1,15 @@
+# luatorch 0.43.0
+
+- the REPL now handles terminal **bracketed paste**: a single-line paste is
+  inserted at the cursor, and a multi-line paste is evaluated as a block;
+- Tab completion adds filesystem paths (`./`, `../`, absolute and `~/`) to the
+  existing globals, `torch.*` fields and `Tensor` method completion;
+- `scripts/repl.sh --eval CODE` (or `-e CODE`) runs one chunk and exits with a
+  non-zero status on error; `--no-banner` suppresses the startup banner;
+- tests: 1204 passed, 0 failures (`scripts/test.sh`);
+- still open: soft wrapping for long lines, golden PTY tests, startup-latency
+  budget and grapheme-aware cursor movement (tracked in docs/repl.md).
+
 # luatorch 0.42.0
 
 - REPL completion now understands `Tensor` methods after `:` in addition to

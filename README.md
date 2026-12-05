@@ -313,9 +313,9 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.42.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.43.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, the fusion JIT, fused optimizer updates,
-> first-order fused backward, fused reductions, and **1203 tests**. The 0.35
+> first-order fused backward, fused reductions, and **1204 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
 > functions, layer, pooling, normalization, loss, and lr-scheduler coverage,
 > NaN-aware reductions, and a large batch of constructors, shape helpers, and
@@ -445,7 +445,7 @@ fast fusion backend; without it, fusion falls back to LuaJIT loops.
 ```bash
 scripts/fetch_libtorch.sh     # downloads ~170 MB into third_party/libtorch
 scripts/build.sh              # builds build/libluatorch.so
-scripts/test.sh               # 1203 tests
+scripts/test.sh               # 1204 tests
 scripts/bench.sh              # micro-benchmarks
 scripts/repl.sh               # interactive REPL
 ```
@@ -466,11 +466,12 @@ tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
 ```
 
 The prompt is a real line editor: raw-mode key handling, history, Tab
-completion of globals, `torch.` fields and `Tensor` methods after `:`,
+completion of globals, `torch.` fields, `Tensor` methods after `:` and file
+paths,
 multiline continuation, Ctrl-C/D,
 and **ANSI syntax highlighting** for keywords, strings, comments, numbers,
-operators and globals, `_` for the last result and a plain fallback when there
-is no TTY.  The same
+operators and globals, `_` for the last result, bracketed paste, `--eval CODE`
+and `--no-banner` options, plus a plain fallback when there is no TTY.  The same
 import works in any session:
 
 ```lua

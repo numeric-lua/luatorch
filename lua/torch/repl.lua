@@ -267,8 +267,38 @@ local function common_prefix(list)
   return prefix
 end
 
+local function shell_quote(text)
+  return "'" .. text:gsub("'", "'\\''") .. "'"
+end
+
+function M.path_candidates(prefix)
+  local dir, partial = prefix:match("^(.*/)([^/]*)$")
+  if not dir then return {} end
+  local lookup = dir
+  if dir:sub(1, 2) == "~/" then
+    lookup = (os.getenv("HOME") or "~") .. dir:sub(2)
+  end
+  local pipe = io.popen("LC_ALL=C ls -1a -- " .. shell_quote(lookup) .. " 2>/dev/null", "r")
+  if not pipe then return {} end
+  local candidates = {}
+  for name in pipe:lines() do
+    if name ~= "." and name ~= ".." and
+       name:sub(1, #partial) == partial then
+      candidates[#candidates + 1] = dir .. name
+    end
+  end
+  pipe:close()
+  table.sort(candidates)
+  return candidates
+end
+
 function M.complete(prefix, env)
   env = env or _G
+  local path_prefix = prefix:match("[%w_%./~%-]*$") or ""
+  if path_prefix:find("/", 1, true) then
+    local paths = M.path_candidates(path_prefix)
+    if #paths > 0 then return paths end
+  end
   local token = prefix:match("[%w_%.]*$") or ""
   local method_partial = prefix:match(":([%w_]*)$")
   if method_partial then
@@ -407,7 +437,8 @@ local VMIN, VTIME, TCSANOW = 6, 5, 0
 
 local function setup_ffi()
   if not ok_ffi then return false end
-  if ffi.C.isatty ~= nil then return true end
+  local declared = pcall(function() return ffi.C.isatty end)
+  if declared then return true end
   ffi.cdef[[
     typedef unsigned int tcflag_t;
     typedef unsigned char cc_t;
@@ -509,23 +540,39 @@ function M.start(opts)
   end
   local rc_ok, rc_err = M.load_rc(rc, env)
   if not rc_ok then io.stderr:write("luatorchrc: ", tostring(rc_err), "\n") end
+  local no_banner = opts.no_banner or os.getenv("LUATORCH_REPL_NO_BANNER") == "1"
+  local eval_code = opts.eval or os.getenv("LUATORCH_REPL_EVAL")
+  if eval_code and eval_code ~= "" then
+    local results, eval_err = M.eval(eval_code, env)
+    if eval_err then
+      io.stderr:write(tostring(eval_err), "\n")
+      return false
+    end
+    for _, value in ipairs(results or {}) do
+      if value ~= nil then print(M.format(value)) end
+    end
+    return true
+  end
   local history = load_history(path, limit)
   local torch = rawget(env, "torch")
-  io.write("luatorch", torch and (" " .. tostring(torch.VERSION)) or "", " — ",
-           jit and jit.version or _VERSION, "\n")
+  if not no_banner then
+    io.write("luatorch", torch and (" " .. tostring(torch.VERSION)) or "", " — ",
+             jit and jit.version or _VERSION, "\n")
+  end
   if not is_tty() then
-    io.write("plain input mode (no TTY); Ctrl-D exits.\n")
+    if not no_banner then io.write("plain input mode (no TTY); Ctrl-D exits.\n") end
     run_plain(env, history, limit)
     save_history(path, history, limit)
-    return
+    return true
   end
   local saved = raw_on()
   if not saved then
     io.write("could not enter raw mode; plain input mode.\n")
     run_plain(env, history, limit)
     save_history(path, history, limit)
-    return
+    return true
   end
+  io.write(ESC .. "[?2004h")
   local ok, err = pcall(function()
     io.write(theme.prompt, "torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.", RESET, "\r\n")
     local buffer, cursor = "", 1
@@ -559,10 +606,13 @@ function M.start(opts)
       local start = cursor
       while start > 1 do
         local c = buffer:sub(start - 1, start - 1)
-        if not c:match("[%w_%.]") then break end
+        if not c:match("[%w_%./~%-]") then break end
         start = start - 1
       end
       return start
+    end
+    local function execute(code)
+      execute(code)
     end
     local function submit()
       local line = buffer
@@ -649,8 +699,38 @@ function M.start(opts)
       elseif byte == 12 then
         io.write(ESC .. "[2J", ESC .. "[H")
       elseif byte == 27 then
-        local seq = io.stdin:read(2)
-        if seq == "[A" then
+        local function read_escape()
+          local seq = ""
+          for _ = 1, 8 do
+            local ch = io.stdin:read(1)
+            if not ch then return seq end
+            seq = seq .. ch
+            local b = ch:byte(1)
+            if #seq >= 2 and b >= 0x40 and b <= 0x7e then break end
+          end
+          return seq
+        end
+        local seq = read_escape()
+        if seq == "[200~" then
+          local parts = {}
+          while true do
+            local ch = io.stdin:read(1)
+            if not ch then break end
+            if ch == "\27" then
+              local rest = read_escape()
+              if rest == "[201~" then break end
+              parts[#parts + 1] = "\27" .. rest
+            else
+              parts[#parts + 1] = ch
+            end
+          end
+          local pasted = table.concat(parts):gsub("\r\n", "\n"):gsub("\r", "\n")
+          if pasted:find("\n", 1, true) then
+            execute(pasted)
+          else
+            insert(pasted)
+          end
+        elseif seq == "[A" then
           if history_index > 1 then
             if history_index == #history + 1 then saved_line = buffer end
             history_index = history_index - 1
@@ -668,12 +748,11 @@ function M.start(opts)
           if cursor <= #buffer then cursor = next_char(buffer, cursor) end
         elseif seq == "[D" then
           if cursor > 1 then cursor = prev_char(buffer, cursor) end
-        elseif seq == "[H" or seq == "[1" then
+        elseif seq == "[H" or seq == "[1~" or seq == "[7~" then
           cursor = 1
-        elseif seq == "[F" or seq == "[4" then
+        elseif seq == "[F" or seq == "[4~" or seq == "[8~" then
           cursor = #buffer + 1
-        elseif seq == "[3" then
-          io.stdin:read(1)
+        elseif seq == "[3~" then
           if cursor <= #buffer then
             buffer = buffer:sub(1, cursor - 1) .. buffer:sub(next_char(buffer, cursor))
           end
@@ -683,10 +762,12 @@ function M.start(opts)
       end
     end
   end, debug.traceback)
+  io.write(ESC .. "[?2004l")
   raw_off(saved)
   io.write(RESET, "\r\n")
   save_history(path, history, limit)
   if not ok then error(err, 0) end
+  return true
 end
 
 return M

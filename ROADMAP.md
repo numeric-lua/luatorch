@@ -1,6 +1,6 @@
 # luatorch roadmap to 0.500.0
 
-Current release: **0.42.0**.  Long-term target: **0.500.0**, the point where the
+Current release: **0.43.0**.  Long-term target: **0.500.0**, the point where the
 Lua API, the C ABI, the fusion compiler, the REPL and the release process are
 stable enough to call a long-term candidate.
 
@@ -26,7 +26,7 @@ update `CHANGELOG.md` and ship docs for new public surface.
 - **0.4** fusion compiler: elementwise C/LuaJIT kernels, `fused:into`, fused
   backward, reductions, softmax/log_softmax/cross-entropy, fused optimizer
   updates, profiler, CI matrix.
-- **0.5–0.42** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
+- **0.5–0.43** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
   advanced indexing (`index_put`, structural scatters), NaN-safe reads, release
   automation and the 1196-test suite.
 
@@ -45,14 +45,14 @@ trepl never had.  Full design and acceptance criteria: [docs/repl.md](docs/repl.
   file, interrupt handling; bracketed paste remains a follow-up.
 - **0.43 (done in 0.41 v1)** incremental lexer/highlighter; configurable themes
   and golden PTY output tests remain.
-- **0.44 (done)** globals, `torch.` fields and `Tensor` methods after `:`; path
-  completion remains.
+- **0.44 (done)** globals, `torch.` fields, `Tensor` methods after `:` and path
+  completion.
 - **0.45 (done)** multiline, colored errors, `_` last result and `?` help;
   traceback polish remains.
-- **0.46 (partial)** `~/.luatorchrc`, prompt themes and configuration are done;
-  `--eval`/`--no-banner` and the startup budget remain.
-- **0.47** UX polish: pretty tensor display, expression timing, interrupt/paste
-  handling.
+- **0.46 (partial)** `~/.luatorchrc`, prompt themes, configuration, `--eval` and
+  `--no-banner` are done; the startup budget remains.
+- **0.47 (partial)** bracketed paste is done; pretty tensor display, expression
+  timing and interrupt polish remain.
 - **0.48** REPL harness (PTY, golden output, fuzzed input, latency checks) in CI.
 - **0.49** docs/examples, `th`-style command packaging, stability review.
 
