@@ -1,3 +1,23 @@
+# luatorch 0.39.0
+
+- an advanced-indexing cycle: `index_put` fills the roadmap gap for
+  coordinate-based assignment on top of ATen, with no new kernels;
+- `Tensor:index_put(indices, values, accumulate?)` returns a new tensor and
+  `Tensor:index_put_(...)` mutates in place; `indices` is a non-empty table of
+  1-based integer tensors, one per leading dimension, all the same length;
+- negative indices count from the end, index tensors are normalized to int64,
+  `values` broadcasts over trailing dimensions, and `accumulate = true` sums
+  duplicate coordinates; out-of-range, zero, non-integer, rank, and argument
+  errors are reported before the ATen call;
+- module wrappers: `torch.index_put` and `torch.index_put_`, plus the missing
+  in-place aliases `torch.index_copy_`, `torch.index_fill_`,
+  `torch.masked_fill_`, and `torch.scatter_add_`;
+- `tests/test_index_put.lua` covers values, trailing-dimension broadcasting,
+  negative and int32 indices, accumulation, integer dtypes, gradients, and
+  every validation path; `docs/api.md` documents the semantics and aliases;
+- version bumped to 0.39.0 (torch.VERSION, docs heading, README status,
+  profiler test and the versioned rockspec).
+
 # luatorch 0.38.0
 
 - an alias-completion and 3-D pooling cycle: every addition forwards to the

@@ -5,6 +5,23 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.39.0] — 2026-12-05
+
+### Added
+
+- `Tensor:index_put` and `Tensor:index_put_` write values at 1-based
+  coordinates given by a table of integer index tensors, wrapping ATen's
+  `index_put` for out-of-place and in-place assignment;
+- `index_put` normalizes negative indices, broadcasts `values` over trailing
+  dimensions, and accepts an `accumulate` flag that sums duplicate
+  coordinates;
+- `torch.index_put` and `torch.index_put_` add module-level wrappers, and
+  `torch.index_copy_`, `torch.index_fill_`, `torch.masked_fill_`, and
+  `torch.scatter_add_` add the missing in-place indexing aliases;
+- `tests/test_index_put.lua` covers values, trailing-dimension broadcasting,
+  negative and int32 indices, accumulation, integer dtypes, gradients, and
+  validation for out-of-range, zero, non-integer, shape, and argument errors.
+
 ## [0.38.0] — 2026-12-05
 
 ### Added
