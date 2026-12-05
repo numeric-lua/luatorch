@@ -8,6 +8,12 @@ every operator with dispatch, temporary allocations, and interpreter overhead.
 adds the part Python does not give you cheaply: **a tracing fusion compiler for
 LuaJIT**.
 
+Torch7 is the **ergonomics and API reference** here, not a runtime dependency:
+luatorch does not embed the Torch7 engine or load Torch7 C extensions.  The
+`require 'torch' ()` global import and a `th`-like interactive REPL with syntax
+highlighting, completion, history and multiline input ship in 0.41.0
+(`docs/repl.md`, `ROADMAP.md`).
+
 ```lua
 local torch = require("torch")
 
@@ -307,9 +313,9 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.40.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.41.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, the fusion JIT, fused optimizer updates,
-> first-order fused backward, fused reductions, and **1196 tests**. The 0.35
+> first-order fused backward, fused reductions, and **1201 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
 > functions, layer, pooling, normalization, loss, and lr-scheduler coverage,
 > NaN-aware reductions, and a large batch of constructors, shape helpers, and
@@ -439,12 +445,39 @@ fast fusion backend; without it, fusion falls back to LuaJIT loops.
 ```bash
 scripts/fetch_libtorch.sh     # downloads ~170 MB into third_party/libtorch
 scripts/build.sh              # builds build/libluatorch.so
-scripts/test.sh               # 1196 tests
+scripts/test.sh               # 1201 tests
 scripts/bench.sh              # micro-benchmarks
 scripts/repl.sh               # interactive REPL
 ```
 
 Or `make build`, `make test`, `make bench`, `make repl`.
+
+## Interactive REPL
+
+`scripts/repl.sh` (or `make repl`) starts the interactive prompt with the
+Torch7-style globals installed:
+
+```text
+$ make repl
+luatorch 0.41.0 — LuaJIT 2.1...
+torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
+> tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
+tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
+```
+
+The 0.41.0 prompt is a real line editor: raw-mode key handling, history, Tab
+completion of globals and `torch.` fields, multiline continuation, Ctrl-C/D,
+and **ANSI syntax highlighting** for keywords, strings, comments, numbers,
+operators and globals, with a plain fallback when there is no TTY.  The same
+import works in any session:
+
+```lua
+require("torch")()   -- installs torch, tensor and Tensor globally
+require("fun")()     -- installs the luafun helpers globally
+```
+
+Remaining polish (method completion, soft wrapping, `~/.luatorchrc`, `_`/`?`) is
+tracked in [docs/repl.md](docs/repl.md) and [ROADMAP.md](ROADMAP.md).
 
 If libtorch is already installed: `Torch_DIR=/path/to/libtorch/cmake scripts/build.sh`.
 
@@ -539,6 +572,7 @@ and fallback rules.
 - [docs/data.md](docs/data.md) — DataLoader options, lifecycle, workers, limits
 - [docs/design.md](docs/design.md) — architecture and internals
 - [docs/torch7-compat.md](docs/torch7-compat.md) — Torch7 ⇄ luatorch, Moses → luafun
+- [docs/repl.md](docs/repl.md) — interactive REPL, global import and syntax highlighting
 - [ROADMAP.md](ROADMAP.md)
 
 ## Honest limitations

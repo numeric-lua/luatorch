@@ -5,7 +5,38 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.41.0] — 2026-12-05
+
 ### Added
+
+- `torch.repl` provides a dependency-free interactive REPL: raw-mode line
+  editing, history (`~/.luatorch_history`), Tab completion of globals and
+  `torch.` fields, multiline continuation, Ctrl-C/Ctrl-D, colored errors and
+  **ANSI syntax highlighting** for keywords, strings/long strings, comments,
+  numbers, operators, globals and `:methods`; a plain line loop is used when
+  stdin is not a TTY;
+- the `torch` module is callable: `require("torch")()` installs `torch`,
+  `tensor` and `Tensor` globally and returns the module, matching the Torch7
+  import style (`torch.install_globals()` is the explicit form);
+- `scripts/repl.sh` / `make repl` preload the Torch7-style globals (`torch`,
+  `tensor`, `Tensor`, luafun helpers and `fun`) and start the new prompt;
+- `lua/torch/repl.lua` is included in the 0.41.0 rockspec;
+- `tests/test_import_globals.lua` and `tests/test_repl.lua` cover the call,
+  `tensor(...):cumsum()`, tokenizer/highlight round-trips, multiline detection,
+  evaluation and completion;
+- `docs/repl.md` documents the REPL and the remaining 0.42–0.49 polish;
+  `ROADMAP.md` maps the path to 0.500.0 and marks the shipped ergonomics work.
+
+### Changed
+
+- README and `docs/torch7-compat.md` state explicitly that Torch7 is the
+  ergonomics/API reference, not a runtime dependency; the build section test
+  count, documentation index and API reference were refreshed for 0.41.0.
+
+### Tests
+
+- `scripts/test.sh`: 1201 tests, 0 failures (including the new REPL and global
+  import tests).
 
 - the `torch` module is callable: `require("torch")()` installs `torch`,
   `tensor` and `Tensor` globally and returns the module, matching the Torch7

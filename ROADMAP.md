@@ -1,6 +1,6 @@
 # luatorch roadmap to 0.500.0
 
-Current release: **0.40.0**.  Long-term target: **0.500.0**, the point where the
+Current release: **0.41.0**.  Long-term target: **0.500.0**, the point where the
 Lua API, the C ABI, the fusion compiler, the REPL and the release process are
 stable enough to call a long-term candidate.
 
@@ -26,7 +26,7 @@ update `CHANGELOG.md` and ship docs for new public surface.
 - **0.4** fusion compiler: elementwise C/LuaJIT kernels, `fused:into`, fused
   backward, reductions, softmax/log_softmax/cross-entropy, fused optimizer
   updates, profiler, CI matrix.
-- **0.5–0.40** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
+- **0.5–0.41** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
   advanced indexing (`index_put`, structural scatters), NaN-safe reads, release
   automation and the 1196-test suite.
 
@@ -36,19 +36,19 @@ Goal: make the REPL the most pleasant way to explore luatorch, with Torch7's
 `th`/trepl as the behavioural reference and syntax highlighting as the feature
 trepl never had.  Full design and acceptance criteria: [docs/repl.md](docs/repl.md).
 
-- **0.41** callable module and global import: `require("torch")()` installs
-  `torch`, `tensor`, `Tensor`; `require("fun")()` installs luafun helpers;
-  `scripts/repl.sh` preloads both with a banner.  *(import done on main; release
-  pending)*
-- **0.42** line-editor backend (vendored linenoise/readline via FFI), history
-  file, Ctrl-C/Ctrl-D, bracketed paste, pure `io.read` fallback.
-- **0.43** incremental Lua lexer and ANSI syntax highlighting (keywords,
-  strings/long strings, comments, numbers, operators, `torch.*` paths,
-  `:methods`), 256/16-color themes, golden PTY tests.
-- **0.44** context-aware completion: globals, `torch.` fields, `Tensor` methods
-  after `:`, user globals, file paths.
-- **0.45** multiline continuation, colorized errors/tracebacks, `_` last result,
-  `?` help.
+- **0.41 (done)** callable module/global import, `torch.repl` raw-mode line
+  editor, history, Ctrl-C/D, Tab completion of globals/`torch.` fields,
+  multiline input, colored errors and incremental ANSI syntax highlighting
+  (keywords, strings/long strings, comments, numbers, operators, globals,
+  `:methods`), plus a plain non-TTY fallback.
+- **0.42 (done in 0.41 v1)** self-contained termios/FFI editor backend, history
+  file, interrupt handling; bracketed paste remains a follow-up.
+- **0.43 (done in 0.41 v1)** incremental lexer/highlighter; configurable themes
+  and golden PTY output tests remain.
+- **0.44 (partial)** globals and `torch.` fields complete; `Tensor` methods after
+  `:`, user globals and path completion remain.
+- **0.45 (partial)** multiline and colored errors complete; `_`, `?` help and
+  traceback polish remain.
 - **0.46** `~/.luatorchrc`, prompt themes, `--eval`/`--no-banner`, startup
   budget (<100 ms).
 - **0.47** UX polish: pretty tensor display, expression timing, interrupt/paste

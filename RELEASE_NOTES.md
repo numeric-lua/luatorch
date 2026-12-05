@@ -1,3 +1,31 @@
+# luatorch 0.41.0
+
+- the ergonomics cycle: a dependency-free, th/trepl-style interactive REPL with
+  the Torch7 import style, line editing and the syntax highlighting trepl never
+  had;
+- `require("torch")()` installs `torch`, `tensor` and `Tensor` globally and
+  returns the module; `torch.install_globals()` is the explicit form, and
+  `require("fun")()` installs the luafun helpers;
+- `scripts/repl.sh` / `make repl` preload `torch`, `tensor`, `Tensor`, `fun` and
+  the luafun globals, then start the new prompt;
+- the REPL editor handles raw-mode keys, Home/End/Delete, Ctrl-A/E/K/U/W/L/C/D,
+  history with `~/.luatorch_history`, Tab completion of globals and `torch.`
+  fields, multiline blocks, colorized errors and a plain non-TTY fallback;
+- syntax highlighting is an incremental Lua lexer with ANSI styles for
+  keywords, strings/long strings, comments, numbers, operators, globals and
+  `:methods`; `NO_COLOR`/non-TTY paths render plain text;
+- `lua/torch/repl.lua` is part of the 0.41.0 rockspec, and
+  `tests/test_repl.lua`/`tests/test_import_globals.lua` cover the editor
+  primitives, import flow and `tensor(...):cumsum()`;
+- `docs/repl.md` documents the current prompt and the remaining 0.42–0.49
+  polish (method completion, soft wrapping, `~/.luatorchrc`, `_`/`?`);
+  `ROADMAP.md` now maps every phase to 0.500.0.
+
+The prompt is intentionally dependency-free: termios is reached through LuaJIT
+FFI and non-interactive execution never loads the editor.  TTY behavior was
+verified through a pseudo-terminal (highlighting, multiline, Ctrl-D and termios
+restoration).  `scripts/test.sh`: 1201 tests, 0 failures.
+
 # luatorch 0.40.0
 
 - a structural-assignment cycle: `select_scatter`, `diagonal_scatter`, and

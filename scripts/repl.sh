@@ -9,10 +9,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export LUA_PATH="$ROOT/lua/?.lua;$ROOT/lua/?/init.lua;;"
 exec luajit -e '
-local torch = require("torch")()
+require("torch")()
 local luafun = require("fun")
 luafun()
 fun = luafun
-io.write(string.format("luatorch %s — %s\n", torch.VERSION, jit.version))
-io.write("torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.\n")
-' -i
+require("torch.repl").start()
+' 

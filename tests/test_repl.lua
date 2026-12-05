@@ -1,0 +1,65 @@
+--
+-- REPL lexer, completion, evaluation and multiline detection.
+--
+
+test("repl highlight preserves the input", function()
+  local repl = require("torch.repl")
+  local samples = {
+    "local x = 1",
+    "print('hello') -- comment",
+    "local s = [[long\nstring]]",
+    "--[[ long\ncomment ]] return 1",
+    "tensor({1,2,3}):cumsum()",
+  }
+  for _, sample in ipairs(samples) do
+    local highlighted = repl.highlight(sample)
+    assert_eq(repl.strip_ansi(highlighted), sample)
+  end
+end)
+
+test("repl token styles", function()
+  local repl = require("torch.repl")
+  local spans = repl.tokenize("local x = 1 -- c")
+  local styles = {}
+  for _, span in ipairs(spans) do styles[span[2] or "plain"] = span[1] end
+  assert_eq(styles.keyword, "local")
+  assert_eq(styles.number, "1")
+  assert_eq(styles.comment, "-- c")
+end)
+
+test("repl multiline detection", function()
+  local repl = require("torch.repl")
+  assert_true(repl.incomplete("if true then"))
+  assert_true(repl.incomplete("local function f()"))
+  assert_true(repl.incomplete("return {"))
+  assert_false(repl.incomplete("return 1"))
+  assert_false(repl.incomplete("local x = 1"))
+end)
+
+test("repl evaluation", function()
+  local repl = require("torch.repl")
+  local results, err = repl.eval("1 + 2")
+  assert_eq(err, nil)
+  assert_eq(results[1], 3)
+  local multi = repl.eval("return 1, nil, 3")
+  assert_eq(#multi, 2)
+  assert_eq(multi[1], 1)
+  assert_eq(multi[2], 3)
+  local env = {}
+  local _, env_err = repl.eval("x = 5", env)
+  assert_eq(env_err, nil)
+  assert_eq(env.x, 5)
+  local global_env = setmetatable({}, { __index = _G })
+  local _, eval_err = repl.eval("error('boom')", global_env)
+  assert_true(tostring(eval_err):find("boom", 1, true) ~= nil)
+end)
+
+test("repl completion", function()
+  local repl = require("torch.repl")
+  local env = { torch = { tensor = true, zeros = true }, other = true }
+  local candidates = repl.complete("tor", env)
+  assert_true(#candidates >= 1)
+  assert_eq(candidates[1], "torch")
+  local fields = repl.complete("torch.te", env)
+  assert_eq(fields[1], "tensor")
+end)

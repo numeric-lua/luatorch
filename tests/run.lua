@@ -146,6 +146,7 @@ end
 local files = {
   "test_basic.lua",
   "test_import_globals.lua",
+  "test_repl.lua",
   "test_math.lua",
   "test_shape.lua",
   "test_reductions.lua",
