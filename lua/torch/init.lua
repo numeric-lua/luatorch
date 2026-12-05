@@ -1347,10 +1347,88 @@ function torch.autograd.functional.jvp(func, inputs, v, opts)
   return base_output, jvp
 end
 
+local function zero_block(rows, cols, dtype)
+  return torch.zeros({ rows, cols }, { dtype = dtype })
+end
+
+function torch.autograd.functional.jacobian(func, inputs, opts)
+  opts = opts or {}
+  if type(func) ~= "function" then error("jacobian expects a function", 3) end
+  autograd_functional_inputs(inputs, "jacobian")
+  local first = clone_requires_grad(inputs)
+  local first_output = func(unpack(first))
+  if not torch.is_tensor(first_output) then
+    error("jacobian: function must return a tensor", 3)
+  end
+  local rows = first_output:numel()
+  local jacobian = {}
+  for index, input in ipairs(inputs) do
+    jacobian[index] = zero_block(rows, input:numel(), input:dtype())
+  end
+  for row = 1, rows do
+    local clones = clone_requires_grad(inputs)
+    local output = func(unpack(clones))
+    local selected = output:reshape(-1):select(1, row)
+    local grads = torch.autograd.grad(selected, clones)
+    for index, input in ipairs(inputs) do
+      local grad = grads[index]
+      if grad ~= nil then
+        local flat = grad:reshape(-1)
+        local target = jacobian[index]
+        for col = 1, input:numel() do
+          target:set(row, col, flat:get(col))
+        end
+      end
+    end
+  end
+  return jacobian
+end
+
+function torch.autograd.functional.hessian(func, inputs, opts)
+  opts = opts or {}
+  if type(func) ~= "function" then error("hessian expects a function", 3) end
+  autograd_functional_inputs(inputs, "hessian")
+  local blocks = {}
+  for index, input in ipairs(inputs) do
+    blocks[index] = {}
+    for other, other_input in ipairs(inputs) do
+      blocks[index][other] = zero_block(input:numel(), other_input:numel(),
+        input:dtype())
+    end
+  end
+  for index, input in ipairs(inputs) do
+    for row = 1, input:numel() do
+      local clones = clone_requires_grad(inputs)
+      local output = func(unpack(clones))
+      if not torch.is_tensor(output) or output:numel() ~= 1 then
+        error("hessian: function must return a tensor with one element", 3)
+      end
+      local grads = torch.autograd.grad(output, clones, nil,
+        { create_graph = true, retain_graph = true })
+      local selected = grads[index]:reshape(-1):select(1, row)
+      local second = torch.autograd.grad(selected, clones)
+      for other, other_input in ipairs(inputs) do
+        local grad = second[other]
+        if grad ~= nil then
+          local flat = grad:reshape(-1)
+          local target = blocks[index][other]
+          for col = 1, other_input:numel() do
+            target:set(row, col, flat:get(col))
+          end
+        end
+      end
+    end
+  end
+  if #inputs == 1 then return blocks[1][1] end
+  return blocks
+end
+
 torch.autograd = torch.autograd or {}
 torch.autograd.functional = torch.autograd.functional or {}
 torch.autograd.functional.vjp = torch.autograd.functional.vjp
 torch.autograd.functional.jvp = torch.autograd.functional.jvp
+torch.autograd.functional.jacobian = torch.autograd.functional.jacobian
+torch.autograd.functional.hessian = torch.autograd.functional.hessian
 torch.autograd.gradcheck = torch.autograd_gradcheck
 torch.gradcheck = torch.autograd_gradcheck
 torch.autograd.grad = torch.autograd_grad
