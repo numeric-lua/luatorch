@@ -3459,6 +3459,41 @@ function torch.nan_to_num_(tensor, nan, posinf, neginf)
   return tensor:nan_to_num_(nan, posinf, neginf)
 end
 
+function torch.addcmul_(input, first, second, value)
+  if not Tensor.is_tensor(input) then
+    error("torch.addcmul_ expects a tensor", 2)
+  end
+  return input:addcmul_(first, second, value)
+end
+
+function torch.addcdiv_(input, first, second, value)
+  if not Tensor.is_tensor(input) then
+    error("torch.addcdiv_ expects a tensor", 2)
+  end
+  return input:addcdiv_(first, second, value)
+end
+
+function torch.lerp_(input, end_tensor, weight)
+  if not Tensor.is_tensor(input) then
+    error("torch.lerp_ expects a tensor", 2)
+  end
+  return input:lerp_(end_tensor, weight)
+end
+
+function torch.copy_(input, source)
+  if not Tensor.is_tensor(input) then
+    error("torch.copy_ expects a tensor", 2)
+  end
+  return input:copy_(source)
+end
+
+function torch.fill_diagonal_(input, value)
+  if not Tensor.is_tensor(input) then
+    error("torch.fill_diagonal_ expects a tensor", 2)
+  end
+  return input:fill_diagonal_(value)
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)

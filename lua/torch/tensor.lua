@@ -1803,6 +1803,26 @@ function Tensor:selu_()
   return assign_inplace(self, self:selu())
 end
 
+function Tensor:addcmul_(first, second, value)
+  return assign_inplace(self, self:addcmul(first, second, value))
+end
+
+function Tensor:addcdiv_(first, second, value)
+  return assign_inplace(self, self:addcdiv(first, second, value))
+end
+
+function Tensor:lerp_(end_tensor, weight)
+  return assign_inplace(self, self:lerp(end_tensor, weight))
+end
+
+function Tensor:fill_diagonal_(value)
+  if self:dim() < 2 then
+    error("fill_diagonal_ expects at least 2 dimensions", 3)
+  end
+  self:diagonal():fill_(value)
+  return self
+end
+
 function Tensor:sinc()
   if not is_dtype_floating(self:dtype_id()) then
     error("sinc requires a floating-point tensor", 3)

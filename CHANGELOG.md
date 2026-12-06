@@ -23,7 +23,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.softsign_`, and `torch.selu_` add the remaining in-place
   activation aliases;
 - `torch.clamp_`, `torch.clamp_min_`, `torch.clamp_max_`, `torch.nextafter`,
-  and `torch.nan_to_num_` add in-place clamping and numeric edge helpers.
+  and `torch.nan_to_num_` add in-place clamping and numeric edge helpers;
+- `torch.addcmul_`, `torch.addcdiv_`, `torch.lerp_`, `torch.copy_`, and
+  `torch.fill_diagonal_` add in-place update/copy aliases.
 
 ### Fixed
 
@@ -49,6 +51,8 @@ All notable changes to luatorch are recorded here. The format follows
   softsign/selu mutation, dtypes, and validation;
 - `tests/test_inplace_clamp_aliases.lua` covers clamp_/clamp_min_/
   clamp_max_/nextafter/nan_to_num_, dtypes, and validation;
+- `tests/test_inplace_more2.lua` covers addcmul/addcdiv/lerp/copy/
+  fill_diagonal in-place updates, rectangular diagonals, and validation;
 
 ## [0.55.2] — 2026-12-05
 
