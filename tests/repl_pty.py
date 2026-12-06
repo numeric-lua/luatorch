@@ -57,7 +57,7 @@ def main():
                  ["repl.sh", "--no-banner"])
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
     try:
-        read_until(fd, b"luatorch> ")
+        read_until(fd, b"> ")
         os.write(fd, b"local x = 1 + 2\r")
         typed = read_until(fd, b"\r\n", 5.0)
         if b"\x1b[1;35m" not in typed:
@@ -75,7 +75,7 @@ def main():
         if b"table:" in notable:
             raise AssertionError("table representation leaked: %r" % notable)
         os.write(fd, b"a = {a=1, b=2}\r")
-        read_until(fd, b"luatorch> ", 5.0)
+        read_until(fd, b"> ", 5.0)
         os.write(fd, b"a\r")
         assigned = read_until(fd, b"b = 2", 5.0)
         if b"table:" in assigned:

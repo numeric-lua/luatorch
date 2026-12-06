@@ -32,7 +32,7 @@ local theme = {
 
 M.theme = theme
 local settings = {
-  prompt = "luatorch> ",
+  prompt = "> ",
   continuation = "... ",
   history_limit = 1000,
   history_file = nil,

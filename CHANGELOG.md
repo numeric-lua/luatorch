@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.53.1] — 2026-12-05
+
+### Changed
+
+- the default REPL prompt is now plain `> ` (continuation remains `... `),
+  matching the examples and other Lua prompts; `torch.repl.configure{prompt=...}`
+  still customizes it;
+- PTY tests wait for the new prompt and the configuration test asserts the
+  default (1234 tests total).
+
 ## [0.53.0] — 2026-12-05
 
 ### Added

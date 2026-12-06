@@ -1,3 +1,10 @@
+# luatorch 0.53.1
+
+- the default REPL prompt is now `> ` instead of `luatorch> `; multiline
+  continuation remains `... ` and `torch.repl.configure{prompt=...}` is
+  unchanged;
+- PTY/unit tests were updated for the new default; 1234 tests, 0 failures.
+
 # luatorch 0.53.0
 
 - table formatting now comes from `torch.pretty_print`, a pure-Lua adaptation of

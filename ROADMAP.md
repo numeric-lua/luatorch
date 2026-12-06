@@ -26,7 +26,7 @@ update `CHANGELOG.md` and ship docs for new public surface.
 - **0.4** fusion compiler: elementwise C/LuaJIT kernels, `fused:into`, fused
   backward, reductions, softmax/log_softmax/cross-entropy, fused optimizer
   updates, profiler, CI matrix.
-- **0.5–0.53** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
+- **0.5–0.53.1** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
   advanced indexing (`index_put`, structural scatters), NaN-safe reads, release
   automation and the 1196-test suite.
 
