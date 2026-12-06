@@ -1967,6 +1967,7 @@ torch.abs_(t) / torch.neg_(t) / torch.sqrt_(t) / torch.relu_(t) / torch.sigmoid_
 torch.exp_(t) / torch.log_(t) / torch.cos_(t) / torch.sin_(t) / torch.tan_(t)
 torch.acos_(t) / torch.asin_(t) / torch.atan_(t) / torch.sinh_(t) / torch.cosh_(t)
 torch.floor_(t) / torch.ceil_(t) / torch.round_(t) / torch.trunc_(t) / torch.frac_(t)
+torch.erf_(t) / torch.erfc_(t) / torch.erfinv_(t) / torch.log2_(t) / torch.log10_(t)
 torch.relu(t) / torch.sigmoid(t) / torch.tanh(t) / torch.exp(t) / torch.log(t)
 torch.cos(t) / torch.sin(t) / torch.tan(t) / torch.acos(t) / torch.asin(t)
 torch.atan(t) / torch.sinh(t) / torch.cosh(t) / torch.floor(t) / torch.ceil(t)

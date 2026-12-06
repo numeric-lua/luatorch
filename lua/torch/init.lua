@@ -3282,6 +3282,41 @@ function torch.frac_(tensor)
   return tensor:frac_()
 end
 
+function torch.erf_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.erf_ expects a tensor", 2)
+  end
+  return tensor:erf_()
+end
+
+function torch.erfc_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.erfc_ expects a tensor", 2)
+  end
+  return tensor:erfc_()
+end
+
+function torch.erfinv_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.erfinv_ expects a tensor", 2)
+  end
+  return tensor:erfinv_()
+end
+
+function torch.log2_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.log2_ expects a tensor", 2)
+  end
+  return tensor:log2_()
+end
+
+function torch.log10_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.log10_ expects a tensor", 2)
+  end
+  return tensor:log10_()
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)
