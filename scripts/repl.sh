@@ -6,9 +6,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LUA_PATH="$ROOT/lua/?.lua;$ROOT/lua/?/init.lua"
-# Use the sibling luaplotlib checkout when developing the numeric-lua stack;
-# installed rocks are still found through the trailing ';;'.
-if [ -d "$ROOT/../luaplotlib" ]; then
+# Use an explicit luaplotlib checkout (CI), the sibling checkout when
+# developing the numeric-lua stack, or an installed rock through the trailing
+# ';;'.
+if [ -n "${LUAPLOTLIB_ROOT:-}" ]; then
+  LUA_PATH="$LUA_PATH;$LUAPLOTLIB_ROOT/?.lua"
+elif [ -d "$ROOT/../luaplotlib" ]; then
   LUA_PATH="$LUA_PATH;$ROOT/../luaplotlib/?.lua"
 fi
 export LUA_PATH="$LUA_PATH;;"

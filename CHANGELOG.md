@@ -5,6 +5,12 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- CI checks out `luaplotlib` and points `scripts/repl.sh` at it through
+  `LUAPLOTLIB_ROOT`, so the PTY figure coverage exercises the real library
+  instead of failing when the optional dependency is not installed.
+
 ## [0.55.2] — 2026-12-05
 
 ### Fixed

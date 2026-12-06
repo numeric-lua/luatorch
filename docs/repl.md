@@ -113,9 +113,9 @@ Table formatting is a vendored adaptation of
 
 ## Plotting and luafun
 
-`scripts/repl.sh` loads `luaplotlib` when available (using the sibling checkout
-in development or an installed rock) and exposes it as both `plt` and
-`luaplotlib`:
+`scripts/repl.sh` loads `luaplotlib` when available (`LUAPLOTLIB_ROOT`, the
+sibling checkout in development, or an installed rock) and exposes it as both
+`plt` and `luaplotlib`:
 
 ```text
 > fig = plt.figure({width = 640, height = 400})

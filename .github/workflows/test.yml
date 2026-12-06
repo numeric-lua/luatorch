@@ -23,6 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check out luaplotlib for REPL figure coverage
+        uses: actions/checkout@v4
+        with:
+          repository: numeric-lua/luaplotlib
+          path: luaplotlib
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -43,4 +49,6 @@ jobs:
         run: ./scripts/build.sh
 
       - name: Run tests
+        env:
+          LUAPLOTLIB_ROOT: ${{ github.workspace }}/luaplotlib
         run: ./scripts/test.sh
