@@ -433,6 +433,121 @@ function M.format(value, color, width)
   return tostring(value)
 end
 
+local standard_globals = {
+  _G = true, _VERSION = true, assert = true, bit = true, collectgarbage = true,
+  coroutine = true, debug = true, dofile = true, error = true, ffi = true,
+  getfenv = true, getmetatable = true, io = true, ipairs = true, jit = true,
+  load = true, loadfile = true, loadstring = true, math = true, module = true,
+  newproxy = true, next = true, os = true, package = true, pairs = true,
+  pcall = true, print = true, rawequal = true, rawget = true, rawset = true,
+  require = true, select = true, setfenv = true, setmetatable = true,
+  string = true, table = true, tonumber = true, tostring = true, type = true,
+  unpack = true, xpcall = true,
+  -- installed by scripts/repl.sh
+  torch = true, tensor = true, Tensor = true, fun = true, luafun = true,
+}
+
+local standard_modules = {
+  _G = true, package = true, string = true, table = true, math = true,
+  io = true, os = true, debug = true, coroutine = true, jit = true,
+  bit = true, ffi = true,
+}
+
+local function paint(text, style, color)
+  if color and theme[style] then return theme[style] .. text .. RESET end
+  return text
+end
+
+local function describe_value(value)
+  local kind = type(value)
+  if kind == "table" then
+    local metatable = getmetatable(value)
+    if metatable and rawget(metatable, "__tostring") then
+      local ok, text = pcall(tostring, value)
+      if ok then
+        text = text:gsub("\n.*", "")
+        if #text > 60 then text = text:sub(1, 57) .. "..." end
+        return "tensor/object " .. text
+      end
+    end
+    local count = 0
+    for _ in pairs(value) do count = count + 1 end
+    return "table (" .. count .. " entries)"
+  elseif kind == "string" then
+    local text = string.format("%q", value)
+    if #text > 50 then text = text:sub(1, 47) .. "..." end
+    return "string " .. text
+  elseif kind == "function" then
+    return "function"
+  elseif kind == "userdata" or kind == "thread" then
+    return kind
+  end
+  return kind .. " " .. tostring(value)
+end
+
+function M.who(env, opts)
+  env = env or _G
+  opts = opts or {}
+  local color = opts.color == true
+  local variables = {}
+  local exclude = opts.baseline or standard_globals
+  for key, value in pairs(env) do
+    if type(key) == "string" and not exclude[key] then
+      variables[#variables + 1] = { key, value }
+    end
+  end
+  table.sort(variables, function(a, b) return a[1] < b[1] end)
+  local out = {}
+  out[#out + 1] = paint("Variables (" .. #variables .. "):", "keyword", color)
+  if #variables == 0 then
+    out[#out + 1] = "  (none)"
+  else
+    for _, entry in ipairs(variables) do
+      out[#out + 1] = "  " .. paint(entry[1], "key", color) .. " = " ..
+        paint(describe_value(entry[2]), "hint", color)
+    end
+  end
+  return table.concat(out, "\n")
+end
+
+function M.modules(opts)
+  opts = opts or {}
+  local color = opts.color == true
+  local names = {}
+  for name in pairs(package.loaded) do
+    if type(name) == "string" and not standard_modules[name] then
+      names[#names + 1] = name
+    end
+  end
+  table.sort(names)
+  local out = { paint("Loaded modules (" .. #names .. "):", "keyword", color) }
+  if #names == 0 then
+    out[#out + 1] = "  (none)"
+  else
+    for _, name in ipairs(names) do
+      out[#out + 1] = "  " .. paint(name, "key", color)
+    end
+  end
+  return table.concat(out, "\n")
+end
+
+local function command_matches(line, aliases)
+  local trimmed = line:match("^%s*(.-)%s*$")
+  for _, alias in ipairs(aliases) do
+    if trimmed == alias then return true end
+  end
+  return false
+end
+
+function M.run_command(line, env, color, baseline)
+  if command_matches(line, { "%who", "who", "who()", "%who_ls", "who_ls" }) then
+    return M.who(env, { color = color, baseline = baseline })
+  elseif command_matches(line, { "%modules", "modules", "modules()", "%mod" }) then
+    return M.modules({ color = color })
+  end
+  return nil
+end
+
 function M.eval(code, env)
   env = env or _G
   local expression = code:match("^%s*=(.*)$")
@@ -567,7 +682,7 @@ local function print_results(results, env)
   end
 end
 
-local function run_plain(env, history, limit)
+local function run_plain(env, history, limit, baseline)
   local pending = ""
   while true do
     io.write(pending == "" and "> " or "... ")
@@ -575,8 +690,11 @@ local function run_plain(env, history, limit)
     local line = io.read("*l")
     if not line then break end
     if pending == "" and (line == "exit" or line == "quit") then break end
-    if pending == "" and line == "?" then
-      print("commands: exit/quit, ?; multiline blocks continue until balanced")
+    local command = pending == "" and M.run_command(line, env, false, baseline) or nil
+    if command then
+      print(command)
+    elseif pending == "" and line == "?" then
+      print("commands: who/%who, modules/%modules, exit/quit, ?; multiline blocks continue until balanced")
     else
       local code = pending == "" and line or (pending .. "\n" .. line)
       if M.incomplete(code) then
@@ -596,7 +714,8 @@ local function run_plain(env, history, limit)
 end
 
 local HELP = [[
-Commands: exit/quit, ? for this help, Ctrl-C cancels a line, Ctrl-D exits.
+Commands: who/%who, modules/%modules, exit/quit, ? for this help.
+Ctrl-C cancels a line, Ctrl-D exits.
 Editing: arrows, Home/End, Backspace/Delete, Ctrl-A/E/K/U/W, Ctrl-L.
 Completion: Tab for globals, torch.* fields and :methods; _ is the last result.
 Startup: ~/.luatorchrc (or LUATORCH_REPL_RC) runs before the banner.
@@ -606,6 +725,8 @@ Configuration: require("torch.repl").configure{ prompt=..., theme={...} }.
 function M.start(opts)
   opts = opts or {}
   local env = opts.env or _G
+  local baseline = {}
+  for key in pairs(env) do baseline[key] = true end
   M.configure(opts)
   local limit = settings.history_limit
   local path = settings.history_file or history_path()
@@ -640,14 +761,14 @@ function M.start(opts)
   end
   if not is_tty() then
     if not no_banner then io.write("plain input mode (no TTY); Ctrl-D exits.\n") end
-    run_plain(env, history, limit)
+    run_plain(env, history, limit, baseline)
     save_history(path, history, limit)
     return true
   end
   local saved = raw_on()
   if not saved then
     io.write("could not enter raw mode; plain input mode.\n")
-    run_plain(env, history, limit)
+    run_plain(env, history, limit, baseline)
     save_history(path, history, limit)
     return true
   end
@@ -713,6 +834,13 @@ function M.start(opts)
       local line = buffer
       if pending == "" and (line == "exit" or line == "quit") then
         error("__EXIT__", 0)
+      end
+      local command = pending == "" and M.run_command(line, env, true, baseline) or nil
+      if command then
+        io.write("\r\n", command, "\r\n")
+        reset()
+        render()
+        return
       end
       if pending == "" and line == "?" then
         io.write("\r\n", HELP)

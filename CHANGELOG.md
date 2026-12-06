@@ -5,6 +5,22 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.54.0] — 2026-12-05
+
+### Added
+
+- REPL commands `%who` / `who` / `who()` / `%who_ls` list variables defined
+  since startup with compact type/value summaries, hiding the torch/luafun
+  baseline;
+- `%modules` / `modules` / `modules()` list loaded non-standard modules;
+- `torch.repl.who`, `torch.repl.modules` and `torch.repl.run_command` are
+  public; unit/PTY tests cover the commands and baseline filtering (1236 tests
+  total).
+
+### Changed
+
+- `?` help and `docs/repl.md` document the commands; README/roadmap refreshed.
+
 ## [0.53.1] — 2026-12-05
 
 ### Changed

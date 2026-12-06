@@ -1,3 +1,13 @@
+# luatorch 0.54.0
+
+- `%who` (also `who`, `who()`, `%who_ls`) lists user variables since startup
+  with compact type/value summaries and hides the torch/luafun baseline;
+- `%modules` (also `modules`, `modules()`) lists loaded non-standard modules;
+- the commands are recognized before Lua evaluation in both TTY and piped
+  modes; `torch.repl.who`, `modules` and `run_command` are public;
+- tests cover both commands and baseline filtering; 1236 tests, 0 failures;
+- docs/help/README/roadmap updated.
+
 # luatorch 0.53.1
 
 - the default REPL prompt is now `> ` instead of `luatorch> `; multiline
