@@ -132,8 +132,9 @@ test("index_put validates its indices", function()
   end, "more index tensors than dimensions")
   assert_error(function() x:index_put({ 1 }, values) end, "not a Tensor")
   assert_error(function()
-    x:index_put({ torch.ones(1, 2, { dtype = torch.int64 }) }, values)
-  end, "must be 1-D")
+    x:index_put({ torch.tensor({ true, false }, { dtype = torch.bool }),
+      ints({ 1 }) }, values)
+  end, "sole index")
   assert_error(function()
     x:index_put({ torch.ones(1, { dtype = torch.float64 }) }, values)
   end, "must be an integer Tensor")
@@ -143,8 +144,8 @@ test("index_put validates its indices", function()
     "out of range")
   assert_error(function() x:index_put({ ints({ -4 }) }, values) end,
     "out of range")
-  assert_error(function() x:index_put({ ints({ 1 }) }, 1) end,
-    "values Tensor")
+  assert_error(function() x:index_put({ ints({ 1 }) }, "nope") end,
+    "values Tensor or number")
 end)
 
 test("in-place indexing aliases validate their input", function()

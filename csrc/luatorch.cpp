@@ -3127,7 +3127,22 @@ lt_tensor* lt_where(lt_tensor* cond, lt_tensor* a, lt_tensor* b) {
 lt_tensor* lt_masked_fill(lt_tensor* a, lt_tensor* mask, double value) {
   try {
     clear_error();
+    if (mask->t.scalar_type() != at::kBool) {
+      throw std::runtime_error("masked_fill: mask must be a bool tensor");
+    }
     return wrap(a->t.masked_fill(mask->t, value));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_masked_fill_tensor(lt_tensor* a, lt_tensor* mask,
+                                 lt_tensor* value) {
+  try {
+    clear_error();
+    if (mask->t.scalar_type() != at::kBool) {
+      throw std::runtime_error("masked_fill: mask must be a bool tensor");
+    }
+    return wrap(a->t.masked_fill(mask->t, value->t));
   }
   LT_CATCH_NULL
 }
@@ -3157,8 +3172,37 @@ lt_tensor* lt_masked_scatter(lt_tensor* a, lt_tensor* mask, lt_tensor* source) {
 lt_tensor* lt_masked_fill_(lt_tensor* a, lt_tensor* mask, double value) {
   try {
     clear_error();
+    if (mask->t.scalar_type() != at::kBool) {
+      throw std::runtime_error("masked_fill_: mask must be a bool tensor");
+    }
     a->t.masked_fill_(mask->t, value);
     return wrap(a->t);
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_masked_fill_tensor_(lt_tensor* a, lt_tensor* mask,
+                                  lt_tensor* value) {
+  try {
+    clear_error();
+    if (mask->t.scalar_type() != at::kBool) {
+      throw std::runtime_error("masked_fill_: mask must be a bool tensor");
+    }
+    a->t.masked_fill_(mask->t, value->t);
+    return wrap(a->t);
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_masked_scatter_(lt_tensor* a, lt_tensor* mask,
+                              lt_tensor* source) {
+  try {
+    clear_error();
+    if (mask->t.scalar_type() != at::kBool) {
+      throw std::runtime_error("masked_scatter_: mask must be a bool tensor");
+    }
+    a->t.masked_scatter_(mask->t, source->t);
+    return a;
   }
   LT_CATCH_NULL
 }

@@ -327,6 +327,7 @@ t[index]                -- selects dimension 1; t[1] == t:select(1, 1)
 t[index] = number       -- 1-d scalar assignment
 t[index] = tensor       -- copy into the selected slice
 t[mask]                 -- boolean mask indexing -> 1-d tensor
+t[mask] = number|tensor -- in-place boolean-mask assignment
 ```
 
 Shape-preserving selection:
@@ -338,9 +339,10 @@ t:slice(dim, start, stop, step?)   -- start/stop are inclusive, 1-based
 t:flip(dim)
 t:masked_select(mask)
 t:index_select(dim, indices)       -- indices is an integer tensor, 1-based
-t:masked_fill(mask, value)
+t:masked_fill(mask, value)         -- value: number or 0-d Tensor
 t:masked_scatter(mask, source)     -- fill true positions from source
-t:masked_fill_(mask, value)        -- in-place version
+t:masked_scatter_(mask, source)    -- in-place version
+t:masked_fill_(mask, value)        -- in-place, number or 0-d Tensor value
 t:index_fill(dim, index, value)    -- fill positions with a scalar
 t:index_fill_(dim, index, value)   -- in-place version
 t:gather(dim, index)               -- 1-based index tensor
@@ -397,12 +399,19 @@ and subtraction carries autograd.
 
 `index_put({i1, i2, ...}, values, accumulate?)` writes to the coordinates named
 by the integer tensors `i1, i2, ...` (one per dimension, 1-based, negative
-indices count from the end, all the same length). `values` is broadcast over
-the trailing dimensions by ATen; `accumulate = true` sums duplicate
-coordinates. The module-level `torch.index_put` / `torch.index_put_` wrappers
+indices count from the end). Index tensors may have any rank and broadcast
+against each other; the indexed region has their broadcast shape followed by
+the trailing unindexed dimensions. A single boolean mask is also accepted as
+the only index and addresses every `true` element, with the same broadcasting
+rules as boolean indexing. `values` may be a number or a Tensor (including a
+0-d or 1-element Tensor) broadcast to the indexed region; `accumulate = true`
+sums into the selected entries instead of replacing them. Boolean-mask
+assignment is available directly as `t[mask] = value`.
+
+The module-level `torch.index_put` / `torch.index_put_` wrappers
 and the in-place aliases `torch.index_copy_`, `torch.index_fill_`,
-`torch.masked_fill_`, and `torch.scatter_add_` forward to the corresponding
-`Tensor:` methods.
+`torch.masked_fill_`, `torch.masked_scatter_`, and `torch.scatter_add_` forward
+to the corresponding `Tensor:` methods.
 
 `select_scatter(src, dim, index)`, `diagonal_scatter(src, offset?, dim1?,
 dim2?)`, and `slice_scatter(src, dim?, start?, stop?, step?)` return a copy of
@@ -1949,7 +1958,8 @@ torch.index_put(t, {i1, i2}, values, accumulate?) / torch.index_put_(...)
 torch.select_scatter(t, src, dim, index) / torch.diagonal_scatter(t, src, ...)
 torch.slice_scatter(t, src, dim?, start?, stop?, step?)
 torch.index_copy_(t, dim, index, source) / torch.index_fill_(t, dim, index, v)
-torch.masked_fill_(t, mask, value) / torch.scatter_add_(t, dim, index, source)
+torch.masked_fill_(t, mask, value) / torch.masked_scatter_(t, mask, source)
+torch.scatter_add_(t, dim, index, source)
 torch.scatter_reduce(t, dim, index, source, reduce?, include_self?)
 torch.index_reduce(t, dim, index, source, reduce?, include_self?)
 torch.tensor_split(t, sections_or_points, dim?)  -- 1-based split points

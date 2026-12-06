@@ -25,10 +25,19 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.clamp_`, `torch.clamp_min_`, `torch.clamp_max_`, `torch.nextafter`,
   and `torch.nan_to_num_` add in-place clamping and numeric edge helpers;
 - `torch.addcmul_`, `torch.addcdiv_`, `torch.lerp_`, `torch.copy_`, and
-  `torch.fill_diagonal_` add in-place update/copy aliases.
+  `torch.fill_diagonal_` add in-place update/copy aliases;
+- `index_put` and `index_put_` accept a single boolean mask index, broadcast
+  integer index tensors of any rank against each other, and take number or
+  0-d/1-element Tensor values;
+- `t[mask] = value` assigns numbers or Tensors to the `true` elements of a
+  boolean mask in place;
+- `masked_fill` and `masked_fill_` accept tensor values, and
+  `masked_scatter_` adds the in-place scatter.
 
 ### Fixed
 
+- The `index_put` docstring in `lua/torch/tensor.lua` now describes ATen's
+  broadcasting rules instead of the old equal-length 1-D index restriction;
 - CI checks out `luaplotlib` and points `scripts/repl.sh` at it through
   `LUAPLOTLIB_ROOT`, so the PTY figure coverage exercises the real library
   instead of failing when the optional dependency is not installed.
@@ -53,6 +62,9 @@ All notable changes to luatorch are recorded here. The format follows
   clamp_max_/nextafter/nan_to_num_, dtypes, and validation;
 - `tests/test_inplace_more2.lua` covers addcmul/addcdiv/lerp/copy/
   fill_diagonal in-place updates, rectangular diagonals, and validation;
+- `tests/test_index_put_mask.lua` covers boolean-mask indexing and
+  assignment, broadcasting integer indices, 0-d values, tensor-valued
+  masked_fill, masked_scatter_, and their validation;
 
 ## [0.55.2] — 2026-12-05
 

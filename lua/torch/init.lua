@@ -3891,6 +3891,13 @@ function torch.masked_scatter(tensor, mask, source)
   return tensor:masked_scatter(mask, source)
 end
 
+function torch.masked_scatter_(input, mask, source)
+  if not Tensor.is_tensor(input) then
+    error("torch.masked_scatter_ expects a tensor", 2)
+  end
+  return input:masked_scatter_(mask, source)
+end
+
 function torch.scatter_add(tensor, dim, index, source)
   return tensor:scatter_add(dim, index, source)
 end

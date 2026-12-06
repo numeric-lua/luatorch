@@ -358,9 +358,14 @@ lt_tensor* lt_cat(lt_tensor* const* tensors, int64_t n, int64_t dim);
 lt_tensor* lt_stack(lt_tensor* const* tensors, int64_t n, int64_t dim);
 lt_tensor* lt_where(lt_tensor* cond, lt_tensor* a, lt_tensor* b);
 lt_tensor* lt_masked_fill(lt_tensor* a, lt_tensor* mask, double value);
+lt_tensor* lt_masked_fill_tensor(lt_tensor* a, lt_tensor* mask,
+                                 lt_tensor* value);
 lt_tensor* lt_masked_select(lt_tensor* a, lt_tensor* mask);
 lt_tensor* lt_masked_scatter(lt_tensor* a, lt_tensor* mask, lt_tensor* source);
+lt_tensor* lt_masked_scatter_(lt_tensor* a, lt_tensor* mask, lt_tensor* source);
 lt_tensor* lt_masked_fill_(lt_tensor* a, lt_tensor* mask, double value);
+lt_tensor* lt_masked_fill_tensor_(lt_tensor* a, lt_tensor* mask,
+                                  lt_tensor* value);
 lt_tensor* lt_index_fill(lt_tensor* a, int64_t dim, lt_tensor* index,
                          double value);
 lt_tensor* lt_index_fill_(lt_tensor* a, int64_t dim, lt_tensor* index,

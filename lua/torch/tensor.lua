@@ -142,6 +142,12 @@ local function full_like_value(reference, value)
   return wrap(lib.lt_full(ndim, array, value, reference:dtype_id()))
 end
 
+-- A 0-d tensor of the same dtype as `reference`, used to hand scalar values to
+-- ATen operations that only take a Tensor (such as index_put).
+local function scalar_tensor_like(reference, value)
+  return wrap(lib.lt_full(0, nil, value, reference:dtype_id()))
+end
+
 local function is_dtype_integral(dtype)
   return dtype ~= 0 and dtype ~= 1 and dtype ~= 8
 end
@@ -802,7 +808,13 @@ function Tensor:masked_fill(mask, value)
   if not is_tensor(mask) then
     error("masked_fill expects a boolean mask Tensor", 3)
   end
-  return wrap(lib.lt_masked_fill(self.h, mask.h, value))
+  if type(value) == "number" then
+    return wrap(lib.lt_masked_fill(self.h, mask.h, value))
+  end
+  if is_tensor(value) then
+    return wrap(lib.lt_masked_fill_tensor(self.h, mask.h, value.h))
+  end
+  error("masked_fill expects a number or Tensor value", 3)
 end
 
 function Tensor:masked_select(mask)
@@ -819,14 +831,33 @@ function Tensor:masked_scatter(mask, source)
   return wrap(lib.lt_masked_scatter(self.h, mask.h, source.h))
 end
 
+function Tensor:masked_scatter_(mask, source)
+  if not is_tensor(mask) or not is_tensor(source) then
+    error("masked_scatter_ expects mask and source Tensors", 3)
+  end
+  if lib.lt_masked_scatter_(self.h, mask.h, source.h) == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
 function Tensor:masked_fill_(mask, value)
   if not is_tensor(mask) then
     error("masked_fill_ expects a boolean mask Tensor", 3)
   end
-  if lib.lt_masked_fill_(self.h, mask.h, value) == nil then
-    error(last_error(), 3)
+  if type(value) == "number" then
+    if lib.lt_masked_fill_(self.h, mask.h, value) == nil then
+      error(last_error(), 3)
+    end
+    return self
   end
-  return self
+  if is_tensor(value) then
+    if lib.lt_masked_fill_tensor_(self.h, mask.h, value.h) == nil then
+      error(last_error(), 3)
+    end
+    return self
+  end
+  error("masked_fill_ expects a number or Tensor value", 3)
 end
 
 function Tensor:index_fill(dim, index, value)
@@ -1014,20 +1045,32 @@ local function index_put_checks(self, indices, values)
   if #indices > self:dim() then
     error("index_put received more index tensors than dimensions", 4)
   end
-  if not is_tensor(values) then
-    error("index_put expects a values Tensor", 4)
+  local value_tensor
+  if type(values) == "number" then
+    value_tensor = scalar_tensor_like(self, values)
+  elseif is_tensor(values) then
+    value_tensor = values
+  else
+    error("index_put expects a values Tensor or number", 4)
+  end
+  local array = ffi.new("lt_tensor*[?]", #indices)
+  -- ATen consumes a boolean mask in the index list as `nonzero` coordinates.
+  -- It must be the only index: mixed masks would consume a variable number of
+  -- dimensions, so the per-axis bounds checks below would no longer hold.
+  if #indices == 1 and is_tensor(indices[1]) and indices[1]:dtype_id() == 7 then
+    array[0] = indices[1].h
+    return array, 1, value_tensor
   end
   local converted = {}
-  local array = ffi.new("lt_tensor*[?]", #indices)
   for axis = 1, #indices do
     local index = indices[axis]
     if not is_tensor(index) then
       error("index_put index " .. axis .. " is not a Tensor", 4)
     end
-    if index:dim() ~= 1 then
-      error("index_put index " .. axis .. " must be 1-D", 4)
-    end
     local dtype = index:dtype_id()
+    if dtype == 7 then
+      error("index_put accepts a boolean mask only as the sole index", 4)
+    end
     if dtype ~= 2 and dtype ~= 3 and dtype ~= 4 and dtype ~= 5 then
       error("index_put index " .. axis .. " must be an integer Tensor", 4)
     end
@@ -1050,21 +1093,24 @@ local function index_put_checks(self, indices, values)
     converted[axis] = converted_index:sub(1)
     array[axis - 1] = converted[axis].h
   end
-  return array, #indices
+  return array, #indices, value_tensor
 end
 
--- Advanced assignment from coordinate tensors: indices[k] addresses dimension
--- k and every index tensor must have the same length.  values is broadcast by
--- ATen over the remaining dimensions; accumulate sums duplicate coordinates.
+-- Advanced assignment from coordinate tensors.  Integer index tensors may have
+-- any rank and broadcast against each other; the indexed region has their
+-- broadcast shape followed by the trailing unindexed dimensions (ATen rules).
+-- A single boolean mask is also accepted as the only index.  values is a
+-- number or a Tensor broadcast to the indexed region; accumulate sums
+-- duplicate coordinates.
 function Tensor:index_put(indices, values, accumulate)
-  local array, count = index_put_checks(self, indices, values)
-  return wrap(lib.lt_index_put(self.h, array, count, values.h,
+  local array, count, value_tensor = index_put_checks(self, indices, values)
+  return wrap(lib.lt_index_put(self.h, array, count, value_tensor.h,
     accumulate and 1 or 0))
 end
 
 function Tensor:index_put_(indices, values, accumulate)
-  local array, count = index_put_checks(self, indices, values)
-  if lib.lt_index_put_(self.h, array, count, values.h,
+  local array, count, value_tensor = index_put_checks(self, indices, values)
+  if lib.lt_index_put_(self.h, array, count, value_tensor.h,
       accumulate and 1 or 0) == nil then
     error(last_error(), 3)
   end
@@ -5254,6 +5300,16 @@ mt.__index = function(self, key)
 end
 
 mt.__newindex = function(self, key, value)
+  if is_tensor(key) then
+    if key:dtype_id() ~= 7 then
+      error("only boolean tensors can be used as index keys", 2)
+    end
+    if type(value) ~= "number" and not is_tensor(value) then
+      error("boolean-mask assignment expects a number or Tensor", 2)
+    end
+    self:index_put_({ key }, value)
+    return
+  end
   if type(key) ~= "number" then
     rawset(self, key, value)
     return
