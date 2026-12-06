@@ -3387,6 +3387,41 @@ function torch.mish_(tensor)
   return tensor:mish_()
 end
 
+function torch.relu6_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.relu6_ expects a tensor", 2)
+  end
+  return tensor:relu6_()
+end
+
+function torch.hardsigmoid_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.hardsigmoid_ expects a tensor", 2)
+  end
+  return tensor:hardsigmoid_()
+end
+
+function torch.hardswish_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.hardswish_ expects a tensor", 2)
+  end
+  return tensor:hardswish_()
+end
+
+function torch.softsign_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.softsign_ expects a tensor", 2)
+  end
+  return tensor:softsign_()
+end
+
+function torch.selu_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.selu_ expects a tensor", 2)
+  end
+  return tensor:selu_()
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)

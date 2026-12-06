@@ -1971,6 +1971,8 @@ torch.erf_(t) / torch.erfc_(t) / torch.erfinv_(t) / torch.log2_(t) / torch.log10
 torch.expm1_(t) / torch.log1p_(t) / torch.sinc_(t) / torch.rsqrt_(t) / torch.sign_(t)
 torch.softplus_(t, beta?, threshold?) / torch.silu_(t) / torch.gelu_(t, approximate?)
 torch.elu_(t, alpha?) / torch.mish_(t)
+torch.relu6_(t) / torch.hardsigmoid_(t) / torch.hardswish_(t) / torch.softsign_(t)
+torch.selu_(t)
 torch.relu(t) / torch.sigmoid(t) / torch.tanh(t) / torch.exp(t) / torch.log(t)
 torch.cos(t) / torch.sin(t) / torch.tan(t) / torch.acos(t) / torch.asin(t)
 torch.atan(t) / torch.sinh(t) / torch.cosh(t) / torch.floor(t) / torch.ceil(t)

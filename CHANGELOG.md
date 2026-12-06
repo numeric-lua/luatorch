@@ -18,7 +18,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.expm1_`, `torch.log1p_`, `torch.sinc_`, `torch.rsqrt_`, and
   `torch.sign_` add in-place remaining unary aliases;
 - `torch.softplus_`, `torch.silu_`, `torch.gelu_`, `torch.elu_`, and
-  `torch.mish_` add in-place activation aliases.
+  `torch.mish_` add in-place activation aliases;
+- `torch.relu6_`, `torch.hardsigmoid_`, `torch.hardswish_`,
+  `torch.softsign_`, and `torch.selu_` add the remaining in-place
+  activation aliases.
 
 ### Fixed
 
@@ -40,6 +43,8 @@ All notable changes to luatorch are recorded here. The format follows
   mutation, dtypes, and validation;
 - `tests/test_inplace_activations.lua` covers in-place softplus/silu/gelu/
   elu/mish mutation, alpha, dtypes, and validation;
+- `tests/test_inplace_activations2.lua` covers relu6/hardsigmoid/hardswish/
+  softsign/selu mutation, dtypes, and validation;
 
 ## [0.55.2] — 2026-12-05
 

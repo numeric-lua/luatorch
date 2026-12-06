@@ -1779,6 +1779,30 @@ function Tensor:mish_()
   return assign_inplace(self, self:mish())
 end
 
+function Tensor:relu6()
+  return self:clamp(0, 6)
+end
+
+function Tensor:relu6_()
+  return assign_inplace(self, self:relu6())
+end
+
+function Tensor:hardsigmoid_()
+  return assign_inplace(self, self:hardsigmoid())
+end
+
+function Tensor:hardswish_()
+  return assign_inplace(self, self:hardswish())
+end
+
+function Tensor:softsign_()
+  return assign_inplace(self, self:softsign())
+end
+
+function Tensor:selu_()
+  return assign_inplace(self, self:selu())
+end
+
 function Tensor:sinc()
   if not is_dtype_floating(self:dtype_id()) then
     error("sinc requires a floating-point tensor", 3)
