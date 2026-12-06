@@ -147,6 +147,7 @@ local files = {
   "test_basic.lua",
   "test_import_globals.lua",
   "test_repl.lua",
+  "test_pretty_print.lua",
   "test_gradcheck.lua",
   "test_autograd_grad.lua",
   "test_autograd_functional.lua",

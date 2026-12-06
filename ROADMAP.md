@@ -26,7 +26,7 @@ update `CHANGELOG.md` and ship docs for new public surface.
 - **0.4** fusion compiler: elementwise C/LuaJIT kernels, `fused:into`, fused
   backward, reductions, softmax/log_softmax/cross-entropy, fused optimizer
   updates, profiler, CI matrix.
-- **0.5–0.52.1** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
+- **0.5–0.53** Torch7-class `nn`/`optim`/data surface, long linalg tail, aliases,
   advanced indexing (`index_put`, structural scatters), NaN-safe reads, release
   automation and the 1196-test suite.
 
@@ -51,8 +51,9 @@ trepl never had.  Full design and acceptance criteria: [docs/repl.md](docs/repl.
   traceback polish remains.
 - **0.46 (done)** `~/.luatorchrc`, prompt themes, configuration, `--eval`/
   `--no-banner` and a measured 1 s startup budget.
-- **0.47 (partial)** bracketed paste and terminal-width soft wrapping are done;
-  pretty tensor display, expression timing and interrupt polish remain.
+- **0.47 (partial)** bracketed paste, terminal-width soft wrapping and the
+  Luvit-derived table formatter are done; expression timing/interrupt polish
+  remain.
 - **0.48 (done)** PTY/golden REPL test, startup measurement and deterministic
   lexer/completion fuzzing.
 - **0.49** docs/examples, `th`-style command packaging, stability review.

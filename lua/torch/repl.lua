@@ -8,6 +8,8 @@
 --
 local M = {}
 
+local pretty_print = require("torch.pretty_print")
+
 local ok_ffi, ffi = pcall(require, "ffi")
 local bit = ok_ffi and require("bit") or nil
 
@@ -414,148 +416,19 @@ function M.incomplete(code)
   return true
 end
 
-local function array_count(value)
-  local count, maximum = 0, 0
-  for key in pairs(value) do
-    if type(key) ~= "number" or key < 1 or key % 1 ~= 0 then return nil end
-    count = count + 1
-    if key > maximum then maximum = key end
-  end
-  if count == 0 then return 0 end
-  if maximum ~= count then return nil end
-  for index = 1, count do
-    if value[index] == nil then return nil end
-  end
-  return count
-end
-
-local function table_keys(value)
-  local keys = {}
-  for key in pairs(value) do keys[#keys + 1] = key end
-  table.sort(keys, function(a, b)
-    local ta, tb = type(a), type(b)
-    if ta ~= tb then
-      local rank = { number = 1, string = 2, boolean = 3 }
-      return (rank[ta] or 4) < (rank[tb] or 4)
-    end
-    if ta == "number" or ta == "string" then return a < b end
-    return tostring(a) < tostring(b)
-  end)
-  return keys
-end
-
-local function scalar_parts(value)
-  local kind = type(value)
-  if kind == "string" then
-    return string.format("%q", value), "string"
-  elseif kind == "number" then
-    return tostring(value), "number"
-  elseif kind == "boolean" then
-    return tostring(value), "keyword"
-  elseif kind == "nil" then
-    return "nil", "comment"
-  end
-  return tostring(value), "comment"
-end
-
--- Pretty-print tables with stable key order, cycle/depth/item limits and
--- optional ANSI styles.  Torch tensors (tables with __tostring) keep their
--- native representation instead of exposing their internals.
 function M.pretty(value, opts)
   opts = opts or {}
-  local color = opts.color
-  local max_depth = opts.max_depth or 5
-  local max_items = opts.max_items or 100
-  local out = {}
-  local seen = {}
-  local function emit(text, style)
-    if color and style and theme[style] then
-      out[#out + 1] = theme[style] .. text .. RESET
-    else
-      out[#out + 1] = text
-    end
-  end
-  local function render(item, level, depth)
-    if type(item) ~= "table" then
-      local text, style = scalar_parts(item)
-      emit(text, style)
-      return
-    end
-    local metatable = getmetatable(item)
-    if metatable and rawget(metatable, "__tostring") then
-      local ok, text = pcall(tostring, item)
-      emit(ok and text or "<unprintable>", "tensor")
-      return
-    end
-    if seen[item] then emit("<cycle>", "comment") return end
-    if depth >= max_depth then emit("<max depth>", "comment") return end
-    seen[item] = true
-    local count = array_count(item)
-    if count ~= nil and count == 0 then
-      emit("{}", "punct")
-    elseif count ~= nil then
-      local compact = count <= 20
-      for index = 1, count do
-        if type(item[index]) == "table" then compact = false break end
-      end
-      if compact then
-        emit("{", "punct")
-        for index = 1, count do
-          emit(index == 1 and "" or ", ", "punct")
-          render(item[index], level + 1, depth + 1)
-        end
-        emit("}", "punct")
-      else
-        emit("{\n", "punct")
-        for index = 1, count do
-          emit(string.rep("  ", level + 1), nil)
-          render(item[index], level + 1, depth + 1)
-          emit(",\n", "punct")
-        end
-        emit(string.rep("  ", level) .. "}", "punct")
-      end
-    else
-      local keys = table_keys(item)
-      local limit = math.min(#keys, max_items)
-      emit("{\n", "punct")
-      for index = 1, limit do
-        local key = keys[index]
-        emit(string.rep("  ", level + 1), nil)
-        if type(key) == "string" and key:match("^[%a_][%w_]*$") then
-          emit(key, "key")
-        else
-          emit("[", "punct")
-          local key_text, key_style = scalar_parts(key)
-          emit(key_text, key_style)
-          emit("]", "punct")
-        end
-        emit(" = ", "punct")
-        render(item[key], level + 1, depth + 1)
-        emit(",\n", "punct")
-      end
-      if #keys > limit then
-        emit(string.rep("  ", level + 1) .. "... (" .. #keys .. " keys)\n",
-          "comment")
-      end
-      emit(string.rep("  ", level) .. "}", "punct")
-    end
-    seen[item] = nil
-  end
-  render(value, 0, 0)
-  return table.concat(out)
+  return pretty_print.dump(value, {
+    color = opts.color == true,
+    width = opts.width or 80,
+    max_depth = opts.max_depth,
+    max_items = opts.max_items,
+  })
 end
 
-function M.format(value, color)
+function M.format(value, color, width)
   if type(value) == "table" then
-    local metatable = getmetatable(value)
-    if metatable and rawget(metatable, "__tostring") then
-      local text = tostring(value)
-      if color and theme.tensor then
-        return theme.tensor .. text .. RESET
-      end
-      return text
-    end
-    return M.pretty(value, { color = color })
+    return M.pretty(value, { color = color, width = width })
   end
   return tostring(value)
 end
@@ -862,7 +735,7 @@ function M.start(opts)
         io.write(theme.error, tostring(eval_err), RESET, "\r\n")
       else
         for _, value in ipairs(results) do
-          if value ~= nil then io.write(M.format(value, true), "\r\n") end
+          if value ~= nil then io.write(M.format(value, true, terminal_width()), "\r\n") end
         end
       end
       reset()

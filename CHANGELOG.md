@@ -5,6 +5,25 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.53.0] — 2026-12-05
+
+### Added
+
+- `torch.pretty_print` is a pure-Lua adaptation of `luvit/pretty-print`
+  (Apache 2.0): width-aware compact/wrapped table formatting, stable key order,
+  cycle/depth/item limits, tensor `__tostring` support, 16/256-color themes,
+  `dump`/`pretty`/`loadColors`/`strip` and no libuv or `_G.print` override;
+- `third_party/luvit-pretty-print` carries the upstream Apache license and a
+  NOTICE describing the adaptation;
+- the REPL uses the module for table output with the terminal width, and
+  `tests/test_pretty_print.lua` covers plain/colored output, width wrapping,
+  cycles and tensors (1234 tests total).
+
+### Changed
+
+- `docs/repl.md` and the README document the vendored formatter and its
+  compact/wrapped output; the 0.53.0 rockspec installs `torch.pretty_print`.
+
 ## [0.52.1] — 2026-12-05
 
 ### Fixed

@@ -313,11 +313,11 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.52.1 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.53.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, numerical `gradcheck`/`gradgradcheck`, higher-order `autograd.grad`, functional
 `vjp`/`jvp`/`jacobian`/`hessian`, in-place unary aliases, automatic colored table pretty-printing, the fusion
 > JIT, fused optimizer updates,
-> first-order fused backward, fused reductions, and **1233 tests**. The 0.35
+> first-order fused backward, fused reductions, and **1234 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
 > functions, layer, pooling, normalization, loss, and lr-scheduler coverage,
 > NaN-aware reductions, and a large batch of constructors, shape helpers, and
@@ -447,7 +447,7 @@ fast fusion backend; without it, fusion falls back to LuaJIT loops.
 ```bash
 scripts/fetch_libtorch.sh     # downloads ~170 MB into third_party/libtorch
 scripts/build.sh              # builds build/libluatorch.so
-scripts/test.sh               # 1233 tests
+scripts/test.sh               # 1234 tests
 scripts/bench.sh              # micro-benchmarks
 scripts/repl.sh               # interactive REPL
 ```
@@ -461,7 +461,7 @@ Torch7-style globals installed:
 
 ```text
 $ make repl
-luatorch 0.52.1 — LuaJIT 2.1...
+luatorch 0.53.0 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -480,13 +480,13 @@ Tables are pretty-printed automatically, with colored keys/values and cycle
 protection, so no manual `for k, v in pairs(t)` is needed:
 
 ```text
-> {name = "luatorch", tags = {"lua", "tensor"}, version = 0.52}
-{
-  name = "luatorch",
-  tags = {"lua", "tensor"},
-  version = 0.52,
-}
+> {name = "luatorch", tags = {"lua", "tensor"}, version = 0.53}
+{ name = 'luatorch', tags = { 'lua', 'tensor' }, version = 0.53 }
 ```
+
+The formatter is adapted from `luvit/pretty-print` (Apache 2.0, see
+`third_party/luvit-pretty-print`), without libuv or a global `print` override;
+it wraps to the terminal width and keeps tensor `__tostring` output.
 
 The same import works in any session:
 

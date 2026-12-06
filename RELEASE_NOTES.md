@@ -1,3 +1,17 @@
+# luatorch 0.53.0
+
+- table formatting now comes from `torch.pretty_print`, a pure-Lua adaptation of
+  `luvit/pretty-print` (Apache 2.0; license and NOTICE in
+  `third_party/luvit-pretty-print`);
+- the adaptation removes libuv/TTY and the global `print` override, makes key
+  order deterministic, adds cycle/depth/item limits, preserves tensor
+  `__tostring`, and keeps the Luvit 16/256-color themes;
+- compact output (`{ a = 1, b = 2 }`) wraps with indentation when it exceeds the
+  terminal width; the REPL passes the current width;
+- `tests/test_pretty_print.lua` covers plain/colored output, width wrapping,
+  cycles and tensors; 1234 tests, 0 failures;
+- the 0.53.0 rockspec installs `torch.pretty_print`.
+
 # luatorch 0.52.1
 
 - fix REPL completeness detection: a bare expression (`a`, `a.b`, `a[1]`) is

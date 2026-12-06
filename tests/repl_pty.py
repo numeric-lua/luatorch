@@ -69,9 +69,9 @@ def main():
         if b"\x1b[32m" not in pasted:
             raise AssertionError("string highlighting missing: %r" % pasted)
         os.write(fd, b"{a=1, b={2, 3}, s='hi'}\r")
-        notable = read_until(fd, b"b = {2, 3}", 5.0)
-        if b"\x1b[36m" not in notable:
-            raise AssertionError("table key highlighting missing: %r" % notable)
+        notable = read_until(fd, b"b = { 2, 3 }", 5.0)
+        if b"38;5;253" not in notable:
+            raise AssertionError("table property highlighting missing: %r" % notable)
         if b"table:" in notable:
             raise AssertionError("table representation leaked: %r" % notable)
         os.write(fd, b"a = {a=1, b=2}\r")

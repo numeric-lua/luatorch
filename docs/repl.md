@@ -1,6 +1,6 @@
 # Interactive REPL and Torch7-style import
 
-Status: **0.52.1** ships the interactive REPL: raw-mode line editing, history,
+Status: **0.53.0** ships the interactive REPL: raw-mode line editing, history,
 completion (globals, `torch.*`, `Tensor` methods, paths), multiline input, soft
 wrapping, bracketed paste, `~/.luatorchrc`, `_`/`?`, ANSI syntax highlighting
 and a colored, cycle-safe table pretty-printer.
@@ -12,7 +12,7 @@ scripts/repl.sh        # or: make repl
 ```
 
 ```text
-luatorch 0.52.1 — LuaJIT 2.1...
+luatorch 0.53.0 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -63,24 +63,35 @@ Expressions that return a table are pretty-printed automatically, so no
 `for k, v in pairs(t)` is needed:
 
 ```text
-> {name = "luatorch", version = 0.52, tags = {"lua", "tensor"}}
+> {name = "luatorch", version = 0.53, tags = {"lua", "tensor"}}
+{ name = 'luatorch', tags = { 'lua', 'tensor' }, version = 0.53 }
+```
+
+When the compact form does not fit the terminal width, the same value wraps
+with indentation:
+
+```text
 {
-  name = "luatorch",
-  tags = {"lua", "tensor"},
-  version = 0.52,
+  alpha = 1,
+  beta = 2,
+  gamma = 3,
 }
 ```
 
-The printer:
+Table formatting is a vendored adaptation of
+[`luvit/pretty-print`](https://github.com/luvit/luvit/blob/master/deps/pretty-print.lua)
+(Apache 2.0; see `third_party/luvit-pretty-print`).  The libuv/TTY and global
+`print` integration were removed; the adapted printer:
 
 - sorts keys numerically/lexically for stable output;
-- renders contiguous integer keys as arrays (`{1, 2, 3}`) and other keys as
+- renders contiguous integer keys as arrays (`{ 1, 2, 3 }`) and other keys as
   `key = value` maps;
-- recurses with indentation, detects cycles (`<cycle>`), and caps depth/items;
+- wraps to the terminal width with indentation;
+- detects cycles (`<cycle>`) and caps depth/items;
 - keeps torch tensors on their native `__tostring` representation;
 - colors keys, strings, numbers, booleans, punctuation and tensors with the
-  same ANSI theme as the line editor;
-- degrades to plain text when there is no TTY or `NO_COLOR` is set.
+  16/256-color Luvit themes;
+- degrades to plain text when there is no TTY or when colors are disabled.
 
 ## Design
 
