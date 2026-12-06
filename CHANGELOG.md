@@ -60,7 +60,12 @@ All notable changes to luatorch are recorded here. The format follows
 - every learning-rate scheduler has `state_dict()`/`load_state_dict`, which
   restore `last_epoch`, counters and the current rates and reject a dict from
   another scheduler class. Model, optimizer and scheduler dicts together
-  resume training bit-exactly.
+  resume training bit-exactly;
+- `torch.fuse` inference kernels broadcast tensor inputs with PyTorch's
+  right-aligned rules. Generated kernels bake the output shape and per-input
+  strides into the loop, and broadcast kernels are cached per shape pattern;
+  `torch.fuse.train` and `torch.fuse.reduce` keep the eager fallback for
+  differing shapes.
 
 ### Fixed
 
@@ -133,7 +138,11 @@ All notable changes to luatorch are recorded here. The format follows
   validation, including the unbatched CHW error paths;
 - `tests/test_optim_state_dict.lua` covers the optimizer and scheduler state
   dicts, their validation errors, and bit-exact resume of Adam, AdamW,
-  AMSGrad and SGD runs across learning-rate changes.
+  AMSGrad and SGD runs across learning-rate changes;
+- `tests/test_fuse.lua` covers broadcasting across both backends, 0-dim inputs,
+  `into` with a broadcast output, incompatible-shape errors, and per-layout
+  kernel caching; `test_fusetrain.lua` and `test_fusereduce.lua` cover the
+  eager fallback for differing shapes.
 
 ## [0.55.2] — 2026-12-05
 

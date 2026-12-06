@@ -11,12 +11,14 @@
 --   local out = fused(a, b, c)
 --
 -- Supported operations: + - * / ^, unary -, relu, abs, neg, clamp, exp, log,
--- sqrt, tanh, sigmoid.  Tensor inputs must have the same shape and dtype
--- (float32 or float64); scalars may be mixed in.
+-- sqrt, tanh, sigmoid.  Tensor inputs must have dtype float32 or float64 and
+-- broadcast with PyTorch's right-aligned rules; scalars may be mixed in.
 --
 -- If tracing fails, the original function is called eagerly (correct, slower).
 -- If any input requires grad, the eager function is used so autograd works;
--- fused kernels are currently inference-only.
+-- fused kernels are currently inference-only.  torch.fuse.train and
+-- torch.fuse.reduce still require identical tensor shapes and fall back to
+-- eager when they differ.
 --
 local ffi = require("ffi")
 local libmod = require("torch.lib")
@@ -55,6 +57,73 @@ end
 
 local function is_symbol(value)
   return type(value) == "table" and getmetatable(value) == Symbol
+end
+
+-- Broadcasting --------------------------------------------------------------
+
+local function broadcast_shape(left, right)
+  local rank = math.max(#left, #right)
+  local result = {}
+  for dimension = 1, rank do
+    local a = left[#left - rank + dimension]
+    local b = right[#right - rank + dimension]
+    if a == nil then a = 1 end
+    if b == nil then b = 1 end
+    if a == b then
+      result[dimension] = a
+    elseif a == 1 then
+      result[dimension] = b
+    elseif b == 1 then
+      result[dimension] = a
+    else
+      return nil
+    end
+  end
+  return result
+end
+
+local function contiguous_strides(sizes)
+  local strides = {}
+  local stride = 1
+  for dimension = #sizes, 1, -1 do
+    strides[dimension] = stride
+    stride = stride * sizes[dimension]
+  end
+  return strides
+end
+
+local function broadcast_strides(sizes, output_shape)
+  local rank = #output_shape
+  local offset = rank - #sizes
+  local input_strides = contiguous_strides(sizes)
+  local strides = {}
+  for dimension = 1, rank do
+    local input_dimension = dimension - offset
+    if input_dimension < 1 or sizes[input_dimension] == 1 then
+      strides[dimension] = 0
+    else
+      strides[dimension] = input_strides[input_dimension]
+    end
+  end
+  return strides
+end
+
+local function index_expression(strides, rank)
+  local terms = {}
+  for dimension = 1, rank do
+    local stride = strides[dimension]
+    if stride ~= 0 then
+      if stride == 1 then
+        terms[#terms + 1] = "i" .. dimension
+      else
+        terms[#terms + 1] = "i" .. dimension .. " * " .. stride
+      end
+    end
+  end
+  if #terms == 0 then
+    return "0"
+  end
+  return table.concat(terms, " + ")
 end
 
 Symbol.__add = function(a, b) return node("add", { a, b }) end
@@ -136,8 +205,12 @@ local function emit(node, context)
   local value
 
   if op == "tensor_arg" then
+    local index = "i"
+    if context.tensor_indices ~= nil then
+      index = context.tensor_indices[node.arg]
+    end
     value = new_temporary(context,
-      string.format("t%d[i]", node.arg))
+      string.format("t%d[%s]", node.arg, index))
   elseif op == "scalar_arg" then
     value = "s" .. node.arg
   else
@@ -203,7 +276,7 @@ local function emit(node, context)
   return value
 end
 
-local function generate(expression, signature, dtype)
+local function generate(expression, signature, dtype, layout)
   local math = math_functions[dtype]
   if math == nil then
     return nil, "unsupported dtype for fusion"
@@ -215,6 +288,17 @@ local function generate(expression, signature, dtype)
     memo = {},
     math = math,
   }
+  if layout ~= nil then
+    context.tensor_indices = {}
+    for index, strides in pairs(layout.strides) do
+      if layout.full[index] then
+        -- The output counter already walks this tensor in-order.
+        context.tensor_indices[index] = "o"
+      else
+        context.tensor_indices[index] = index_expression(strides, layout.rank)
+      end
+    end
+  end
 
   local result
   local ok, error_message = pcall(function()
@@ -236,18 +320,39 @@ local function generate(expression, signature, dtype)
     end
   end
 
-  local source = table.concat({
+  local source_lines = {
     "local ffi = require(\"ffi\")",
     "return function(out_ptr, n, " .. table.concat(parameters, ", ") .. ")",
     "  " .. table.concat(prelude, "\n  "),
-    "  for i = 0, n - 1 do",
-    "    " .. table.concat(context.lines, "\n    "),
-    "    out[i] = " .. result,
-    "  end",
-    "end",
-  }, "\n")
+  }
+  if layout == nil then
+    source_lines[#source_lines + 1] = "  for i = 0, n - 1 do"
+    source_lines[#source_lines + 1] = "    " .. table.concat(context.lines, "\n    ")
+    source_lines[#source_lines + 1] = "    out[i] = " .. result
+    source_lines[#source_lines + 1] = "  end"
+  else
+    source_lines[#source_lines + 1] = "  local o = 0"
+    local indents = {}
+    local indent = "  "
+    for dimension = 1, layout.rank do
+      indents[dimension] = indent
+      source_lines[#source_lines + 1] = string.format(
+        "%sfor i%d = 0, %d - 1 do",
+        indent, dimension, layout.output_shape[dimension])
+      indent = indent .. "  "
+    end
+    for _, line in ipairs(context.lines) do
+      source_lines[#source_lines + 1] = indent .. line
+    end
+    source_lines[#source_lines + 1] = indent .. "out[o] = " .. result
+    source_lines[#source_lines + 1] = indent .. "o = o + 1"
+    for dimension = layout.rank, 1, -1 do
+      source_lines[#source_lines + 1] = indents[dimension] .. "end"
+    end
+  end
+  source_lines[#source_lines + 1] = "end"
 
-  return source
+  return table.concat(source_lines, "\n")
 end
 
 -- Tracing -------------------------------------------------------------------
@@ -329,7 +434,8 @@ function Fused:_execute(given_output, ...)
 
   local signature_parts = {}
   local dtype = nil
-  local shape = nil
+  local output_shape = nil
+  local shapes = {}
   local requires_grad = false
   local grad_enabled = lib.lt_is_grad_enabled() == 1
 
@@ -343,19 +449,19 @@ function Fused:_execute(given_output, ...)
       local value_dtype = value:dtype_id()
       if dtype == nil then
         dtype = value_dtype
-        dtype_name = value:dtype()
-        shape = value:sizes()
       elseif value_dtype ~= dtype then
         return fallback()
       end
       local sizes = value:sizes()
-      if #sizes ~= #shape then
-        return fallback()
-      end
-      for dimension = 1, #sizes do
-        if sizes[dimension] ~= shape[dimension] then
+      shapes[index] = sizes
+      if output_shape == nil then
+        output_shape = sizes
+      else
+        local merged = broadcast_shape(output_shape, sizes)
+        if merged == nil then
           return fallback()
         end
+        output_shape = merged
       end
     elseif type(value) == "number" then
       signature_parts[index] = "S"
@@ -364,8 +470,59 @@ function Fused:_execute(given_output, ...)
     end
   end
 
-  if shape == nil or (dtype ~= 0 and dtype ~= 1) then
+  if output_shape == nil or (dtype ~= 0 and dtype ~= 1) then
     return fallback()
+  end
+
+  -- Equal shapes keep the original flat-index kernel byte-for-byte.  Any
+  -- actual broadcast gets a layout with per-dimension logical strides.
+  local all_equal = true
+  for index = 1, count do
+    local sizes = shapes[index]
+    if sizes ~= nil then
+      if #sizes ~= #output_shape then
+        all_equal = false
+      else
+        for dimension = 1, #output_shape do
+          if sizes[dimension] ~= output_shape[dimension] then
+            all_equal = false
+            break
+          end
+        end
+      end
+      if not all_equal then
+        break
+      end
+    end
+  end
+
+  local layout = nil
+  if not all_equal then
+    local output_strides = contiguous_strides(output_shape)
+    layout = {
+      rank = #output_shape,
+      output_shape = output_shape,
+      output_strides = output_strides,
+      strides = {},
+      full = {},
+    }
+    for index = 1, count do
+      local sizes = shapes[index]
+      if sizes ~= nil then
+        local strides = broadcast_strides(sizes, output_shape)
+        layout.strides[index] = strides
+        local full = #sizes == #output_shape
+        if full then
+          for dimension = 1, #output_shape do
+            if strides[dimension] ~= output_strides[dimension] then
+              full = false
+              break
+            end
+          end
+        end
+        layout.full[index] = full
+      end
+    end
   end
 
   if given_output ~= nil then
@@ -373,11 +530,11 @@ function Fused:_execute(given_output, ...)
       error("fused:into output dtype does not match the inputs", 3)
     end
     local output_sizes = given_output:sizes()
-    if #output_sizes ~= #shape then
+    if #output_sizes ~= #output_shape then
       error("fused:into output shape does not match the inputs", 3)
     end
-    for dimension = 1, #shape do
-      if output_sizes[dimension] ~= shape[dimension] then
+    for dimension = 1, #output_shape do
+      if output_sizes[dimension] ~= output_shape[dimension] then
         error("fused:into output shape does not match the inputs", 3)
       end
     end
@@ -413,10 +570,20 @@ function Fused:_execute(given_output, ...)
   end
 
   local key = signature .. "|" .. dtype
+  if layout ~= nil then
+    -- Broadcast kernels bake the output shape and per-input strides into the
+    -- generated source, so the in-memory key must carry the same pattern.
+    local parts = {}
+    for index = 1, count do
+      local sizes = shapes[index]
+      parts[index] = sizes == nil and "s" or table.concat(sizes, ",")
+    end
+    key = key .. "|" .. table.concat(parts, ";")
+  end
   local kernel = self.kernels[key]
   if kernel == nil then
     if self.backend ~= "lua" then
-      local c_kernel, c_error = fusec.compile(expression, signature, dtype)
+      local c_kernel, c_error = fusec.compile(expression, signature, dtype, layout)
       if c_kernel ~= nil then
         kernel = { kind = "c", fn = c_kernel }
         self.kernels[key] = kernel
@@ -425,7 +592,7 @@ function Fused:_execute(given_output, ...)
       end
     end
     if kernel == nil then
-      local source, error_message = generate(expression, signature, dtype)
+      local source, error_message = generate(expression, signature, dtype, layout)
       if source == nil then
         self.traces[signature] = false
         self.last_error = error_message
@@ -445,7 +612,7 @@ function Fused:_execute(given_output, ...)
 
   local output = given_output
   if output == nil then
-    output = Tensor._create("empty", shape, { dtype = dtype })
+    output = Tensor._create("empty", output_shape, { dtype = dtype })
   end
   local elements = output:numel()
   if elements == 0 then

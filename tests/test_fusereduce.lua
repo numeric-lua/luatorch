@@ -75,6 +75,18 @@ test("fused sum reduction backpropagates", function()
   assert_true(b:grad():allclose(eager_b:grad(), 1e-5, 1e-6))
 end)
 
+test("fused reductions fall back for broadcast shapes", function()
+  local fused = torch.fuse_reduce(function(x, bias)
+    return x * bias
+  end, "mean")
+  local x = torch.randn(8, 4)
+  local bias = torch.randn(4)
+  local output = fused(x, bias)
+  assert_true(next(fused.kernels) == nil,
+    "broadcast shapes should use the eager path")
+  assert_true(output:allclose((x * bias):mean(), 1e-5, 1e-6))
+end)
+
 test("fused reductions fall back for unsupported expressions", function()
   local fused = torch.fuse_reduce(function(a)
     return a:sum()

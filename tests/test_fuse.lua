@@ -145,7 +145,7 @@ test("fused unsupported operations fall back", function()
   assert_true(fused.last_error ~= nil)
 end)
 
-test("fused shape mismatch falls back to broadcasting", function()
+test("fused shape mismatch broadcasts through the fused kernel", function()
   local fused = torch.fuse(function(x, y)
     return x + y
   end)
@@ -154,6 +154,131 @@ test("fused shape mismatch falls back to broadcasting", function()
   local output = fused(x, y)
   assert_shape(output, { 8, 8 })
   assert_true(output:allclose(x + y, 1e-5, 1e-5))
+  assert_true(next(fused.kernels) ~= nil, "expected a fused broadcast kernel")
+end)
+
+test("fused broadcasting matches eager", function()
+  for _, backend in ipairs(has_c and { "lua", "c" } or { "lua" }) do
+    local cases = {
+      { { 16, 8 }, { 8 } },
+      { { 16, 8 }, { 16, 1 } },
+      { { 2, 3, 4 }, { 4 } },
+      { { 8, 1 }, { 1, 8 } },
+    }
+    for _, case in ipairs(cases) do
+      local fused = torch.fuse(function(x, y)
+        return (x * y + 1):relu()
+      end, { backend = backend })
+      local x = torch.randn(unpack(case[1]))
+      local y = torch.randn(unpack(case[2]))
+
+      local output = fused(x, y)
+      local expected = (x * y + 1):relu()
+      assert_shape(output, expected:sizes())
+      assert_true(output:allclose(expected, 1e-4, 1e-4),
+        "backend " .. backend .. " broadcast mismatch")
+      local kernel = next(fused.kernels)
+      assert_true(kernel ~= nil, "expected a fused kernel")
+      assert_eq(fused.kernels[kernel].kind, backend)
+    end
+  end
+end)
+
+test("fused broadcasting accepts 0-dim tensor inputs", function()
+  for _, backend in ipairs(has_c and { "lua", "c" } or { "lua" }) do
+    local fused = torch.fuse(function(x, y)
+      return x + y * 2
+    end, { backend = backend })
+    local x = torch.randn(4, 5)
+    local y = torch.tensor(2.5)
+    assert_true(fused(x, y):allclose(x + y * 2, 1e-5, 1e-5),
+      "backend " .. backend .. " 0-dim mismatch")
+  end
+end)
+
+test("fused into accepts a broadcast output", function()
+  local fused = torch.fuse(function(x, y)
+    return x * y
+  end, { backend = has_c and "c" or "lua" })
+  local x = torch.randn(16, 8)
+  local row = torch.randn(8)
+  local buffer = torch.empty(16, 8)
+  local returned = fused:into(buffer, x, row)
+  assert_true(returned == buffer)
+  assert_true(buffer:allclose(x * row, 1e-5, 1e-5))
+  assert_error(function()
+    fused:into(torch.empty(16), x, row)
+  end, "shape")
+end)
+
+test("fused incompatible shapes raise like eager", function()
+  local fused = torch.fuse(function(x, y)
+    return x + y
+  end, { backend = "lua" })
+  local x = torch.randn(16, 8)
+  local y = torch.randn(16)
+  assert_error(function()
+    fused(x, y)
+  end)
+  assert_error(function()
+    local _ = x + y
+  end)
+end)
+
+test("fused broadcast kernels are cached per layout", function()
+  if not has_c then
+    return
+  end
+  local ffi = require("ffi")
+  ffi.cdef[[
+    int setenv(const char* name, const char* value, int overwrite);
+    int unsetenv(const char* name);
+  ]]
+  local previous = os.getenv("LUATORCH_CACHE")
+  local directory = os.tmpname()
+  os.remove(directory)
+  os.execute("mkdir -p '" .. directory .. "'")
+  ffi.C.setenv("LUATORCH_CACHE", directory, 1)
+
+  local ok, err = pcall(function()
+    local expression = function(x, y)
+      return x + y
+    end
+    local x = torch.randn(16, 8)
+    local row = torch.randn(8)
+    local before_compiles, before_loads =
+      fusec.stats.compiles, fusec.stats.loads
+
+    local first = torch.fuse(expression, { backend = "c" })
+    first(x, row)
+    assert_eq(fusec.stats.compiles, before_compiles + 1)
+    assert_eq(fusec.stats.loads, before_loads)
+
+    first(x, row)
+    assert_eq(fusec.stats.compiles, before_compiles + 1)
+    assert_eq(fusec.stats.loads, before_loads)
+
+    local second = torch.fuse(expression, { backend = "c" })
+    second(x, row)
+    assert_eq(fusec.stats.compiles, before_compiles + 1)
+    assert_eq(fusec.stats.loads, before_loads + 1)
+
+    local column = torch.randn(16, 1)
+    local third = torch.fuse(expression, { backend = "c" })
+    third(x, column)
+    assert_eq(fusec.stats.compiles, before_compiles + 2)
+    assert_eq(fusec.stats.loads, before_loads + 1)
+  end)
+
+  os.execute("rm -rf '" .. directory .. "'")
+  if previous ~= nil then
+    ffi.C.setenv("LUATORCH_CACHE", previous, 1)
+  else
+    ffi.C.unsetenv("LUATORCH_CACHE")
+  end
+  if not ok then
+    error(err, 0)
+  end
 end)
 
 test("fused callable handles changing shapes", function()

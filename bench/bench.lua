@@ -77,6 +77,20 @@ bench("relu: 1M float32", 30, function()
   local c = a:relu()
 end)
 
+local fused_broadcast = torch.fuse(function(x, bias)
+  return (x * bias + 1):relu()
+end)
+local broadcast_x = torch.randn(1024, 1024)
+local broadcast_bias = torch.randn(1024)
+
+bench("eager broadcast 1024x1024 + row", 20, function()
+  local c = (broadcast_x * broadcast_bias + 1):relu()
+end)
+
+bench("fused broadcast 1024x1024 + row", 20, function()
+  local c = fused_broadcast(broadcast_x, broadcast_bias)
+end)
+
 -- linear algebra --------------------------------------------------------
 for _, size in ipairs({ 128, 256, 512 }) do
   local x = torch.randn(size, size)

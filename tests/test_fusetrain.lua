@@ -76,6 +76,30 @@ test("fused train connects to nn modules", function()
   assert_true(total > 0)
 end)
 
+test("fused train falls back for broadcast shapes", function()
+  local fused = torch.fuse_train(function(x, bias)
+    return (x * bias + 1):relu()
+  end)
+  local x = torch.randn(8, 4):requires_grad_(true)
+  local bias = torch.randn(4):requires_grad_(true)
+  local eager_x = x:detach():clone():requires_grad_(true)
+  local eager_bias = bias:detach():clone():requires_grad_(true)
+
+  local output = fused(x, bias)
+  assert_true(next(fused.kernels) == nil,
+    "broadcast shapes should use the eager path")
+  assert_true(output:requires_grad())
+
+  local reference = (eager_x * eager_bias + 1):relu()
+  assert_true(output:allclose(reference, 1e-5, 1e-6))
+
+  local upstream = torch.randn(output:sizes())
+  output:backward(upstream)
+  reference:backward(upstream)
+  assert_true(x:grad():allclose(eager_x:grad(), 1e-5, 1e-6))
+  assert_true(bias:grad():allclose(eager_bias:grad(), 1e-5, 1e-6))
+end)
+
 test("fused train falls back for unsupported expressions", function()
   local fused = torch.fuse_train(function(x)
     return x:sum()

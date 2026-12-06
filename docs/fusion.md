@@ -41,7 +41,9 @@ The tracer currently understands pure elementwise expressions:
 Tensor inputs must:
 
 - all be float32 or float64,
-- share exactly the same shape,
+- broadcast together under PyTorch's right-aligned rules: equal shapes are the
+  fast path, a `1` dimension or a missing leading dimension broadcasts, and
+  0-dim tensors broadcast against anything,
 - be contiguous (non-contiguous inputs are copied once).
 
 For inference, inputs that require gradients make `torch.fuse` fall back to
@@ -51,9 +53,15 @@ autograd.
 Scalar arguments are runtime values; they are passed to the compiled kernel on
 every call. Constants written inside the traced function are baked in.
 
-Anything outside this subset — reductions, shape ops, broadcasting, multiple
-return values, branches on tensor values — makes tracing fail and the call falls
-back to eager ATen. Falling back is always correct; it just is not faster.
+Broadcasting is compiled into the kernel. The output shape and each input's
+logical stride vector are baked into the generated loop, and the cache key
+includes the per-input shapes, so a row bias such as `x * bias` with
+`x: (1024, 1024)` and `bias: (1024,)` runs as one pass without a materialised
+broadcast copy. Each distinct broadcast pattern is a separate compiled kernel.
+
+Anything outside this subset — reductions, shape ops, multiple return values,
+branches on tensor values — makes tracing fail and the call falls back to eager
+ATen. Falling back is always correct; it just is not faster.
 
 ## Backends
 
@@ -84,9 +92,11 @@ The loop is annotated with OpenMP:
 ```
 
 so large tensors use the same thread count as libtorch
-(`torch.set_num_threads`). `relu`/`clamp` are emitted as ternaries so GCC
-vectorises them; `fmaxf` is deliberately avoided because without `-ffast-math`
-it turns into a libm call and is ~4× slower.
+(`torch.set_num_threads`). Equal-shape kernels use one `i` loop; broadcast
+kernels nest one loop per output dimension and put the OpenMP annotation on the
+outermost loop. `relu`/`clamp` are emitted as ternaries so GCC vectorises them;
+`fmaxf` is deliberately avoided because without `-ffast-math` it turns into a
+libm call and is ~4× slower.
 
 ### LuaJIT backend
 
@@ -144,7 +154,9 @@ input gradient is `d(expression)/d(input) * grad_output / n`; for `sum` the
 and normal `loss:backward()`.
 
 Unsupported expressions, missing derivative rules, or a missing C compiler fall
-back to eager expression + `sum`/`mean`.
+back to eager expression + `sum`/`mean`. Reductions still require all tensor
+inputs to share one shape; differing shapes fall back to eager, which handles
+the broadcast.
 
 Measured on 1M floats:
 
@@ -253,7 +265,8 @@ Limitations:
 - requires the C backend (falls back to eager if no compiler or no derivative
   rule);
 - at most 8 tensor inputs;
-- all tensor inputs must share dtype and shape;
+- all tensor inputs must share dtype and shape; differing shapes fall back to
+  eager (broadcasting is inference-only);
 - gradients are allocated for every tensor input, even ones that do not require
   grad (correct, but extra memory).
 
@@ -263,7 +276,10 @@ The eager function is called instead of the fused kernel when:
 
 - an input requires grad and grad mode is enabled,
 - tensor dtypes differ or are not float32/float64,
-- shapes differ (broadcasting is left to ATen),
+- tensor shapes are not broadcastable (the fused path defers to eager, which
+  raises the same shape error),
+- a `torch.fuse.train` or `torch.fuse.reduce` call has differing tensor shapes
+  (broadcasting is inference-only),
 - an argument is not a tensor or number,
 - tracing hits an unsupported operation, branch on tensor values, or multiple
   return values,

@@ -21,6 +21,9 @@ void luatorch_backward(const void** ptrs, const double* scalars, int64_t n, int 
 
 local M = {}
 
+-- Compilation counters, useful for tests and for diagnosing cache behaviour.
+M.stats = { compiles = 0, loads = 0 }
+
 local math_helpers = [[
 static inline float luatorch_expf(float x) {
   if (x > 88.0f) return INFINITY;
@@ -108,6 +111,24 @@ local function new_temporary(context, ctype, expression)
   return variable
 end
 
+local function index_expression(strides, rank)
+  local terms = {}
+  for dimension = 1, rank do
+    local stride = strides[dimension]
+    if stride ~= 0 then
+      if stride == 1 then
+        terms[#terms + 1] = "i" .. dimension
+      else
+        terms[#terms + 1] = string.format("i%d*%d", dimension, stride)
+      end
+    end
+  end
+  if #terms == 0 then
+    return "0"
+  end
+  return table.concat(terms, " + ")
+end
+
 local function emit(node, context)
   if type(node) == "number" then
     return format_number(node, context.info)
@@ -127,8 +148,12 @@ local function emit(node, context)
   local value
 
   if op == "tensor_arg" then
+    local index = context.index or "i"
+    if context.tensor_indices ~= nil then
+      index = context.tensor_indices[node.arg]
+    end
     value = new_temporary(context, ctype,
-      string.format("t%d[%s]", node.arg, context.index or "i"))
+      string.format("t%d[%s]", node.arg, index))
   elseif op == "scalar_arg" then
     value = "s" .. node.arg
   else
@@ -248,7 +273,7 @@ local function emit(node, context)
   return value
 end
 
-local function generate(expression, signature, dtype)
+local function generate(expression, signature, dtype, layout)
   local info = type_info[dtype]
   if info == nil then
     return nil, "unsupported dtype for C fusion"
@@ -260,6 +285,12 @@ local function generate(expression, signature, dtype)
     memo = {},
     info = info,
   }
+  if layout ~= nil then
+    context.tensor_indices = {}
+    for index, strides in pairs(layout.strides) do
+      context.tensor_indices[index] = index_expression(strides, layout.rank)
+    end
+  end
   local ok, error_message = pcall(function()
     context.result = emit(expression, context)
   end)
@@ -286,6 +317,48 @@ local function generate(expression, signature, dtype)
   prelude[#prelude + 1] = string.format(
     "  %s* __restrict out = (%s*)ptrs[%d];", info.ctype, info.ctype, tensor_index)
 
+  local body = {}
+  if layout == nil then
+    body[#body + 1] = "#ifdef _OPENMP"
+    body[#body + 1] =
+      "#pragma omp parallel for simd if(threads > 1 && n > 20000) num_threads(threads)"
+    body[#body + 1] = "#endif"
+    body[#body + 1] = "  for (int64_t i = 0; i < n; ++i) {"
+    body[#body + 1] = table.concat(context.lines, "\n")
+    body[#body + 1] = "    out[i] = " .. context.result .. ";"
+    body[#body + 1] = "  }"
+  else
+    -- Broadcast kernels walk the output shape row-major and address each
+    -- input with its (possibly zero) logical stride.
+    body[#body + 1] = "#ifdef _OPENMP"
+    if layout.rank == 1 then
+      body[#body + 1] =
+        "#pragma omp parallel for simd if(threads > 1 && n > 20000) num_threads(threads)"
+    else
+      body[#body + 1] =
+        "#pragma omp parallel for if(threads > 1 && n > 20000) num_threads(threads)"
+    end
+    body[#body + 1] = "#endif"
+    local indents = {}
+    local indent = "  "
+    for dimension = 1, layout.rank do
+      indents[dimension] = indent
+      body[#body + 1] = string.format(
+        "%sfor (int64_t i%d = 0; i%d < %d; ++i%d) {",
+        indent, dimension, dimension, layout.output_shape[dimension], dimension)
+      indent = indent .. "  "
+    end
+    for _, line in ipairs(context.lines) do
+      body[#body + 1] = indent .. line
+    end
+    body[#body + 1] = indent .. "out[" ..
+      index_expression(layout.output_strides, layout.rank) .. "] = " ..
+      context.result .. ";"
+    for dimension = layout.rank, 1, -1 do
+      body[#body + 1] = indents[dimension] .. "}"
+    end
+  end
+
   local source = table.concat({
     "#include <stdint.h>",
     "#include <math.h>",
@@ -295,13 +368,7 @@ local function generate(expression, signature, dtype)
     math_helpers,
     "void luatorch_kernel(const void** ptrs, const double* scalars, int64_t n, int threads) {",
     table.concat(prelude, "\n"),
-    "#ifdef _OPENMP",
-    "#pragma omp parallel for simd if(threads > 1 && n > 20000) num_threads(threads)",
-    "#endif",
-    "  for (int64_t i = 0; i < n; ++i) {",
-    table.concat(context.lines, "\n"),
-    "    out[i] = " .. context.result .. ";",
-    "  }",
+    table.concat(body, "\n"),
     "}",
     "",
   }, "\n")
@@ -908,6 +975,7 @@ local function compile_source(source, extra_flags)
   local file = io.open(so_path, "rb")
   if file then
     file:close()
+    M.stats.loads = M.stats.loads + 1
   else
     file = assert(io.open(c_path, "wb"))
     file:write(source)
@@ -923,6 +991,7 @@ local function compile_source(source, extra_flags)
       if log then log:close() end
       return nil, text
     end
+    M.stats.compiles = M.stats.compiles + 1
   end
 
   local ok, library = pcall(ffi.load, so_path)
@@ -934,8 +1003,8 @@ local function compile_source(source, extra_flags)
   return library
 end
 
-function M.compile(expression, signature, dtype)
-  local source, error_message = generate(expression, signature, dtype)
+function M.compile(expression, signature, dtype, layout)
+  local source, error_message = generate(expression, signature, dtype, layout)
   if source == nil then
     return nil, error_message
   end
