@@ -180,6 +180,97 @@ function F.linear(input, weight, bias)
   return output
 end
 
+-- Attention ------------------------------------------------------------------
+
+local function attention_tensor(value, name)
+  if not torch.is_tensor(value) then
+    error(name .. " must be a Tensor", 3)
+  end
+  if not value:is_floating_point() then
+    error(name .. " must be a floating-point Tensor", 3)
+  end
+  return value
+end
+
+-- Top-left aligned causal mask, as PyTorch's scaled_dot_product_attention
+-- builds it: an (L, S) boolean tensor where `true` means "not allowed". Row i
+-- may attend to columns j <= i, which is exact for L == S and keeps the
+-- triangle anchored at the top-left corner when L and S differ.
+local function causal_mask(rows, columns)
+  local row_index = torch.arange(1, rows + 1, { dtype = torch.int64 })
+    :reshape(rows, 1)
+  local column_index = torch.arange(1, columns + 1, { dtype = torch.int64 })
+    :reshape(1, columns)
+  return column_index:gt(row_index)
+end
+
+function F.scaled_dot_product_attention(query, key, value, opts)
+  opts = opts or {}
+  if type(opts) ~= "table" then
+    error("scaled_dot_product_attention options must be a table", 3)
+  end
+  attention_tensor(query, "scaled_dot_product_attention query")
+  attention_tensor(key, "scaled_dot_product_attention key")
+  attention_tensor(value, "scaled_dot_product_attention value")
+
+  local rank = query:dim()
+  if rank < 2 then
+    error("scaled_dot_product_attention expects tensors with at least 2 dimensions", 3)
+  end
+  if key:dim() ~= rank or value:dim() ~= rank then
+    error("scaled_dot_product_attention query, key and value must have the same rank", 3)
+  end
+  local embed = query:size(rank)
+  if key:size(rank) ~= embed then
+    error("scaled_dot_product_attention query and key must share the embedding size", 3)
+  end
+  if key:size(rank - 1) ~= value:size(rank - 1) then
+    error("scaled_dot_product_attention key and value sequence lengths must match", 3)
+  end
+
+  local mask = opts.attn_mask
+  if opts.is_causal and mask ~= nil then
+    error("scaled_dot_product_attention cannot combine is_causal with attn_mask", 3)
+  end
+  local scale = opts.scale
+  if scale == nil then
+    scale = 1 / math.sqrt(embed)
+  elseif type(scale) ~= "number" or scale ~= scale or scale == math.huge or
+      scale == -math.huge then
+    error("scaled_dot_product_attention scale must be a finite number", 3)
+  end
+
+  local scores = query:matmul(key:transpose(rank - 1, rank)):mul(scale)
+  if mask ~= nil then
+    if not torch.is_tensor(mask) then
+      error("scaled_dot_product_attention attn_mask must be a Tensor", 3)
+    end
+    if mask:is_floating_point() then
+      scores = scores:add(mask:to(scores:dtype()))
+    elseif mask:dtype_id() == 7 then
+      scores = scores:masked_fill(mask, -math.huge)
+    else
+      error("scaled_dot_product_attention attn_mask must be boolean or floating point", 3)
+    end
+  elseif opts.is_causal then
+    scores = scores:masked_fill(causal_mask(query:size(rank - 1),
+      key:size(rank - 1)), -math.huge)
+  end
+
+  local weights = scores:softmax(rank)
+  local dropout_p = opts.dropout_p or 0
+  if type(dropout_p) ~= "number" or dropout_p ~= dropout_p or dropout_p < 0 or
+      dropout_p > 1 then
+    error("scaled_dot_product_attention dropout_p must be in [0, 1]", 3)
+  end
+  -- The functional form has no training flag: a positive dropout_p always
+  -- drops attention weights.  Modules pass dropout_p only while training.
+  if dropout_p > 0 then
+    weights = F.dropout(weights, dropout_p, true)
+  end
+  return weights:matmul(value)
+end
+
 function F.conv2d(input, weight, bias, stride, padding, dilation, groups)
   return torch.conv2d(input, weight, bias, stride, padding, dilation, groups)
 end

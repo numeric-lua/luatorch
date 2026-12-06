@@ -33,6 +33,7 @@ local groups = {
   require("torch.nn.embedding"),
   require("torch.nn.dropout"),
   require("torch.nn.rnn"),
+  require("torch.nn.attention"),
 }
 
 for _, group in ipairs(groups) do

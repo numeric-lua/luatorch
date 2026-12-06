@@ -7,6 +7,9 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Added
 
+- `nn.functional.scaled_dot_product_attention` and `nn.MultiheadAttention` add
+  PyTorch-compatible attention with boolean or additive masks, causal masking,
+  key padding masks, `batch_first`, and optional bias/zero attention columns;
 - `torch.exp_`, `torch.log_`, `torch.cos_`, `torch.sin_`, and `torch.tan_`
   add in-place transcendental aliases;
 - `torch.acos_`, `torch.asin_`, `torch.atan_`, `torch.sinh_`, and

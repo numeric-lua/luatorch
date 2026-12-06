@@ -1427,6 +1427,13 @@ torch.cross_entropy(input, target, { weight = w, ignore_index = i,
   label_smoothing = s })                         -- Lua option path
 torch.nll_loss(log_probs, target, reduction?)
 torch.binary_cross_entropy_with_logits(input, target, reduction?)
+torch.nn.functional.scaled_dot_product_attention(q, k, v, {
+  attn_mask = m,        -- boolean (true = disallowed) or additive float
+  dropout_p = 0,
+  is_causal = false,    -- top-left aligned, excludes attn_mask
+  scale = nil,          -- default 1 / sqrt(E)
+})
+torch.nn.MultiheadAttention(embed_dim, num_heads, opts?)  -- (L, N, E) or batch_first
 torch.uniform_(t, low, high)
 ```
 

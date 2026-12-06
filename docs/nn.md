@@ -168,6 +168,7 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.Softmax(dim?)` / `nn.LogSoftmax(dim?)` | default dim is the last one |
 | `nn.Softmax2d()` | channel softmax for CHW/NCHW inputs |
 | `nn.Bilinear(in1, in2, out, bias?)` | bilinear form on two 2-D inputs |
+| `nn.MultiheadAttention(embed_dim, num_heads, opts?)` | PyTorch-compatible multi-head attention; see below |
 | `nn.Flatten(start_dim?, end_dim?)` | defaults `start_dim = 2`, `end_dim = -1` |
 | `nn.Unflatten(dim, sizes)` | inverse of flatten; one `-1` size may be inferred |
 | `nn.PixelShuffle(upscale_factor)` | rearranges `C*r^2` channels into `r x r` blocks |
@@ -393,6 +394,49 @@ F.nll_loss(x, target, reduction)
 F.binary_cross_entropy_with_logits(x, target, reduction)
 F.binary_cross_entropy(x, target, reduction)   -- probabilities
 F.dropout(x, p, training, inplace)
+F.scaled_dot_product_attention(q, k, v, opts?)  -- see below
+```
+
+### Attention
+
+`F.scaled_dot_product_attention(q, k, v, opts?)` follows PyTorch's composed
+implementation. Inputs are `(..., L, E)` and `(..., S, E)` and broadcast on
+their leading dimensions; `opts` accepts `attn_mask`, `dropout_p`, `is_causal`
+and `scale`. A floating mask is added to the logits; a boolean mask disallows
+the `true` positions. `is_causal` cannot be combined with `attn_mask` and is
+top-left aligned: query row `i` attends to key columns `j <= i`, so `L == S`
+gives the usual triangular mask and unequal lengths keep the triangle anchored
+at the top-left. `dropout_p` is applied whenever it is positive — the
+functional has no training flag. Fully masked rows produce NaN, unlike fused
+kernels that return zero; call `nan_to_num()` when that matters.
+
+`nn.MultiheadAttention(embed_dim, num_heads, opts?)` uses the same weights as
+PyTorch: `in_proj_weight` `(3E, E)` and `in_proj_bias` `(3E)`, split into
+`q_proj_weight`, `k_proj_weight` and `v_proj_weight` when `kdim` or `vdim`
+differs from `embed_dim`, plus `out_proj`. Options are `dropout` (default 0),
+`bias` (default `true`), `add_bias_kv`, `add_zero_attn`, `kdim`, `vdim` and
+`batch_first` (default `false`). Inputs are `(L, N, E)` by default or
+`(N, L, E)` with `batch_first`; only 3-D inputs are accepted. The forward
+options are `key_padding_mask` `(N, S)` (boolean, `true` ignores the key),
+`attn_mask` (boolean or additive), `need_weights` (default `true`) and
+`average_attn_weights` (default `true`). It returns `(output, weights)` with
+weights `(N, L, S)`, or per head `(N, H, L, S)` when averaging is disabled;
+`need_weights = false` returns `nil` for the second result.
+
+```lua
+local nn = require("torch.nn")
+local F = nn.functional
+
+local mha = nn.MultiheadAttention(8, 2, { batch_first = true })
+local query = torch.randn(2, 4, 8)
+local key = torch.randn(2, 6, 8)
+local value = torch.randn(2, 6, 8)
+local padding = torch.zeros(2, 6, { dtype = torch.bool })
+padding[1][6] = true                      -- ignore the last key of sample 1
+local output, weights = mha(query, key, value, { key_padding_mask = padding })
+
+local attended = F.scaled_dot_product_attention(query, key, value,
+  { is_causal = true })                    -- top-left aligned causal mask
 ```
 
 ## Recurrent layers
