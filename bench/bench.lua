@@ -3,11 +3,30 @@
 --
 --   luajit bench/bench.lua
 --
--- Numbers are wall-clock-ish (os.clock, single-threaded) and meant for
--- relative comparisons on the same machine, not as authoritative results.
+-- Numbers are wall-clock (CLOCK_MONOTONIC when available, else os.clock) and
+-- meant for relative comparisons on the same machine, not as authoritative
+-- results.  Wall-clock avoids under-reporting when the process sleeps or when
+-- the OS schedules other work in between (the CPU throttles under load).
 --
 local root = (arg and arg[0] and arg[0]:match("^(.*)/bench/[^/]+$")) or "."
 package.path = root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" .. package.path
+
+local ffi = require("ffi")
+ffi.cdef[[
+struct timespec { long tv_sec; long tv_nsec; };
+int clock_gettime(int clk_id, struct timespec* tp);
+]]
+local timespec = ffi.new("struct timespec")
+local has_clock_gettime = pcall(function()
+  return ffi.C.clock_gettime(1, timespec)
+end)
+local function wall_time()
+  if has_clock_gettime then
+    ffi.C.clock_gettime(1, timespec)
+    return tonumber(timespec.tv_sec) + tonumber(timespec.tv_nsec) * 1e-9
+  end
+  return os.clock()
+end
 
 local torch = require("torch")
 local nn = require("torch.nn")
@@ -26,9 +45,9 @@ local function bench(name, iterations, fn, note)
   collectgarbage("collect")
   local times = {}
   for i = 1, iterations do
-    local started = os.clock()
+    local started = wall_time()
     fn()
-    times[i] = os.clock() - started
+    times[i] = wall_time() - started
   end
   local seconds = median(times)
   results[#results + 1] = { name = name, seconds = seconds, note = note }

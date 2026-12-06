@@ -74,6 +74,10 @@ All notable changes to luatorch are recorded here. The format follows
   strides into the loop, and broadcast kernels are cached per shape pattern;
   `torch.fuse.train` and `torch.fuse.reduce` keep the eager fallback for
   differing shapes.
+- `torch.fuse.reduce` accepts `{ dim = d, keepdim = b }` to reduce one
+  trailing dimension instead of the whole tensor, with negative dimensions and
+  per-layout kernel caching; non-trailing dims, non-contiguous inputs, empty
+  spans, and dim reductions with gradients fall back to eager.
 
 ### Fixed
 
@@ -110,6 +114,14 @@ All notable changes to luatorch are recorded here. The format follows
   RMSprop and Adagrad results stay bit-identical to the single-threaded path
   elementwise; the gradient norm is accumulated as a parallel reduction, so
   its value and the gradients it scales may differ by a few ULPs.
+- fused whole-tensor `sum`/`mean`/`logsumexp` reductions also use OpenMP above
+  20000 elements, with per-thread accumulator groups combined by a reduction
+  clause; trailing-dimension reductions parallelise the independent output
+  rows. Thread counts therefore reassociate the sum, so results may differ in
+  the last bits from a single-threaded run;
+- `bench/bench.lua` and `bench/compare_moses.lua` time with monotonic
+  wall-clock (`clock_gettime`) instead of `os.clock`, so the reported numbers
+  include scheduler delays and CPU contention.
 
 ### Tests
 
@@ -150,7 +162,11 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_fuse.lua` covers broadcasting across both backends, 0-dim inputs,
   `into` with a broadcast output, incompatible-shape errors, and per-layout
   kernel caching; `test_fusetrain.lua` and `test_fusereduce.lua` cover the
-  eager fallback for differing shapes.
+  eager fallback for differing shapes;
+- `tests/test_fusereduce.lua` covers trailing-dimension `sum`/`mean`/
+  `logsumexp` forward and `keepdim`, negative dims, per-layout kernel keys,
+  non-trailing/non-contiguous/empty-span/autograd fallbacks, option
+  validation, and 1-vs-4-thread agreement on a 1M-element float64 reduction.
 
 ## [0.55.2] — 2026-12-05
 

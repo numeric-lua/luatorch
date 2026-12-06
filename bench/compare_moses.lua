@@ -14,6 +14,23 @@ package.path = root .. "/lua/?.lua;" .. root .. "/lua/?/init.lua;" ..
 local fun = require("fun")
 local moses = require("moses")
 
+local ffi = require("ffi")
+ffi.cdef[[
+struct timespec { long tv_sec; long tv_nsec; };
+int clock_gettime(int clk_id, struct timespec* tp);
+]]
+local timespec = ffi.new("struct timespec")
+local has_clock_gettime = pcall(function()
+  return ffi.C.clock_gettime(1, timespec)
+end)
+local function wall_time()
+  if has_clock_gettime then
+    ffi.C.clock_gettime(1, timespec)
+    return tonumber(timespec.tv_sec) + tonumber(timespec.tv_nsec) * 1e-9
+  end
+  return os.clock()
+end
+
 local count = 200000
 local values = {}
 for i = 1, count do
@@ -30,9 +47,9 @@ local function measure(iterations, fn)
   collectgarbage("collect")
   local times = {}
   for i = 1, iterations do
-    local started = os.clock()
+    local started = wall_time()
     fn()
-    times[i] = os.clock() - started
+    times[i] = wall_time() - started
   end
   return median(times)
 end

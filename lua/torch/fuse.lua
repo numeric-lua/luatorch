@@ -18,7 +18,8 @@
 -- If any input requires grad, the eager function is used so autograd works;
 -- fused kernels are currently inference-only.  torch.fuse.train and
 -- torch.fuse.reduce still require identical tensor shapes and fall back to
--- eager when they differ.
+-- eager when they differ.  torch.fuse.reduce also takes
+-- {dim = d, keepdim = b} to reduce one trailing dimension.
 --
 local ffi = require("ffi")
 local libmod = require("torch.lib")
@@ -707,6 +708,16 @@ end
 local FusedReduce = {}
 FusedReduce.__index = FusedReduce
 
+local function resolve_reduce_dim(dim, rank)
+  local resolved = dim < 0 and dim + rank + 1 or dim
+  if resolved < 1 or resolved > rank then
+    error(string.format(
+      "torch.fuse.reduce: dimension %d out of range for tensor with %d dims",
+      dim, rank), 3)
+  end
+  return resolved
+end
+
 function FusedReduce.new(function_value, reduction, options)
   if type(function_value) ~= "function" then
     error("torch.fuse.reduce expects a function", 2)
@@ -715,10 +726,25 @@ function FusedReduce.new(function_value, reduction, options)
     reduction ~= "logsumexp" then
     error("torch.fuse.reduce expects 'sum', 'mean' or 'logsumexp'", 2)
   end
+  if options ~= nil and type(options) ~= "table" then
+    error("torch.fuse.reduce options must be a table", 2)
+  end
+  options = options or {}
+  if options.dim ~= nil then
+    if type(options.dim) ~= "number" or options.dim ~= math.floor(options.dim) then
+      error("torch.fuse.reduce dim must be an integer", 2)
+    end
+    if options.dim == 0 then
+      error("torch.fuse.reduce dim is 1-based; dimension 0 is invalid", 2)
+    end
+  end
+  if options.keepdim ~= nil and type(options.keepdim) ~= "boolean" then
+    error("torch.fuse.reduce keepdim must be a boolean", 2)
+  end
   return setmetatable({
     fn = function_value,
     reduction = reduction,
-    options = options or {},
+    options = options,
     traces = {},
     kernels = {},
     train_kernels = {},
@@ -729,15 +755,20 @@ end
 function FusedReduce:run(...)
   local count = select("#", ...)
   local args = pack(...)
+  local reduction = self.reduction
+  local dim = self.options.dim
+  -- keepdim only means something alongside a dimension, matching eager
+  -- tl.sum(x, nil, true), which ignores it.
+  local keepdim = dim ~= nil and self.options.keepdim == true
 
   local function fallback()
     local result = self.fn(unpack(args, 1, count))
-    if self.reduction == "mean" then
-      return result:mean()
-    elseif self.reduction == "logsumexp" then
-      return result:logsumexp()
+    if reduction == "mean" then
+      return result:mean(dim, keepdim)
+    elseif reduction == "logsumexp" then
+      return result:logsumexp(dim, keepdim)
     end
-    return result:sum()
+    return result:sum(dim, keepdim)
   end
 
   local signature_parts = {}
@@ -782,6 +813,45 @@ function FusedReduce:run(...)
     return fallback()
   end
 
+  local reduce_dim = nil
+  local reduction_layout = nil
+  local output_shape = {}
+  if dim ~= nil then
+    reduce_dim = resolve_reduce_dim(dim, #shape)
+    -- Only a contiguous suffix can be reduced without materialising an
+    -- index map: the reduced span must be the innermost flat run of elements.
+    if reduce_dim ~= #shape then
+      return fallback()
+    end
+    for index = 1, count do
+      if Tensor.is_tensor(args[index]) and not args[index]:is_contiguous() then
+        return fallback()
+      end
+    end
+    local span = shape[#shape]
+    if span == 0 then
+      -- Eager mean of an empty span is NaN; keep those edge semantics.
+      return fallback()
+    end
+    local outer = 1
+    for dimension = 1, #shape - 1 do
+      outer = outer * shape[dimension]
+    end
+    for dimension = 1, #shape - 1 do
+      output_shape[#output_shape + 1] = shape[dimension]
+    end
+    if keepdim then
+      output_shape[#output_shape + 1] = 1
+    end
+    reduction_layout = { span = span, outer = outer, dim = reduce_dim }
+  end
+
+  -- The reduction autograd bridge returns a 0-d loss; dim reductions (keepdim
+  -- implies dim) go through eager autograd instead.
+  if needs_grad and reduce_dim ~= nil then
+    return fallback()
+  end
+
   local signature = table.concat(signature_parts)
   local expression = self.traces[signature]
   if expression == nil then
@@ -798,12 +868,19 @@ function FusedReduce:run(...)
   end
 
   local key = signature .. "|" .. dtype
+  if reduction_layout ~= nil then
+    -- Dim kernels bake the reduction span into the generated C, so unlike a
+    -- whole-tensor kernel the same traced signature needs a layout-specific
+    -- cache entry.
+    key = key .. string.format("|dim:%d:%d",
+      reduction_layout.span, reduction_layout.outer)
+  end
 
   if needs_grad then
     local train_kernel = self.train_kernels[key]
     if train_kernel == nil then
       local compiled, error_message = fusec.compile_reduce_train(
-        expression, signature, dtype, self.reduction)
+        expression, signature, dtype, reduction)
       if compiled == nil then
         self.traces[signature] = false
         self.last_error = error_message
@@ -842,7 +919,7 @@ function FusedReduce:run(...)
   local kernel = self.kernels[key]
   if kernel == nil then
     local compiled, error_message = fusec.compile_reduce(
-      expression, signature, dtype, self.reduction)
+      expression, signature, dtype, reduction, reduction_layout)
     if compiled == nil then
       self.traces[signature] = false
       self.last_error = error_message
@@ -852,7 +929,10 @@ function FusedReduce:run(...)
     self.kernels[key] = kernel
   end
 
-  local output = Tensor._create("empty", {}, { dtype = dtype })
+  local output = Tensor._create("empty", output_shape, { dtype = dtype })
+  if output:numel() == 0 then
+    return output
+  end
   local pointers = ffi.new("const void*[?]", tensor_count + 1)
   local scalars = ffi.new("double[?]", math.max(scalar_count, 1))
   local contiguous_inputs = {}

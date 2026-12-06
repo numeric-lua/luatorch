@@ -821,7 +821,7 @@ local function generate_backward(expression, signature, dtype, options)
   return source
 end
 
-local function generate_reduce(expression, signature, dtype, reduction)
+local function generate_reduce(expression, signature, dtype, reduction, layout)
   local info = type_info[dtype]
   if info == nil then
     return nil, "unsupported dtype for fused reduction"
@@ -885,51 +885,136 @@ local function generate_reduce(expression, signature, dtype, reduction)
     "",
   }, "\n")
 
+  local ctype = info.ctype
+  local function call_at(index_expression)
+    return "luatorch_expr(" .. argument_prefix .. index_expression .. ")"
+  end
+
+  -- Whole-tensor reductions (and the outer == 1 case of a dim reduction)
+  -- reduce over all n elements.  Large inputs split the four-accumulator
+  -- groups across OpenMP threads with a reduction clause, so each thread
+  -- keeps independent partials and the runtime combines them.  The combine
+  -- order is unspecified, which is the same reassociation trade-off as the
+  -- single-thread fast-math sum documented in docs/fusion.md.
   local body = {
     "void luatorch_kernel(const void** ptrs, const double* scalars, int64_t n, int threads) {",
     table.concat(prelude, "\n"),
-    string.format("  %s* __restrict out = (%s*)ptrs[%d];", info.ctype, info.ctype, tensor_count),
+    string.format("  %s* __restrict out = (%s*)ptrs[%d];", ctype, ctype, tensor_count),
   }
-  if reduction == "logsumexp" then
-    body[#body + 1] = string.format("  %s maximum = -INFINITY;", info.ctype)
-    body[#body + 1] = "#ifdef _OPENMP"
-    body[#body + 1] = "#pragma omp simd"
-    body[#body + 1] = "#endif"
-    body[#body + 1] = "  for (int64_t k = 0; k < n; ++k) {"
-    body[#body + 1] = "    const " .. info.ctype ..
-      " value = luatorch_expr(" .. argument_prefix .. "k);"
-    body[#body + 1] = "    if (value > maximum) maximum = value;"
-    body[#body + 1] = "  }"
-    body[#body + 1] = string.format("  %s sum = 0;", info.ctype)
-    body[#body + 1] = "#ifdef _OPENMP"
-    body[#body + 1] = "#pragma omp simd"
-    body[#body + 1] = "#endif"
-    body[#body + 1] = "  for (int64_t k = 0; k < n; ++k) {"
-    body[#body + 1] = "    sum += " .. info.exp ..
-      "(luatorch_expr(" .. argument_prefix .. "k) - maximum);"
-    body[#body + 1] = "  }"
-    body[#body + 1] = string.format(
-      "  out[0] = n > 0 ? maximum + %s(sum) : -INFINITY;", info.log)
-  else
-    body[#body + 1] = string.format("  %s a0 = 0, a1 = 0, a2 = 0, a3 = 0;", info.ctype)
-    body[#body + 1] = "  int64_t i = 0;"
-    body[#body + 1] = "  for (; i + 3 < n; i += 4) {"
-    body[#body + 1] = "    a0 += luatorch_expr(" .. argument_prefix .. "i);"
-    body[#body + 1] = "    a1 += luatorch_expr(" .. argument_prefix .. "i + 1);"
-    body[#body + 1] = "    a2 += luatorch_expr(" .. argument_prefix .. "i + 2);"
-    body[#body + 1] = "    a3 += luatorch_expr(" .. argument_prefix .. "i + 3);"
-    body[#body + 1] = "  }"
-    body[#body + 1] = "  for (; i < n; ++i) {"
-    body[#body + 1] = "    a0 += luatorch_expr(" .. argument_prefix .. "i);"
-    body[#body + 1] = "  }"
-    body[#body + 1] = string.format(
-      "  const %s total = (a0 + a1) + (a2 + a3);", info.ctype)
-    if reduction == "mean" then
+  local whole = layout == nil or layout.outer <= 1
+  if whole then
+    if reduction == "logsumexp" then
+      body[#body + 1] = string.format("  %s maximum = -INFINITY;", ctype)
+      body[#body + 1] = "#ifdef _OPENMP"
+      body[#body + 1] =
+        "#pragma omp parallel for reduction(max : maximum) if(threads > 1 && n > 20000) num_threads(threads)"
+      body[#body + 1] = "#endif"
+      body[#body + 1] = "  for (int64_t k = 0; k < n; ++k) {"
       body[#body + 1] = string.format(
-        "  out[0] = n > 0 ? total / ((%s)n) : 0;", info.ctype)
+        "    const %s value = %s;", ctype, call_at("k"))
+      body[#body + 1] = "    if (value > maximum) maximum = value;"
+      body[#body + 1] = "  }"
+      body[#body + 1] = string.format("  %s sum = 0;", ctype)
+      body[#body + 1] = "#ifdef _OPENMP"
+      body[#body + 1] =
+        "#pragma omp parallel for reduction(+ : sum) if(threads > 1 && n > 20000) num_threads(threads)"
+      body[#body + 1] = "#endif"
+      body[#body + 1] = "  for (int64_t k = 0; k < n; ++k) {"
+      body[#body + 1] = "    sum += " .. info.exp ..
+        "(" .. call_at("k") .. " - maximum);"
+      body[#body + 1] = "  }"
+      body[#body + 1] = string.format(
+        "  out[0] = n > 0 ? maximum + %s(sum) : -INFINITY;", info.log)
     else
-      body[#body + 1] = "  out[0] = total;"
+      body[#body + 1] = string.format("  %s total = 0;", ctype)
+      body[#body + 1] = "  const int64_t groups = n / 4;"
+      body[#body + 1] = "  const int64_t tail = groups * 4;"
+      body[#body + 1] = "#ifdef _OPENMP"
+      body[#body + 1] =
+        "#pragma omp parallel reduction(+ : total) if(threads > 1 && n > 20000) num_threads(threads)"
+      body[#body + 1] = "#endif"
+      body[#body + 1] = "  {"
+      body[#body + 1] = string.format("    %s a0 = 0, a1 = 0, a2 = 0, a3 = 0;", ctype)
+      body[#body + 1] = "#ifdef _OPENMP"
+      body[#body + 1] = "#pragma omp for"
+      body[#body + 1] = "#endif"
+      body[#body + 1] = "    for (int64_t g = 0; g < groups; ++g) {"
+      body[#body + 1] = "      const int64_t i = g * 4;"
+      body[#body + 1] = "      a0 += " .. call_at("i") .. ";"
+      body[#body + 1] = "      a1 += " .. call_at("i + 1") .. ";"
+      body[#body + 1] = "      a2 += " .. call_at("i + 2") .. ";"
+      body[#body + 1] = "      a3 += " .. call_at("i + 3") .. ";"
+      body[#body + 1] = "    }"
+      body[#body + 1] = "    total += (a0 + a1) + (a2 + a3);"
+      body[#body + 1] = "  }"
+      body[#body + 1] = "  for (int64_t i = tail; i < n; ++i) {"
+      body[#body + 1] = "    total += " .. call_at("i") .. ";"
+      body[#body + 1] = "  }"
+      if reduction == "mean" then
+        body[#body + 1] = string.format(
+          "  out[0] = n > 0 ? total / ((%s)n) : 0;", ctype)
+      else
+        body[#body + 1] = "  out[0] = total;"
+      end
     end
+  else
+    -- Dim reduction over contiguous trailing dimensions.  Each output owns a
+    -- contiguous span of `span` elements; outputs are independent, so the
+    -- outer loop is what OpenMP splits across threads.
+    body[#body + 1] = string.format("  const int64_t span = %d;", layout.span)
+    body[#body + 1] = string.format("  const int64_t outer = %d;", layout.outer)
+    body[#body + 1] = "#ifdef _OPENMP"
+    body[#body + 1] =
+      "#pragma omp parallel for if(threads > 1 && n > 20000) num_threads(threads)"
+    body[#body + 1] = "#endif"
+    body[#body + 1] = "  for (int64_t o = 0; o < outer; ++o) {"
+    body[#body + 1] = "    const int64_t base = o * span;"
+    if reduction == "logsumexp" then
+      body[#body + 1] = string.format("    %s maximum = -INFINITY;", ctype)
+      body[#body + 1] = "#ifdef _OPENMP"
+      body[#body + 1] = "#pragma omp simd reduction(max : maximum)"
+      body[#body + 1] = "#endif"
+      body[#body + 1] = "    for (int64_t k = 0; k < span; ++k) {"
+      body[#body + 1] = string.format(
+        "      const %s value = %s;", ctype, call_at("base + k"))
+      body[#body + 1] = "      if (value > maximum) maximum = value;"
+      body[#body + 1] = "    }"
+      body[#body + 1] = string.format("    %s sum = 0;", ctype)
+      body[#body + 1] = "#ifdef _OPENMP"
+      body[#body + 1] = "#pragma omp simd reduction(+ : sum)"
+      body[#body + 1] = "#endif"
+      body[#body + 1] = "    for (int64_t k = 0; k < span; ++k) {"
+      body[#body + 1] = "      sum += " .. info.exp ..
+        "(" .. call_at("base + k") .. " - maximum);"
+      body[#body + 1] = "    }"
+      body[#body + 1] = string.format(
+        "    out[o] = span > 0 ? maximum + %s(sum) : -INFINITY;", info.log)
+    else
+      body[#body + 1] = string.format(
+        "    %s a0 = 0, a1 = 0, a2 = 0, a3 = 0;", ctype)
+      body[#body + 1] = "    const int64_t tail = (span / 4) * 4;"
+      body[#body + 1] = "#ifdef _OPENMP"
+      body[#body + 1] = "#pragma omp simd"
+      body[#body + 1] = "#endif"
+      body[#body + 1] = "    for (int64_t k = 0; k < tail; k += 4) {"
+      body[#body + 1] = "      a0 += " .. call_at("base + k") .. ";"
+      body[#body + 1] = "      a1 += " .. call_at("base + k + 1") .. ";"
+      body[#body + 1] = "      a2 += " .. call_at("base + k + 2") .. ";"
+      body[#body + 1] = "      a3 += " .. call_at("base + k + 3") .. ";"
+      body[#body + 1] = "    }"
+      body[#body + 1] = "    for (int64_t k = tail; k < span; ++k) {"
+      body[#body + 1] = "      a0 += " .. call_at("base + k") .. ";"
+      body[#body + 1] = "    }"
+      body[#body + 1] = string.format(
+        "    const %s total = (a0 + a1) + (a2 + a3);", ctype)
+      if reduction == "mean" then
+        body[#body + 1] = string.format(
+          "    out[o] = span > 0 ? total / ((%s)span) : 0;", ctype)
+      else
+        body[#body + 1] = "    out[o] = total;"
+      end
+    end
+    body[#body + 1] = "  }"
   end
   body[#body + 1] = "}"
   body[#body + 1] = ""
@@ -1036,9 +1121,9 @@ function M.compile_train(expression, signature, dtype)
   }
 end
 
-function M.compile_reduce(expression, signature, dtype, reduction)
+function M.compile_reduce(expression, signature, dtype, reduction, layout)
   local source, error_message = generate_reduce(
-    expression, signature, dtype, reduction)
+    expression, signature, dtype, reduction, layout)
   if source == nil then
     return nil, error_message
   end

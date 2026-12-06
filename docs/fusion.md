@@ -134,6 +134,26 @@ end, "mean")
 local loss = mse(prediction, target)   -- 0-dim, no intermediate tensor
 ```
 
+Pass `dim` to reduce one dimension instead of the whole tensor, and `keepdim`
+to keep it as a size-1 axis:
+
+```lua
+local row_sums = torch.fuse.reduce(function(x)
+  return x * x
+end, "sum", { dim = -1 })               -- (rows, cols) -> (rows)
+
+local per_row = torch.fuse.reduce(function(x)
+  return x * x
+end, "mean", { dim = -1, keepdim = true })  -- (rows, cols) -> (rows, 1)
+```
+
+`dim` is 1-based like the rest of luatorch and accepts negative values
+(`-1` is the last dimension). Only a single integer dimension is supported,
+and only the contiguous trailing dimension can run in the fused kernel: a
+`dim` that is not the last dimension, or any non-contiguous input, falls back
+to eager. `keepdim` is ignored without `dim`, matching eager
+`sum(nil, keepdim)`.
+
 The generated C has an inlined expression helper and four independent
 accumulators:
 
@@ -147,16 +167,27 @@ out[0] = total / n;               // mean
 // logsumexp: max pass, then sum(exp(x - max)), then max + log(sum)
 ```
 
+Whole-tensor reductions split those accumulator groups across OpenMP threads
+once the input exceeds 20,000 elements; each thread keeps independent partials
+and an OpenMP `reduction` clause combines them at the end. Trailing-dimension
+reductions instead parallelise the independent output rows, with an `omp simd`
+inner loop. Thread count comes from `torch.set_num_threads` (default: the
+OpenMP default), and single-thread calls keep the deterministic loop order.
+The dim kernel bakes the reduction span into the C source, so the kernel cache
+is keyed by layout as well as expression and dtype.
+
 When any input requires grad, `torch.fuse.reduce` compiles a matching backward
 kernel and runs it through a C++ reduction autograd Function. For `mean`, each
 input gradient is `d(expression)/d(input) * grad_output / n`; for `sum` the
 `/ n` is dropped. The 0-dim loss therefore connects to `nn.Linear`, optimizers,
-and normal `loss:backward()`.
+and normal `loss:backward()`. That autograd bridge is 0-d only, so `dim` or
+`keepdim` reductions with grad inputs use the eager path instead.
 
 Unsupported expressions, missing derivative rules, or a missing C compiler fall
 back to eager expression + `sum`/`mean`. Reductions still require all tensor
 inputs to share one shape; differing shapes fall back to eager, which handles
-the broadcast.
+the broadcast. An empty reduced span also falls back, because eager `mean` of
+zero elements is NaN.
 
 Measured on 1M floats:
 
@@ -171,7 +202,12 @@ Measured on 1M floats:
 Reduction kernels are compiled with `-ffast-math` so GCC can vectorise the
 four independent accumulators. That reassociates the sum: relative error is
 about `1e-5` on 1M elements, which is fine for metrics and losses. Inference and
-training kernels stay precise; only reductions opt into fast-math.
+training kernels stay precise; only reductions opt into fast-math. Threaded
+reductions reassociate once more when the runtime combines per-thread partials,
+so results are not bit-identical across thread counts; on several million
+float32 elements the 1-thread and 4-thread sums can differ by around `1e-4`
+relative. The comparison harness runs one thread, so the numbers below do not
+include the multi-thread speedup.
 
 ## Fused softmax and log-softmax
 
@@ -280,6 +316,10 @@ The eager function is called instead of the fused kernel when:
   raises the same shape error),
 - a `torch.fuse.train` or `torch.fuse.reduce` call has differing tensor shapes
   (broadcasting is inference-only),
+- a `torch.fuse.reduce` call asks for a `dim` that is not the trailing
+  dimension, has a non-contiguous tensor input, or reduces an empty span,
+- a `torch.fuse.reduce` call has `dim`/`keepdim` and a tensor input requires
+  grad (the reduction autograd bridge is 0-d only),
 - an argument is not a tensor or number,
 - tracing hits an unsupported operation, branch on tensor values, or multiple
   return values,
@@ -338,9 +378,14 @@ Caveats:
 
 ## Limitations and next steps
 
-- Fused reductions cover `sum`/`mean`/`logsumexp` with first-order backward;
-  last-dimension `softmax`/`log_softmax` and cross-entropy (≤4096 classes) are
-  fused. Layernorm, convolution, and matmul epilogues are not fused yet.
+- Fused reductions cover `sum`/`mean`/`logsumexp` with first-order backward,
+  over the whole tensor or one trailing dimension; last-dimension
+  `softmax`/`log_softmax` and cross-entropy (≤4096 classes) are fused.
+  Layernorm, convolution, and matmul epilogues are not fused yet.
+- `torch.fuse.reduce` takes a single integer `dim`; tables of dimensions and
+  non-trailing or non-contiguous reductions use eager. Dim reductions with
+  gradients also use eager until the reduction autograd bridge supports shaped
+  outputs.
 - Fused backward is first-order and C-backend only; second-order gradients and
   the LuaJIT-only fallback use eager autograd.
 - Transcendental functions (`exp`, `tanh`) call scalar libm; vectorised libmvec
