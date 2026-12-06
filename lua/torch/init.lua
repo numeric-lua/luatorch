@@ -3317,6 +3317,41 @@ function torch.log10_(tensor)
   return tensor:log10_()
 end
 
+function torch.expm1_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.expm1_ expects a tensor", 2)
+  end
+  return tensor:expm1_()
+end
+
+function torch.log1p_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.log1p_ expects a tensor", 2)
+  end
+  return tensor:log1p_()
+end
+
+function torch.sinc_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.sinc_ expects a tensor", 2)
+  end
+  return tensor:sinc_()
+end
+
+function torch.rsqrt_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.rsqrt_ expects a tensor", 2)
+  end
+  return tensor:rsqrt_()
+end
+
+function torch.sign_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.sign_ expects a tensor", 2)
+  end
+  return tensor:sign_()
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)

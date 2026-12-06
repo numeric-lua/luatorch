@@ -14,7 +14,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.floor_`, `torch.ceil_`, `torch.round_`, `torch.trunc_`, and
   `torch.frac_` add in-place rounding aliases;
 - `torch.erf_`, `torch.erfc_`, `torch.erfinv_`, `torch.log2_`, and
-  `torch.log10_` add in-place error-function and logarithm aliases.
+  `torch.log10_` add in-place error-function and logarithm aliases;
+- `torch.expm1_`, `torch.log1p_`, `torch.sinc_`, `torch.rsqrt_`, and
+  `torch.sign_` add in-place remaining unary aliases.
 
 ### Fixed
 
@@ -32,6 +34,8 @@ All notable changes to luatorch are recorded here. The format follows
   frac mutation, bool rejection, dtypes, and validation;
 - `tests/test_inplace_special.lua` covers in-place erf/erfc/erfinv/log2/log10
   mutation, domain NaNs, dtypes, and validation;
+- `tests/test_inplace_more.lua` covers in-place expm1/log1p/sinc/rsqrt/sign
+  mutation, dtypes, and validation;
 
 ## [0.55.2] — 2026-12-05
 
