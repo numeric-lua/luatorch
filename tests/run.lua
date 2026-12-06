@@ -214,6 +214,7 @@ local files = {
   "test_inplace_more.lua",
   "test_inplace_activations.lua",
   "test_inplace_activations2.lua",
+  "test_inplace_clamp_aliases.lua",
   "test_stats_extra.lua",
   "test_nan_reduce_extra.lua",
   "test_binary_extra.lua",

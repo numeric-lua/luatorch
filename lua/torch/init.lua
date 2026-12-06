@@ -3422,6 +3422,43 @@ function torch.selu_(tensor)
   return tensor:selu_()
 end
 
+function torch.clamp_(tensor, minimum, maximum)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.clamp_ expects a tensor", 2)
+  end
+  if maximum == nil then return tensor:clamp_min_(minimum) end
+  if minimum == nil then return tensor:clamp_max_(maximum) end
+  return tensor:clamp_(minimum, maximum)
+end
+
+function torch.clamp_min_(tensor, minimum)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.clamp_min_ expects a tensor", 2)
+  end
+  return tensor:clamp_min_(minimum)
+end
+
+function torch.clamp_max_(tensor, maximum)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.clamp_max_ expects a tensor", 2)
+  end
+  return tensor:clamp_max_(maximum)
+end
+
+function torch.nextafter(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.nextafter expects a tensor", 2)
+  end
+  return a:nextafter(b)
+end
+
+function torch.nan_to_num_(tensor, nan, posinf, neginf)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.nan_to_num_ expects a tensor", 2)
+  end
+  return tensor:nan_to_num_(nan, posinf, neginf)
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)

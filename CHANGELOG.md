@@ -21,7 +21,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.mish_` add in-place activation aliases;
 - `torch.relu6_`, `torch.hardsigmoid_`, `torch.hardswish_`,
   `torch.softsign_`, and `torch.selu_` add the remaining in-place
-  activation aliases.
+  activation aliases;
+- `torch.clamp_`, `torch.clamp_min_`, `torch.clamp_max_`, `torch.nextafter`,
+  and `torch.nan_to_num_` add in-place clamping and numeric edge helpers.
 
 ### Fixed
 
@@ -45,6 +47,8 @@ All notable changes to luatorch are recorded here. The format follows
   elu/mish mutation, alpha, dtypes, and validation;
 - `tests/test_inplace_activations2.lua` covers relu6/hardsigmoid/hardswish/
   softsign/selu mutation, dtypes, and validation;
+- `tests/test_inplace_clamp_aliases.lua` covers clamp_/clamp_min_/
+  clamp_max_/nextafter/nan_to_num_, dtypes, and validation;
 
 ## [0.55.2] — 2026-12-05
 

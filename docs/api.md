@@ -1973,6 +1973,8 @@ torch.softplus_(t, beta?, threshold?) / torch.silu_(t) / torch.gelu_(t, approxim
 torch.elu_(t, alpha?) / torch.mish_(t)
 torch.relu6_(t) / torch.hardsigmoid_(t) / torch.hardswish_(t) / torch.softsign_(t)
 torch.selu_(t)
+torch.clamp_(t, min?, max?) / torch.clamp_min_(t, v) / torch.clamp_max_(t, v)
+torch.nextafter(a, b) / torch.nan_to_num_(t, nan?, posinf?, neginf?)
 torch.relu(t) / torch.sigmoid(t) / torch.tanh(t) / torch.exp(t) / torch.log(t)
 torch.cos(t) / torch.sin(t) / torch.tan(t) / torch.acos(t) / torch.asin(t)
 torch.atan(t) / torch.sinh(t) / torch.cosh(t) / torch.floor(t) / torch.ceil(t)
