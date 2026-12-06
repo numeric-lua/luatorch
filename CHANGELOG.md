@@ -7,6 +7,11 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Added
 
+- `nn.TransformerEncoderLayer`, `nn.TransformerEncoder`,
+  `nn.TransformerDecoderLayer`, `nn.TransformerDecoder`, and `nn.Transformer`
+  add PyTorch-shaped Transformer building blocks with pre-norm and post-norm
+  residual ordering, `batch_first`, boolean or additive attention masks, key
+  padding masks, and `nn.Transformer.generate_square_subsequent_mask`;
 - `torch.pad` and `nn.functional.pad` expose ATen padding with `constant`,
   `reflect`, `replicate`, and `circular` modes; the constant padding modules
   now delegate to `F.pad`;

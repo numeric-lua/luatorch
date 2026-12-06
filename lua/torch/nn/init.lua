@@ -34,6 +34,7 @@ local groups = {
   require("torch.nn.dropout"),
   require("torch.nn.rnn"),
   require("torch.nn.attention"),
+  require("torch.nn.transformer"),
 }
 
 for _, group in ipairs(groups) do

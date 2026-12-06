@@ -296,6 +296,7 @@ local files = {
   "test_functional_ops.lua",
   "test_special_aliases.lua",
   "test_tensor_parity_slice.lua",
+  "test_transformer.lua",
 }
 
 print("luatorch " .. torch.version .. " - " .. root)

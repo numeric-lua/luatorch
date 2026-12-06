@@ -221,6 +221,11 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.Softmax2d()` | channel softmax for CHW/NCHW inputs |
 | `nn.Bilinear(in1, in2, out, bias?)` | bilinear form on two 2-D inputs |
 | `nn.MultiheadAttention(embed_dim, num_heads, opts?)` | PyTorch-compatible multi-head attention; see below |
+| `nn.TransformerEncoderLayer(d_model, nhead, opts?)` | self-attention + feed-forward block; see below |
+| `nn.TransformerDecoderLayer(d_model, nhead, opts?)` | self-attention, cross-attention and feed-forward block; see below |
+| `nn.TransformerEncoder(layer, num_layers, opts?)` | stack of independent encoder layers, optional final norm |
+| `nn.TransformerDecoder(layer, num_layers, opts?)` | stack of independent decoder layers, optional final norm |
+| `nn.Transformer(opts?)` | encoder + decoder model with PyTorch defaults; see below |
 | `nn.Flatten(start_dim?, end_dim?)` | defaults `start_dim = 2`, `end_dim = -1` |
 | `nn.Unflatten(dim, sizes)` | inverse of flatten; one `-1` size may be inferred |
 | `nn.PixelShuffle(upscale_factor)` | rearranges `C*r^2` channels into `r x r` blocks |
@@ -504,6 +509,73 @@ local output, weights = mha(query, key, value, { key_padding_mask = padding })
 local attended = F.scaled_dot_product_attention(query, key, value,
   { is_causal = true })                    -- top-left aligned causal mask
 ```
+
+### Transformer
+
+`nn.TransformerEncoderLayer(d_model, nhead, opts?)` is PyTorch's pre-norm /
+post-norm block. Options are `dim_feedforward` (default 2048), `dropout`
+(default 0.1), `activation` (default `"relu"`; `"gelu"` or a unary function),
+`batch_first` (default `false`), `norm_first` (default `false`) and
+`layer_norm_eps` (default `1e-5`). Children are `self_attn` (a
+`nn.MultiheadAttention`), `linear1`, `dropout`, `linear2`, `norm1`, `norm2`,
+`dropout1` and `dropout2`; the feed-forward path is
+`linear2(dropout(activation(linear1(x))))`. Forward is `layer(src, opts?)` with
+`src` `(L, N, E)` or `(N, L, E)` and `opts` holding `src_mask` and
+`src_key_padding_mask`.
+
+`nn.TransformerDecoderLayer` adds `multihead_attn`, `norm3` and `dropout3`, and
+its forward is `layer(tgt, memory, opts?)` with `tgt_mask`,
+`memory_mask`, `tgt_key_padding_mask` and `memory_key_padding_mask`.
+
+`nn.TransformerEncoder(layer, num_layers, opts?)` and
+`nn.TransformerDecoder(layer, num_layers, opts?)` build `num_layers` independent
+copies of `layer` (parameters are cloned, never shared) and register them as
+`layers`; `opts.norm` adds a final `nn.LayerNorm(d_model)`. Forward is
+`encoder(src, opts?)` with `mask` and `src_key_padding_mask`, and
+`decoder(tgt, memory, opts?)` with `tgt_mask`, `memory_mask`,
+`tgt_key_padding_mask` and `memory_key_padding_mask`. The stacking containers
+have no dropout of their own, matching PyTorch.
+
+`nn.Transformer(opts?)` wires a 6-layer encoder and a 6-layer decoder with
+`d_model = 512`, `nhead = 8` and the layer defaults above; any of
+`d_model`, `nhead`, `num_encoder_layers`, `num_decoder_layers`,
+`dim_feedforward`, `dropout`, `activation`, `batch_first`, `norm_first` and
+`layer_norm_eps` may be overridden. It registers `encoder` and `decoder`, and
+`nn.Transformer.generate_square_subsequent_mask(sz)` returns a `(sz, sz)`
+additive causal mask for `decoder`.
+
+Mask conventions follow `nn.MultiheadAttention`: a boolean mask blocks the
+`true` positions, a floating mask is added to the logits (use `-inf` for
+hidden positions), `tgt_mask`/`src_mask`/`memory_mask` are `(L, S)`-shaped
+attention masks, and padding masks are `(N, S)`. Dimensions are 1-based like
+the rest of luatorch: with `nhead = 2` heads 1 and 2 split `d_model`.
+
+Children are reached through the 1-based `_modules` table and the `layers`
+`nn.ModuleList`, as in the rest of `torch.nn`; there is no attribute
+forwarding, so `model.encoder` is `model._modules.encoder`.
+
+```lua
+local nn = require("torch.nn")
+
+local model = nn.Transformer({ d_model = 16, nhead = 2, batch_first = true,
+  num_encoder_layers = 2, num_decoder_layers = 2, dim_feedforward = 32 })
+  :eval()                                   -- keeps dropout inert
+
+local src = torch.randn(2, 5, 16)           -- (N, L, E)
+local tgt = torch.randn(2, 4, 16)
+local tgt_mask = nn.Transformer.generate_square_subsequent_mask(4)
+local out = model(src, tgt, { tgt_mask = tgt_mask })
+
+local first_encoder_layer = model._modules.encoder.layers[1]
+local pre = nn.TransformerEncoderLayer(16, 2,
+  { batch_first = true, norm_first = true })
+```
+
+Weight initialisation differs from PyTorch: `nn.Linear` uses
+`U(±1/sqrt(in_features))` where PyTorch's `Transformer` uses kaiming uniform
+with a zeroed output-projection bias, so do not expect identical initial
+outputs for the same seed. Combining `attn_mask` with a boolean
+`key_padding_mask` is not supported inside attention; pass one of them.
 
 ## Recurrent layers
 
