@@ -74,6 +74,12 @@ def main():
             raise AssertionError("table key highlighting missing: %r" % notable)
         if b"table:" in notable:
             raise AssertionError("table representation leaked: %r" % notable)
+        os.write(fd, b"a = {a=1, b=2}\r")
+        read_until(fd, b"luatorch> ", 5.0)
+        os.write(fd, b"a\r")
+        assigned = read_until(fd, b"b = 2", 5.0)
+        if b"table:" in assigned:
+            raise AssertionError("assigned table leaked: %r" % assigned)
         os.write(fd, b"\x04")
         deadline = time.time() + 5.0
         status = None

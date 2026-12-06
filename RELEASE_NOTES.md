@@ -1,3 +1,13 @@
+# luatorch 0.52.1
+
+- fix REPL completeness detection: a bare expression (`a`, `a.b`, `a[1]`) is
+  now recognized as complete even though it is not a valid statement, so
+  `a = {a=1, b=2}` followed by `a` prints the table instead of a `...` prompt;
+- invalid expression statements after a semicolon report a syntax error rather
+  than waiting for input;
+- unit and PTY regressions cover the assignment-then-lookup path; 1233 tests,
+  0 failures.
+
 # luatorch 0.52.0
 
 - the REPL prints table results automatically: arrays as `{1, 2, 3}`, maps as

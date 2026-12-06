@@ -395,11 +395,23 @@ end
 
 function M.incomplete(code)
   if code:match("^%s*$") then return false end
+  -- A bare value ("a", "a.b", "a[1]") is a valid expression even though it is
+  -- not a valid statement; the expression retry is what the evaluator uses.
+  if load("return " .. code, "=repl", "t", {}) then return false end
   local fn, err = load(code, "=repl", "t", {})
   if fn then return false end
   err = tostring(err)
-  return err:find("<eof>", 1, true) ~= nil or
-         err:find("near <eof>", 1, true) ~= nil
+  if not (err:find("<eof>", 1, true) or err:find("near <eof>", 1, true)) then
+    return false
+  end
+  -- "a = {..}; a" is invalid, not an unfinished block: it ends in a value and
+  -- the parser complains about an assignment that is not there.
+  if code:find(";", 1, true) and
+     (err:find("'=' expected near '<eof>'", 1, true) or
+      err:find("'=' expected near <eof>", 1, true)) then
+    return false
+  end
+  return true
 end
 
 local function array_count(value)

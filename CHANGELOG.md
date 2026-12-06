@@ -5,6 +5,18 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.52.1] — 2026-12-05
+
+### Fixed
+
+- REPL completeness detection no longer treats a bare expression (`a`, `a.b`,
+  `a[1]`) as an unfinished block because of a `<eof>` parse error; assigning a
+  table and then typing `a` now prints the table instead of showing `...`;
+- invalid expression statements after a semicolon (`a = {..}; a`) report a
+  syntax error instead of waiting for more input;
+- unit and PTY regressions cover assignment followed by a bare table lookup
+  (1233 tests total).
+
 ## [0.52.0] — 2026-12-05
 
 ### Added
