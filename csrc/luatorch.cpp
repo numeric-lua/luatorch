@@ -3278,6 +3278,40 @@ lt_tensor* lt_unsqueeze(lt_tensor* a, int64_t dim) {
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_squeeze_(lt_tensor* a, int64_t dim) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "squeeze_");
+    return wrap(a->t.squeeze_(d));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_squeeze_all_(lt_tensor* a) {
+  try {
+    clear_error();
+    return wrap(a->t.squeeze_());
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_unsqueeze_(lt_tensor* a, int64_t dim) {
+  try {
+    clear_error();
+    int64_t ndim = a->t.dim();
+    int64_t d = dim;
+    if (d < 0) {
+      d += ndim + 1;
+    }
+    if (d < 0 || d > ndim) {
+      throw std::runtime_error(
+          "unsqueeze_: dimension " + std::to_string(dim) + " out of range");
+    }
+    return wrap(a->t.unsqueeze_(d));
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_flatten(lt_tensor* a, int64_t start, int64_t end) {
   try {
     clear_error();

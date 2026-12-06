@@ -164,6 +164,7 @@ local files = {
   "test_windows.lua",
   "test_api_misc.lua",
   "test_api_compat.lua",
+  "test_pytorch_parity.lua",
   "test_blob.lua",
   "test_fuse.lua",
   "test_fusetrain.lua",

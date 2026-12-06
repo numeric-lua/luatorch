@@ -355,6 +355,9 @@ lt_tensor* lt_permute(lt_tensor* a, int64_t ndim, const int64_t* dims);
 lt_tensor* lt_squeeze(lt_tensor* a, int64_t dim);
 lt_tensor* lt_squeeze_all(lt_tensor* a);
 lt_tensor* lt_unsqueeze(lt_tensor* a, int64_t dim);
+lt_tensor* lt_squeeze_(lt_tensor* a, int64_t dim);
+lt_tensor* lt_squeeze_all_(lt_tensor* a);
+lt_tensor* lt_unsqueeze_(lt_tensor* a, int64_t dim);
 lt_tensor* lt_flatten(lt_tensor* a, int64_t start, int64_t end);
 lt_tensor* lt_expand(lt_tensor* a, int64_t ndim, const int64_t* sizes);
 

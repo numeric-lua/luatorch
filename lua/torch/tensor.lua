@@ -331,7 +331,7 @@ local function from_flat(flat, shape, opts)
   end
   local ctype = ctypes[dtype]
   local n = #flat
-  local buffer = ffi.new(ctype .. "[?]", math.max(n, 1))
+  local buffer = ffi.new(ctype .. "[?]", math.max(tonumber(n), 1))
   for i = 1, n do
     local value = flat[i]
     if dtype == 7 then
@@ -462,7 +462,9 @@ function Tensor:dim()
   return tonumber(lib.lt_dim(self.h))
 end
 
-Tensor.ndimension = Tensor.dim
+function Tensor:ndimension()
+  return self:dim()
+end
 
 function Tensor:numel()
   return tonumber(lib.lt_numel(self.h))
@@ -544,7 +546,7 @@ end
 
 function Tensor:sizes()
   local n = self:dim()
-  local array = ffi.new("int64_t[?]", math.max(n, 1))
+  local array = ffi.new("int64_t[?]", math.max(tonumber(n), 1))
   check(lib.lt_sizes(self.h, array))
   local result = {}
   for i = 1, n do
@@ -553,7 +555,9 @@ function Tensor:sizes()
   return result
 end
 
-Tensor.shape = Tensor.sizes
+function Tensor:shape()
+  return self:sizes()
+end
 
 function Tensor:size(dim)
   if dim == nil then
@@ -831,7 +835,7 @@ local function index_cdata(self, indices)
   if #indices ~= n then
     error(string.format("expected %d indices, got %d", n, #indices), 4)
   end
-  local array = ffi.new("int64_t[?]", math.max(n, 1))
+  local array = ffi.new("int64_t[?]", math.max(tonumber(n), 1))
   for i = 1, n do
     array[i - 1] = to_native_index(indices[i], "get/set")
   end
@@ -1079,12 +1083,18 @@ function Tensor:gather(dim, index)
   return wrap(lib.lt_gather(self.h, self:_cdim(dim), zero_based.h))
 end
 
+-- Without a dimension this follows PyTorch's dim=nil form: the input is
+-- flattened and every index addresses that flat sequence, so the result has
+-- exactly the shape of `indices`.
 function Tensor:take_along_dim(indices, dim)
   if not is_tensor(indices) then
     error("take_along_dim expects an integer Tensor", 3)
   end
   if indices:dtype() ~= "int64" and indices:dtype() ~= "int32" then
     error("take_along_dim indices must be integer", 3)
+  end
+  if dim == nil then
+    return self:reshape(-1):take(indices)
   end
   local d = self:_cdim(dim)
   if indices:dim() ~= self:dim() then
@@ -1510,6 +1520,15 @@ function Tensor:argsort(dim, descending)
   return indices
 end
 
+-- Sort along the first dimension. The input is expected to be 2-D, like
+-- torch.msort.
+function Tensor:msort()
+  if self:dim() ~= 2 then
+    error("msort expects a 2-D tensor", 3)
+  end
+  return self:sort(1)
+end
+
 -- n-th discrete difference along one dimension, using repeated first
 -- differences over narrowed views so autograd flows through subtraction.
 function Tensor:diff(n, dim)
@@ -1728,14 +1747,86 @@ binary_method("nextafter", lib.lt_nextafter, lib.lt_nextafter_scalar, true)
 binary_method("remainder", lib.lt_remainder, lib.lt_remainder_scalar, true)
 binary_method("maximum", lib.lt_maximum, nil, false)
 binary_method("minimum", lib.lt_minimum, nil, false)
-binary_method("fmod", lib.lt_fmod, nil, false)
-binary_method("fmod", lib.lt_fmod, nil, true)
+-- fmod returns the result truncated toward zero (unlike remainder, which
+-- follows the divisor's sign). The shim takes a tensor operand for both the
+-- out-of-place and in-place forms, so a number is lifted first.
+local function fmod_scalar(self, other)
+  return full_like_value(self, other)
+end
+
+local function fmod_operand(self, other, name)
+  if is_tensor(other) then
+    return other
+  end
+  if type(other) ~= "number" then
+    error(name .. " expects a Tensor or a number", 3)
+  end
+  return fmod_scalar(self, other)
+end
+
+local function fmod_tensor(self, other)
+  other = fmod_operand(self, other, "fmod")
+  return wrap(lib.lt_fmod(self.h, other.h, 0))
+end
+
+local function fmod_tensor_inplace(self, other)
+  other = fmod_operand(self, other, "fmod_")
+  local pointer = lib.lt_fmod(self.h, other.h, 1)
+  if pointer == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
+Tensor.fmod = fmod_tensor
+Tensor.fmod_ = fmod_tensor_inplace
 binary_method("atan2", lib.lt_atan2, nil, false)
 binary_method("atan2", lib.lt_atan2, nil, true)
 binary_method("copysign", lib.lt_copysign, nil, false)
 binary_method("copysign", lib.lt_copysign, nil, true)
 binary_method("floor_divide", lib.lt_floor_divide, nil, false)
 binary_method("floor_divide", lib.lt_floor_divide, nil, true)
+
+-- logical_and / logical_or share the binary machinery: both accept a Tensor or
+-- a boolean and have `_` variants. ATen only takes bool tensors here, so a Lua
+-- boolean is lifted to a bool tensor shaped like the input first; the in-place
+-- form copies the result back unless ATen already mutated in place.
+local function logical_binary(name, tensor_fn)
+  local function tensor_operand(self, other, method)
+    if is_tensor(other) then
+      return other
+    end
+    if type(other) == "boolean" then
+      return full_like_value(self, other and 1 or 0)
+    end
+    error(method .. " expects a Tensor or a boolean", 3)
+  end
+
+  Tensor[name] = function(self, other)
+    other = tensor_operand(self, other, name)
+    local pointer = tensor_fn(self.h, other.h)
+    if pointer == nil then
+      error(last_error(), 3)
+    end
+    return wrap(pointer)
+  end
+
+  Tensor[name .. "_"] = function(self, other)
+    other = tensor_operand(self, other, name .. "_")
+    local result_pointer = tensor_fn(self.h, other.h)
+    if result_pointer == nil then
+      error(last_error(), 3)
+    end
+    local result = wrap(result_pointer)
+    if lib.lt_data_ptr(result.h) ~= lib.lt_data_ptr(self.h) then
+      self:copy_(result)
+    end
+    return self
+  end
+end
+
+logical_binary("logical_or", lib.lt_logical_or)
+logical_binary("logical_and", lib.lt_logical_and)
 
 -- Heaviside step: 0 for negative inputs, 1 for positive inputs, and `values`
 -- at zero (a number or a broadcastable tensor of the same dtype).
@@ -1797,10 +1888,21 @@ function Tensor:fmin(other)
 end
 
 -- Torch7 naming compatibility: cmul/cdiv are elementwise multiply/divide.
-Tensor.cmul = Tensor.mul
-Tensor.cmul_ = Tensor.mul_
-Tensor.cdiv = Tensor.div
-Tensor.cdiv_ = Tensor.div_
+function Tensor:cmul(other)
+  return self:mul(other)
+end
+
+function Tensor:cmul_(other)
+  return self:mul_(other)
+end
+
+function Tensor:cdiv(other)
+  return self:div(other)
+end
+
+function Tensor:cdiv_(other)
+  return self:div_(other)
+end
 
 local function addc_operation(self, first, second, value, divide, name)
   if not is_tensor(first) or not is_tensor(second) then
@@ -2319,14 +2421,6 @@ comparison_method("le", lib.lt_le, lib.lt_le_scalar)
 comparison_method("gt", lib.lt_gt, lib.lt_gt_scalar)
 comparison_method("ge", lib.lt_ge, lib.lt_ge_scalar)
 
-function Tensor:logical_and(other)
-  return wrap(lib.lt_logical_and(self.h, other.h))
-end
-
-function Tensor:logical_or(other)
-  return wrap(lib.lt_logical_or(self.h, other.h))
-end
-
 function Tensor:logical_not()
   return wrap(lib.lt_logical_not(self.h))
 end
@@ -2443,6 +2537,16 @@ for name, fn in pairs(unary_fns) do
   end
 end
 
+-- Aliases are spelled as ordinary methods (not `Tensor.x = Tensor.y`):
+-- rebinding one method to another breaks the later definitions in this file.
+function Tensor:absolute()
+  return self:abs()
+end
+
+function Tensor:absolute_()
+  return self:abs_()
+end
+
 function Tensor:clamp(minimum, maximum)
   if minimum == nil or maximum == nil then
     error("clamp expects a minimum and a maximum", 3)
@@ -2458,6 +2562,24 @@ function Tensor:clamp_(minimum, maximum)
     error(last_error(), 3)
   end
   return self
+end
+
+-- clip matches clamp but follows PyTorch in allowing either bound to be
+-- omitted.
+function Tensor:clip(minimum, maximum)
+  if minimum == nil and maximum == nil then
+    error("clip expects a minimum, a maximum or both", 3)
+  end
+  if minimum == nil then
+    return self:clamp_max(maximum)
+  elseif maximum == nil then
+    return self:clamp_min(minimum)
+  end
+  return self:clamp(minimum, maximum)
+end
+
+function Tensor:clip_(minimum, maximum)
+  return self:copy_(self:clip(minimum, maximum))
 end
 
 function Tensor:fill_(value)
@@ -4180,8 +4302,64 @@ local function shape_args(...)
   return args
 end
 
+-- Keep `-1` inference, but check the explicit dimensions against `numel`
+-- first.  The bundled libtorch 2.5.1 reports a transposed output shape for
+-- some non-square broadcasts (for example `eq` of a Nx1 and a 1xM tensor
+-- claims NxN); inferring the last entry from `numel` makes the checked
+-- reshape succeed with the product of the stated dimensions and then fail
+-- loudly instead of handing back mismatched metadata.
+local function checked_shape(self, shape)
+  local count = self:numel()
+  local known, infer, dims = 1, 0, {}
+  for i, value in ipairs(shape) do
+    local size = tonumber(value)
+    if size == nil then
+      error("reshape expects integer sizes", 4)
+    end
+    if size == -1 then
+      infer = infer + 1
+      dims[i] = { infer = true }
+    else
+      size = math.floor(size)
+      dims[i] = { size = size }
+      known = known * size
+    end
+  end
+  if infer > 1 then
+    error("reshape: only one dimension can be inferred", 4)
+  end
+  if infer == 0 and known ~= count then
+    error(string.format("shape %s is invalid for input of size %d",
+      "[" .. table.concat(shape, ", ") .. "]", count), 4)
+  end
+  local sizes = {}
+  for i, dim in ipairs(dims) do
+    if dim.infer then
+      sizes[i] = known == 0 and 0 or count / known
+    else
+      sizes[i] = dim.size
+    end
+  end
+  return sizes
+end
+
+local function materialize(self, shape)
+  local array, ndim = shape_to_cdata(shape)
+  local known = 1
+  for i = 1, #shape do
+    known = known * shape[i]
+  end
+  if known == self:numel() then
+    return wrap(lib.lt_reshape(self.h, ndim, array))
+  end
+  return wrap(lib.lt_reshape(self:contiguous().h, ndim, array))
+end
+
 function Tensor:reshape(...)
   local shape = shape_args(...)
+  if #shape > 0 and self:dim() > 0 then
+    return materialize(self, checked_shape(self, shape))
+  end
   local array, ndim = shape_to_cdata(shape)
   return wrap(lib.lt_reshape(self.h, ndim, array))
 end
@@ -4273,6 +4451,26 @@ function Tensor:unsqueeze(dim)
   return wrap(lib.lt_unsqueeze(self.h, self:_cdim(dim)))
 end
 
+function Tensor:squeeze_(dim)
+  local pointer
+  if dim == nil then
+    pointer = lib.lt_squeeze_all_(self.h)
+  else
+    pointer = lib.lt_squeeze_(self.h, self:_cdim(dim))
+  end
+  if pointer == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
+function Tensor:unsqueeze_(dim)
+  if lib.lt_unsqueeze_(self.h, self:_cdim(dim)) == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
 function Tensor:flatten(start_dim, end_dim)
   local s = start_dim or 1
   local e = end_dim or self:dim()
@@ -4283,6 +4481,33 @@ function Tensor:expand(...)
   local shape = shape_args(...)
   local array, ndim = shape_to_cdata(shape)
   return wrap(lib.lt_expand(self.h, ndim, array))
+end
+
+-- broadcast_to and expand_as are the same broadcast view as expand, with the
+-- target shape given as one table or as another tensor's shape.
+local function broadcast_shape(self, shape, name)
+  if type(shape) ~= "table" then
+    error(name .. " expects a shape table", 3)
+  end
+  return self:expand(shape)
+end
+
+function Tensor:broadcast_to(shape)
+  return broadcast_shape(self, shape, "broadcast_to")
+end
+
+function Tensor:expand_as(other)
+  if not is_tensor(other) then
+    error("expand_as expects a tensor", 3)
+  end
+  return self:expand(other:sizes())
+end
+
+function Tensor:view_as(other)
+  if not is_tensor(other) then
+    error("view_as expects a tensor", 3)
+  end
+  return self:view(other:sizes())
 end
 
 -- Split along one dimension into views. A number gives fixed-size chunks
@@ -4339,6 +4564,39 @@ function Tensor:chunk(chunks, dim)
   local size = math.ceil(length / math.floor(chunks))
   if size < 1 then size = 1 end
   return self:split(size, axis)
+end
+
+-- PyTorch column/row/depth splits. A number asks for that many near-equal
+-- chunks (ceil(size / n) each) and a table lists section sizes, like split.
+local function axis_split(self, sections, axis, name)
+  if self:dim() < axis then
+    error(name .. " expects an input with at least " .. axis ..
+      " dimension" .. (axis == 1 and "" or "s"), 3)
+  end
+  if type(sections) == "number" then
+    if type(sections) ~= "number" or sections ~= sections or
+        sections % 1 ~= 0 or sections <= 0 or sections == math.huge then
+      error(name .. " count must be a positive integer", 3)
+    end
+    local length = self:size(axis)
+    local size = math.max(1, math.ceil(length / math.floor(sections)))
+    return self:split(size, axis)
+  end
+  return self:split(sections, axis)
+end
+
+-- hsplit splits a 1-D tensor into chunks and a higher-rank tensor along its
+-- second dimension.
+function Tensor:hsplit(sections)
+  return axis_split(self, sections, self:dim() == 1 and 1 or 2, "hsplit")
+end
+
+function Tensor:vsplit(sections)
+  return axis_split(self, sections, 1, "vsplit")
+end
+
+function Tensor:dsplit(sections)
+  return axis_split(self, sections, 3, "dsplit")
 end
 
 -- Remove one dimension and return its slices as a Lua array.
@@ -4468,6 +4726,55 @@ function Tensor:tile(reps)
       end
       result = result:reshape(merged)
     end
+  end
+  return result
+end
+
+-- PyTorch repeat: varargs sizes are right-aligned against the input's size,
+-- `1` keeps a dimension, and extra leading sizes add new leading dimensions.
+-- Extra trailing sizes are applied to fresh size-1 dimensions appended on the
+-- right, so repeat(2, 3) on a length-2 vector is 2x3 and repeat(3) is 3x2. A
+-- single table of sizes is also accepted.
+--
+-- `repeat` is a Lua keyword, so `t:repeat(...)` does not parse. Call it as
+-- `t:repeat_(...)` (the trailing underscore only marks the keyword workaround;
+-- the operation is non-mutating) or `torch.repeat(t, ...)`.
+local function repeat_sizes(self, ...)
+  local reps = shape_args(...)
+  if #reps == 0 then
+    error("repeat expects at least one repeat size", 3)
+  end
+  for i = 1, #reps do
+    local value = reps[i]
+    if type(value) ~= "number" or value ~= value or value % 1 ~= 0 or
+        value < 0 or value == math.huge then
+      error("repeat sizes must be non-negative integers", 3)
+    end
+  end
+  local rank = self:dim()
+  if rank == 0 then
+    if #reps ~= 1 or reps[1] ~= 1 then
+      error("repeat of a 0-dim tensor expects the size 1", 3)
+    end
+    return self:clone()
+  end
+  local input = self
+  if #reps > rank then
+    local promoted = {}
+    for i = 1, rank do promoted[i] = input:size(i) end
+    for i = rank + 1, #reps do promoted[i] = 1 end
+    input = input:reshape(promoted)
+  end
+  local padded = {}
+  for i = 1, math.max(0, rank - #reps) do padded[#padded + 1] = 1 end
+  for i = 1, #reps do padded[#padded + 1] = reps[i] end
+  local max_reps = 0
+  for i = 1, #padded do
+    if padded[i] > max_reps then max_reps = padded[i] end
+  end
+  local result = input:tile(padded)
+  if max_reps <= 1 then
+    return input:clone()
   end
   return result
 end
@@ -5147,6 +5454,10 @@ function Tensor:totable()
   return build(1)
 end
 
+function Tensor:tolist()
+  return self:totable()
+end
+
 function Tensor:iter()
   local contiguous = self:contiguous()
   local count = contiguous:numel()
@@ -5515,5 +5826,96 @@ Tensor.resolve_dtype = resolve_dtype
 Tensor.ALL_DIMS = ALL_DIMS
 Tensor.dtype_names = dtype_names
 Tensor._mt = mt
+
+-- ---------------------------------------------------------------------------
+-- PyTorch method spellings and creation helpers
+-- ---------------------------------------------------------------------------
+
+-- `repeat` is a Lua keyword, so the dot-call form cannot be parsed. `repeat_`
+-- is the same non-mutating op (the trailing underscore does not mean in-place
+-- here); Tensor["repeat"] is the bracket spelling.
+Tensor.repeat_ = repeat_sizes
+Tensor["repeat"] = repeat_sizes
+
+function Tensor:divide(other)
+  return self:div(other)
+end
+
+function Tensor:true_divide(other)
+  return self:div(other)
+end
+
+function Tensor:divide_(other)
+  return self:div_(other)
+end
+-- `mod` is remainder in PyTorch (same dot-call spelling as Tensor:tile).
+Tensor["mod"] = function(self, other)
+  return self:remainder(other)
+end
+
+Tensor["mod_"] = function(self, other)
+  return self:remainder_(other)
+end
+
+Tensor.logical_xor_ = function(self, other)
+  local xor = self:ne(0):logical_or(other):logical_and(
+    self:ne(0):logical_and(other):logical_not())
+  if lib.lt_data_ptr(xor.h) ~= lib.lt_data_ptr(self.h) then
+    self:copy_(xor)
+  end
+  return self
+end
+
+function Tensor:where(condition, other)
+  return require("torch").where(condition, self, other)
+end
+
+local function new_opts(self, opts)
+  opts = opts or {}
+  if opts.dtype == nil then
+    local copy = {}
+    for key, value in pairs(opts) do
+      copy[key] = value
+    end
+    copy.dtype = self:dtype()
+    return copy
+  end
+  return opts
+end
+
+local function new_creator(kind)
+  return function(self, ...)
+    local shape, opts = parse_shape_opts(...)
+    return create(kind, shape, new_opts(self, opts))
+  end
+end
+
+Tensor.new_zeros = new_creator("zeros")
+Tensor.new_ones = new_creator("ones")
+Tensor.new_empty = new_creator("empty")
+
+-- Like torch.full, but the dtype follows the receiver: t:new_full(shape...,
+-- value[, opts]).
+function Tensor:new_full(...)
+  local args = { ... }
+  local opts = {}
+  if #args > 0 and is_options(args[#args]) then
+    opts = table.remove(args)
+  end
+  local value = table.remove(args)
+  if type(value) ~= "number" then
+    error("new_full expects a numeric fill value", 3)
+  end
+  local shape
+  if #args == 1 and type(args[1]) == "table" then
+    shape = args[1]
+  else
+    shape = args
+  end
+  if #shape == 0 then
+    error("new_full expects a tensor shape", 3)
+  end
+  return create("full", shape, new_opts(self, opts), value)
+end
 
 return Tensor

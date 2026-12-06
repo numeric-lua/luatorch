@@ -78,6 +78,21 @@ All notable changes to luatorch are recorded here. The format follows
   trailing dimension instead of the whole tensor, with negative dimensions and
   per-layout kernel caching; non-trailing dims, non-contiguous inputs, empty
   spans, and dim reductions with gradients fall back to eager.
+- PyTorch parity: `Tensor:repeat` (spelled `t["repeat"]`/`t:repeat_` because
+  `repeat` is a Lua keyword) right-pads sizes where `tile` left-pads, and
+  `take_along_dim` without a dimension flattens the input first;
+- PyTorch parity aliases: `broadcast_to`, `expand_as`, `view_as`, `clip`/
+  `clip_`, `divide`/`true_divide`, `absolute`/`absolute_`, `tolist`, `msort`,
+  `hsplit`/`vsplit`/`dsplit`, `torch.concatenate`, `torch.as_tensor`, and
+  `new_zeros`/`new_ones`/`new_empty`/`new_full` constructors on a tensor;
+- in-place `fmod_`, `mod_`, `remainder_`, `logical_and_`, `logical_or` and
+  `logical_xor_`;
+- `torch.where` accepts scalar branches and the one-argument
+  `torch.where(cond)` form, and `Tensor:where(cond, other)` adds the method
+  form;
+- `torch.dist(a, b, p?)` and `torch.one_hot(t, num_classes?)`, whose labels
+  are 1-based;
+- `Tensor:squeeze_` and `Tensor:unsqueeze_` mutate in place.
 
 ### Fixed
 

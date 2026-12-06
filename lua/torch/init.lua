@@ -156,6 +156,19 @@ function torch.tensor(value, opts)
   error("torch.tensor expects a table, number, boolean or Tensor", 2)
 end
 
+-- PyTorch's `as_tensor` shares storage with a tensor input, so it returns one
+-- unchanged (note torch.tensor above clones instead).
+function torch.as_tensor(value, opts)
+  if Tensor.is_tensor(value) then
+    return value
+  end
+  local ok, result = pcall(torch.tensor, value, opts)
+  if not ok then
+    error("torch.as_tensor expects a table, number, boolean or Tensor", 2)
+  end
+  return result
+end
+
 local function size_creator(kind)
   return function(...)
     local shape, opts = Tensor._parse_shape_opts(...)
@@ -797,6 +810,8 @@ function torch.cat(tensors, dim)
   return Tensor._wrap(lib.lt_cat(array, n, cdim))
 end
 
+torch.concatenate = torch.cat
+
 function torch.stack(tensors, dim)
   local array, n = tensor_array(tensors, "torch.stack")
   dim = dim or 1
@@ -1007,11 +1022,131 @@ function torch.bucketize(input, boundaries, right)
   return searchsorted_values(boundaries, input, right)
 end
 
-function torch.where(condition, a, b)
-  if not (Tensor.is_tensor(condition) and Tensor.is_tensor(a) and Tensor.is_tensor(b)) then
-    error("torch.where expects three tensors", 2)
+-- A Tensor for tensor inputs; a number or boolean becomes a 0-d tensor whose
+-- dtype follows the other branch so ATen can broadcast it.
+local function where_branch(value, other, name)
+  if Tensor.is_tensor(value) then
+    return value
   end
-  return Tensor._wrap(lib.lt_where(condition.h, a.h, b.h))
+  local dtype = default_dtype
+  if Tensor.is_tensor(other) then
+    dtype = other:dtype_id()
+  elseif type(other) == "boolean" then
+    dtype = 7
+  end
+  if type(value) == "boolean" then
+    return Tensor.from_scalar(value, { dtype = dtype })
+  end
+  if type(value) == "number" then
+    return Tensor.from_scalar(value, { dtype = dtype })
+  end
+  error(name .. " expects tensors or numbers for its branches", 2)
+end
+
+-- torch.where(cond, a, b) picks elementwise; either branch may be a number or
+-- boolean scalar, and a non-bool cond is first reduced to cond ~= 0. When
+-- neither branch is a tensor, two booleans give a bool result (PyTorch) and
+-- anything else uses the default dtype.
+-- torch.where(cond) is a separate PyTorch form returning the
+-- nonzero coordinates of cond as an int64 tensor with one 1-based column per
+-- dimension, like cond:nonzero(); a non-bool cond is first reduced to
+-- cond ~= 0.
+function torch.where(condition, a, b)
+  if not Tensor.is_tensor(condition) then
+    error("torch.where expects a tensor condition", 2)
+  end
+  if a == nil and b == nil then
+    if condition:dtype() == "bool" then
+      return condition:nonzero()
+    end
+    local mask = condition:ne(0)
+    return (mask:nonzero())
+  end
+  if a == nil or b == nil then
+    error("torch.where expects (condition), (condition, a, b)", 2)
+  end
+  local left = where_branch(a, b, "torch.where")
+  local right = where_branch(b, a, "torch.where")
+  if left:dtype_id() ~= right:dtype_id() then
+    if type(a) == "boolean" then
+      left = left:to(right:dtype_id())
+    elseif type(b) == "boolean" then
+      right = right:to(left:dtype_id())
+    end
+  end
+  if condition:dtype() ~= "bool" then
+    condition = condition:ne(0)
+  end
+  return Tensor._wrap(lib.lt_where(condition.h, left.h, right.h))
+end
+
+local function integer_argument(value)
+  return type(value) == "number" and value == value and value % 1 == 0 and
+    value ~= math.huge and value ~= -math.huge
+end
+
+-- One-hot encoding of an integer label tensor: the result appends an extra
+-- last dimension of `num_classes` ones/zeros (int64). Without num_classes the
+-- width is max + 1. Labels are 1-based like every other index in luatorch:
+-- label 1 is column 1, label N is column N, so labels must be positive.
+-- (The aten host reshape misreports some shapes, so a fresh tensor is filled.)
+function torch.one_hot(tensor, num_classes)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.one_hot expects a tensor", 2)
+  end
+  local dtype = tensor:dtype()
+  if dtype ~= "int64" and dtype ~= "int32" then
+    error("torch.one_hot expects an int64 or int32 LongTensor", 2)
+  end
+  if num_classes ~= nil and (not integer_argument(num_classes) or
+      num_classes < 0) then
+    error("torch.one_hot expects a non-negative integer num_classes", 2)
+  end
+  local shape = tensor:sizes()
+  local count = tensor:numel()
+  if count == 0 and num_classes == nil then
+    num_classes = 0
+  end
+  if count > 0 then
+    local smallest = tensor:min()
+    if smallest:item() < 1 then
+      error("torch.one_hot expects positive labels", 2)
+    end
+    if num_classes == nil then
+      num_classes = tensor:max():item()
+    elseif tensor:max():item() > num_classes then
+      error("torch.one_hot expects num_classes larger than every label", 2)
+    end
+  end
+  shape[#shape + 1] = num_classes
+  local result = torch.zeros(shape, { dtype = "int64" })
+  if count == 0 or num_classes == 0 then
+    return result
+  end
+  local labels = tensor:reshape(-1):totable()
+  local flat = result:reshape(-1)
+  local base = 0
+  for i = 1, count do
+    flat[base + labels[i]] = 1
+    base = base + num_classes
+  end
+  return result
+end
+
+-- p-norm of the elementwise difference: ||a - b||_p, returned as a 0-d tensor
+-- like Tensor:norm. p defaults to 2 (Euclidean distance).
+function torch.dist(a, b, p)
+  if not (Tensor.is_tensor(a) and Tensor.is_tensor(b)) then
+    error("torch.dist expects two tensors", 2)
+  end
+  if table.concat(a:sizes(), ",") ~= table.concat(b:sizes(), ",") then
+    error("torch.dist expects tensors of the same size", 2)
+  end
+  p = p == nil and 2 or p
+  if type(p) ~= "number" or p ~= p or p <= 0 or p == math.huge then
+    error("torch.dist expects a finite p > 0", 2)
+  end
+  return a:sub(b):reshape(-1):norm(p)
 end
 
 -- Broadcast shape utilities. Shapes are Lua tables; a single table of shape
@@ -1983,38 +2118,25 @@ function torch.dsplit(input, sections)
   if not Tensor.is_tensor(input) then
     error("torch.dsplit expects a tensor", 2)
   end
-  if input:dim() < 3 then
-    error("torch.dsplit expects at least 3 dimensions", 2)
-  end
-  if type(sections) == "number" then
-    return torch.chunk(input, sections, 3)
-  end
-  return torch.split(input, sections, 3)
+  return input:dsplit(sections)
 end
 
 function torch.row_stack(tensors)
   return torch.vstack(tensors)
 end
 
-local function split_sections(input, sections, dim)
-  if type(sections) == "number" then
-    return torch.chunk(input, sections, dim)
-  end
-  return torch.split(input, sections, dim)
-end
-
 function torch.hsplit(input, sections)
   if not Tensor.is_tensor(input) then
     error("torch.hsplit expects a tensor", 2)
   end
-  return split_sections(input, sections, input:dim() == 1 and 1 or 2)
+  return input:hsplit(sections)
 end
 
 function torch.vsplit(input, sections)
   if not Tensor.is_tensor(input) then
     error("torch.vsplit expects a tensor", 2)
   end
-  return split_sections(input, sections, 1)
+  return input:vsplit(sections)
 end
 
 function torch.softmin(input, dim)
@@ -2297,6 +2419,10 @@ torch.exp2 = function(t)
   return t:exp2()
 end
 
+-- functional helpers that are defined further below but reused by the
+-- Tensor method aliases registered here
+local binary_wrappers = {}
+
 -- Functional forms for the unary Tensor methods that were only reachable as
 -- methods (PyTorch exposes both spellings).
 local function unary_wrapper(name)
@@ -2326,9 +2452,10 @@ end
 
 for _, name in ipairs({
   "eq", "ne", "lt", "le", "gt", "ge",
-  "logical_and", "logical_or", "maximum", "minimum",
+  "logical_and", "logical_or", "logical_xor", "maximum", "minimum",
 }) do
-  torch[name] = tensor_binary_wrapper(name)
+  binary_wrappers[name] = tensor_binary_wrapper(name)
+  torch[name] = binary_wrappers[name]
 end
 
 torch.clone = unary_wrapper("clone")
@@ -2464,6 +2591,7 @@ torch.log_ndtr = function(t) return t:log_ndtr() end
 torch.ndtri = function(t) return t:ndtri() end
 torch.sqrt = function(t) return t:sqrt() end
 torch.abs = function(t) return t:abs() end
+torch.absolute = torch.abs
 
 -- Trapezoidal integration. `x` may be a tensor of sample positions; when it
 -- is omitted, `dx` (default 1) is the uniform spacing. `opts` accepts `dim`
@@ -2482,19 +2610,6 @@ function torch.trapezoid(y, x, opts)
   return y:trapezoid(x, opts)
 end
 
-function torch.logical_and(a, b)
-  if not Tensor.is_tensor(a) then
-    error("torch.logical_and expects a tensor", 2)
-  end
-  return a:logical_and(b)
-end
-
-function torch.logical_or(a, b)
-  if not Tensor.is_tensor(a) then
-    error("torch.logical_or expects a tensor", 2)
-  end
-  return a:logical_or(b)
-end
 
 function torch.logical_not(a)
   if not Tensor.is_tensor(a) then
@@ -2503,12 +2618,45 @@ function torch.logical_not(a)
   return a:logical_not()
 end
 
+-- logical_and/logical_or: the Tensor methods take a Tensor or a boolean; the
+-- torch-level forms follow PyTorch and read any other operand as "nonzero"
+-- (e.g. torch.logical_and(t, 1)). logical_xor likewise accepts any number.
+torch.logical_and = function(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.logical_and expects a tensor", 2)
+  end
+  if type(b) == "number" then
+    b = b ~= 0
+  end
+  return a:logical_and(b)
+end
+
+torch.logical_or = function(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.logical_or expects a tensor", 2)
+  end
+  if type(b) == "number" then
+    b = b ~= 0
+  end
+  return a:logical_or(b)
+end
+
+-- XOR is built from AND/OR/NOT so it stays dtype-agnostic (integers and
+-- floats are read as "nonzero" like PyTorch), while the logical methods only
+-- accept bool tensors.
 function torch.logical_xor(a, b)
   if not Tensor.is_tensor(a) then
     error("torch.logical_xor expects a tensor", 2)
   end
+  local right
+  if Tensor.is_tensor(b) then
+    right = b:ne(0)
+  elseif type(b) == "number" or type(b) == "boolean" then
+    right = b ~= 0
+  else
+    error("torch.logical_xor expects a Tensor or a number", 2)
+  end
   local left = a:ne(0)
-  local right = b:ne(0)
   return left:logical_or(right):logical_and(
     left:logical_and(right):logical_not())
 end
@@ -2975,6 +3123,19 @@ function torch.tile(tensor, reps)
   end
   return tensor:tile(reps)
 end
+
+-- `repeat` is a Lua keyword, so it cannot follow a dot in source. The
+-- non-mutating repeat is reachable as t:repeat_(...), torch.repeat_(t, ...),
+-- or torch["repeat"](t, ...).
+local function torch_repeat(tensor, ...)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.repeat expects a tensor", 2)
+  end
+  return Tensor["repeat"](tensor, ...)
+end
+
+torch["repeat"] = torch_repeat
+torch.repeat_ = torch_repeat
 
 function torch.repeat_interleave(tensor, repeats, dim)
   if not Tensor.is_tensor(tensor) then

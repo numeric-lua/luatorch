@@ -168,6 +168,15 @@ torch.kaiser_window(length, periodic?, beta?, opts?)
 `torch.tensor` infers `bool` for boolean tables and `float32` otherwise. Passing
 an existing tensor returns a clone.
 
+`torch.as_tensor(value, opts?)` builds a tensor from a table, number, boolean or
+Tensor and, like PyTorch, returns an existing tensor unchanged instead of
+copying it.
+
+`torch.one_hot(t, num_classes?)` appends a last dimension of `num_classes` with
+a single 1 per label and returns int64. Labels are 1-based like every other
+index in luatorch, so they must be positive; the width defaults to the largest
+label.
+
 `torch.eye` accepts an optional second dimension for rectangular identity
 matrices. `torch.meshgrid` takes one or more 1-D tensors of the same dtype and
 returns expanded coordinate grids; `indexing = "xy"` swaps the first two
@@ -450,7 +459,10 @@ t:add(x)  t:sub(x)  t:mul(x)  t:div(x)  t:pow(x)  t:remainder(x)
 t:add_(x) ...                       -- in-place
 t:maximum(other)  t:minimum(other)  -- tensors only
 t:fmax(other)     t:fmin(other)     -- tensors only, ignore NaNs
-t:fmod(other)     t:floor_divide(other)
+t:fmod(x)         t:floor_divide(other)   -- x: Tensor or number
+t:fmod_(x)        t:mod_(x)  t:remainder_(x)  -- in-place, return self
+t:mod(x)          -- alias of remainder (PyTorch name)
+t:divide(x)       t:true_divide(x)  -- aliases of div
 t:atan2(other)    t:copysign(other)
 t:heaviside(values)                 -- 0 below zero, 1 above, values at 0
 ```
@@ -508,6 +520,8 @@ Plus:
 
 ```lua
 t:clamp(min, max)     t:clamp_(min, max)
+t:clip(min?, max?)    t:clip_(min?, max?)   -- aliases of clamp; bounds optional
+t:absolute()          t:absolute_()         -- aliases of abs
 t:addcmul(t1, t2, value?)   -- self + value * (t1 * t2)
 t:addcdiv(t1, t2, value?)   -- self + value * (t1 / t2)
 t:lerp(end, weight)         -- self + weight * (end - self)
@@ -1530,15 +1544,25 @@ t:transpose(dim1, dim2)
 t:t()
 t:permute(dim1, dim2, ...)
 t:squeeze(dim?)         -- no dim: remove all size-1 dims
+t:squeeze_(dim?)        -- in-place, returns self
 t:unsqueeze(dim)
+t:unsqueeze_(dim)       -- in-place, returns self
 t:flatten(start_dim?, end_dim?)
 t:expand(sizes...)
 t:roll(shifts, dims?)           -- circular shift; no dims flattens first
 t:tile(reps)                    -- repeat each dimension by reps
+t["repeat"](sizes...)           -- PyTorch repeat; also t:repeat_(sizes...)
 t:repeat_interleave(repeats, dim?) -- repeat elements or slices
 t:split(size_or_sections, dim?)   -- fixed-size or explicit sections
 t:chunk(chunks, dim?)             -- at most `chunks` roughly equal parts
 t:unbind(dim?)                    -- slices with one dimension removed
+t:hsplit(sections)               -- PyTorch split along dim 2 (1 for 1-D)
+t:vsplit(sections)               -- split along dim 1
+t:dsplit(sections)               -- split along dim 3
+t:msort()                        -- sort a 2-D tensor along dim 1
+t:broadcast_to(shape)            -- alias of expand with a shape table
+t:expand_as(other)               -- alias of expand(other:sizes())
+t:view_as(other)                 -- view with other's shape
 t:swapaxes(dim1, dim2)            -- transpose two dimensions
 t:moveaxis(source, destination)   -- move one or more dimensions
 torch.atleast_1d(...) / torch.atleast_2d(...) / torch.atleast_3d(...)
@@ -1561,6 +1585,14 @@ promotes the input with leading size-1 dimensions when `reps` is longer.
 `repeat_interleave` takes a non-negative scalar or a 1-D integer tensor of
 repeats; without `dim` it flattens the input first. All three are
 differentiable through their underlying views and gathers.
+
+`repeat` follows PyTorch: it right-pads missing sizes with 1, so
+`t:repeat(2, 3)` tiles a 1-D tensor into a 2-D one, while `tile` left-pads.
+Because `repeat` is a Lua keyword, the method is spelled `t["repeat"](...)` or
+`t:repeat_(...)`, both non-mutating (`torch.repeat_` is the module-level form).
+`hsplit`, `vsplit`, and `dsplit` take a chunk count or a list of section sizes
+and split along the second, first, and third dimension (hsplit falls back to
+dim 1 for 1-D input).
 
 `split`, `chunk`, and `unbind` return Lua arrays of views. `split` takes a
 positive chunk size or a list of section sizes that must sum to the dimension;
@@ -1875,6 +1907,7 @@ t:reduce(fn, initial?)    -- fold
 t:apply(fn)               -- in-place map
 t:fun()                   -- fun.iter(t:totable())
 t:totable()               -- nested Lua table (or a scalar for 0-dim)
+t:tolist()                -- alias of totable
 ```
 
 `torch.fun` (alias `torch.luafun`) is the vendored
@@ -1898,6 +1931,7 @@ torch.greater_equal(a, b) / torch.less_equal(a, b) / torch.not_equal(a, b)
 torch.gt(a, b) / torch.lt(a, b) / torch.ge(a, b) / torch.le(a, b) / torch.ne(a, b)
 torch.eq(a, b) / torch.logical_and(a, b) / torch.logical_or(a, b)
 torch.logical_not(a) / torch.logical_xor(a, b)
+t:logical_and_ / t:logical_or_ / t:logical_xor_  -- in-place, self
 torch.isclose(a, b, rtol?, atol?, equal_nan?)
 torch.allclose(a, b, rtol?, atol?, equal_nan?)
 ```
@@ -2019,7 +2053,7 @@ torch.flip(t, dim) / torch.fliplr(t) / torch.flipud(t)
 torch.rot90(t, k?, dims?) / torch.broadcast_to(t, shape)
 torch.index_select(t, dim, indices) / torch.masked_select(t, mask)
 torch.masked_fill(t, mask, value) / torch.masked_scatter(t, mask, source)
-torch.index_fill(t, dim, index, value) / torch.take_along_dim(t, indices, dim)
+torch.index_fill(t, dim, index, value) / torch.take_along_dim(t, indices, dim?)
 torch.index_add(t, dim, index, source, alpha?) / torch.index_add_(...)
 torch.put(t, index, source, accumulate?) / torch.put_(...)
 torch.index_put(t, {i1, i2}, values, accumulate?) / torch.index_put_(...)
@@ -2063,7 +2097,10 @@ torch.clamp(t, min?, max?)
 torch.softmin(t, dim?) / torch.logsigmoid(t) / torch.threshold(t, th, v)
 torch.celu(t, alpha?, inplace?) / torch.hardtanh(t, min?, max?, inplace?)
 torch.relu6(t) / torch.mish(t) / torch.row_stack(list)
-torch.hsplit(t, sections) / torch.vsplit(t, sections)
+torch.hsplit(t, sections) / torch.vsplit(t, sections) / torch.dsplit(t, sections)
+torch.where(cond, a, b) / torch.where(cond)  -- cond-only form: 1-based nonzero
+t:where(cond, other)                       -- elementwise select, broadcast
+torch.dist(a, b, p?)                       -- ||a - b||_p, 0-d result
 torch.mse_loss(a, b, reduction?) / torch.l1_loss(a, b, reduction?)
 torch.smooth_l1_loss(a, b, reduction?, beta?) / torch.huber_loss(a, b, reduction?, delta?)
 torch.hinge_embedding_loss(a, b, margin?, reduction?)
@@ -2092,6 +2129,9 @@ torch.histogram(t, bins?, min?, max?, weight?)  -- hist plus bin edges
 -- bins may be an integer count or a 1-D tensor of explicit edges
 torch.argsort(t, dim?, descending?) / torch.diff(t, n?, dim?)
 torch.roll(t, shifts, dims?) / torch.tile(t, reps)
+torch["repeat"](t, sizes...) / torch.repeat_(t, sizes...)
+torch.concatenate({...}, dim?)   -- alias of torch.cat
+torch.msort(t)                   -- sort a 2-D tensor along dim 1
 torch.repeat_interleave(t, repeats, dim?)
 torch.split(t, size_or_sections, dim?) / torch.chunk(t, chunks, dim?)
 torch.unbind(t, dim?)
