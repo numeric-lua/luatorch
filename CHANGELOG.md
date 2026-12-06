@@ -116,6 +116,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Fixed
 
+- `nn.MultiheadAttention` applies `attn_mask` and `key_padding_mask` together
+  instead of documenting them as mutually exclusive: a boolean `attn_mask`
+  and a boolean `key_padding_mask` are combined with a logical OR, while an
+  additive `attn_mask` is added to the logits and the masked positions are
+  zeroed before the softmax; the `attn_mask` shape check also compared the
+  `(L, S)` dimensions backwards and rejected valid rectangular 2-D masks when
+  `L ~= S`;
 - instance normalization computes its mean and variance over the spatial
   dimensions only; the 2-D implementation previously reduced across the batch
   as well, so per-sample statistics leaked between samples;

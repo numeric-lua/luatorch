@@ -254,15 +254,18 @@ function MultiheadAttention:forward(query, key, value, options)
         "MultiheadAttention key_padding_mask must have shape [%d, %d]",
         batch, original_source), 2)
     end
-    local expanded = key_padding_mask:reshape(batch, 1, original_source)
     if extras > 0 then
-      expanded = torch.cat({
-        expanded,
-        torch.zeros(batch, 1, extras, { dtype = torch.bool }),
-      }, 3)
+      key_padding_mask = torch.cat({
+        key_padding_mask,
+        torch.zeros(batch, extras, { dtype = torch.bool }),
+      }, 2)
     end
-    key_padding_mask = expanded:expand(batch, heads, source)
-      :reshape(batch * heads, 1, source)
+    -- A padding mask blocks whole keys, so its columns are the same for every
+    -- query position: they are applied to the scores below once both masks
+    -- are known.
+    key_padding_mask = key_padding_mask:reshape(batch, 1, 1, source)
+      :expand(batch, heads, length, source)
+      :reshape(batch * heads, length, source)
   end
 
   local attention_mask = nil
@@ -272,15 +275,17 @@ function MultiheadAttention:forward(query, key, value, options)
     if mask_dim ~= 2 and mask_dim ~= 3 then
       error("MultiheadAttention attn_mask must be 2-D or 3-D", 2)
     end
-    if attention_mask:size(mask_dim) ~= original_source or
-        attention_mask:size(mask_dim - 1) ~= length then
+    -- Last two dimensions are always (L, S); a 3-D mask may broadcast over
+    -- the leading (N*H) slice or use size 1 there.
+    local rows = attention_mask:size(mask_dim - 1)
+    local columns = attention_mask:size(mask_dim)
+    if rows ~= length or columns ~= original_source then
       error(string.format(
         "MultiheadAttention attn_mask must have shape [%d, %d] or a " ..
         "broadcastable 3-D shape", length, original_source), 2)
     end
     if mask_dim == 2 then
-      attention_mask = attention_mask:expand(batch * heads, length,
-        original_source)
+      attention_mask = attention_mask:reshape(1, length, original_source)
     else
       local leading = attention_mask:size(1)
       if leading ~= 1 and leading ~= batch * heads then
@@ -288,41 +293,52 @@ function MultiheadAttention:forward(query, key, value, options)
           "MultiheadAttention 3-D attn_mask must have %d or 1 leading slices",
           batch * heads), 2)
       end
-      attention_mask = attention_mask:expand(batch * heads, length,
-        original_source)
     end
-    attention_mask = pad_attn_mask(attention_mask, extras, batch * heads,
-      length)
+    attention_mask = pad_attn_mask(attention_mask, extras, 1, length)
+    if mask_dim == 2 or attention_mask:size(1) == 1 then
+      attention_mask = attention_mask:expand(batch * heads, length, source)
+    end
   end
 
   q = q:reshape(length, batch * heads, head_dim):transpose(1, 2)
   k = k:reshape(source, batch * heads, head_dim):transpose(1, 2)
   v = v:reshape(source, batch * heads, head_dim):transpose(1, 2)
 
+  -- Scores are (batch*heads, L, S). PyTorch semantics: a float attn_mask is
+  -- added, a bool attn_mask disallows its true positions, and a true
+  -- key_padding_mask disallows that key for its batch. Both masks are applied
+  -- independently so every combination composes instead of one dropping the
+  -- other.
   local scores = q:bmm(k:transpose(2, 3)):mul(1 / math.sqrt(head_dim))
-  local boolean_mask = nil
-  local float_mask = nil
+  local blocked = nil
+  local has_float_mask = false
   if attention_mask ~= nil then
     if attention_mask:dtype_id() == BOOL then
-      boolean_mask = attention_mask
+      blocked = attention_mask
     else
-      float_mask = attention_mask:to(query:dtype())
+      has_float_mask = true
+      scores = scores:add(attention_mask:to(scores:dtype()))
     end
   end
   if key_padding_mask ~= nil then
-    if boolean_mask ~= nil then
-      boolean_mask = boolean_mask:logical_or(key_padding_mask)
-    elseif float_mask ~= nil then
-      float_mask = float_mask:masked_fill(key_padding_mask, -math.huge)
+    if blocked == nil then
+      blocked = key_padding_mask
     else
-      boolean_mask = key_padding_mask
+      blocked = blocked:logical_or(key_padding_mask)
     end
   end
-  if float_mask ~= nil then
-    scores = scores:add(float_mask)
-  end
-  if boolean_mask ~= nil then
-    scores = scores:masked_fill(boolean_mask, -math.huge)
+  if blocked ~= nil then
+    if has_float_mask then
+      -- Masked positions may hold finite mask values, whose exponentials would
+      -- underflow only by luck; zero them before the softmax normalises.
+      if blocked:dtype_id() ~= BOOL then
+        error("MultiheadAttention masked positions must be boolean", 2)
+      end
+      scores = scores:mul(blocked:logical_not():to(scores:dtype()))
+      scores = scores:masked_fill(blocked, -math.huge)
+    else
+      scores = scores:masked_fill(blocked, -math.huge)
+    end
   end
 
   local weights = scores:softmax(3)

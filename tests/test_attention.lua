@@ -345,6 +345,143 @@ test("MultiheadAttention key_padding_mask ignores padded keys", function()
   assert_true(combined:equal(output))
 end)
 
+-- Explicit loop over heads with 2-D masks, used to check that attn_mask and
+-- key_padding_mask compose per head and per batch.
+local function mha_per_head_reference(module, q, k, v, options)
+  options = options or {}
+  local embed, heads = module.embed_dim, module.num_heads
+  local head_dim = module.head_dim
+  local bias = module.in_proj_bias
+  local weight = module.in_proj_weight
+  local qp = F.linear(q, weight:narrow(1, 1, embed),
+    bias and bias:narrow(1, 1, embed))
+  local kp = F.linear(k, weight:narrow(1, embed + 1, embed),
+    bias and bias:narrow(1, embed + 1, embed))
+  local vp = F.linear(v, weight:narrow(1, 2 * embed + 1, embed),
+    bias and bias:narrow(1, 2 * embed + 1, embed))
+  local length, batch, source = q:size(1), q:size(2), k:size(1)
+  local output = torch.zeros(length, batch, embed, { dtype = q:dtype() })
+  local weights = {}
+  for b = 1, batch do
+    local padding = nil
+    if options.key_padding_mask ~= nil then
+      padding = options.key_padding_mask[b]
+    end
+    for h = 1, heads do
+      local start = (h - 1) * head_dim + 1
+      local qh = qp:narrow(3, start, head_dim):narrow(2, b, 1):squeeze(2)
+      local kh = kp:narrow(3, start, head_dim):narrow(2, b, 1):squeeze(2)
+      local vh = vp:narrow(3, start, head_dim):narrow(2, b, 1):squeeze(2)
+      local scores = qh:matmul(kh:transpose(1, 2)):mul(1 / math.sqrt(head_dim))
+      local attn_mask = options.attn_mask
+      if attn_mask ~= nil then
+        if attn_mask:dtype_id() == BOOL then
+          scores = scores:masked_fill(attn_mask, -math.huge)
+        else
+          scores = scores:add(attn_mask)
+        end
+      end
+      if padding ~= nil then
+        scores = scores:masked_fill(padding:reshape(1, source), -math.huge)
+      end
+      local head_weights = scores:softmax(2)
+      weights[#weights + 1] = head_weights
+      output:narrow(2, b, 1):narrow(3, start, head_dim)
+        :copy_(head_weights:matmul(vh):reshape(length, 1, head_dim))
+    end
+  end
+  output = output:matmul(module.out_proj.weight:t())
+  if module.out_proj.bias ~= nil then
+    output = output:add(module.out_proj.bias)
+  end
+  return output, weights
+end
+
+test("MultiheadAttention combines attn_mask with key_padding_mask", function()
+  torch.manual_seed(37)
+  local module = float_module(8, 2)
+  local q = torch.randn(3, 2, 8, { dtype = torch.float64 })
+  local k = torch.randn(4, 2, 8, { dtype = torch.float64 })
+  local v = torch.randn(4, 2, 8, { dtype = torch.float64 })
+  local float_mask = torch.randn(3, 4, { dtype = torch.float64 })
+  local boolean_mask = float_mask:gt(0)
+  for row = 1, 3 do
+    boolean_mask[row][3] = false
+  end
+  local padding = torch.zeros(2, 4, { dtype = torch.bool })
+  padding[1][2] = true
+  padding[2][1] = true
+  for _, mask in ipairs({ float_mask, boolean_mask }) do
+    local output, weights = module(q, k, v,
+      { attn_mask = mask, key_padding_mask = padding })
+    local reference, per_head = mha_per_head_reference(module, q, k, v,
+      { attn_mask = mask, key_padding_mask = padding })
+    assert_true(close(output, reference))
+    local averaged = torch.zeros(2, 3, 4, { dtype = torch.float64 })
+    for b = 1, 2 do
+      local head_weights = torch.cat({ per_head[2 * b - 1]:reshape(1, 3, 4),
+        per_head[2 * b]:reshape(1, 3, 4) }, 1)
+      averaged[b] = head_weights:mean(1)
+    end
+    assert_shape(weights, { 2, 3, 4 })
+    assert_true(close(weights, averaged))
+  end
+end)
+
+test("MultiheadAttention combined masks apply per head and batch", function()
+  torch.manual_seed(38)
+  local module = float_module(8, 2)
+  local q = torch.randn(3, 2, 8, { dtype = torch.float64 })
+  local k = torch.randn(4, 2, 8, { dtype = torch.float64 })
+  local v = torch.randn(4, 2, 8, { dtype = torch.float64 })
+  local padding = torch.zeros(2, 4, { dtype = torch.bool })
+  padding[1][2] = true
+  padding[2][1] = true
+  local boolean_mask = torch.zeros(3, 4, { dtype = torch.bool })
+  boolean_mask[2][4] = true
+  local _, weights = module(q, k, v, {
+    attn_mask = boolean_mask,
+    key_padding_mask = padding,
+    average_attn_weights = false,
+  })
+  local _, per_head = mha_per_head_reference(module, q, k, v,
+    { attn_mask = boolean_mask, key_padding_mask = padding })
+  assert_shape(weights, { 2, 2, 3, 4 })
+  for b = 1, 2 do
+    for h = 1, 2 do
+      assert_true(close(weights[b][h], per_head[(b - 1) * 2 + h]))
+    end
+  end
+  -- batch 1 drops column 2, batch 2 drops column 1; row 2 also drops column 4
+  for h = 1, 2 do
+    assert_eq(weights[1][h][1][2]:item(), 0)
+    assert_true(weights[1][h][1][1]:item() > 0)
+    assert_eq(weights[2][h][1][1]:item(), 0)
+    assert_true(weights[2][h][1][2]:item() > 0)
+    assert_eq(weights[1][h][2][4]:item(), 0)
+    assert_true(weights[1][h][2][3]:item() > 0)
+  end
+end)
+
+test("MultiheadAttention accepts a rectangular 2-D attn_mask", function()
+  torch.manual_seed(39)
+  local module = float_module(8, 2)
+  local q = torch.randn(4, 2, 8, { dtype = torch.float64 })
+  local k = torch.randn(3, 2, 8, { dtype = torch.float64 })
+  local v = torch.randn(3, 2, 8, { dtype = torch.float64 })
+  local float_mask = torch.randn(4, 3, { dtype = torch.float64 })
+  local boolean_mask = float_mask:gt(0)
+  for row = 1, 4 do
+    boolean_mask[row][2] = false
+  end
+  for _, mask in ipairs({ float_mask, boolean_mask }) do
+    local output = module(q, k, v, { attn_mask = mask, need_weights = false })
+    assert_shape(output, { 4, 2, 8 })
+    assert_true(close(output, (mha_per_head_reference(module, q, k, v,
+      { attn_mask = mask }))))
+  end
+end)
+
 test("MultiheadAttention dropout follows training mode", function()
   torch.manual_seed(36)
   local module = float_module(8, 2, { dropout = 0.5 })

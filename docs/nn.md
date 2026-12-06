@@ -488,9 +488,13 @@ differs from `embed_dim`, plus `out_proj`. Options are `dropout` (default 0),
 `bias` (default `true`), `add_bias_kv`, `add_zero_attn`, `kdim`, `vdim` and
 `batch_first` (default `false`). Inputs are `(L, N, E)` by default or
 `(N, L, E)` with `batch_first`; only 3-D inputs are accepted. The forward
-options are `key_padding_mask` `(N, S)` (boolean, `true` ignores the key),
-`attn_mask` (boolean or additive), `need_weights` (default `true`) and
-`average_attn_weights` (default `true`). It returns `(output, weights)` with
+options are `key_padding_mask` `(N, S)` (boolean, `true` ignores the key for
+that sample), `attn_mask` (boolean or additive), `need_weights` (default
+`true`) and `average_attn_weights` (default `true`). An `attn_mask` is `(L, S)`
+or 3-D `(N*H, L, S)` / `(1, L, S)`; an additive mask is added to the logits
+and a boolean mask disallows its `true` positions. Both masks may be passed
+together and are applied independently: a key blocked by either mask gets
+zero attention weight. It returns `(output, weights)` with
 weights `(N, L, S)`, or per head `(N, H, L, S)` when averaging is disabled;
 `need_weights = false` returns `nil` for the second result.
 
@@ -574,8 +578,7 @@ local pre = nn.TransformerEncoderLayer(16, 2,
 Weight initialisation differs from PyTorch: `nn.Linear` uses
 `U(±1/sqrt(in_features))` where PyTorch's `Transformer` uses kaiming uniform
 with a zeroed output-projection bias, so do not expect identical initial
-outputs for the same seed. Combining `attn_mask` with a boolean
-`key_padding_mask` is not supported inside attention; pass one of them.
+outputs for the same seed.
 
 ## Recurrent layers
 
