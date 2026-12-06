@@ -234,6 +234,7 @@ local files = {
   "test_random_extra.lua",
   "test_random.lua",
   "test_autograd.lua",
+  "test_hooks.lua",
   "test_nn.lua",
   "test_nn_extra.lua",
   "test_nn_activation.lua",

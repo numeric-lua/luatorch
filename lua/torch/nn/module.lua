@@ -29,7 +29,10 @@ local function class(name)
   cls.__index = cls
   cls.__name = name
   cls.__call = function(self, ...)
-    return self:forward(...)
+    if self._hooks == nil then
+      return self:forward(...)
+    end
+    return Module._call_with_hooks(self, ...)
   end
   cls.__tostring = function(self)
     return self:format()
@@ -50,7 +53,255 @@ function Module:forward()
 end
 
 function Module:__call(...)
-  return self:forward(...)
+  if self._hooks == nil then
+    return self:forward(...)
+  end
+  return Module._call_with_hooks(self, ...)
+end
+
+-- ---------------------------------------------------------------------------
+-- module hooks
+-- ---------------------------------------------------------------------------
+
+local unpack = table.unpack or unpack
+
+local function pack(...)
+  return { n = select("#", ...), ... }
+end
+
+local function packed_argument(values)
+  if values.n == 1 then
+    return values[1]
+  end
+  if values.n == 0 then
+    return nil
+  end
+  return values
+end
+
+-- Full backward hooks work by attaching ordinary Tensor hooks to the most
+-- recent forward's input and output.  Those handles must be released when the
+-- backward pass finishes (or before the next forward) so they do not pin the
+-- graph alive.
+local function release_backward_handles(module)
+  local handles = module._module_backward_handles
+  if handles == nil then
+    return
+  end
+  module._module_backward_handles = nil
+  for index = 1, #handles do
+    handles[index]:remove()
+  end
+end
+
+local function hooks_empty(hooks)
+  for _, kind in ipairs({ "forward_pre", "forward", "full_backward" }) do
+    local list = hooks[kind]
+    if list ~= nil and #list > 0 then
+      return false
+    end
+  end
+  return true
+end
+
+local function remove_module_hook(handle)
+  if handle._removed then
+    return
+  end
+  handle._removed = true
+  local module = handle._module
+  local hooks = module._hooks
+  if hooks == nil then
+    return
+  end
+  local list = hooks[handle._entry.kind]
+  if list ~= nil then
+    for index = 1, #list do
+      if list[index] == handle._entry then
+        table.remove(list, index)
+        break
+      end
+    end
+  end
+  if hooks_empty(hooks) then
+    module._hooks = nil
+    release_backward_handles(module)
+  end
+end
+
+local function register_module_hook(module, kind, fn)
+  if type(fn) ~= "function" then
+    error("hook must be a function", 3)
+  end
+  local hooks = module._hooks
+  if hooks == nil then
+    hooks = {}
+    module._hooks = hooks
+  end
+  local list = hooks[kind]
+  if list == nil then
+    list = {}
+    hooks[kind] = list
+  end
+  local entry = { fn = fn, kind = kind }
+  list[#list + 1] = entry
+  -- As with Tensor hooks, the handle owns a strong reference to the module so
+  -- `remove` stays valid after the caller drops theirs.
+  return {
+    _module = module,
+    _entry = entry,
+    remove = remove_module_hook,
+  }
+end
+
+function Module:register_forward_pre_hook(fn)
+  return register_module_hook(self, "forward_pre", fn)
+end
+
+function Module:register_forward_hook(fn)
+  return register_module_hook(self, "forward", fn)
+end
+
+function Module:register_full_backward_hook(fn)
+  return register_module_hook(self, "full_backward", fn)
+end
+
+local function collect_tensor_positions(values)
+  local result = {}
+  for index = 1, values.n do
+    if torch.is_tensor(values[index]) then
+      result[#result + 1] = { index = index, tensor = values[index] }
+    end
+  end
+  return result
+end
+
+local function setup_full_backward(module, args, outputs, entries)
+  local input_positions = collect_tensor_positions(args)
+  local output_positions = collect_tensor_positions(outputs)
+  if #input_positions > 1 then
+    error("register_full_backward_hook supports modules with a single Tensor input, got "
+      .. #input_positions, 3)
+  end
+  if #output_positions > 1 then
+    error("register_full_backward_hook supports modules with a single Tensor output, got "
+      .. #output_positions, 3)
+  end
+  if #output_positions == 0 then
+    return
+  end
+  local output = output_positions[1].tensor
+  if not output:requires_grad() then
+    return
+  end
+
+  release_backward_handles(module)
+
+  local input = nil
+  if #input_positions == 1 and input_positions[1].tensor:requires_grad() then
+    input = input_positions[1].tensor
+  end
+
+  local handles = {}
+  module._module_backward_handles = handles
+  local grad_output = nil
+
+  local function run_output_only_hooks(gradient)
+    for index = 1, #entries do
+      local replacement = entries[index].fn(module, nil, gradient)
+      if replacement ~= nil then
+        error("full backward hook cannot replace grad_input when the module has no differentiable input", 0)
+      end
+    end
+  end
+
+  -- The output hook captures grad_output first; the input hook below consumes
+  -- it.  Registering it first also handles modules whose input is the output.
+  handles[#handles + 1] = output:register_hook(function(gradient)
+    grad_output = gradient
+    if input ~= nil then
+      return nil
+    end
+    local ok, problem = pcall(run_output_only_hooks, gradient)
+    release_backward_handles(module)
+    if not ok then
+      error(problem, 0)
+    end
+    return nil
+  end)
+
+  if input == nil then
+    return
+  end
+
+  local function run_input_hooks(grad_input)
+    local result = grad_input
+    for index = 1, #entries do
+      local replacement = entries[index].fn(module, result, grad_output)
+      if replacement ~= nil then
+        if not torch.is_tensor(replacement) then
+          error("full backward hook must return a Tensor or nil", 0)
+        end
+        result = replacement
+      end
+    end
+    return result
+  end
+
+  handles[#handles + 1] = input:register_hook(function(grad_input)
+    if grad_output == nil then
+      return nil
+    end
+    local ok, result = pcall(run_input_hooks, grad_input)
+    grad_output = nil
+    release_backward_handles(module)
+    if not ok then
+      error(result, 0)
+    end
+    return result
+  end)
+end
+
+function Module._call_with_hooks(self, ...)
+  local hooks = self._hooks
+  local args = pack(...)
+
+  local pre_hooks = hooks.forward_pre
+  if pre_hooks ~= nil and #pre_hooks > 0 then
+    local snapshot = {}
+    for index = 1, #pre_hooks do snapshot[index] = pre_hooks[index] end
+    for index = 1, #snapshot do
+      local result = pack(snapshot[index].fn(self, unpack(args, 1, args.n)))
+      if result.n > 0 and not (result.n == 1 and result[1] == nil) then
+        args = result
+      end
+    end
+  end
+
+  local outputs = pack(self:forward(unpack(args, 1, args.n)))
+  local input_argument = packed_argument(args)
+
+  local forward_hooks = hooks.forward
+  if forward_hooks ~= nil and #forward_hooks > 0 then
+    local snapshot = {}
+    for index = 1, #forward_hooks do snapshot[index] = forward_hooks[index] end
+    for index = 1, #snapshot do
+      local result = pack(snapshot[index].fn(self, input_argument,
+        packed_argument(outputs)))
+      if result.n > 0 and not (result.n == 1 and result[1] == nil) then
+        outputs = result
+      end
+    end
+  end
+
+  local backward_hooks = hooks.full_backward
+  if backward_hooks ~= nil and #backward_hooks > 0 and torch.is_grad_enabled() then
+    local snapshot = {}
+    for index = 1, #backward_hooks do snapshot[index] = backward_hooks[index] end
+    setup_full_backward(self, args, outputs, snapshot)
+  end
+
+  return unpack(outputs, 1, outputs.n)
 end
 
 function Module:_get_name()

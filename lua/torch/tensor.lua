@@ -655,6 +655,134 @@ function Tensor._wrap_pointer(pointer)
   return wrap(pointer)
 end
 
+-- ---------------------------------------------------------------------------
+-- backward hooks
+-- ---------------------------------------------------------------------------
+
+-- Hook functions are looked up by a small integer so the C callback does not
+-- need to hold a Lua reference.  Entries are weak values here and kept alive
+-- by the tensor that owns them (`_hook_entries`).
+local hook_registry = setmetatable({}, { __mode = "v" })
+local hook_next_id = 1
+
+-- A hook that fails cannot throw through the ATen callback, so record the
+-- message and surface it once the backward call returns.
+local pending_hook_error = nil
+
+local hook_trampoline = function(grad_pointer, userdata)
+  -- Take ownership of the gradient handle before anything else: the native
+  -- side allocates it for us and never frees it.
+  local grad = wrap(grad_pointer)
+  local id = tonumber(ffi.cast("uintptr_t", userdata))
+  local entry = hook_registry[id]
+  if entry == nil or entry.removed or pending_hook_error ~= nil then
+    return nil
+  end
+  local ok, result = pcall(entry.fn, grad)
+  if not ok then
+    pending_hook_error = tostring(result)
+    return nil
+  end
+  if result == nil then
+    return nil
+  end
+  if not is_tensor(result) then
+    pending_hook_error = "backward hook must return a Tensor or nil"
+    return nil
+  end
+  return result.h
+end
+
+local hook_callback = ffi.cast("lt_hook_fn", hook_trampoline)
+
+local function remove_hook_handle(handle)
+  if handle._removed then
+    return
+  end
+  handle._removed = true
+  hook_registry[handle._id] = nil
+  local entries = rawget(handle._tensor, "_hook_entries")
+  if entries ~= nil then
+    for index = 1, #entries do
+      if entries[index] == handle._entry then
+        table.remove(entries, index)
+        break
+      end
+    end
+  end
+  check(lib.lt_remove_hook(handle._tensor.h, handle._position))
+end
+
+function Tensor:register_hook(fn)
+  if type(fn) ~= "function" then
+    error("register_hook expects a function", 3)
+  end
+  local entry = { fn = fn }
+  local id = hook_next_id
+  hook_next_id = hook_next_id + 1
+  hook_registry[id] = entry
+  local entries = rawget(self, "_hook_entries")
+  if entries == nil then
+    entries = {}
+    rawset(self, "_hook_entries", entries)
+  end
+  entries[#entries + 1] = entry
+  local position = ffi.new("unsigned[1]")
+  local status = lib.lt_register_hook(self.h, hook_callback,
+    ffi.cast("void*", id), position)
+  if status ~= 0 then
+    hook_registry[id] = nil
+    entries[#entries] = nil
+    check(status)
+  end
+  -- The handle keeps a strong reference to the tensor so `remove` always has
+  -- a valid native pointer, even if the caller drops their own reference.
+  return {
+    _tensor = self,
+    _id = id,
+    _entry = entry,
+    _position = position[0],
+    remove = remove_hook_handle,
+  }
+end
+
+function Tensor:_hook_count()
+  local entries = rawget(self, "_hook_entries")
+  if entries == nil then
+    return 0
+  end
+  local count = 0
+  for index = 1, #entries do
+    if entries[index] ~= nil then
+      count = count + 1
+    end
+  end
+  return count
+end
+
+function Tensor._clear_hook_error()
+  pending_hook_error = nil
+end
+
+function Tensor._take_hook_error()
+  local message = pending_hook_error
+  pending_hook_error = nil
+  return message
+end
+
+function Tensor:retain_grad()
+  check(lib.lt_retain_grad(self.h))
+  return self
+end
+
+function Tensor:retains_grad()
+  local status = lib.lt_retains_grad(self.h)
+  if status < 0 then
+    error(last_error(), 2)
+  end
+  return status == 1
+end
+
 function Tensor:backward(gradient, opts)
   if gradient ~= nil and not is_tensor(gradient) then
     error("backward expects an optional gradient Tensor", 3)
@@ -662,11 +790,16 @@ function Tensor:backward(gradient, opts)
   opts = opts or {}
   local retain = opts.retain_graph and 1 or 0
   local create = opts.create_graph and 1 or 0
+  Tensor._clear_hook_error()
   if retain ~= 0 or create ~= 0 then
     check(lib.lt_backward_ex(self.h, gradient and gradient.h or nil,
       retain, create))
   else
     check(lib.lt_backward(self.h, gradient and gradient.h or nil))
+  end
+  local hook_error = Tensor._take_hook_error()
+  if hook_error ~= nil then
+    error("backward hook failed: " .. hook_error, 3)
   end
   return self
 end

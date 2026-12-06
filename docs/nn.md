@@ -75,6 +75,58 @@ exactly like PyTorch; use `torch.no_grad(function() ... end)` for initialisation
 when training continues. This is slightly safer than PyTorch's shallow
 references.
 
+### Module hooks
+
+```lua
+local pre = module:register_forward_pre_hook(function(module, ...)
+  return ...                       -- nil keeps the inputs
+end)
+local post = module:register_forward_hook(function(module, input, output)
+  return output                    -- nil keeps the output
+end)
+local backward = module:register_full_backward_hook(
+  function(module, grad_input, grad_output)
+    return grad_input:mul(0.5)     -- nil keeps grad_input
+  end)
+pre:remove()  post:remove()  backward:remove()
+```
+
+Each registration returns a handle with an idempotent `remove()`; the handle
+keeps the module alive. Hooks run in registration order, and hooks of the same
+kind chain: a forward pre-hook's return value becomes the next one's input.
+
+Forward pre-hooks run before `forward`. They receive the module followed by the
+forward arguments: with a single argument that argument is passed directly,
+otherwise a 1-based list table (with an `n` field) of all arguments is passed.
+Returning `nil` keeps the arguments; returning any other values replaces them.
+
+Forward hooks run after `forward` and before the call returns. They receive
+`(module, input, output)` using the same single-versus-list convention, and may
+also return multiple values to replace multiple outputs. Returning `nil` keeps
+the output.
+
+Full backward hooks run during the backward pass and receive
+`(module, grad_input, grad_output)`: `grad_output` is the gradient of the
+module's output and `grad_input` the gradient about to flow into its input.
+Returning a `Tensor` replaces `grad_input`; `nil` keeps it. Several hooks chain
+in registration order. If the module has no differentiable Tensor input,
+`grad_input` is `nil` and returning a non-nil value is an error.
+
+Limitations compared with PyTorch:
+
+- Only modules with a single Tensor input and a single Tensor output are
+  supported; `forward` raises for any other shape.
+- Hooks apply to the most recent forward only, and only when
+  `torch.is_grad_enabled()` at call time.
+- The internal tensor hooks are released when the backward pass ends, so a
+  second backward with `retain_graph` does not fire the module hook again.
+- If `forward` does not actually use the Tensor input, the input hook never
+  runs and the user hook is not called. PyTorch inserts a dedicated node and
+  still calls it.
+
+Modules without hooks call `forward` directly, so no overhead is paid for
+modules that do not use hooks.
+
 ## Weight initialization
 
 ```lua

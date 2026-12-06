@@ -7,6 +7,11 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Added
 
+- `Tensor:register_hook` attaches removable backward hooks that can replace the
+  incoming gradient, and `Tensor:retain_grad` populates `.grad` on non-leaf
+  tensors;
+- `nn.Module` gains `register_forward_pre_hook`, `register_forward_hook`, and
+  `register_full_backward_hook`, each returning a removable handle;
 - `nn.functional.scaled_dot_product_attention` and `nn.MultiheadAttention` add
   PyTorch-compatible attention with boolean or additive masks, causal masking,
   key padding masks, `batch_first`, and optional bias/zero attention columns;

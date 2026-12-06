@@ -1252,11 +1252,16 @@ function torch.autograd_grad(outputs, inputs, grad_outputs, opts)
   local array = ffi.new("lt_tensor*[?]", #inputs)
   local result = ffi.new("lt_tensor*[?]", #inputs)
   for index, input in ipairs(inputs) do array[index - 1] = input.h end
+  Tensor._clear_hook_error()
   local status = lib.lt_autograd_grad(outputs.h,
     grad_outputs and grad_outputs.h or nil, array, #inputs,
     opts.create_graph and 1 or 0,
     (opts.retain_graph or opts.create_graph) and 1 or 0, result)
   if status ~= 0 then error(ffi.string(lib.lt_last_error()), 3) end
+  local hook_error = Tensor._take_hook_error()
+  if hook_error ~= nil then
+    error("backward hook failed: " .. hook_error, 3)
+  end
   local grads = {}
   for index = 1, #inputs do
     local pointer = result[index - 1]

@@ -63,6 +63,17 @@ int        lt_autograd_grad(const lt_tensor* output,
                             int create_graph, int retain_graph,
                             lt_tensor** out_grads);
 
+/* Backward hooks.  `fn` receives the gradient computed for the tensor in a
+ * fresh handle it owns (free with lt_free) and returns a replacement handle
+ * (also owned by Lua) or NULL to keep the original.  It must not throw; the
+ * Lua side wraps user code in pcall. */
+typedef lt_tensor* (*lt_hook_fn)(lt_tensor* grad, void* ud);
+
+int lt_register_hook(lt_tensor* t, lt_hook_fn fn, void* ud, unsigned* out_position);
+int lt_remove_hook(lt_tensor* t, unsigned position);
+int lt_retain_grad(lt_tensor* t);
+int lt_retains_grad(const lt_tensor* t);
+
 /* scalar access */
 int lt_item_f64(const lt_tensor* t, int64_t ndim, const int64_t* index, double* out);
 int lt_item_i64(const lt_tensor* t, int64_t ndim, const int64_t* index, int64_t* out);

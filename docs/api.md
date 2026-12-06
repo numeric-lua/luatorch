@@ -1747,6 +1747,39 @@ local y = torch.no_grad(function()
 end)
 ```
 
+### Backward hooks
+
+```lua
+local handle = x:register_hook(function(grad)
+  return grad:clamp(-1, 1)      -- replace; return nil to keep the gradient
+end)
+handle:remove()
+
+x:retain_grad()
+x:retains_grad()
+```
+
+`register_hook` attaches a pre-hook to the tensor and returns a handle with an
+idempotent `remove()` method; keeping the handle alive keeps the tensor alive.
+The hook receives the incoming gradient as a `Tensor` when the backward pass
+reaches that tensor. Returning `nil` keeps the original gradient; returning a
+`Tensor` replaces it, and the replacement continues upstream. Hooks fire in
+registration order, each one seeing the previous hook's result.
+
+The tensor must have `requires_grad = true`. Leaves get the hook on their
+`AccumulateGrad` node and non-leaf tensors on their `grad_fn`, so both
+`x:grad()` and `torch.autograd.grad` see the hooked gradient.
+
+Lua errors raised inside a hook never cross the C++ callback. The backward pass
+finishes, then `Tensor:backward` or `torch.autograd.grad` raises
+`backward hook failed: <message>`. A hook that returns a non-Tensor, non-nil
+value fails the same way.
+
+`retain_grad()` makes `.grad` accumulate on a non-leaf tensor; it is a no-op on
+leaves, which already retain. `retains_grad()` reports whether `.grad` is
+populated. When both are used on the same tensor, `retain_grad` stores the
+gradient after the hooks have processed it.
+
 ### Numerical gradient checking
 
 ```lua

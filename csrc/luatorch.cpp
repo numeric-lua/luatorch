@@ -1961,6 +1961,69 @@ int lt_autograd_grad(const lt_tensor* output, const lt_tensor* grad_output,
   LT_CATCH_INT
 }
 
+int lt_register_hook(lt_tensor* t, lt_hook_fn fn, void* ud,
+                     unsigned* out_position) {
+  try {
+    clear_error();
+    if (t == nullptr || fn == nullptr || out_position == nullptr) {
+      throw std::runtime_error("register_hook: null argument");
+    }
+    unsigned position = t->t.register_hook(
+        [fn, ud](const at::Tensor& grad) -> at::Tensor {
+          // The Lua trampoline takes ownership of this handle immediately.
+          lt_tensor* grad_handle = wrap(grad);
+          lt_tensor* replacement = fn(grad_handle, ud);
+          if (replacement == nullptr) {
+            return at::Tensor();
+          }
+          return replacement->t;
+        });
+    *out_position = position;
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_remove_hook(lt_tensor* t, unsigned position) {
+  try {
+    clear_error();
+    if (t == nullptr) {
+      throw std::runtime_error("remove_hook: null tensor");
+    }
+    t->t.remove_hook(position);
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_retain_grad(lt_tensor* t) {
+  try {
+    clear_error();
+    if (t == nullptr) {
+      throw std::runtime_error("retain_grad: null tensor");
+    }
+    t->t.retain_grad();
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_retains_grad(const lt_tensor* t) {
+  try {
+    clear_error();
+    if (t == nullptr) {
+      throw std::runtime_error("retains_grad: null tensor");
+    }
+    return t->t.retains_grad() ? 1 : 0;
+  } catch (const std::exception& error) {
+    set_error(error);
+    return -1;
+  } catch (...) {
+    set_error("unknown native error");
+    return -1;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* scalar element access                                              */
 /* ------------------------------------------------------------------ */
