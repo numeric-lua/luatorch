@@ -291,6 +291,41 @@ test("fused callable handles changing shapes", function()
   assert_shape(second, { 1000 })
 end)
 
+test("fused reuses one instance across dtype and shape patterns", function()
+  for _, backend in ipairs(has_c and { "lua", "c" } or { "lua" }) do
+    local fused = torch.fuse(function(a, b, c)
+      return (a * b + c):relu()
+    end, { backend = backend })
+
+    local a = torch.randn(4, 8)
+    local b = torch.randn(4, 8)
+    local c = torch.randn(4, 8)
+    assert_true(fused(a, b, c):allclose((a * b + c):relu(), 1e-4, 1e-4),
+      backend .. " float32 shape A mismatch")
+
+    local a64 = a:to(torch.float64)
+    local b64 = b:to(torch.float64)
+    local c64 = c:to(torch.float64)
+    local output64 = fused(a64, b64, c64)
+    assert_dtype(output64, "float64")
+    assert_true(output64:allclose((a64 * b64 + c64):relu(), 1e-9, 1e-9),
+      backend .. " float64 mismatch")
+
+    local x = torch.randn(16)
+    local y = torch.randn(16)
+    local z = torch.randn(16)
+    local short = fused(x, y, z)
+    assert_shape(short, { 16 })
+    assert_true(short:allclose((x * y + z):relu(), 1e-4, 1e-4),
+      backend .. " float32 shape B mismatch")
+
+    -- The first entry must still be valid after the shape and dtype changes.
+    assert_true(fused(a, b, c):allclose((a * b + c):relu(), 1e-4, 1e-4),
+      backend .. " float32 shape A after reuse mismatch")
+    assert_true(next(fused.kernels) ~= nil, "expected fused kernels")
+  end
+end)
+
 test("fused backend option validation", function()
   assert_error(function()
     torch.fuse(function(x) return x end, { backend = "nope" })

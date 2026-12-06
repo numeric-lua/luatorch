@@ -74,6 +74,47 @@ test("zero_grad clears gradients", function()
   assert_tensor(parameter:grad(), { 0, 0 })
 end)
 
+test("zero_grad clears every parameter group in one call", function()
+  local lib = require("torch.lib").lib
+  assert_true(lib.lt_zero_grads ~= nil, "batched zero_grad binding missing")
+
+  local first = torch.tensor({ 1, 2 }, { requires_grad = true })
+  local second = torch.tensor({ 3, 4, 5 }, { requires_grad = true })
+  local frozen = torch.tensor({ 6 })
+  local optimizer = optim.SGD({
+    { params = { first }, lr = 0.1 },
+    { params = { second, frozen }, lr = 0.2 },
+  }, { lr = 0.1 })
+
+  first:pow(2):sum():backward()
+  second:pow(2):sum():backward()
+  assert_true(first:grad() ~= nil)
+  assert_true(second:grad() ~= nil)
+
+  optimizer:zero_grad()
+
+  assert_tensor(first:grad(), { 0, 0 })
+  assert_tensor(second:grad(), { 0, 0, 0 })
+  assert_true(frozen:grad() == nil)
+end)
+
+test("zero_grad handles parameters added after the first call", function()
+  local first = torch.tensor({ 1, 2 }, { requires_grad = true })
+  local optimizer = optim.SGD({ first }, { lr = 0.1 })
+  first:pow(2):sum():backward()
+  optimizer:zero_grad()
+  assert_tensor(first:grad(), { 0, 0 })
+
+  local second = torch.tensor({ 3, 4 }, { requires_grad = true })
+  optimizer:add_param_group({ params = { second } })
+  second:pow(2):sum():backward()
+  assert_true(second:grad() ~= nil)
+
+  optimizer:zero_grad()
+  assert_tensor(first:grad(), { 0, 0 })
+  assert_tensor(second:grad(), { 0, 0 })
+end)
+
 test("step without gradients is a no-op", function()
   local parameter = torch.tensor({ 1, 2 })
   local optimizer = optim.SGD({ parameter }, { lr = 0.1 })

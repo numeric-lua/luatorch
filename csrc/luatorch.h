@@ -78,6 +78,8 @@ int         lt_device(const lt_tensor* t);          /* 0 = cpu, 1 = cuda */
 int64_t     lt_size(const lt_tensor* t, int64_t dim);
 /* Fills `out` with up to lt_dim() sizes. Returns 0 on success. */
 int         lt_sizes(const lt_tensor* t, int64_t* out);
+/* 1 when both tensors have the same sizes, 0 when they differ, -1 on error. */
+int         lt_shapes_equal(const lt_tensor* a, const lt_tensor* b);
 int64_t     lt_stride(const lt_tensor* t, int64_t dim);
 int64_t     lt_storage_offset(const lt_tensor* t);
 int         lt_is_contiguous(const lt_tensor* t);
@@ -572,6 +574,9 @@ int lt_adagrad_step(
     lt_tensor* sum,
     double lr, double lr_decay, double weight_decay,
     double eps, int64_t step);
+
+/* Zero the .grad of every parameter that has one, in one native call. */
+int lt_zero_grads(lt_tensor* const* parameters, int64_t count);
 
 int lt_clip_grad_norm_(
     lt_tensor* const* gradients, int64_t count,

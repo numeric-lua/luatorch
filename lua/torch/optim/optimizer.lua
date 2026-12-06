@@ -2,6 +2,8 @@
 -- torch.optim.optimizer
 --
 local torch = require("torch")
+local ffi = require("ffi")
+local lib = require("torch.lib").lib
 
 local Optimizer = {}
 Optimizer.__index = Optimizer
@@ -111,8 +113,22 @@ function Optimizer:sync_lr()
 end
 
 function Optimizer:zero_grad()
-  for _, parameter in ipairs(self.params) do
-    parameter:zero_grad()
+  local parameters = self.params
+  local count = #parameters
+  if count == 0 then return self end
+  local handles = self._zero_grad_handles
+  if handles == nil or self._zero_grad_capacity < count then
+    local capacity = 1
+    while capacity < count do capacity = capacity * 2 end
+    handles = ffi.new("lt_tensor*[?]", capacity)
+    self._zero_grad_handles = handles
+    self._zero_grad_capacity = capacity
+  end
+  for index = 1, count do
+    handles[index - 1] = parameters[index].h
+  end
+  if lib.lt_zero_grads(handles, count) ~= 0 then
+    error(ffi.string(lib.lt_last_error()), 3)
   end
   return self
 end

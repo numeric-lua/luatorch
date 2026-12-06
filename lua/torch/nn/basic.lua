@@ -39,15 +39,35 @@ function Linear.new(in_features, out_features, bias)
   return self
 end
 
+-- The transposed weight is a pure view of the parameter. Rebuilding it on
+-- every forward adds an ATen op and a wrapper allocation, so keep it while the
+-- view is still a valid stand-in. Dtype conversion replaces the parameter
+-- object and `requires_grad_` / no_grad toggles change whether the view has to
+-- participate in autograd, so both are part of the cache identity.
+function Linear:_weight_transpose()
+  local weight = self.weight
+  local tracks = torch.is_grad_enabled() and weight:requires_grad()
+  if self._weight_t ~= nil and self._weight_t_source == weight and
+      self._weight_t_tracks == tracks then
+    return self._weight_t
+  end
+  local transposed = weight:t()
+  self._weight_t = transposed
+  self._weight_t_source = weight
+  self._weight_t_tracks = tracks
+  return transposed
+end
+
 function Linear:forward(input)
+  local weight_t = self:_weight_transpose()
   if self.bias then
     if input:dim() == 2 then
       -- One addmm kernel instead of matmul + separate bias add.
-      return self.bias:addmm(input, self.weight:t())
+      return self.bias:addmm(input, weight_t)
     elseif input:dim() > 2 then
       local sizes = input:sizes()
       local flattened = input:reshape(-1, self.in_features)
-      local output = self.bias:addmm(flattened, self.weight:t())
+      local output = self.bias:addmm(flattened, weight_t)
       local output_sizes = {}
       for index = 1, #sizes - 1 do
         output_sizes[index] = sizes[index]
@@ -55,14 +75,18 @@ function Linear:forward(input)
       output_sizes[#output_sizes + 1] = self.out_features
       return output:reshape(output_sizes)
     end
-    return input:matmul(self.weight:t()):add(self.bias)
+    return input:matmul(weight_t):add(self.bias)
   end
-  return input:matmul(self.weight:t())
+  return input:matmul(weight_t)
 end
 
 function Linear:_refresh_aliases()
   self["weight"] = self._parameters["weight"]
   self["bias"] = self._parameters["bias"]
+  -- `to(dtype)` replaces the parameter objects; drop the transpose view so it
+  -- cannot keep the old tensors alive.
+  self._weight_t = nil
+  self._weight_t_source = nil
 end
 
 function Linear:format()

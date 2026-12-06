@@ -1628,6 +1628,26 @@ int lt_adagrad_step(
   LT_CATCH_INT
 }
 
+int lt_zero_grads(lt_tensor* const* parameters, int64_t count) {
+  try {
+    clear_error();
+    if (parameters == nullptr && count > 0) {
+      throw std::runtime_error("zero_grads: null parameter array");
+    }
+    for (int64_t i = 0; i < count; ++i) {
+      if (parameters[i] == nullptr) {
+        throw std::runtime_error("zero_grads: null parameter");
+      }
+      at::Tensor grad = parameters[i]->t.grad();
+      if (grad.defined()) {
+        grad.zero_();
+      }
+    }
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
 int lt_clip_grad_norm_(
     lt_tensor* const* gradients, int64_t count,
     double max_norm, double norm_type, double* out_norm) {
@@ -1900,6 +1920,22 @@ int lt_sizes(const lt_tensor* t, int64_t* out) {
     return 0;
   }
   LT_CATCH_INT
+}
+
+int lt_shapes_equal(const lt_tensor* a, const lt_tensor* b) {
+  try {
+    clear_error();
+    if (a == nullptr || b == nullptr) {
+      throw std::runtime_error("shapes_equal: null tensor");
+    }
+    return a->t.sizes().equals(b->t.sizes()) ? 1 : 0;
+  } catch (const std::exception& error) {
+    set_error(error);
+    return -1;
+  } catch (...) {
+    set_error("unknown native error");
+    return -1;
+  }
 }
 
 int64_t lt_stride(const lt_tensor* t, int64_t dim) {

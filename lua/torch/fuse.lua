@@ -22,6 +22,7 @@
 -- {dim = d, keepdim = b} to reduce one trailing dimension.
 --
 local ffi = require("ffi")
+local bit = require("bit")
 local libmod = require("torch.lib")
 local lib = libmod.lib
 local Tensor = require("torch.tensor")
@@ -410,13 +411,255 @@ function Fused.new(function_value, options)
     last_error = nil,
     last_c_error = nil,
     fallbacks = 0,
+    _fast_kernels = {},
+    _fast_contiguous = {},
+    _fast_pointers = {},
+    _call_arguments = {},
   }, Fused)
+end
+
+-- Inference calls with equal-shaped tensor arguments are the hot path: the
+-- flat kernel does not bake in the shape, so it can be reused across shapes.
+-- Everything that must be allocated per call in the general path (signature
+-- strings, shape tables, FFI pointer/scalar arrays) is cached on the object
+-- here and rebuilt only when the call pattern or the shape actually changes.
+function Fused:_execute_fast(args, count)
+  local grad_enabled = lib.lt_is_grad_enabled() == 1
+  local dtype = nil
+  local first = nil
+  local mask = 0
+  local tensor_count, scalar_count = 0, 0
+
+  for index = 1, count do
+    local value = args[index]
+    if Tensor.is_tensor(value) then
+      local value_dtype = value:dtype_id()
+      if dtype == nil then
+        dtype = value_dtype
+        first = value
+      elseif value_dtype ~= dtype then
+        return nil
+      elseif lib.lt_shapes_equal(first.h, value.h) ~= 1 then
+        -- Broadcast layouts need the generated stride-aware kernel.
+        return nil
+      end
+      if grad_enabled and value:requires_grad() then
+        return nil
+      end
+      mask = bit.bor(mask, bit.lshift(1, index - 1))
+      tensor_count = tensor_count + 1
+    elseif type(value) == "number" then
+      scalar_count = scalar_count + 1
+    else
+      return nil
+    end
+  end
+
+  if first == nil or (dtype ~= 0 and dtype ~= 1) then
+    return nil
+  end
+
+  local rank = tonumber(lib.lt_dim(first.h))
+  local scratch = self._shape_scratch
+  if scratch == nil or self._shape_scratch_capacity < rank then
+    local capacity = rank < 8 and 8 or rank
+    scratch = ffi.new("int64_t[?]", capacity)
+    self._shape_scratch = scratch
+    self._shape_scratch_capacity = capacity
+  end
+  if lib.lt_sizes(first.h, scratch) ~= 0 then
+    return nil
+  end
+
+  local shape = self._fast_shape
+  local cached = self._fast_shape_cdata
+  local changed = shape == nil or self._fast_rank ~= rank
+  if not changed then
+    for dimension = 0, rank - 1 do
+      if scratch[dimension] ~= cached[dimension] then
+        changed = true
+        break
+      end
+    end
+  end
+  if changed then
+    shape = {}
+    local sizes = ffi.new("int64_t[?]", rank < 1 and 1 or rank)
+    local elements = 1
+    for dimension = 0, rank - 1 do
+      local size = scratch[dimension]
+      shape[dimension + 1] = tonumber(size)
+      sizes[dimension] = size
+      elements = elements * tonumber(size)
+    end
+    self._fast_shape = shape
+    self._fast_shape_cdata = sizes
+    self._fast_rank = rank
+    self._fast_numel = elements
+  end
+
+  local fast_key = mask * 64 + count * 2 + dtype
+  local entry = self._fast_kernels[fast_key]
+  local kernel = nil
+  if entry ~= nil and self.kernels[entry.key] == entry.kernel then
+    kernel = entry.kernel
+  end
+  if kernel == nil then
+    local parts = {}
+    for index = 1, count do
+      if bit.band(mask, bit.lshift(1, index - 1)) ~= 0 then
+        parts[index] = "T"
+      else
+        parts[index] = "S"
+      end
+    end
+    local signature = table.concat(parts)
+    local expression = self.traces[signature]
+    if expression == nil then
+      local traced, error_message = trace(self.fn, args)
+      if traced == nil then
+        self.traces[signature] = false
+        self.last_error = error_message
+        return nil
+      end
+      expression = traced
+      self.traces[signature] = expression
+    elseif expression == false then
+      return nil
+    end
+    local key = signature .. "|" .. dtype
+    kernel = self.kernels[key]
+    if kernel == nil then
+      if self.backend ~= "lua" then
+        local c_kernel, c_error = fusec.compile(expression, signature, dtype, nil)
+        if c_kernel ~= nil then
+          kernel = { kind = "c", fn = c_kernel }
+        else
+          self.last_c_error = c_error
+        end
+      end
+      if kernel == nil then
+        local source, error_message = generate(expression, signature, dtype, nil)
+        if source == nil then
+          self.traces[signature] = false
+          self.last_error = error_message
+          return nil
+        end
+        local chunk, load_error = loadstring(source, "=torch.fuse")
+        if chunk == nil then
+          self.traces[signature] = false
+          self.last_error = load_error
+          return nil
+        end
+        kernel = { kind = "lua", fn = chunk() }
+        self.last_source = source
+      end
+      self.kernels[key] = kernel
+    end
+    self._fast_kernels[fast_key] = { key = key, kernel = kernel }
+  end
+
+  local output = Tensor._wrap(
+    lib.lt_empty(rank, self._fast_shape_cdata, dtype))
+  if output == nil then
+    return nil
+  end
+  local elements = self._fast_numel
+  if elements == 0 then
+    return output
+  end
+
+  local contiguous = self._fast_contiguous
+  local pointers = self._fast_pointers
+  local pointer_count = 0
+  for index = 1, count do
+    if bit.band(mask, bit.lshift(1, index - 1)) ~= 0 then
+      local value = args[index]
+      local copy = value:is_contiguous() and value or value:contiguous()
+      local pointer = lib.lt_data_ptr(copy.h)
+      if pointer == nil then
+        for clear = 1, pointer_count do contiguous[clear] = nil end
+        return nil
+      end
+      pointer_count = pointer_count + 1
+      contiguous[pointer_count] = copy
+      pointers[pointer_count] = pointer
+    end
+  end
+
+  local output_pointer = lib.lt_data_ptr(output.h)
+  if output_pointer == nil then
+    for clear = 1, pointer_count do contiguous[clear] = nil end
+    return nil
+  end
+
+  if kernel.kind == "c" then
+    local pointer_array = self._pointer_scratch
+    local pointer_capacity = tensor_count + 1
+    if pointer_array == nil or
+      self._pointer_scratch_capacity < pointer_capacity then
+      pointer_array = ffi.new("const void*[?]", pointer_capacity + 8)
+      self._pointer_scratch = pointer_array
+      self._pointer_scratch_capacity = pointer_capacity + 8
+    end
+    local scalar_array = self._scalar_scratch
+    local scalar_capacity = scalar_count < 1 and 1 or scalar_count
+    if scalar_array == nil or
+      self._scalar_scratch_capacity < scalar_capacity then
+      scalar_array = ffi.new("double[?]", scalar_capacity)
+      self._scalar_scratch = scalar_array
+      self._scalar_scratch_capacity = scalar_capacity
+    end
+    local tensor_index, scalar_index = 0, 0
+    for index = 1, count do
+      if bit.band(mask, bit.lshift(1, index - 1)) ~= 0 then
+        tensor_index = tensor_index + 1
+        pointer_array[tensor_index - 1] = pointers[tensor_index]
+      else
+        scalar_array[scalar_index] = args[index]
+        scalar_index = scalar_index + 1
+      end
+    end
+    pointer_array[tensor_count] = output_pointer
+    kernel.fn(pointer_array, scalar_array, elements, lib.lt_get_num_threads())
+  else
+    local call_arguments = self._call_arguments
+    call_arguments[1] = output_pointer
+    call_arguments[2] = elements
+    local length = 2
+    local tensor_index = 0
+    for index = 1, count do
+      length = length + 1
+      if bit.band(mask, bit.lshift(1, index - 1)) ~= 0 then
+        tensor_index = tensor_index + 1
+        call_arguments[length] = pointers[tensor_index]
+      else
+        call_arguments[length] = args[index]
+      end
+    end
+    kernel.fn(unpack(call_arguments, 1, length))
+  end
+
+  for clear = 1, pointer_count do contiguous[clear] = nil end
+  return output
 end
 
 function Fused:_execute(given_output, ...)
   local count = select("#", ...)
   local args = pack(...)
+  if given_output ~= nil and not Tensor.is_tensor(given_output) then
+    error("fused:into expects a Tensor output buffer", 3)
+  end
+  if given_output == nil and count > 0 and count <= 31 then
+    local output = self:_execute_fast(args, count)
+    if output ~= nil then
+      return output
+    end
+  end
+  return self:_execute_slow(given_output, args, count)
+end
 
+function Fused:_execute_slow(given_output, args, count)
   local function fallback()
     local result = self.fn(unpack(args, 1, count))
     if given_output ~= nil then
@@ -774,6 +1017,7 @@ function FusedReduce:run(...)
   local signature_parts = {}
   local dtype = nil
   local shape = nil
+  local shape_source = nil
   local tensor_count, scalar_count = 0, 0
   local needs_grad = false
 
@@ -789,17 +1033,11 @@ function FusedReduce:run(...)
       if dtype == nil then
         dtype = value_dtype
         shape = value:sizes()
+        shape_source = value
       elseif value_dtype ~= dtype then
         return fallback()
-      end
-      local sizes = value:sizes()
-      if #sizes ~= #shape then
+      elseif lib.lt_shapes_equal(shape_source.h, value.h) ~= 1 then
         return fallback()
-      end
-      for dimension = 1, #sizes do
-        if sizes[dimension] ~= shape[dimension] then
-          return fallback()
-        end
       end
     elseif type(value) == "number" then
       signature_parts[index] = "S"
@@ -998,8 +1236,8 @@ function FusedTrain:run(...)
 
   local signature_parts = {}
   local dtype = nil
-  local dtype_name = nil
   local shape = nil
+  local shape_source = nil
   local tensor_count, scalar_count = 0, 0
 
   for index = 1, count do
@@ -1010,19 +1248,12 @@ function FusedTrain:run(...)
       local value_dtype = value:dtype_id()
       if dtype == nil then
         dtype = value_dtype
-        dtype_name = value:dtype()
         shape = value:sizes()
+        shape_source = value
       elseif value_dtype ~= dtype then
         return fallback()
-      end
-      local sizes = value:sizes()
-      if #sizes ~= #shape then
+      elseif lib.lt_shapes_equal(shape_source.h, value.h) ~= 1 then
         return fallback()
-      end
-      for dimension = 1, #sizes do
-        if sizes[dimension] ~= shape[dimension] then
-          return fallback()
-        end
       end
     elseif type(value) == "number" then
       signature_parts[index] = "S"

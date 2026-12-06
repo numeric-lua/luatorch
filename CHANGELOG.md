@@ -162,6 +162,17 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Changed
 
+- `Optimizer:zero_grad` clears every parameter gradient with one native call
+  instead of one FFI round-trip per parameter, and still skips parameters that
+  have no gradient (including parameters in several groups);
+- fused inference calls with equal-shaped tensor arguments now cache the
+  kernel, shape buffers, and FFI pointer/scalar arrays on the fused object, so
+  repeated calls only allocate the output tensor; signature changes, dtype
+  changes, and broadcast layouts still use the general path;
+- `nn.Linear` keeps its transposed weight view while the parameter object and
+  autograd mode are unchanged, avoiding a transpose op and a wrapper
+  allocation per forward; `to(dtype)` and `load_state_dict` are reflected
+  immediately, and the memo is dropped when the parameter object changes;
 - the fused Adam, AdamW, SGD, RMSprop and Adagrad update kernels are
   specialized at compile time on their flag combinations (weight decay,
   decoupled decay, AMSGrad, momentum, Nesterov, centered), so the inner loop
@@ -182,6 +193,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Tests
 
+- `tests/test_optim.lua` covers batched `zero_grad` across parameter groups,
+  gradient-free parameters, and parameters added after the first call;
+- `tests/test_fuse.lua` drives one fused instance through float32, float64, and
+  a second shape to exercise kernel and shape cache invalidation;
+- `tests/test_nn.lua` checks `Linear` forward values, dtype conversion,
+  `load_state_dict`, a multi-step training loop, and the `no_grad` transition
+  against the memoized weight transpose;
 - `tests/test_inplace_exp_aliases.lua` covers in-place exponential, logarithm,
   cosine, sine, and tangent mutation, dtypes, and validation;
 - `tests/test_inplace_inverse_trig.lua` covers in-place inverse trig and

@@ -41,6 +41,7 @@ int         lt_dtype(const lt_tensor* t);
 int         lt_device(const lt_tensor* t);
 int64_t     lt_size(const lt_tensor* t, int64_t dim);
 int         lt_sizes(const lt_tensor* t, int64_t* out);
+int         lt_shapes_equal(const lt_tensor* a, const lt_tensor* b);
 int64_t     lt_stride(const lt_tensor* t, int64_t dim);
 int64_t     lt_storage_offset(const lt_tensor* t);
 int         lt_is_contiguous(const lt_tensor* t);
@@ -497,6 +498,8 @@ int lt_clip_grad_norm_(
     double max_norm, double norm_type, double* out_norm);
 int lt_clip_grad_value_(
     lt_tensor* const* gradients, int64_t count, double clip_value);
+/* Zero the .grad of every parameter that has one, in one native call. */
+int lt_zero_grads(lt_tensor* const* parameters, int64_t count);
 
 lt_tensor* lt_fused_apply(
     lt_tensor* const* inputs, int64_t n_inputs,

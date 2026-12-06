@@ -31,6 +31,75 @@ test("Linear handles 1-d input", function()
   assert_shape(layer(torch.zeros(3)), { 2 })
 end)
 
+test("Linear transpose memo keeps forward values identical", function()
+  local layer = nn.Linear(3, 2)
+  local input = torch.randn(4, 3)
+  local expected = input:matmul(layer.weight:t()) + layer.bias
+  local first = layer(input)
+  local second = layer(input)
+  assert_true(first:allclose(expected, 1e-5, 1e-5))
+  assert_true(second:allclose(expected, 1e-5, 1e-5))
+  assert_true(first:allclose(second, 0, 0))
+  assert_true(layer._weight_t ~= nil, "expected a cached transpose")
+end)
+
+test("Linear transpose memo follows dtype conversion", function()
+  local layer = nn.Linear(3, 2)
+  local _ = layer(torch.randn(4, 3))
+  layer:to(torch.float64)
+  local input = torch.randn(4, 3, { dtype = torch.float64 })
+  local output = layer(input)
+  assert_dtype(output, "float64")
+  assert_true(output:allclose(input:matmul(layer.weight:t()) + layer.bias,
+    1e-9, 1e-9))
+  assert_true(layer._weight_t_source == layer.weight)
+end)
+
+test("Linear transpose memo follows load_state_dict", function()
+  local layer = nn.Linear(3, 2)
+  local _ = layer(torch.randn(4, 3))
+  layer:load_state_dict({
+    weight = torch.tensor({ { 1.5, 2.5, 3.5 }, { 4.5, 5.5, 6.5 } }),
+    bias = torch.tensor({ 0.5, -0.5 }),
+  })
+  local output = layer(torch.tensor({ { 1, 0, 0 } }))
+  assert_tensor(output, { { 2, 4 } })
+end)
+
+test("Linear transpose memo survives training and no_grad", function()
+  torch.manual_seed(31)
+  local layer = nn.Linear(3, 2)
+  local input = torch.randn(5, 3)
+  local target = torch.randn(5, 2)
+
+  for _ = 1, 3 do
+    layer:zero_grad()
+    local output = layer(input)
+    local loss = (output - target):pow(2):mean()
+    loss:backward()
+    torch.no_grad(function()
+      for _, parameter in ipairs(layer:parameters()) do
+        parameter:sub_(parameter:grad():mul(0.1))
+      end
+    end)
+  end
+
+  local inference
+  torch.no_grad(function()
+    inference = layer(input)
+  end)
+  assert_false(inference:requires_grad())
+  assert_true(inference:allclose(
+    input:matmul(layer.weight:t()) + layer.bias, 1e-5, 1e-5))
+
+  layer:zero_grad()
+  local output = layer(input)
+  assert_true(output:requires_grad())
+  output:sum():backward()
+  assert_shape(layer.weight:grad(), { 2, 3 })
+  assert_shape(layer.bias:grad(), { 2 })
+end)
+
 test("Sequential chains modules and names parameters", function()
   local model = nn.Sequential(
     nn.Linear(2, 4),
