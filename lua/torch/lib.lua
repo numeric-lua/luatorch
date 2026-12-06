@@ -287,6 +287,27 @@ lt_tensor* lt_avg_pool2d(
     int64_t stride_h, int64_t stride_w,
     int64_t pad_h, int64_t pad_w,
     int ceil_mode, int count_include_pad);
+lt_tensor* lt_upsample_nearest1d(
+    lt_tensor* input, int64_t out_w, int has_scale, double scale_w);
+lt_tensor* lt_upsample_nearest2d(
+    lt_tensor* input, int64_t out_h, int64_t out_w,
+    int has_scales, double scale_h, double scale_w);
+lt_tensor* lt_upsample_nearest3d(
+    lt_tensor* input, int64_t out_d, int64_t out_h, int64_t out_w,
+    int has_scales, double scale_d, double scale_h, double scale_w);
+lt_tensor* lt_upsample_linear1d(
+    lt_tensor* input, int64_t out_w, int align_corners,
+    int has_scale, double scale_w);
+lt_tensor* lt_upsample_bilinear2d(
+    lt_tensor* input, int64_t out_h, int64_t out_w, int align_corners,
+    int has_scales, double scale_h, double scale_w);
+lt_tensor* lt_upsample_bicubic2d(
+    lt_tensor* input, int64_t out_h, int64_t out_w, int align_corners,
+    int has_scales, double scale_h, double scale_w);
+lt_tensor* lt_upsample_trilinear3d(
+    lt_tensor* input, int64_t out_d, int64_t out_h, int64_t out_w,
+    int align_corners, int has_scales,
+    double scale_d, double scale_h, double scale_w);
 lt_tensor* lt_embedding(lt_tensor* weight, lt_tensor* indices);
 lt_tensor* lt_layer_norm(
     lt_tensor* input, const lt_tensor* weight, const lt_tensor* bias,

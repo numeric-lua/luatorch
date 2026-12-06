@@ -3240,6 +3240,10 @@ function torch.pad(input, pad, mode, value)
   return require("torch.nn.functional").pad(input, pad, mode, value)
 end
 
+function torch.interpolate(input, opts)
+  return require("torch.nn.functional").interpolate(input, opts)
+end
+
 function torch.permute(tensor, ...)
   if not Tensor.is_tensor(tensor) then
     error("torch.permute expects a tensor", 2)

@@ -725,6 +725,29 @@ function ChannelShuffle:forward(input)
     :reshape({ n, c, h, w })
 end
 
+local Upsample = class("Upsample")
+
+function Upsample.new(opts)
+  opts = opts or {}
+  local self = setmetatable(Module.new(), Upsample)
+  self.size = opts.size
+  self.scale_factor = opts.scale_factor
+  self.mode = opts.mode or "nearest"
+  self.align_corners = opts.align_corners
+  self.recompute_scale_factor = opts.recompute_scale_factor
+  return self
+end
+
+function Upsample:forward(input)
+  return F.interpolate(input, {
+    size = self.size,
+    scale_factor = self.scale_factor,
+    mode = self.mode,
+    align_corners = self.align_corners,
+    recompute_scale_factor = self.recompute_scale_factor,
+  })
+end
+
 local ZeroPad2d = class("ZeroPad2d")
 
 function ZeroPad2d.new(padding)
@@ -1316,6 +1339,7 @@ return {
   PixelShuffle = PixelShuffle,
   PixelUnshuffle = PixelUnshuffle,
   ChannelShuffle = ChannelShuffle,
+  Upsample = Upsample,
   ZeroPad2d = ZeroPad2d,
   ConstantPad1d = ConstantPad1d,
   ConstantPad2d = ConstantPad2d,

@@ -2111,6 +2111,7 @@ torch.unsqueeze(t, dim) / torch.transpose(t, d0, d1)
 torch.narrow(t, dim, start, length)  -- 1-based start
 torch.unfold(t, dim, size, step) / torch.as_strided(t, sizes, strides, offset?)
 torch.pad(t, pad, mode?, value?)     -- nn.functional.pad; see docs/nn.md
+torch.interpolate(t, opts)           -- nn.functional.interpolate; see docs/nn.md
 torch.permute(t, d1, d2, ...) / torch.select(t, dim, index)
 torch.t(t) / torch.msort(t) / torch.isin(a, b, assume_unique?, invert?)
 -- isin sorts the test set once and binary-searches each element (O(n log m))

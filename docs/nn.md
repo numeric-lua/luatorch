@@ -231,6 +231,7 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.PixelShuffle(upscale_factor)` | rearranges `C*r^2` channels into `r x r` blocks |
 | `nn.PixelUnshuffle(downscale_factor)` | inverse of PixelShuffle |
 | `nn.ChannelShuffle(groups)` | interleaves channel groups in NCHW |
+| `nn.Upsample(opts?)` | resizes 3-D–5-D inputs; see `F.interpolate` below |
 | `nn.ZeroPad2d(padding)` | zero padding with a number or four values |
 | `nn.ConstantPad1d(padding, value?)` | pads the last dimension |
 | `nn.ConstantPad2d(padding, value?)` | pads the last two dimensions |
@@ -457,6 +458,7 @@ F.binary_cross_entropy_with_logits(x, target, reduction)
 F.binary_cross_entropy(x, target, reduction)   -- probabilities
 F.dropout(x, p, training, inplace)
 F.pad(x, pad, mode?, value?)   -- pad order: last dim first; opts table also
+F.interpolate(x, opts)         -- nearest/linear/bilinear/bicubic/trilinear
 F.scaled_dot_product_attention(q, k, v, opts?)  -- see below
 ```
 
@@ -467,6 +469,22 @@ last dimension first and may also be passed inside an options table
 negative pads that crop. ATen's non-constant padding requires a 2-D–5-D input
 with one or two unpadded leading dimensions; the reflection, replication, and
 circular modules keep Lua implementations so they still accept low-rank inputs.
+
+`F.interpolate(x, opts)` requires exactly one of `opts.size` or
+`opts.scale_factor`, each a number or a table with one entry per spatial
+dimension. `opts.mode` is `"nearest"` (3-D–5-D), `"linear"` (3-D),
+`"bilinear"` or `"bicubic"` (4-D), or `"trilinear"` (5-D); the default is
+`"nearest"`. `opts.align_corners` is accepted only by the linear modes, where
+it defaults to `false`, and is an error for `nearest`. With `scale_factor`
+the output size is `floor(input_size * scale)`; passing
+`recompute_scale_factor = true` drops the user scale so the kernel derives it
+from that integer size instead, and combining it with an explicit `size` is an
+error. Mode `"area"` is not implemented because ATen has no area upsample
+kernel and this repository's `adaptive_avg_pool*` only supports `1x1`
+outputs. `antialias` is not supported.
+
+`nn.Upsample(opts)` accepts the same `size`, `scale_factor`, `mode`, and
+`align_corners` fields and delegates its forward pass to `F.interpolate`.
 
 ### Attention
 

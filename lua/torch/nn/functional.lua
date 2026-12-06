@@ -667,6 +667,165 @@ function F.lp_pool3d(input, norm_type, kernel_size, stride, padding,
   return pooled:mul(kd * kh * kw):pow(1 / norm_type)
 end
 
+-- Interpolation --------------------------------------------------------------
+
+function F.interpolate(input, opts)
+  if not torch.is_tensor(input) then
+    error("interpolate expects a tensor", 3)
+  end
+  opts = opts or {}
+  local mode = opts.mode or "nearest"
+  local align_corners = opts.align_corners
+  local recompute = opts.recompute_scale_factor
+
+  local known = {
+    nearest = true, linear = true, bilinear = true,
+    bicubic = true, trilinear = true, area = true,
+  }
+  if not known[mode] then
+    error("interpolate: unsupported mode '" .. tostring(mode) .. "'", 3)
+  end
+  if opts.antialias then
+    error("interpolate: antialias is not supported", 3)
+  end
+
+  if mode == "nearest" or mode == "area" then
+    if align_corners ~= nil then
+      error("align_corners option can only be set with the interpolating " ..
+        "modes: linear | bilinear | bicubic | trilinear", 3)
+    end
+  elseif align_corners == nil then
+    align_corners = false
+  end
+  align_corners = align_corners and true or false
+
+  local dim = input:dim() - 2
+  local size = opts.size
+  local scale_factor = opts.scale_factor
+  local output_size
+  local scale_factors
+
+  if size ~= nil and scale_factor ~= nil then
+    error("only one of size or scale_factor should be defined", 3)
+  elseif size ~= nil then
+    output_size = {}
+    if type(size) == "number" then
+      if size ~= math.floor(size) then
+        error("interpolate: size entries must be integers", 3)
+      end
+      for i = 1, dim do output_size[i] = size end
+    elseif type(size) == "table" then
+      if #size ~= dim then
+        error("Input and output must have the same number of spatial " ..
+          "dimensions, but got an input with " .. input:dim() .. " dimensions " ..
+          "and a size of length " .. #size, 3)
+      end
+      for i = 1, dim do
+        local v = size[i]
+        if type(v) ~= "number" or v ~= math.floor(v) then
+          error("interpolate: size entries must be integers", 3)
+        end
+        output_size[i] = v
+      end
+    else
+      error("interpolate: size must be a number or a table of integers", 3)
+    end
+  elseif scale_factor ~= nil then
+    local scales
+    if type(scale_factor) == "number" then
+      scales = {}
+      for i = 1, dim do scales[i] = scale_factor end
+    elseif type(scale_factor) == "table" then
+      if #scale_factor ~= dim then
+        error("Input and scale_factor must have the same number of spatial " ..
+          "dimensions, got an input with " .. input:dim() .. " dimensions and " ..
+          "a scale_factor of length " .. #scale_factor, 3)
+      end
+      scales = scale_factor
+      for i = 1, dim do
+        if type(scales[i]) ~= "number" then
+          error("interpolate: scale_factor entries must be numbers", 3)
+        end
+      end
+    else
+      error("interpolate: scale_factor must be a number or a table of numbers", 3)
+    end
+    output_size = {}
+    for i = 1, dim do
+      output_size[i] = math.floor(input:size(i + 2) * scales[i])
+    end
+    scale_factors = scales
+  else
+    error("either size or scale_factor should be defined", 3)
+  end
+
+  if recompute and size ~= nil then
+    error("recompute_scale_factor is not meaningful with an explicit size", 3)
+  end
+  if recompute then
+    -- Recompute the kernel scale from the integer output size instead of
+    -- passing the user's scale factors through unchanged.
+    scale_factors = nil
+  end
+
+  local has_scales = scale_factors ~= nil and 1 or 0
+  local s1 = scale_factors and scale_factors[1] or 0
+  local s2 = scale_factors and scale_factors[2] or 0
+  local s3 = scale_factors and scale_factors[3] or 0
+  local oc = align_corners and 1 or 0
+
+  if mode == "nearest" then
+    if dim == 1 then
+      return torch.Tensor._wrap(lib.lt_upsample_nearest1d(
+        input.h, output_size[1], has_scales, s1))
+    elseif dim == 2 then
+      return torch.Tensor._wrap(lib.lt_upsample_nearest2d(
+        input.h, output_size[1], output_size[2], has_scales, s1, s2))
+    elseif dim == 3 then
+      return torch.Tensor._wrap(lib.lt_upsample_nearest3d(
+        input.h, output_size[1], output_size[2], output_size[3],
+        has_scales, s1, s2, s3))
+    end
+    error("nearest mode expects a 3-D, 4-D or 5-D input, got " ..
+      input:dim() .. "-D", 3)
+  end
+
+  if mode == "linear" then
+    if dim ~= 1 then
+      error("linear mode expects a 3-D (N,C,W) input, got " ..
+        input:dim() .. "-D", 3)
+    end
+    return torch.Tensor._wrap(lib.lt_upsample_linear1d(
+      input.h, output_size[1], oc, has_scales, s1))
+  end
+
+  if mode == "bilinear" or mode == "bicubic" then
+    if dim ~= 2 then
+      error(mode .. " mode expects a 4-D (N,C,H,W) input, got " ..
+        input:dim() .. "-D", 3)
+    end
+    if mode == "bilinear" then
+      return torch.Tensor._wrap(lib.lt_upsample_bilinear2d(
+        input.h, output_size[1], output_size[2], oc, has_scales, s1, s2))
+    end
+    return torch.Tensor._wrap(lib.lt_upsample_bicubic2d(
+      input.h, output_size[1], output_size[2], oc, has_scales, s1, s2))
+  end
+
+  if mode == "trilinear" then
+    if dim ~= 3 then
+      error("trilinear mode expects a 5-D (N,C,D,H,W) input, got " ..
+        input:dim() .. "-D", 3)
+    end
+    return torch.Tensor._wrap(lib.lt_upsample_trilinear3d(
+      input.h, output_size[1], output_size[2], output_size[3],
+      oc, has_scales, s1, s2, s3))
+  end
+
+  error("interpolate: 'area' mode is not supported (ATen has no area " ..
+    "upsample kernel)", 3)
+end
+
 -- Losses ---------------------------------------------------------------------
 
 function F.mse_loss(input, target, reduction)

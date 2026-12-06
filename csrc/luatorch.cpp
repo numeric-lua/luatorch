@@ -24,6 +24,13 @@
 #include <ATen/ops/special_ndtr.h>
 #include <ATen/ops/special_ndtri.h>
 #include <ATen/ops/special_spherical_bessel_j0.h>
+#include <ATen/ops/upsample_bicubic2d.h>
+#include <ATen/ops/upsample_bilinear2d.h>
+#include <ATen/ops/upsample_linear1d.h>
+#include <ATen/ops/upsample_nearest1d.h>
+#include <ATen/ops/upsample_nearest2d.h>
+#include <ATen/ops/upsample_nearest3d.h>
+#include <ATen/ops/upsample_trilinear3d.h>
 #include <ATen/Parallel.h>
 #include <c10/util/Logging.h>
 #include <torch/csrc/autograd/custom_function.h>
@@ -222,6 +229,16 @@ lt_tensor* wrap(at::Tensor tensor) {
   auto* handle = new lt_tensor();
   handle->t = std::move(tensor);
   return handle;
+}
+
+// ATen's upsample kernels take an optional per-dimension scale factor.  When
+// present, it is used directly for coordinate mapping; when absent, ATen
+// derives it from the input and output sizes.
+std::optional<double> optional_scale(int has_scale, double scale) {
+  if (!has_scale) {
+    return std::nullopt;
+  }
+  return scale;
 }
 
 // Lua only has doubles, but users expect `long_tensor + 1` to stay integral.
@@ -3258,6 +3275,108 @@ lt_tensor* lt_avg_pool2d(
         at::IntArrayRef({pad_h, pad_w}),
         ceil_mode != 0,
         count_include_pad != 0));
+  }
+  LT_CATCH_NULL
+}
+
+/* ------------------------------------------------------------------ */
+/* interpolation / upsampling                                         */
+/* ------------------------------------------------------------------ */
+
+lt_tensor* lt_upsample_nearest1d(
+    lt_tensor* input, int64_t out_w, int has_scale, double scale_w) {
+  try {
+    clear_error();
+    int64_t output[1] = {out_w};
+    return wrap(at::upsample_nearest1d(
+        input->t, at::IntArrayRef(output, 1),
+        optional_scale(has_scale, scale_w)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_upsample_nearest2d(
+    lt_tensor* input, int64_t out_h, int64_t out_w,
+    int has_scales, double scale_h, double scale_w) {
+  try {
+    clear_error();
+    int64_t output[2] = {out_h, out_w};
+    return wrap(at::upsample_nearest2d(
+        input->t, at::IntArrayRef(output, 2),
+        optional_scale(has_scales, scale_h),
+        optional_scale(has_scales, scale_w)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_upsample_nearest3d(
+    lt_tensor* input, int64_t out_d, int64_t out_h, int64_t out_w,
+    int has_scales, double scale_d, double scale_h, double scale_w) {
+  try {
+    clear_error();
+    int64_t output[3] = {out_d, out_h, out_w};
+    return wrap(at::upsample_nearest3d(
+        input->t, at::IntArrayRef(output, 3),
+        optional_scale(has_scales, scale_d),
+        optional_scale(has_scales, scale_h),
+        optional_scale(has_scales, scale_w)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_upsample_linear1d(
+    lt_tensor* input, int64_t out_w, int align_corners,
+    int has_scale, double scale_w) {
+  try {
+    clear_error();
+    int64_t output[1] = {out_w};
+    return wrap(at::upsample_linear1d(
+        input->t, at::IntArrayRef(output, 1), align_corners != 0,
+        optional_scale(has_scale, scale_w)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_upsample_bilinear2d(
+    lt_tensor* input, int64_t out_h, int64_t out_w, int align_corners,
+    int has_scales, double scale_h, double scale_w) {
+  try {
+    clear_error();
+    int64_t output[2] = {out_h, out_w};
+    return wrap(at::upsample_bilinear2d(
+        input->t, at::IntArrayRef(output, 2), align_corners != 0,
+        optional_scale(has_scales, scale_h),
+        optional_scale(has_scales, scale_w)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_upsample_bicubic2d(
+    lt_tensor* input, int64_t out_h, int64_t out_w, int align_corners,
+    int has_scales, double scale_h, double scale_w) {
+  try {
+    clear_error();
+    int64_t output[2] = {out_h, out_w};
+    return wrap(at::upsample_bicubic2d(
+        input->t, at::IntArrayRef(output, 2), align_corners != 0,
+        optional_scale(has_scales, scale_h),
+        optional_scale(has_scales, scale_w)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_upsample_trilinear3d(
+    lt_tensor* input, int64_t out_d, int64_t out_h, int64_t out_w,
+    int align_corners, int has_scales,
+    double scale_d, double scale_h, double scale_w) {
+  try {
+    clear_error();
+    int64_t output[3] = {out_d, out_h, out_w};
+    return wrap(at::upsample_trilinear3d(
+        input->t, at::IntArrayRef(output, 3), align_corners != 0,
+        optional_scale(has_scales, scale_d),
+        optional_scale(has_scales, scale_h),
+        optional_scale(has_scales, scale_w)));
   }
   LT_CATCH_NULL
 }

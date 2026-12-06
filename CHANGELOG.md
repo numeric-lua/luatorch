@@ -15,6 +15,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.pad` and `nn.functional.pad` expose ATen padding with `constant`,
   `reflect`, `replicate`, and `circular` modes; the constant padding modules
   now delegate to `F.pad`;
+- `nn.functional.interpolate`, `torch.interpolate`, and `nn.Upsample` add
+  nearest, linear, bilinear, bicubic, and trilinear upsampling with PyTorch's
+  size/scale_factor, align_corners, and recompute_scale_factor semantics;
 - `Tensor:unfold` and `torch.unfold` build sliding-window views, while
   `Tensor:as_strided` / `torch.as_strided` expose raw strided views with
   explicit sizes, strides, and storage offsets; `Tensor:stride` and
