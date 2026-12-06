@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.55.1] — 2026-12-05
+
+### Fixed
+
+- the luaplotlib REPL examples now assign `fig = plt.figure(...)` instead of a
+  chunk-local `local fig`, so `fig:plot(...)` on the next prompt line works;
+  docs explain that `local` is scoped to one input chunk.
+
 ## [0.55.0] — 2026-12-05
 
 ### Added

@@ -1,3 +1,10 @@
+# luatorch 0.55.1
+
+- fix the luaplotlib REPL examples: assign `fig = plt.figure(...)` globally
+  when the figure is used on the next prompt line; `local fig` is scoped to the
+  current input chunk and is not visible afterwards;
+- docs/README explain the scoping gotcha.
+
 # luatorch 0.55.0
 
 - `scripts/repl.sh` now loads luaplotlib when available (sibling checkout or
