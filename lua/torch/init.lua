@@ -3222,6 +3222,24 @@ function torch.narrow(tensor, dim, start, length)
   return tensor:narrow(dim, start, length)
 end
 
+function torch.unfold(tensor, dim, size, step)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.unfold expects a tensor", 2)
+  end
+  return tensor:unfold(dim, size, step)
+end
+
+function torch.as_strided(tensor, sizes, strides, storage_offset)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.as_strided expects a tensor", 2)
+  end
+  return tensor:as_strided(sizes, strides, storage_offset)
+end
+
+function torch.pad(input, pad, mode, value)
+  return require("torch.nn.functional").pad(input, pad, mode, value)
+end
+
 function torch.permute(tensor, ...)
   if not Tensor.is_tensor(tensor) then
     error("torch.permute expects a tensor", 2)

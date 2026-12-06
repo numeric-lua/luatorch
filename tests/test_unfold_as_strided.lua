@@ -1,0 +1,121 @@
+-- Sliding windows and raw strided views: unfold, as_strided, stride,
+-- storage_offset.
+
+local torch = require("torch")
+
+test("Tensor:stride and storage_offset report layout metadata", function()
+  local t = torch.arange(12):reshape(3, 4)
+  assert_eq(t:stride(), {4, 1})
+  assert_eq(t:stride(2), 1)
+  assert_eq(t:stride(-1), 1)
+  assert_eq(t:storage_offset(), 0)
+  local view = t:narrow(1, 2, 2)
+  assert_eq(view:stride(), {4, 1})
+  assert_eq(view:storage_offset(), 4)
+end)
+
+test("unfold builds sliding windows over the last dimension", function()
+  local t = torch.tensor({1, 2, 3, 4}, {dtype = torch.float64})
+  local u = t:unfold(1, 2, 1)
+  assert_shape(u, {3, 2})
+  assert_eq(u:totable(), {{1, 2}, {2, 3}, {3, 4}})
+  assert_eq(u:stride(), {1, 1})
+  assert_eq(u:storage_offset(), 0)
+  assert_eq(t:unfold(1, 2, 2):totable(), {{1, 2}, {3, 4}})
+  assert_eq(t:unfold(-1, 2, 2):totable(), {{1, 2}, {3, 4}})
+end)
+
+test("unfold windows over other dimensions", function()
+  local t = torch.tensor({{1, 2, 3}, {4, 5, 6}}, {dtype = torch.float64})
+  local u = t:unfold(2, 2, 1)
+  assert_shape(u, {2, 2, 2})
+  assert_eq(u:totable(), {
+    {{1, 2}, {2, 3}},
+    {{4, 5}, {5, 6}},
+  })
+  local rows = t:unfold(1, 2, 1)
+  assert_shape(rows, {1, 3, 2})
+  assert_eq(rows:totable(), {{{1, 4}, {2, 5}, {3, 6}}})
+end)
+
+test("unfold allows a zero-sized window", function()
+  local t = torch.arange(4)
+  local u = t:unfold(1, 0, 1)
+  assert_shape(u, {5, 0})
+  assert_eq(u:numel(), 0)
+end)
+
+test("unfold returns a view that aliases its input", function()
+  local t = torch.tensor({1, 2, 3, 4}, {dtype = torch.float64})
+  local u = t:unfold(1, 2, 1)
+  u:select(1, 1):fill_(9)
+  assert_eq(t:totable(), {9, 9, 3, 4})
+  t:fill_(0)
+  assert_eq(u:totable(), {{0, 0}, {0, 0}, {0, 0}})
+end)
+
+test("unfold validates size, step and dimension", function()
+  local t = torch.arange(4)
+  assert_error(function() t:unfold(1, 5, 1) end, "maximum size")
+  assert_error(function() t:unfold(1, 2, 0) end, "positive integer")
+  assert_error(function() t:unfold(1, -1, 1) end, "non-negative integer")
+  assert_error(function() t:unfold(1, 2, -1) end, "positive integer")
+  assert_error(function() t:unfold(1, 2) end, "positive integer")
+  assert_error(function() t:unfold(2, 2, 1) end, "out of range")
+  assert_error(function() t:unfold(0, 2, 1) end, "dimension 0")
+end)
+
+test("unfold supports autograd", function()
+  local t = torch.tensor({1, 2, 3, 4},
+    {dtype = torch.float64, requires_grad = true})
+  t:unfold(1, 2, 1):sum():backward()
+  assert_eq(t:grad():totable(), {1, 2, 2, 1})
+end)
+
+test("as_strided honors sizes, strides and offset", function()
+  local t = torch.arange(12):reshape(3, 4)
+  local v = t:as_strided({2, 3}, {1, 4}, 0)
+  assert_eq(v:totable(), {{0, 4, 8}, {1, 5, 9}})
+  assert_eq(v:stride(), {1, 4})
+  assert_eq(v:storage_offset(), 0)
+  assert_eq(t:as_strided({2}, {2}, 1):totable(), {1, 3})
+end)
+
+test("as_strided defaults to the source storage offset", function()
+  local base = torch.arange(10)
+  local view = base:narrow(1, 2, 3)
+  assert_eq(view:totable(), {1, 2, 3})
+  local v = view:as_strided({2}, {1})
+  assert_eq(v:totable(), {1, 2})
+  assert_eq(v:storage_offset(), 1)
+  assert_eq(view:as_strided({2}, {1}, 0):totable(), {0, 1})
+end)
+
+test("as_strided returns a view that aliases its input", function()
+  local t = torch.arange(12):reshape(3, 4)
+  local v = t:as_strided({2, 3}, {1, 4}, 0)
+  v:select(1, 1):fill_(99)
+  assert_eq(t:totable(), {
+    {99, 1, 2, 3},
+    {99, 5, 6, 7},
+    {99, 9, 10, 11},
+  })
+end)
+
+test("as_strided validates its arguments", function()
+  local t = torch.arange(12)
+  assert_error(function() t:as_strided(4, {1}) end, "sizes must be a table")
+  assert_error(function() t:as_strided({4}, 1) end, "strides must be a table")
+  assert_error(function() t:as_strided({2, 3}, {1}) end, "same length")
+  assert_error(function() t:as_strided({2.5}, {1}) end, "integers")
+  assert_error(function() t:as_strided({-1}, {1}) end, "non-negative")
+  assert_error(function() t:as_strided({2}, {1.5}) end, "integers")
+  assert_error(function() t:as_strided({2}, {1}, 0.5) end, "integer")
+  assert_error(function() t:as_strided({2}, {1}, -1) end, "storage offset")
+end)
+
+test("torch.unfold and torch.as_strided are module-level aliases", function()
+  local t = torch.tensor({1, 2, 3, 4}, {dtype = torch.float64})
+  assert_eq(torch.unfold(t, 1, 2, 1):totable(), {{1, 2}, {2, 3}, {3, 4}})
+  assert_eq(torch.as_strided(t, {2}, {2}):totable(), {1, 3})
+end)

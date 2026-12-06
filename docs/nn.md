@@ -241,6 +241,11 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.CosineSimilarity(dim?, eps?)` | cosine similarity along `dim` (default 1) |
 | `nn.PairwiseDistance(p?, eps?, keepdim?)` | pairwise p-distance along the last dimension |
 
+The constant padding modules (`ZeroPad2d`, `ConstantPad1d`, `ConstantPad2d`,
+`ConstantPad3d`) delegate to `F.pad`. Reflection, replication, and circular
+padding keep Lua implementations because they accept low-rank inputs that
+ATen's non-constant padding rejects.
+
 Containers:
 
 ```lua
@@ -446,8 +451,17 @@ F.nll_loss(x, target, reduction)
 F.binary_cross_entropy_with_logits(x, target, reduction)
 F.binary_cross_entropy(x, target, reduction)   -- probabilities
 F.dropout(x, p, training, inplace)
+F.pad(x, pad, mode?, value?)   -- pad order: last dim first; opts table also
 F.scaled_dot_product_attention(q, k, v, opts?)  -- see below
 ```
+
+`F.pad` accepts a mode of `"constant"` (default), `"reflect"`, `"replicate"`,
+or `"circular"`, plus a value for constant padding. The pad table lists the
+last dimension first and may also be passed inside an options table
+(`{ mode = ..., value = ... }`). Constant padding works at any rank and with
+negative pads that crop. ATen's non-constant padding requires a 2-D–5-D input
+with one or two unpadded leading dimensions; the reflection, replication, and
+circular modules keep Lua implementations so they still accept low-rank inputs.
 
 ### Attention
 

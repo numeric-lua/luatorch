@@ -246,6 +246,8 @@ local files = {
   "test_functional_activation.lua",
   "test_nn_padding.lua",
   "test_nn_padding2.lua",
+  "test_pad.lua",
+  "test_unfold_as_strided.lua",
   "test_nn_pooling_extra.lua",
   "test_nn_modules_extra.lua",
   "test_dropout_extra.lua",

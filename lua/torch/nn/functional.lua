@@ -5,6 +5,9 @@
 -- these functions so custom layers can reuse the same code.
 --
 local torch = require("torch")
+local libmod = require("torch.lib")
+local ffi = libmod.ffi
+local lib = libmod.lib
 
 local F = {}
 
@@ -35,6 +38,65 @@ end
 
 F.normalize_reduction = normalize_reduction
 F.apply_reduction = apply_reduction
+
+-- Padding --------------------------------------------------------------------
+
+local pad_modes = {
+  constant = true,
+  reflect = true,
+  replicate = true,
+  circular = true,
+}
+
+-- `pad` is {left, right[, top, bottom[, front, back]]}, last dimension first.
+-- Accepts either `F.pad(x, pad, "reflect")` or `F.pad(x, pad, { mode = ...,
+-- value = ... })`; value only applies to constant mode.
+function F.pad(input, pad, mode, value)
+  if not torch.is_tensor(input) then
+    error("pad expects a tensor input", 3)
+  end
+  if type(pad) ~= "table" then
+    error("pad expects a table of integers", 3)
+  end
+  if type(mode) == "table" then
+    local opts = mode
+    mode = opts.mode
+    value = opts.value
+  end
+  mode = mode or "constant"
+  if type(mode) ~= "string" then
+    error("pad mode must be a string", 3)
+  end
+  if not pad_modes[mode] then
+    error("Unrecognised padding mode " .. tostring(mode), 3)
+  end
+  if mode ~= "constant" and value ~= nil then
+    error('Padding mode "' .. mode .. '" doesn\'t take in value argument', 3)
+  end
+  if value ~= nil and type(value) ~= "number" then
+    error("pad value must be a number", 3)
+  end
+  local npad = #pad
+  if npad % 2 ~= 0 then
+    error("Padding length must be divisible by 2", 3)
+  end
+  local ndim = input:dim()
+  if npad > 2 * ndim then
+    error("Padding length must be less than or equal to two times the "
+      .. "input dimension but got padding length " .. npad
+      .. " and input of dimension " .. ndim, 3)
+  end
+  local array = ffi.new("int64_t[?]", math.max(npad, 1))
+  for i = 1, npad do
+    local p = pad[i]
+    if type(p) ~= "number" or p ~= math.floor(p) then
+      error("pad expects a table of integers", 3)
+    end
+    array[i - 1] = p
+  end
+  return torch.Tensor._wrap(lib.lt_pad(
+    input.h, npad, array, mode, value ~= nil and 1 or 0, value or 0))
+end
 
 -- Elementwise ----------------------------------------------------------------
 

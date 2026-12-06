@@ -10,6 +10,7 @@
 
 #include <ATen/ATen.h>
 #include <ATen/CPUGeneratorImpl.h>
+#include <ATen/ops/pad.h>
 #include <ATen/ops/special_bessel_j0.h>
 #include <ATen/ops/special_bessel_j1.h>
 #include <ATen/ops/special_bessel_y0.h>
@@ -1884,6 +1885,27 @@ int lt_sizes(const lt_tensor* t, int64_t* out) {
   LT_CATCH_INT
 }
 
+int64_t lt_stride(const lt_tensor* t, int64_t dim) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, t->t.dim(), "stride");
+    return t->t.stride(d);
+  } catch (const std::exception& error) {
+    set_error(error);
+    return -1;
+  }
+}
+
+int64_t lt_storage_offset(const lt_tensor* t) {
+  try {
+    clear_error();
+    return t->t.storage_offset();
+  } catch (const std::exception& error) {
+    set_error(error);
+    return -1;
+  }
+}
+
 #define LT_META_BOOL(name, expr)                     \
   int lt_##name(const lt_tensor* t) {                \
     try {                                            \
@@ -3330,6 +3352,29 @@ int lt_uniform_(lt_tensor* t, double low, double high) {
   LT_CATCH_INT
 }
 
+lt_tensor* lt_pad(
+    lt_tensor* a, int64_t npad, const int64_t* pad, const char* mode,
+    int has_value, double value) {
+  try {
+    clear_error();
+    if (mode == nullptr) {
+      throw std::runtime_error("pad: null mode");
+    }
+    if (npad < 0 || (npad > 0 && pad == nullptr)) {
+      throw std::runtime_error("pad: invalid padding table");
+    }
+    std::string mode_string(mode);
+    std::optional<double> pad_value;
+    if (has_value) {
+      pad_value = value;
+    }
+    return wrap(at::pad(
+        a->t, at::IntArrayRef(pad, static_cast<size_t>(npad)),
+        mode_string, pad_value));
+  }
+  LT_CATCH_NULL
+}
+
 /* ------------------------------------------------------------------ */
 /* shape manipulation                                                 */
 /* ------------------------------------------------------------------ */
@@ -3495,6 +3540,38 @@ lt_tensor* lt_expand(lt_tensor* a, int64_t ndim, const int64_t* sizes) {
   try {
     clear_error();
     return wrap(a->t.expand(make_shape(ndim, sizes)));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_unfold(lt_tensor* a, int64_t dim, int64_t size, int64_t step) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "unfold");
+    return wrap(a->t.unfold(d, size, step));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_as_strided(
+    lt_tensor* a, int64_t ndim, const int64_t* sizes,
+    const int64_t* strides, int has_storage_offset, int64_t storage_offset) {
+  try {
+    clear_error();
+    if (ndim > 0 && (sizes == nullptr || strides == nullptr)) {
+      throw std::runtime_error("as_strided: null shape pointer");
+    }
+    std::vector<int64_t> shape = make_shape(ndim, sizes);
+    std::vector<int64_t> stride_vec;
+    stride_vec.reserve(static_cast<size_t>(ndim));
+    for (int64_t i = 0; i < ndim; ++i) {
+      stride_vec.push_back(strides[i]);
+    }
+    std::optional<int64_t> offset;
+    if (has_storage_offset) {
+      offset = storage_offset;
+    }
+    return wrap(a->t.as_strided(shape, stride_vec, offset));
   }
   LT_CATCH_NULL
 }

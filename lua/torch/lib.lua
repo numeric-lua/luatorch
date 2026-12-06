@@ -41,6 +41,8 @@ int         lt_dtype(const lt_tensor* t);
 int         lt_device(const lt_tensor* t);
 int64_t     lt_size(const lt_tensor* t, int64_t dim);
 int         lt_sizes(const lt_tensor* t, int64_t* out);
+int64_t     lt_stride(const lt_tensor* t, int64_t dim);
+int64_t     lt_storage_offset(const lt_tensor* t);
 int         lt_is_contiguous(const lt_tensor* t);
 int         lt_is_floating_point(const lt_tensor* t);
 int         lt_requires_grad(const lt_tensor* t);
@@ -294,6 +296,9 @@ lt_tensor* lt_fused_cross_entropy(lt_tensor* input, lt_tensor* target, int64_t r
 lt_tensor* lt_nll_loss(lt_tensor* input, lt_tensor* target, int64_t reduction);
 lt_tensor* lt_binary_cross_entropy_with_logits(lt_tensor* input, lt_tensor* target, int64_t reduction);
 int        lt_uniform_(lt_tensor* t, double low, double high);
+lt_tensor* lt_pad(
+    lt_tensor* a, int64_t npad, const int64_t* pad, const char* mode,
+    int has_value, double value);
 
 /* shape */
 lt_tensor* lt_reshape(lt_tensor* a, int64_t ndim, const int64_t* sizes);
@@ -309,6 +314,10 @@ lt_tensor* lt_squeeze_all_(lt_tensor* a);
 lt_tensor* lt_unsqueeze_(lt_tensor* a, int64_t dim);
 lt_tensor* lt_flatten(lt_tensor* a, int64_t start, int64_t end);
 lt_tensor* lt_expand(lt_tensor* a, int64_t ndim, const int64_t* sizes);
+lt_tensor* lt_unfold(lt_tensor* a, int64_t dim, int64_t size, int64_t step);
+lt_tensor* lt_as_strided(
+    lt_tensor* a, int64_t ndim, const int64_t* sizes, const int64_t* strides,
+    int has_storage_offset, int64_t storage_offset);
 
 /* indexing */
 lt_tensor* lt_select(lt_tensor* a, int64_t dim, int64_t index);

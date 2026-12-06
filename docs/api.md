@@ -309,6 +309,8 @@ the tensor-only form; it promotes the two tensor dtypes and rejects scalars.
 | `t:swapaxes(d0, d1)` / `t:swapdims(d0, d1)` | swap two dimensions |
 | `t:size(dim?)` | one dimension, or a table of all sizes |
 | `t:sizes()` / `t:shape()` | table of sizes |
+| `t:stride(dim?)` | one stride, or a table of all strides, in elements |
+| `t:storage_offset()` | 0-based offset into the underlying storage |
 | `t:dtype()` | dtype string |
 | `t:dtype_id()` | numeric dtype id |
 | `t:device()` | `"cpu"` (CUDA is not built yet) |
@@ -1595,6 +1597,8 @@ t:msort()                        -- sort a 2-D tensor along dim 1
 t:broadcast_to(shape)            -- alias of expand with a shape table
 t:expand_as(other)               -- alias of expand(other:sizes())
 t:view_as(other)                 -- view with other's shape
+t:unfold(dim, size, step)        -- sliding window; appends the window size
+t:as_strided(sizes, strides, storage_offset?)  -- raw strided view, unchecked
 t:swapaxes(dim1, dim2)            -- transpose two dimensions
 t:moveaxis(source, destination)   -- move one or more dimensions
 torch.atleast_1d(...) / torch.atleast_2d(...) / torch.atleast_3d(...)
@@ -1634,6 +1638,17 @@ positive chunk size or a list of section sizes that must sum to the dimension;
 available as `torch.movedim`). `atleast_1d`, `atleast_2d`, and `atleast_3d`
 return each input at the requested minimum rank, leaving already-large inputs
 unchanged; they return multiple values.
+
+`unfold` builds sliding windows along one dimension: it replaces `dim` with the
+window count `(size - window) / step + 1` and appends the window size as a new
+trailing dimension, so a length-4 vector unfolded with size 2 and step 1 has
+shape `{3, 2}`. ATen permits a window size of zero, which yields a zero-length
+trailing dimension. It returns a view, so windows alias the input and
+participate in autograd. `as_strided` reinterprets the storage with explicit
+element strides and an optional storage offset; the offset is 0-based, unlike
+dimension indices, and the view is not bounds-checked, so indexing outside the
+storage is undefined behavior. `stride` reports per-dimension elements and
+`storage_offset` the 0-based element offset used by these APIs.
 
 `hstack` concatenates 1-D inputs along their only axis and higher-rank inputs
 along the second dimension. `vstack` promotes each input to at least 2-D and
@@ -2094,6 +2109,8 @@ torch.swapaxes(t, d0, d1) / torch.swapdims(t, d0, d1)
 torch.flatten(t, start_dim?, end_dim?) / torch.squeeze(t, dim?)
 torch.unsqueeze(t, dim) / torch.transpose(t, d0, d1)
 torch.narrow(t, dim, start, length)  -- 1-based start
+torch.unfold(t, dim, size, step) / torch.as_strided(t, sizes, strides, offset?)
+torch.pad(t, pad, mode?, value?)     -- nn.functional.pad; see docs/nn.md
 torch.permute(t, d1, d2, ...) / torch.select(t, dim, index)
 torch.t(t) / torch.msort(t) / torch.isin(a, b, assume_unique?, invert?)
 -- isin sorts the test set once and binary-searches each element (O(n log m))

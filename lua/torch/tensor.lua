@@ -570,6 +570,35 @@ function Tensor:size(dim)
   return tonumber(value)
 end
 
+function Tensor:stride(dim)
+  if dim == nil then
+    local n = self:dim()
+    local result = {}
+    for i = 1, n do
+      local value = lib.lt_stride(self.h, i - 1)
+      if value < 0 then
+        error(last_error(), 2)
+      end
+      result[i] = tonumber(value)
+    end
+    return result
+  end
+  local value = lib.lt_stride(self.h, self:_cdim(dim))
+  if value < 0 then
+    error(last_error(), 2)
+  end
+  return tonumber(value)
+end
+
+-- 0-based offset into the underlying storage, like NumPy and PyTorch.
+function Tensor:storage_offset()
+  local value = lib.lt_storage_offset(self.h)
+  if value < 0 then
+    error(last_error(), 2)
+  end
+  return tonumber(value)
+end
+
 function Tensor:type()
   return type_names[self:dtype_id()]
 end
@@ -960,6 +989,59 @@ end
 
 function Tensor:flip(dim)
   return wrap(lib.lt_flip(self.h, self:_cdim(dim)))
+end
+
+-- Sliding-window view over `dim`: shape gains a trailing window dimension.
+function Tensor:unfold(dim, size, step)
+  local d = self:_cdim(dim)
+  if type(size) ~= "number" or size < 0 or size ~= math.floor(size) then
+    error("unfold: size must be a non-negative integer", 3)
+  end
+  if type(step) ~= "number" or step < 1 or step ~= math.floor(step) then
+    error("unfold: step must be a positive integer", 3)
+  end
+  return wrap(lib.lt_unfold(self.h, d, size, step))
+end
+
+-- Raw strided view. Sizes and strides are element counts; storage_offset is
+-- 0-based and defaults to this tensor's offset. Bounds are not checked by Lua.
+function Tensor:as_strided(sizes, strides, storage_offset)
+  if type(sizes) ~= "table" then
+    error("as_strided: sizes must be a table", 3)
+  end
+  if type(strides) ~= "table" then
+    error("as_strided: strides must be a table", 3)
+  end
+  local n = #sizes
+  if #strides ~= n then
+    error("as_strided: sizes and strides must have the same length", 3)
+  end
+  local size_array = ffi.new("int64_t[?]", math.max(n, 1))
+  local stride_array = ffi.new("int64_t[?]", math.max(n, 1))
+  for i = 1, n do
+    local size = sizes[i]
+    local stride = strides[i]
+    if type(size) ~= "number" or size < 0 or size ~= math.floor(size) then
+      error("as_strided: sizes must be non-negative integers", 3)
+    end
+    if type(stride) ~= "number" or stride ~= math.floor(stride) then
+      error("as_strided: strides must be integers", 3)
+    end
+    size_array[i - 1] = size
+    stride_array[i - 1] = stride
+  end
+  local has_offset = 0
+  local offset = 0
+  if storage_offset ~= nil then
+    if type(storage_offset) ~= "number" or
+       storage_offset ~= math.floor(storage_offset) then
+      error("as_strided: storage_offset must be an integer", 3)
+    end
+    has_offset = 1
+    offset = storage_offset
+  end
+  return wrap(lib.lt_as_strided(
+    self.h, n, size_array, stride_array, has_offset, offset))
 end
 
 function Tensor:masked_fill(mask, value)

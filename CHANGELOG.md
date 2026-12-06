@@ -7,6 +7,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ### Added
 
+- `torch.pad` and `nn.functional.pad` expose ATen padding with `constant`,
+  `reflect`, `replicate`, and `circular` modes; the constant padding modules
+  now delegate to `F.pad`;
+- `Tensor:unfold` and `torch.unfold` build sliding-window views, while
+  `Tensor:as_strided` / `torch.as_strided` expose raw strided views with
+  explicit sizes, strides, and storage offsets; `Tensor:stride` and
+  `Tensor:storage_offset` report that layout metadata;
 - `Tensor:register_hook` attaches removable backward hooks that can replace the
   incoming gradient, and `Tensor:retain_grad` populates `.grad` on non-leaf
   tensors;

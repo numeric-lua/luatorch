@@ -3,6 +3,7 @@
 --
 local torch = require("torch")
 local Module = require("torch.nn.module")
+local F = require("torch.nn.functional")
 
 local function class(name)
   return Module.class(name)
@@ -752,13 +753,8 @@ function ZeroPad2d:forward(input)
   if input:dim() ~= 4 then
     error("ZeroPad2d expects an NCHW tensor", 3)
   end
-  local n, c, h, w = input:size(1), input:size(2), input:size(3),
-    input:size(4)
-  local output = torch.zeros(n, c, h + self.top + self.bottom,
-    w + self.left + self.right, { dtype = input:dtype() })
-  output:narrow(3, self.top + 1, h):narrow(4, self.left + 1, w)
-    :copy_(input)
-  return output
+  return F.pad(input, { self.left, self.right, self.top, self.bottom },
+    "constant", 0)
 end
 
 local function pad_pair(padding, name)
@@ -837,12 +833,7 @@ function ConstantPad1d:forward(input)
   if input:dim() < 1 then
     error("ConstantPad1d expects a tensor with at least one dimension", 3)
   end
-  local sizes = input:sizes()
-  sizes[#sizes] = sizes[#sizes] + self.left + self.right
-  local output = torch.zeros(sizes, { dtype = input:dtype() })
-  if self.value ~= 0 then output:fill_(self.value) end
-  output:narrow(input:dim(), self.left + 1, input:size(-1)):copy_(input)
-  return output
+  return F.pad(input, { self.left, self.right }, "constant", self.value)
 end
 
 local ConstantPad2d = class("ConstantPad2d")
@@ -859,15 +850,8 @@ function ConstantPad2d:forward(input)
   if input:dim() < 2 then
     error("ConstantPad2d expects a tensor with at least two dimensions", 3)
   end
-  local sizes = input:sizes()
-  local h, w = sizes[#sizes - 1], sizes[#sizes]
-  sizes[#sizes - 1] = h + self.top + self.bottom
-  sizes[#sizes] = w + self.left + self.right
-  local output = torch.zeros(sizes, { dtype = input:dtype() })
-  if self.value ~= 0 then output:fill_(self.value) end
-  output:narrow(input:dim() - 1, self.top + 1, h)
-    :narrow(input:dim(), self.left + 1, w):copy_(input)
-  return output
+  return F.pad(input, { self.left, self.right, self.top, self.bottom },
+    "constant", self.value)
 end
 
 local ReflectionPad1d = class("ReflectionPad1d")
@@ -1025,17 +1009,9 @@ function ConstantPad3d:forward(input)
   if input:dim() < 3 then
     error("ConstantPad3d expects a tensor with at least three dimensions", 3)
   end
-  local sizes = input:sizes()
-  local d, h, w = sizes[#sizes - 2], sizes[#sizes - 1], sizes[#sizes]
-  sizes[#sizes - 2] = d + self.front + self.back
-  sizes[#sizes - 1] = h + self.top + self.bottom
-  sizes[#sizes] = w + self.left + self.right
-  local output = torch.zeros(sizes, { dtype = input:dtype() })
-  if self.value ~= 0 then output:fill_(self.value) end
-  output:narrow(input:dim() - 2, self.front + 1, d)
-    :narrow(input:dim() - 1, self.top + 1, h)
-    :narrow(input:dim(), self.left + 1, w):copy_(input)
-  return output
+  return F.pad(input,
+    { self.left, self.right, self.top, self.bottom, self.front, self.back },
+    "constant", self.value)
 end
 
 local ReplicationPad3d = class("ReplicationPad3d")
