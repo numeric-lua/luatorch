@@ -3212,6 +3212,41 @@ function torch.tan_(tensor)
   return tensor:tan_()
 end
 
+function torch.acos_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.acos_ expects a tensor", 2)
+  end
+  return tensor:acos_()
+end
+
+function torch.asin_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.asin_ expects a tensor", 2)
+  end
+  return tensor:asin_()
+end
+
+function torch.atan_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.atan_ expects a tensor", 2)
+  end
+  return tensor:atan_()
+end
+
+function torch.sinh_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.sinh_ expects a tensor", 2)
+  end
+  return tensor:sinh_()
+end
+
+function torch.cosh_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.cosh_ expects a tensor", 2)
+  end
+  return tensor:cosh_()
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)
