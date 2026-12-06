@@ -8,6 +8,7 @@ Linux only; invoked by scripts/test.sh when no test name is requested.
 import fcntl
 import os
 import pty
+import re
 import select
 import struct
 import sys
@@ -17,6 +18,11 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TIMEOUT = 15.0
+ANSI = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+def strip_ansi(text):
+    return ANSI.sub(b"", text)
 
 
 def read_until(fd, needle, timeout=TIMEOUT):
@@ -32,7 +38,7 @@ def read_until(fd, needle, timeout=TIMEOUT):
             if not chunk:
                 break
             buffer += chunk
-            if needle in buffer:
+            if needle in buffer or needle in strip_ansi(buffer):
                 return buffer
     raise AssertionError("REPL did not produce %r; got %r" %
                          (needle, buffer[-400:]))
@@ -62,6 +68,12 @@ def main():
         pasted = read_until(fd, b"paste", 5.0)
         if b"\x1b[32m" not in pasted:
             raise AssertionError("string highlighting missing: %r" % pasted)
+        os.write(fd, b"{a=1, b={2, 3}, s='hi'}\r")
+        notable = read_until(fd, b"b = {2, 3}", 5.0)
+        if b"\x1b[36m" not in notable:
+            raise AssertionError("table key highlighting missing: %r" % notable)
+        if b"table:" in notable:
+            raise AssertionError("table representation leaked: %r" % notable)
         os.write(fd, b"\x04")
         deadline = time.time() + 5.0
         status = None

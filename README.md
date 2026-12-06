@@ -313,10 +313,11 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.51.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.52.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, numerical `gradcheck`/`gradgradcheck`, higher-order `autograd.grad`, functional
-`vjp`/`jvp`/`jacobian`/`hessian`, in-place unary aliases, the fusion JIT, fused optimizer updates,
-> first-order fused backward, fused reductions, and **1231 tests**. The 0.35
+`vjp`/`jvp`/`jacobian`/`hessian`, in-place unary aliases, automatic colored table pretty-printing, the fusion
+> JIT, fused optimizer updates,
+> first-order fused backward, fused reductions, and **1232 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
 > functions, layer, pooling, normalization, loss, and lr-scheduler coverage,
 > NaN-aware reductions, and a large batch of constructors, shape helpers, and
@@ -446,7 +447,7 @@ fast fusion backend; without it, fusion falls back to LuaJIT loops.
 ```bash
 scripts/fetch_libtorch.sh     # downloads ~170 MB into third_party/libtorch
 scripts/build.sh              # builds build/libluatorch.so
-scripts/test.sh               # 1231 tests
+scripts/test.sh               # 1232 tests
 scripts/bench.sh              # micro-benchmarks
 scripts/repl.sh               # interactive REPL
 ```
@@ -460,7 +461,7 @@ Torch7-style globals installed:
 
 ```text
 $ make repl
-luatorch 0.41.0 — LuaJIT 2.1...
+luatorch 0.52.0 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -468,22 +469,34 @@ tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
 
 The prompt is a real line editor: raw-mode key handling, history, Tab
 completion of globals, `torch.` fields, `Tensor` methods after `:` and file
-paths, soft wrapping across terminal rows, grapheme-aware width/cursor,
-multiline continuation, Ctrl-C/D,
-and **ANSI syntax highlighting** for keywords, strings, comments, numbers,
-operators and globals, `_` for the last result, bracketed paste, soft wrapping
-across rows, `--eval CODE` and `--no-banner`, plus a plain fallback when there
-is no TTY.  A PTY/golden test runs in `scripts/test.sh` on Linux and
-`scripts/repl-startup.sh` enforces a 1 s startup budget.  The same
-import works in any session:
+paths, grapheme-aware width/cursor, soft wrapping across terminal rows,
+multiline continuation, Ctrl-C/D, bracketed paste, `--eval CODE`/
+`--no-banner`, and **ANSI syntax highlighting** for keywords, strings,
+comments, numbers, operators and globals.  `_` holds the last result.  A
+PTY/golden test runs in `scripts/test.sh` on Linux and
+`scripts/repl-startup.sh` enforces a 1 s startup budget.
+
+Tables are pretty-printed automatically, with colored keys/values and cycle
+protection, so no manual `for k, v in pairs(t)` is needed:
+
+```text
+> {name = "luatorch", tags = {"lua", "tensor"}, version = 0.52}
+{
+  name = "luatorch",
+  tags = {"lua", "tensor"},
+  version = 0.52,
+}
+```
+
+The same import works in any session:
 
 ```lua
 require("torch")()   -- installs torch, tensor and Tensor globally
 require("fun")()     -- installs the luafun helpers globally
 ```
 
-Remaining polish (fuzzed input, path/method edge cases, prompt themes) is
-tracked in [docs/repl.md](docs/repl.md) and [ROADMAP.md](ROADMAP.md).
+Remaining polish (Windows console, native table inspector beyond
+`__tostring`, startup latency) is tracked in [docs/repl.md](docs/repl.md) and [ROADMAP.md](ROADMAP.md).
 
 If libtorch is already installed: `Torch_DIR=/path/to/libtorch/cmake scripts/build.sh`.
 

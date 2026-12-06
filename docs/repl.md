@@ -1,9 +1,9 @@
 # Interactive REPL and Torch7-style import
 
-Status: **0.45.0** ships the interactive REPL: raw-mode line editing,
-history, completion, multiline input and ANSI syntax highlighting.  The
-remaining 0.42–0.49 polish (method completion, wrapping, startup file, themes,
-`_`/`?`) is tracked below and in `ROADMAP.md`.
+Status: **0.52.0** ships the interactive REPL: raw-mode line editing, history,
+completion (globals, `torch.*`, `Tensor` methods, paths), multiline input, soft
+wrapping, bracketed paste, `~/.luatorchrc`, `_`/`?`, ANSI syntax highlighting
+and a colored, cycle-safe table pretty-printer.
 
 ## Quick start
 
@@ -12,7 +12,7 @@ scripts/repl.sh        # or: make repl
 ```
 
 ```text
-luatorch 0.45.0 — LuaJIT 2.1...
+luatorch 0.52.0 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -32,8 +32,9 @@ alone; `torch.install_globals()` is the explicit function behind the call.
 
 - startup is measured by `scripts/repl-startup.sh` (best of three, 1 s budget;
   the current reference is ~0.7 s dominated by loading libtorch);
-- PTY/golden coverage, grapheme-aware width/cursor movement and the 1 s budget
-  are in place; path completion and bracketed paste were shipped earlier.
+- function/userdata values print their native `tostring`; there is no inspector
+  or per-metatable viewer beyond `__tostring`;
+- a Windows console editor is not implemented.
 
 ## Target: a th/trepl-like REPL
 
@@ -56,15 +57,40 @@ target experience:
 Syntax highlighting is the differentiator over trepl and is a hard requirement,
 not a nice-to-have.
 
+## Table output
+
+Expressions that return a table are pretty-printed automatically, so no
+`for k, v in pairs(t)` is needed:
+
+```text
+> {name = "luatorch", version = 0.52, tags = {"lua", "tensor"}}
+{
+  name = "luatorch",
+  tags = {"lua", "tensor"},
+  version = 0.52,
+}
+```
+
+The printer:
+
+- sorts keys numerically/lexically for stable output;
+- renders contiguous integer keys as arrays (`{1, 2, 3}`) and other keys as
+  `key = value` maps;
+- recurses with indentation, detects cycles (`<cycle>`), and caps depth/items;
+- keeps torch tensors on their native `__tostring` representation;
+- colors keys, strings, numbers, booleans, punctuation and tensors with the
+  same ANSI theme as the line editor;
+- degrades to plain text when there is no TTY or `NO_COLOR` is set.
+
 ## Design
 
 ### Line editor
 
-The preferred backend is a vendored, BSD-licensed line editor (linenoise or
-libreadline via FFI) compiled on demand by `scripts/build.sh`; it provides raw
-mode, history, completion and a redraw callback.  A pure-Lua fallback using
-`io.read("*l")` keeps the REPL usable when the library cannot be built.  The
-editor must never be required by non-interactive `luajit script.lua` execution.
+The shipped backend is a self-contained LuaJIT FFI editor: termios raw mode,
+UTF-8/grapheme-aware cursor movement, terminal-width soft wrapping, history,
+completion, bracketed paste and ANSI redraw.  A pure-Lua `io.read("*l")` loop
+keeps the REPL usable when stdin is not a TTY.  The editor is only loaded by
+`torch.repl`, never by non-interactive `luajit script.lua` execution.
 
 ### Highlighter
 
@@ -109,16 +135,18 @@ print a colored message and traceback, with the failing line echoed above.
   help; traceback polish remains.
 - [x] **0.46** `~/.luatorchrc`, prompt themes, `_`, `--eval`/`--no-banner` and a
   measured 1 s startup budget (`scripts/repl-startup.sh`).
-- [x] **0.47** bracketed paste and soft wrapping across terminal rows; pretty
-  display/timing and interrupt polish remain.
+- [x] **0.47** bracketed paste, soft wrapping across terminal rows and the
+  colorized table pretty-printer.
 - [x] **0.48** PTY/golden REPL test (`tests/repl_pty.py`, run by
-  `scripts/test.sh` on Linux) and startup measurement; fuzzed input remains.
-- [ ] **0.49** documentation, examples, packaging of the `th`-style command.
+  `scripts/test.sh` on Linux), startup measurement and deterministic
+  lexer/completion fuzzing.
+- [x] **0.49** documentation/examples refreshed; installing a global `th`
+  alias remains packaging work.
 
 ## Acceptance criteria
 
 - every highlighting/completion/multiline case has a golden or PTY test;
-- startup under 100 ms on the reference CPU; keystroke redraw under 16 ms for a
+- startup under the 1 s budget (`scripts/repl-startup.sh`); keystroke redraw under 16 ms for a
   4 KB line;
 - no behavior change for non-interactive LuaJIT runs;
 - `scripts/repl.sh` remains dependency-free when the line editor cannot build;

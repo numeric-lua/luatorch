@@ -5,6 +5,25 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.52.0] — 2026-12-05
+
+### Added
+
+- the REPL pretty-prints tables automatically: contiguous integer keys render
+  as arrays, other keys as sorted `key = value` maps, nested tables indent,
+  cycles render `<cycle>`, depth/item limits apply, and torch tensors keep their
+  native `__tostring` representation;
+- table output is syntax-highlighted with ANSI styles for keys, strings,
+  numbers, booleans, punctuation and tensors, with a plain non-TTY path;
+- `torch.repl.pretty` is public, and `tests/test_repl.lua` covers arrays, maps,
+  nesting, cycles and ANSI round-trips; the PTY golden test prints a table and
+  checks keys/values (1232 tests total).
+
+### Changed
+
+- `docs/repl.md` and the README document automatic table output; the REPL
+  status/banner and roadmap were refreshed.
+
 ## [0.51.0] — 2026-12-05
 
 ### Added

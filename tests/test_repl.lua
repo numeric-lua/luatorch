@@ -106,3 +106,19 @@ test("repl grapheme width", function()
   assert_eq(repl.visual_width("e\204\129"), 1) -- e + combining acute
   assert_eq(repl.visual_width("a\204\129b"), 2)
 end)
+
+test("repl table pretty printer", function()
+  local repl = require("torch.repl")
+  assert_eq(repl.pretty({ 1, 2, 3 }), "{1, 2, 3}")
+  assert_eq(repl.pretty({ b = 2, a = 1 }),
+    "{\n  a = 1,\n  b = 2,\n}")
+  assert_eq(repl.pretty({ a = { 1, 2 }, c = "hi" }),
+    "{\n  a = {1, 2},\n  c = \"hi\",\n}")
+  local cycle = {}
+  cycle.self = cycle
+  assert_true(repl.pretty(cycle):find("<cycle>", 1, true) ~= nil)
+  local colored = repl.pretty({ 1, "x", true }, { color = true })
+  assert_true(colored:find("\27[", 1, true) ~= nil)
+  assert_eq(repl.strip_ansi(colored), "{1, \"x\", true}")
+  assert_eq(repl.format({ 1, 2 }), "{1, 2}")
+end)

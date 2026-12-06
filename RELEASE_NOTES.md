@@ -1,3 +1,14 @@
+# luatorch 0.52.0
+
+- the REPL prints table results automatically: arrays as `{1, 2, 3}`, maps as
+  sorted `key = value` blocks, nested tables with indentation, `<cycle>` for
+  self-references, with depth/item limits and native tensor output;
+- table output uses the ANSI theme for keys, strings, numbers, booleans,
+  punctuation and tensors; piped/non-TTY output stays plain;
+- `torch.repl.pretty` is public and covered by unit/PTY tests, so no manual
+  `for k, v in pairs(t)` is needed;
+- 1232 tests, 0 failures; docs/README/roadmap refreshed.
+
 # luatorch 0.51.0
 
 - `torch.autograd.functional.jacobian(fn, inputs)` returns exact per-input
