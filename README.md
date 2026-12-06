@@ -553,7 +553,7 @@ LuaJIT backend; `gcc` unavailable → automatic fallback.
 | Sorting | `sort`, `topk`, `unique`, `nonzero`, `gather`, `scatter` |
 | Linear algebra | `inverse`, `inv_ex`, `det`, `solve`, `solve_ex`, `solve_triangular`, `lu`, `lu_factor`, `lu_factor_ex`, `lu_solve`, `lu_unpack`, `ldl_factor`, `ldl_factor_ex`, `ldl_solve`, `pinv`, `matrix_exp`, `diagonal`, `tril`, `triu`, `trace`, `diag`, `diag_embed`, `diagflat`, `tril_indices`, `triu_indices`, `vander`, `tensordot`, `cross`, `vecdot`, `multi_dot`, `svd`, `svdvals`, `tensorinv`, `tensorsolve`, `householder_product`, `lstsq`, `cholesky`, `cholesky_inverse`, `cholesky_solve`, `cholesky_ex`, `eigh`, `eigvalsh`, `norm`, `matrix_norm`, `matrix_rank`, `cond`, `qr`, `torch.linalg.*` |
 | Autograd | `requires_grad`, `backward`, `grad`, `detach`, `no_grad` |
-| Neural nets | Linear, Conv2d, pooling, BatchNorm/LayerNorm, Embedding, Dropout, activations, losses, Sequential/ModuleList |
+| Neural nets | Linear, Conv2d, pooling, BatchNorm/InstanceNorm/RMSNorm/LayerNorm, RNN/LSTM/GRU, Embedding, Dropout, activations, losses, Sequential/ModuleList/ParameterList |
 | Optimizers | SGD/Adam/AdamW/RMSprop/Adagrad fused update kernels, fused gradient clipping, LR schedulers |
 | Data | TensorDataset, DataLoader, custom datasets, seeded shuffling, bounded cooperative prefetch, ordered errors |
 | I/O | PyTorch-format single tensors; `nn.save`/`model:load` state dicts |
@@ -622,7 +622,6 @@ and fallback rules.
 - We beat eager PyTorch on chains and small ops; we tie on GEMM and slightly
   lose on single out-of-place ops. Those are architectural facts, not bugs.
 - No CUDA and no built-in datasets.
-- RNN/LSTM are single-layer and unidirectional.
 - State dictionaries exchange through safetensors; there is no direct loader for
   PyTorch `.pt` archives.
 

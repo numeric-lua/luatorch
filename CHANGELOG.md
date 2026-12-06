@@ -40,10 +40,35 @@ All notable changes to luatorch are recorded here. The format follows
 - `DataLoader` accepts `sampler`, `batch_sampler` and `collate_fn` options and
   rejects conflicting combinations;
 - `BatchSampler:num_batches()` reports the batches per epoch, and
-  `DataLoader:num_batches()` uses it when a `batch_sampler` is configured.
+  `DataLoader:num_batches()` uses it when a `batch_sampler` is configured;
+- `nn.GRU` adds a multi-layer, optionally bidirectional gated recurrent unit
+  with PyTorch parameter names;
+- `nn.PReLU` adds a learned-slope rectifier and `nn.GLU` a gated linear unit;
+- `nn.RMSNorm` normalizes the trailing `normalized_shape` dimensions by their
+  root mean square;
+- `nn.InstanceNorm1d` and `nn.InstanceNorm3d` join `InstanceNorm2d`, which
+  now also accepts unbatched CHW input;
+- `nn.ParameterList` and `nn.ParameterDict` register bare tensors as
+  parameters;
+- `nn.init` gains `trunc_normal_`, `dirac_`, `sparse_` and `eye_`;
+- `Embedding` accepts `padding_idx`, which zeroes the padding row and keeps its
+  gradient at zero;
+- `Module:requires_grad_` flips `requires_grad` on every parameter.
 
 ### Fixed
 
+- instance normalization computes its mean and variance over the spatial
+  dimensions only; the 2-D implementation previously reduced across the batch
+  as well, so per-sample statistics leaked between samples;
+- `Tensor:var(dim)` honours `keepdim`: it previously always dropped the
+  reduced dimension, so `var(dim, true)` returned a squeezed result;
+- `Tensor:flatten` lays the merged range out explicitly, so flattening a range
+  that starts after the first dimension merges every dimension and keeps the
+  trailing ones;
+- `README.md` and `docs/nn.md` no longer call the recurrent layers
+  single-layer and unidirectional, which was wrong: `num_layers` and
+  `bidirectional` were already supported;
+- `docs/nn.md` documents `padding_idx`, which was listed as unsupported;
 - The `index_put` docstring in `lua/torch/tensor.lua` now describes ATen's
   broadcasting rules instead of the old equal-length 1-D index restriction;
 - CI checks out `luaplotlib` and points `scripts/repl.sh` at it through
@@ -95,6 +120,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_optim_large.lua` covers 1.2M-element Adam, SGD, RMSprop and
   Adagrad steps across thread counts, clip-norm reassociation, and optimizer
   state validation;
+- `tests/test_nn_quickwins.lua` covers `padding_idx`, `nn.GRU`, `nn.RMSNorm`,
+  `nn.PReLU`, `nn.GLU`, the parameter containers, and the new initializers;
+- `tests/test_nn_normalization_extra.lua` covers the `InstanceNorm2d` shape
+  validation, including the unbatched CHW error paths;
 
 ## [0.55.2] — 2026-12-05
 

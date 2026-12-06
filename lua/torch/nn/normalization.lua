@@ -215,48 +215,168 @@ function BatchNorm3d:format()
     self.num_features, self.eps, self.momentum)
 end
 
-local InstanceNorm2d = Module.class("InstanceNorm2d")
+-- InstanceNorm --------------------------------------------------------------
+--
+-- Statistics are per sample and channel, over the trailing spatial dims only.
+-- Each class R must see [N, C, *spatial] (at least one spatial dim), or the
+-- unbatched [C, *spatial] form that PyTorch accepts in _check_input_dim.
 
-function InstanceNorm2d.new(num_features, options)
-  options = options or {}
-  local self = setmetatable(Module.new(), InstanceNorm2d)
-  self.num_features = num_features
-  self.eps = options.eps or 1e-5
-  self.affine = options.affine and true or false
-  if self.affine then
-    self:register_parameter("weight", torch.ones(num_features))
-    self:register_parameter("bias", torch.zeros(num_features))
+local instance_norm_rank = {
+  InstanceNorm1d = 3,
+  InstanceNorm2d = 4,
+  InstanceNorm3d = 5,
+}
+
+local function instance_norm_class(name, cls, expected)
+  local expected = instance_norm_rank[name]
+
+  function cls.new(num_features, options)
+    options = options or {}
+    if type(num_features) ~= "number" or num_features % 1 ~= 0 or
+        num_features < 1 then
+      error(name .. ": num_features must be a positive integer", 3)
+    end
+    local self = setmetatable(Module.new(), cls)
+    self.num_features = num_features
+    self.eps = options.eps or 1e-5
+    self.affine = options.affine and true or false
+    if self.affine then
+      self:register_parameter("weight", torch.ones(num_features))
+      self:register_parameter("bias", torch.zeros(num_features))
+    end
+    self:_refresh_aliases()
+    return self
   end
-  self.weight = self._parameters.weight
-  self.bias = self._parameters.bias
+
+  function cls:_refresh_aliases()
+    self.weight = self._parameters.weight
+    self.bias = self._parameters.bias
+  end
+
+  function cls:forward(input)
+    local rank = input:dim()
+    local batched = rank == expected
+    if not batched and rank ~= expected - 1 then
+      error(string.format("%s expects a %d-D or %d-D tensor",
+        name, expected - 1, expected), 2)
+    end
+    local channels = batched and input:size(2) or input:size(1)
+    if channels ~= self.num_features then
+      error(string.format("%s: expected %d channels, got %d",
+        name, self.num_features, channels), 2)
+    end
+    -- Reduce over the trailing spatial dims only, so each sample keeps its own
+    -- statistics; the batch dim is never part of the reduction.
+    local mean, second = input, input:pow(2)
+    for d = rank, batched and 3 or 2, -1 do
+      mean = mean:mean(d, true)
+      second = second:mean(d, true)
+    end
+    local variance = second:sub(mean:pow(2)):clamp(0, math.huge)
+    local normalized = input:sub(mean):div(variance:add(self.eps):sqrt())
+    -- weight and bias hold one value per channel, so they broadcast over the
+    -- spatial dims but not over the channel dim in the unbatched case.
+    local shape = {}
+    for i = 1, rank do shape[i] = 1 end
+    shape[batched and 2 or 1] = channels
+    local function broadcast(values)
+      return values:reshape(shape)
+    end
+    if self.weight then
+      normalized = normalized:mul(broadcast(self.weight))
+    end
+    if self.bias then
+      normalized = normalized:add(broadcast(self.bias))
+    end
+    return normalized
+  end
+
+  function cls:format()
+    return string.format("%s(%d, eps=%g, affine=%s)", name, self.num_features,
+      self.eps, tostring(self.affine))
+  end
+
+  return cls
+end
+
+local InstanceNorm1d = instance_norm_class("InstanceNorm1d",
+  Module.class("InstanceNorm1d"), 3)
+local InstanceNorm2d = instance_norm_class("InstanceNorm2d",
+  Module.class("InstanceNorm2d"), 4)
+local InstanceNorm3d = instance_norm_class("InstanceNorm3d",
+  Module.class("InstanceNorm3d"), 5)
+
+-- RMSNorm ----------------------------------------------------------------------
+--
+-- x / sqrt(mean(x^2) + eps) over the trailing dims; no mean subtraction and no
+-- bias. PyTorch upcasts and computes the inverse RMS eagerly; this layer keeps
+-- the explicit ops so the regular autograd graph supplies the backward.
+
+local RMSNorm = Module.class("RMSNorm")
+
+function RMSNorm.new(normalized_shape, options)
+  options = options or {}
+  local shape
+  if type(normalized_shape) == "number" then
+    shape = { normalized_shape }
+  elseif type(normalized_shape) == "table" and #normalized_shape > 0 then
+    shape = normalized_shape
+  else
+    error("RMSNorm expects a number or a non-empty shape table", 3)
+  end
+  for i = 1, #shape do
+    if type(shape[i]) ~= "number" or shape[i] % 1 ~= 0 or shape[i] <= 0 then
+      error("RMSNorm: invalid normalized shape", 3)
+    end
+  end
+  local self = setmetatable(Module.new(), RMSNorm)
+  self.normalized_shape = shape
+  self.eps = options.eps or 1e-6
+  self.elementwise_affine = options.elementwise_affine ~= false
+  if self.elementwise_affine then
+    self:register_parameter("weight", torch.ones(shape))
+  end
+  self:_refresh_aliases()
   return self
 end
 
-function InstanceNorm2d:forward(input)
-  if input:dim() ~= 4 then
-    error("InstanceNorm2d expects an NCHW tensor", 2)
+function RMSNorm:_refresh_aliases()
+  self.weight = self._parameters.weight
+end
+
+function RMSNorm:check_input(input)
+  local shape = self.normalized_shape
+  local rank = input:dim()
+  if rank < #shape then
+    error("RMSNorm: input has fewer dimensions than normalized_shape", 3)
   end
-  local channels = input:size(2)
-  if channels ~= self.num_features then
-    error(string.format("InstanceNorm2d: expected %d channels, got %d",
-      self.num_features, channels), 2)
+  for i = 1, #shape do
+    local expected = shape[i]
+    local actual = input:size(rank - #shape + i)
+    if expected ~= actual then
+      error(string.format(
+        "RMSNorm: input trailing shape does not match normalized_shape " ..
+        "(%d vs %d at position %d)", actual, expected, i), 3)
+    end
   end
-  local mean = input:mean(4, true):mean(3, true)
-  local second = input:pow(2):mean(4, true):mean(3, true)
-  local variance = second:sub(mean:pow(2)):clamp(0, math.huge)
-  local normalized = input:sub(mean):div(variance:add(self.eps):sqrt())
-  if self.weight then
-    normalized = normalized:mul(broadcast_channel(self.weight, channels, 4))
-  end
-  if self.bias then
-    normalized = normalized:add(broadcast_channel(self.bias, channels, 4))
-  end
+  return rank - #shape + 1, rank
+end
+
+function RMSNorm:forward(input)
+  local first, last = self:check_input(input)
+  local squares = input:pow(2)
+  for d = last, first, -1 do squares = squares:mean(d, true) end
+  local normalized = input:div(squares:add(self.eps):sqrt())
+  if self.weight then normalized = normalized:mul(self.weight) end
   return normalized
 end
 
-function InstanceNorm2d:format()
-  return string.format("InstanceNorm2d(%d, eps=%g)", self.num_features,
-    self.eps)
+function RMSNorm:format()
+  local parts = {}
+  for i = 1, #self.normalized_shape do
+    parts[i] = tostring(self.normalized_shape[i])
+  end
+  return "RMSNorm(" .. table.concat(parts, ", ") .. ")"
 end
 
 local LocalResponseNorm = Module.class("LocalResponseNorm")
@@ -421,7 +541,10 @@ return {
   BatchNorm2d = BatchNorm2d,
   BatchNorm1d = BatchNorm1d,
   BatchNorm3d = BatchNorm3d,
+  InstanceNorm1d = InstanceNorm1d,
   InstanceNorm2d = InstanceNorm2d,
+  InstanceNorm3d = InstanceNorm3d,
+  RMSNorm = RMSNorm,
   LocalResponseNorm = LocalResponseNorm,
   CrossMapLRN2d = CrossMapLRN2d,
   GroupNorm = GroupNorm,

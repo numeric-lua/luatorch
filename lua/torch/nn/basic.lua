@@ -26,14 +26,14 @@ function Linear.new(in_features, out_features, bias)
   local bound = 1 / math.sqrt(in_features)
   local weight = torch.rand(out_features, in_features):mul(2 * bound):sub(bound)
   self:register_parameter("weight", weight)
-  self.weight = self._parameters.weight
+  self["weight"] = self._parameters["weight"]
 
   if bias then
     local bias_tensor = torch.rand(out_features):mul(2 * bound):sub(bound)
     self:register_parameter("bias", bias_tensor)
-    self.bias = self._parameters.bias
+    self["bias"] = self._parameters["bias"]
   else
-    self.bias = nil
+    self["bias"] = nil
   end
   return self
 end
@@ -60,8 +60,8 @@ function Linear:forward(input)
 end
 
 function Linear:_refresh_aliases()
-  self.weight = self._parameters.weight
-  self.bias = self._parameters.bias
+  self["weight"] = self._parameters["weight"]
+  self["bias"] = self._parameters["bias"]
 end
 
 function Linear:format()
@@ -432,11 +432,11 @@ function Bilinear.new(in1_features, in2_features, out_features, bias)
   local weight = torch.empty(out_features, in1_features, in2_features)
     :uniform_(-bound, bound)
   self:register_parameter("weight", weight)
-  self.weight = self._parameters.weight
+  self["weight"] = self._parameters["weight"]
   if bias ~= false then
     local bias_tensor = torch.empty(out_features):uniform_(-bound, bound)
     self:register_parameter("bias", bias_tensor)
-    self.bias = self._parameters.bias
+    self["bias"] = self._parameters["bias"]
   end
   return self
 end
@@ -486,6 +486,89 @@ end
 function PairwiseDistance:forward(first, second)
   return torch.pairwise_distance(first, second, self.p, self.eps,
     self.keepdim)
+end
+
+local PReLU = class("PReLU")
+
+function PReLU.new(num_parameters, initial)
+  num_parameters = num_parameters or 1
+  initial = initial or 0.25
+  if type(num_parameters) ~= "number" or num_parameters % 1 ~= 0 or
+      num_parameters < 1 then
+    error("PReLU: num_parameters must be a positive integer", 3)
+  end
+  local self = setmetatable(Module.new(), PReLU)
+  self.num_parameters = num_parameters
+  self:register_parameter("weight", torch.full(num_parameters, initial))
+  self["weight"] = self._parameters["weight"]
+  return self
+end
+
+function PReLU:_refresh_aliases()
+  self["weight"] = self._parameters["weight"]
+end
+
+-- Slope shape: (1) or (C). Channel mode applies the slopes to dim 2 (1-based),
+-- which is how PyTorch treats NCHW inputs; the last dimension works when the
+-- tensor has no NCHW layout.
+function PReLU:forward(input)
+  if self.num_parameters == 1 then
+    return torch.where(input:gt(0), input, input:mul(self.weight))
+  end
+  local sizes = input:sizes()
+  local rank = #sizes
+  local channels = sizes[2]
+  local on_last = false
+  if channels ~= self.num_parameters then
+    on_last = sizes[rank] == self.num_parameters
+    if not on_last then
+      error(string.format(
+        "PReLU: num_parameters=%d does not match channel dim %d or last dim %d",
+        self.num_parameters, channels, sizes[rank]), 2)
+    end
+  end
+  local axis = on_last and rank or 2
+  local shape = {}
+  for i = 1, rank do shape[i] = 1 end
+  shape[axis] = self.num_parameters
+  local slope = self.weight:reshape(shape)
+  return torch.where(input:gt(0), input, input:mul(slope))
+end
+
+function PReLU:format()
+  return string.format("PReLU(num_parameters=%d)", self.num_parameters)
+end
+
+local GLU = class("GLU")
+
+function GLU.new(dim)
+  local self = setmetatable(Module.new(), GLU)
+  self.dim = dim == nil and -1 or dim
+  return self
+end
+
+function GLU:forward(input)
+  local rank = input:dim()
+  local axis = self.dim
+  if axis < 0 then axis = axis + rank + 1 end
+  if axis < 1 or axis > rank then
+    error(string.format("GLU dimension %d out of range for a %d-D input",
+      self.dim, rank), 2)
+  end
+  local length = input:size(axis)
+  if length % 2 ~= 0 then
+    error(string.format(
+      "GLU expects an even dimension size, got %d along dim %d",
+      length, self.dim), 2)
+  end
+  local half = math.floor(length / 2)
+  local first = input:narrow(axis, 1, half)
+  local second = input:narrow(axis, half + 1, half)
+  return first:mul(second:sigmoid())
+end
+
+function GLU:format()
+  return string.format("GLU(dim=%d)", self.dim)
 end
 
 -- Flatten --------------------------------------------------------------------
@@ -1049,6 +1132,179 @@ function ModuleList:forward(input)
   error("ModuleList is a container, not a network; iterate over it", 2)
 end
 
+-- Parameter containers -------------------------------------------------------
+--
+-- ParameterList and ParameterDict register bare tensors under synthetic child
+-- modules named `"1"`, `"2"`, ... so parameters()/named_parameters()/to()/
+-- state_dict() see them (PyTorch names them `0`, `1`, ...). A single wrapper
+-- module holds both the like-named values and the original keys (`_keys`).
+
+local ParameterWrapper = class("ParameterWrapper")
+
+function ParameterWrapper.new()
+  return setmetatable(Module.new(), ParameterWrapper)
+end
+
+function ParameterWrapper:forward(input)
+  error("Parameter containers are not networks; iterate over them", 2)
+end
+
+-- Filled by ParameterList/ParameterDict: tensors in registration order plus
+-- the ParameterDict keys (position -> key).
+function ParameterWrapper:_fill(values)
+  self._keys = {}
+  for _, value in ipairs(values) do
+    self:_append(value)
+  end
+  return self
+end
+
+function ParameterWrapper:_append(value, key)
+  if not torch.is_tensor(value) then
+    error("expected a Tensor, got " .. type(value), 3)
+  end
+  if value:requires_grad() and not value:is_floating_point() then
+    error("only floating point Tensors can require gradients", 3)
+  end
+  local index = #self._parameter_order + 1
+  self._keys[index] = key
+  self:register_parameter(tostring(index), value)
+end
+
+function ParameterWrapper:_value_at(position)
+  local name = self._parameter_order[position]
+  if name == nil then
+    error("parameter position " .. tostring(position) .. " not found", 2)
+  end
+  return self._parameters[name]
+end
+
+local ParameterList = class("ParameterList")
+
+-- Values live on the wrapper; the list exposes them through `size()`, 1-based
+-- `get` (negatives count from the end) and `items()`.
+function ParameterList.new(parameters)
+  parameters = parameters or {}
+  local wrapper = ParameterWrapper.new():_fill(parameters, nil)
+  local self = setmetatable(Module.new(), ParameterList)
+  self._wrapper = wrapper
+  self:register_module("1", wrapper)
+  return self
+end
+
+-- Append one or more parameters (a table appends each entry).
+function ParameterList:append(parameters)
+  if torch.is_tensor(parameters) then
+    parameters = { parameters }
+  end
+  for _, value in ipairs(parameters) do
+    self._wrapper:_append(value)
+  end
+  return self
+end
+
+function ParameterList:size()
+  return #self._wrapper._parameter_order
+end
+
+-- 1-based; negative indices count from the end.
+function ParameterList:get(index)
+  if type(index) ~= "number" or index % 1 ~= 0 then
+    error("ParameterList:get expects an integer index", 3)
+  end
+  if index < 0 then index = #self._wrapper._parameter_order + index + 1 end
+  if index < 1 or self._wrapper._parameter_order[index] == nil then
+    error(string.format("ParameterList index %d is out of range", index), 3)
+  end
+  return self._wrapper:_value_at(index)
+end
+
+-- In registration order, like Python's `list(parameter_list)`.
+function ParameterList:items()
+  local list = {}
+  for index = 1, #self._wrapper._parameter_order do
+    list[index] = self:get(index)
+  end
+  return list
+end
+
+function ParameterList:format()
+  return string.format("ParameterList(%d parameters)", #self._wrapper._parameter_order)
+end
+
+local ParameterDict = class("ParameterDict")
+
+function ParameterDict.new(parameters)
+  local self = setmetatable(Module.new(), ParameterDict)
+  self._wrapper = ParameterWrapper.new():_fill({})
+  self:register_module("1", self._wrapper)
+  for key, value in pairs(parameters or {}) do
+    self:set(key, value)
+  end
+  return self
+end
+
+-- Replaces the tensor for an existing key; otherwise appends a new parameter.
+function ParameterDict:set(key, value)
+  if type(key) ~= "string" then
+    error("ParameterDict keys must be strings", 3)
+  end
+  if not torch.is_tensor(value) then
+    error("ParameterDict values must be Tensors", 3)
+  end
+  local wrapper = self._wrapper
+  for index, name in ipairs(wrapper._parameter_order) do
+    if wrapper._keys[index] == key then
+      wrapper._parameters[name] = value
+      return self
+    end
+  end
+  wrapper:_append(value, key)
+  return self
+end
+
+-- `get(key?)` returns one tensor (nil for an unknown key) or, without a key, a
+-- table of all of them in insertion order.
+function ParameterDict:get(key)
+  if key == nil then
+    local result = {}
+    local names = self._wrapper._parameter_order
+    for index = 1, #names do
+      result[index] = self._wrapper._parameters[names[index]]
+    end
+    return result
+  end
+  local names = self._wrapper._parameter_order
+  for index = 1, #names do
+    if self._wrapper._keys[index] == key then
+      return self._wrapper._parameters[names[index]]
+    end
+  end
+  return nil
+end
+
+function ParameterDict:size()
+  return #self._wrapper._parameter_order
+end
+
+function ParameterDict:keys()
+  return self._wrapper._keys
+end
+
+-- Key/value pairs in insertion order.
+function ParameterDict:items()
+  local result = {}
+  for index, name in ipairs(self:keys()) do
+    result[index] = { name, self:get(name) }
+  end
+  return result
+end
+
+function ParameterDict:format()
+  return string.format("ParameterDict(%d parameters)",
+    #self._wrapper._parameter_order)
+end
+
 return {
   Linear = Linear,
   ReLU = ReLU,
@@ -1077,6 +1333,8 @@ return {
   Identity = Identity,
   CosineSimilarity = CosineSimilarity,
   PairwiseDistance = PairwiseDistance,
+  PReLU = PReLU,
+  GLU = GLU,
   Flatten = Flatten,
   Unflatten = Unflatten,
   PixelShuffle = PixelShuffle,
@@ -1095,4 +1353,6 @@ return {
   ReplicationPad3d = ReplicationPad3d,
   Sequential = Sequential,
   ModuleList = ModuleList,
+  ParameterList = ParameterList,
+  ParameterDict = ParameterDict,
 }

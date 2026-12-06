@@ -64,14 +64,14 @@ function Conv2d.new(in_channels, out_channels, kernel_size,
     out_channels, in_channels / groups, kernel_h, kernel_w)
   weight:mul_(2 * bound):sub_(bound)
   self:register_parameter("weight", weight)
-  self.weight = self._parameters.weight
+  self["weight"] = self._parameters["weight"]
 
   if bias then
     local bias_tensor = torch.rand(out_channels):mul_(2 * bound):sub_(bound)
     self:register_parameter("bias", bias_tensor)
-    self.bias = self._parameters.bias
+    self["bias"] = self._parameters["bias"]
   else
-    self.bias = nil
+    self["bias"] = nil
   end
   return self
 end
@@ -83,8 +83,8 @@ function Conv2d:forward(input)
 end
 
 function Conv2d:_refresh_aliases()
-  self.weight = self._parameters.weight
-  self.bias = self._parameters.bias
+  self["weight"] = self._parameters["weight"]
+  self["bias"] = self._parameters["bias"]
 end
 
 function Conv2d:format()
@@ -139,13 +139,13 @@ function ConvTranspose2d.new(in_channels, out_channels, kernel_size,
     kernel_h, kernel_w)
   weight:mul_(2 * bound):sub_(bound)
   self:register_parameter("weight", weight)
-  self.weight = self._parameters.weight
+  self["weight"] = self._parameters["weight"]
   if bias then
     local bias_tensor = torch.rand(out_channels):mul_(2 * bound):sub_(bound)
     self:register_parameter("bias", bias_tensor)
-    self.bias = self._parameters.bias
+    self["bias"] = self._parameters["bias"]
   else
-    self.bias = nil
+    self["bias"] = nil
   end
   return self
 end
@@ -157,8 +157,8 @@ function ConvTranspose2d:forward(input)
 end
 
 function ConvTranspose2d:_refresh_aliases()
-  self.weight = self._parameters.weight
-  self.bias = self._parameters.bias
+  self["weight"] = self._parameters["weight"]
+  self["bias"] = self._parameters["bias"]
 end
 
 function ConvTranspose2d:format()

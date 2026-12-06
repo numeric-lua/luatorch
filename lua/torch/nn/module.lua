@@ -139,6 +139,15 @@ function Module:named_buffers(prefix)
   return result
 end
 
+-- Switch `requires_grad` on every parameter, including nested containers.
+function Module:requires_grad_(requires_grad)
+  if requires_grad == nil then requires_grad = true end
+  for _, parameter in ipairs(self:parameters()) do
+    parameter:requires_grad_(requires_grad)
+  end
+  return self
+end
+
 function Module:zero_grad()
   for _, parameter in ipairs(self:parameters()) do
     parameter:zero_grad()

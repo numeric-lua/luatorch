@@ -84,13 +84,25 @@ nn.init.xavier_uniform_(t, gain?)   nn.init.xavier_normal_(t, gain?)
 nn.init.kaiming_uniform_(t, a?, mode?, nonlinearity?)
 nn.init.kaiming_normal_(t, a?, mode?, nonlinearity?)
 nn.init.orthogonal_(t, gain?)
+nn.init.trunc_normal_(t, mean?, std?, a?, b?)
+nn.init.dirac_(t, groups?)
+nn.init.sparse_(t, sparsity, std?)
+nn.init.eye_(t)
 nn.init.calculate_gain(nonlinearity, param?)
 ```
 
 Xavier and kaiming infer `fan_in`/`fan_out` from the first two dimensions and
 the remaining receptive field. Kaiming defaults to `fan_in` and
 `"leaky_relu"`. Orthogonal initialization uses a reduced QR decomposition and
-supports square or rectangular tensors. All initializers run under
+supports square or rectangular tensors. `trunc_normal_` draws from a normal
+distribution truncated to `[a, b]` (`a`/`b` default to `mean ± 2*std`) by
+drawing from the truncated range directly rather than by rejection sampling, so
+it always terminates; `float16`/`float32`/`float64` tensors are accepted.
+`dirac_` fills the center of the first `min(out/groups, in)` channels of every
+group with ones on the identity diagonal for 3-D to 5-D weight tensors; the
+remaining entries are zeroed. `sparse_` draws values from `N(0, std^2)` and then
+zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
+`eye_` fills a 2-D tensor with the identity. All initializers run under
 `torch.no_grad`.
 
 ## Built-in modules
@@ -117,13 +129,16 @@ supports square or rectangular tensors. All initializers run under
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
 | `nn.BatchNorm1d(features, opts?)` | NC/NCL batch normalization |
 | `nn.BatchNorm3d(features, opts?)` | NCDHW batch normalization |
-| `nn.InstanceNorm2d(features, opts?)` | per-sample/channel NCHW normalization |
+| `nn.InstanceNorm2d(features, opts?)` | per-sample/channel normalization; unbatched CHW also accepted |
+| `nn.InstanceNorm1d(features, opts?)` | per-sample/channel NC/NCL normalization |
+| `nn.InstanceNorm3d(features, opts?)` | per-sample/channel NCDHW normalization |
 | `nn.LocalResponseNorm(size?, alpha?, beta?, k?)` | channel-window LRN |
 | `nn.CrossMapLRN2d(size?, alpha?, beta?, k?)` | cross-map LRN alias |
 | `nn.LayerNorm(normalized_shape, opts?)` | `eps`, `elementwise_affine`; normalizes trailing dims |
+| `nn.RMSNorm(normalized_shape, opts?)` | `eps` (default `1e-6`), `elementwise_affine`; `x / rms(x) * weight` on trailing dims |
 | `nn.GroupNorm(num_groups, channels, opts?)` | `eps`, `affine`; normalizes channel groups in NCHW |
 | `nn.ConvTranspose2d(in, out, kernel, stride, padding, output_padding, groups, bias?)` | transposed convolution; output padding must be smaller than stride |
-| `nn.Embedding(num_embeddings, dim)` | 1-based index lookup; `padding_idx` not supported yet |
+| `nn.Embedding(num_embeddings, dim, opts?)` | 1-based index lookup; `padding_idx` (table key, negative counts from the end, or a bare number as 3rd argument) zeroes that row and keeps its gradient zero |
 | `nn.Dropout(p?, inplace?)` | inverted dropout |
 | `nn.Dropout1d(p?, inplace?)` | drops whole CL/NCL channels |
 | `nn.Dropout2d(p?, inplace?)` | drops whole CHW/NCHW channels |
@@ -132,6 +147,8 @@ supports square or rectangular tensors. All initializers run under
 | `nn.FeatureAlphaDropout(p?, inplace?)` | SELU-preserving channel dropout |
 | `nn.ReLU(inplace?)` | rectifier |
 | `nn.LeakyReLU(slope?, inplace?)` | leaky rectifier |
+| `nn.PReLU(num_parameters?, init?)` | learned per-channel slope; default 1 (shared) or the channel count, `init` default `0.25` |
+| `nn.GLU(dim?)` | gated linear unit; halves `dim` (default `-1`) into `a * sigmoid(b)` |
 | `nn.Sigmoid()` / `nn.Tanh()` | elementwise activations |
 | `nn.Softplus(beta?, threshold?)` | default `beta = 1`, `threshold = 20` |
 | `nn.ELU(alpha?, inplace?)` | default `alpha = 1` |
@@ -186,6 +203,30 @@ model:add(nn.Dropout(0.2))     -- append a module
 
 `nn.ModuleList({m1, m2})` stores modules for manual iteration
 (`list:get(1)`, `#list:parameters()`).
+
+`nn.ParameterList({p1, p2})` and `nn.ParameterDict({name = p, ...})` register
+bare tensors as parameters without defining a `forward`; use them inside a
+module that owns the logic:
+
+```lua
+local params = nn.ParameterList({ torch.rand(3, 4), torch.rand(4) })
+params:append(torch.rand(4))   -- one tensor or a table of tensors
+params:size()                  -- number of parameters
+params:get(1)                  -- 1-based; negative indices count from the end
+params:items()                 -- array of tensors in registration order
+
+local dict = nn.ParameterDict({ weight = torch.rand(2, 2) })
+dict:set("bias", torch.rand(2))   -- replaces an existing key or appends
+dict:get("bias")                  -- nil for an unknown key
+dict:keys()                       -- keys in insertion order
+dict:items()                      -- array of {key, tensor} pairs
+```
+
+Both are `nn.Module`s, so `parameters()`, `to(dtype)` and `state_dict()` see
+them. The tensors sit under a synthetic child module, so state-dict keys look
+like `"1.1"`, `"1.2"` … for a parameter list and `"1.<key>"` for a parameter
+dictionary (1-based, unlike PyTorch's `"0.…"`). Containers have no `__len` or
+`__pairs` metamethods; call `size()`, `items()` and `keys()`.
 
 `Conv2d` options can be a table (`{stride = 2, padding = 1, dilation = 1,
 groups = 1, bias = true}`) or positional arguments. Kernel, stride, padding and
@@ -356,14 +397,16 @@ F.dropout(x, p, training, inplace)
 
 ## Recurrent layers
 
-Multi-layer, optionally bidirectional RNN and LSTM layers are available:
+Multi-layer, optionally bidirectional RNN, LSTM and GRU layers are available:
 
 ```lua
 local rnn = nn.RNN(16, 32, { batch_first = true, nonlinearity = "tanh" })
 local lstm = nn.LSTM(16, 32, { batch_first = true })
+local gru = nn.GRU(16, 32, { batch_first = true, num_layers = 2 })
 
 local output, hidden = rnn(input)
 local output2, hidden2, cell2 = lstm(input)
+local output3, hidden3 = gru(input)
 ```
 
 - Input is `[seq, batch, input]` by default or `[batch, seq, input]` with
@@ -374,6 +417,9 @@ local output2, hidden2, cell2 = lstm(input)
 - Hidden/cell states are optional; pass `[num_layers * directions, batch,
   hidden]` tensors (or `[batch, hidden]` for a single direction) to continue a
   sequence.
+- `GRU` has no cell state and takes the same options; its parameters use the
+  PyTorch gate names (`weight_ih_l1`, `weight_hh_l1`, `bias_ih_l1`,
+  `bias_hh_l1`, with `_reverse` for the backward direction).
 - Parameters use PyTorch names, including `_l1` and `_reverse` suffixes, so
   safetensors state dictionaries map directly.
 
@@ -548,7 +594,10 @@ local accuracy = model(test_inputs):argmax(2):eq(test_targets)
 - `BatchNorm2d` uses batch statistics in training mode (updating running
   estimates) and running statistics in `eval()`; `BatchNorm1d` and
   `BatchNorm3d` follow the same rules for NC/NCL and NCDHW inputs.
-- `InstanceNorm2d` normalizes each sample/channel independently, and
+- `InstanceNorm1d`/`2d`/`3d` normalize each sample and channel independently,
+  computing statistics over the spatial dimensions only (never across the
+  batch); `InstanceNorm2d` also accepts unbatched CHW input. `RMSNorm` divides
+  by the root-mean-square of the trailing `normalized_shape` dimensions.
   `LocalResponseNorm`/`CrossMapLRN2d` use a channel window with
   `(k + alpha/size * sum(x^2))^beta`.
 - `Dropout` is identity in `eval()` and scales survivors by `1/(1-p)` in
@@ -561,8 +610,6 @@ local accuracy = model(test_inputs):argmax(2):eq(test_targets)
   dataset objects.
 - `nn.save`/`nn.load` use a luatorch-specific format; safetensors provides
   PyTorch state-dict interchange.
-- RNN/LSTM are single-layer and unidirectional; weight-norm layers are not
-  implemented.
-- `Embedding` does not support `padding_idx` yet.
+- Weight-norm layers are not implemented.
 - Weighted/ignore-index classification losses currently require 2-D logits.
 - Modules are CPU-only until the CUDA libtorch build lands.

@@ -1,6 +1,6 @@
 --
--- Recurrent layers built from ordinary tensor operations.  Single- and
--- multi-layer, optional bidirectional traversal, and inter-layer dropout.
+-- Recurrent layers (RNN, LSTM, GRU) built from ordinary tensor operations.
+-- Multi-layer, optional bidirectional traversal, and inter-layer dropout.
 -- Gradients come from the regular autograd graph; parameter names follow
 -- PyTorch's `_lN` / `_lN_reverse` convention.
 --
@@ -102,19 +102,38 @@ local function cell_forward(module, layer, reverse, sequence, initial, cell,
   local t = first
   while (step > 0 and t <= last) or (step < 0 and t >= last) do
     local x = sequence:select(1, t)
-    local combined = x:matmul(weight_ih:t()):add(h:matmul(weight_hh:t()))
-    if bias_ih ~= nil then
-      combined = combined:add(bias_ih):add(bias_hh)
-    end
-    if gates == 1 then
-      h = nonlinearity == "relu" and combined:relu() or combined:tanh()
+    if gates == 3 then
+      -- GRU; PyTorch multiplies the reset gate into the hidden affine term,
+      -- not into the hidden state: n = tanh(i_n + r * h_n).
+      local input_part = x:matmul(weight_ih:t())
+      local hidden_part = h:matmul(weight_hh:t())
+      if bias_ih ~= nil then
+        input_part = input_part:add(bias_ih)
+        hidden_part = hidden_part:add(bias_hh)
+      end
+      local reset = input_part:narrow(2, 1, hidden_size)
+        :add(hidden_part:narrow(2, 1, hidden_size)):sigmoid()
+      local update = input_part:narrow(2, hidden_size + 1, hidden_size)
+        :add(hidden_part:narrow(2, hidden_size + 1, hidden_size)):sigmoid()
+      local candidate = input_part:narrow(2, 2 * hidden_size + 1, hidden_size)
+        :add(reset:mul(hidden_part:narrow(2, 2 * hidden_size + 1,
+          hidden_size))):tanh()
+      h = candidate:mul(update:neg():add(1)):add(update:mul(h))
     else
-      local input_gate = combined:narrow(2, 1, hidden_size):sigmoid()
-      local forget_gate = combined:narrow(2, hidden_size + 1, hidden_size):sigmoid()
-      local cell_gate = combined:narrow(2, 2 * hidden_size + 1, hidden_size):tanh()
-      local output_gate = combined:narrow(2, 3 * hidden_size + 1, hidden_size):sigmoid()
-      c = forget_gate:mul(c):add(input_gate:mul(cell_gate))
-      h = output_gate:mul(c:tanh())
+      local combined = x:matmul(weight_ih:t()):add(h:matmul(weight_hh:t()))
+      if bias_ih ~= nil then
+        combined = combined:add(bias_ih):add(bias_hh)
+      end
+      if gates == 1 then
+        h = nonlinearity == "relu" and combined:relu() or combined:tanh()
+      else
+        local input_gate = combined:narrow(2, 1, hidden_size):sigmoid()
+        local forget_gate = combined:narrow(2, hidden_size + 1, hidden_size):sigmoid()
+        local cell_gate = combined:narrow(2, 2 * hidden_size + 1, hidden_size):tanh()
+        local output_gate = combined:narrow(2, 3 * hidden_size + 1, hidden_size):sigmoid()
+        c = forget_gate:mul(c):add(input_gate:mul(cell_gate))
+        h = output_gate:mul(c:tanh())
+      end
     end
     outputs[t] = h
     t = t + step
@@ -274,7 +293,59 @@ function LSTM:format()
     tostring(self.bidirectional))
 end
 
+-- GRU -----------------------------------------------------------------------
+
+local GRU = class("GRU")
+
+function GRU.new(input_size, hidden_size, options)
+  options, layers, dropout = validate_common(input_size, hidden_size, options)
+  local self = setmetatable(Module.new(), GRU)
+  self.input_size = input_size
+  self.hidden_size = hidden_size
+  self.num_layers = layers
+  self.gates = 3
+  self.batch_first = options.batch_first == true
+  self.bidirectional = options.bidirectional == true
+  self.dropout = dropout
+  self.nonlinearity = "tanh"
+  self.has_bias = options.bias ~= false
+  local directions = self.bidirectional and 2 or 1
+  local layer_input = input_size
+  for layer = 1, layers do
+    for direction = 1, directions do
+      register_cell(self, layer, direction == 2, layer_input, hidden_size,
+        3, self.has_bias)
+    end
+    layer_input = hidden_size * directions
+  end
+  self:_refresh_aliases()
+  return self
+end
+
+function GRU:_refresh_aliases()
+  self.weight_ih_l0 = self._parameters.weight_ih_l0
+  self.weight_hh_l0 = self._parameters.weight_hh_l0
+  self.bias_ih_l0 = self._parameters.bias_ih_l0
+  self.bias_hh_l0 = self._parameters.bias_hh_l0
+end
+
+function GRU:forward(input, hidden)
+  local full, unbatched, h_states = run_layers(self, input, hidden, nil)
+  local hidden_out = torch.stack(h_states, 1)
+  if unbatched then
+    hidden_out = hidden_out:select(2, 1)
+  end
+  return full, hidden_out
+end
+
+function GRU:format()
+  return string.format("GRU(%d -> %d, layers=%d, bidirectional=%s)",
+    self.input_size, self.hidden_size, self.num_layers,
+    tostring(self.bidirectional))
+end
+
 return {
   RNN = RNN,
   LSTM = LSTM,
+  GRU = GRU,
 }

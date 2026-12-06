@@ -252,6 +252,7 @@ local files = {
   "test_pool3d_ops.lua",
   "test_reduce_aliases2.lua",
   "test_nn_normalization_extra.lua",
+  "test_nn_quickwins.lua",
   "test_distance_extra.lua",
   "test_loss_extra.lua",
   "test_loss_extra2.lua",

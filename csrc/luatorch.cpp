@@ -271,7 +271,10 @@ at::Tensor variance_impl(
   int64_t d = resolve_dim(dim, tensor.dim(), "var");
   at::Tensor mean = tensor.mean(at::IntArrayRef(&d, 1), true);
   at::Tensor diff = tensor - mean;
-  at::Tensor value = (diff * diff).sum(at::IntArrayRef(&d, 1), keepdim);
+  at::Tensor value = (diff * diff).sum(at::IntArrayRef(&d, 1), true);
+  if (!keepdim) {
+    value = value.squeeze(d);
+  }
   int64_t n = tensor.size(d);
   value = unbiased ? value / (n - 1) : value / n;
   return value;
@@ -3224,7 +3227,23 @@ lt_tensor* lt_flatten(lt_tensor* a, int64_t start, int64_t end) {
     if (e < s || e >= ndim) {
       throw std::runtime_error("flatten: invalid end dimension");
     }
-    return wrap(a->t.flatten(s, e));
+    // Lay the flattened range out explicitly instead of Tensor::flatten,
+    // whose ArrayRef overload resolves to a single dimension in some
+    // libtorch builds.
+    std::vector<int64_t> shape;
+    int64_t merged = 1;
+    for (int64_t i = 0; i < ndim; ++i) {
+      if (i < s) {
+        shape.push_back(a->t.size(i));
+      } else if (i <= e) {
+        merged *= a->t.size(i);
+      }
+    }
+    shape.push_back(merged);
+    for (int64_t i = e + 1; i < ndim; ++i) {
+      shape.push_back(a->t.size(i));
+    }
+    return wrap(a->t.reshape(shape));
   }
   LT_CATCH_NULL
 }
