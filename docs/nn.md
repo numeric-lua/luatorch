@@ -453,6 +453,56 @@ the first group. Learning-rate schedulers update every group independently.
 Passing a number as options means `{lr = number}`. Per-parameter state is keyed
 by tensor identity.
 
+### Checkpointing
+
+Every optimizer has `state_dict()` and `load_state_dict(dict)`, shaped like
+PyTorch's:
+
+```lua
+local state = optimizer:state_dict()
+-- { state = { [position] = { step = 3, exp_avg = Tensor, ... } },
+--   param_groups = {
+--     { lr = 1e-4, weight_decay = 0, params = { 1, 2 } },   -- 1-based
+--     { lr = 1e-3, weight_decay = 0.01, params = { 3 } },
+--   } }
+
+local restored = optim.Adam(model:parameters(), { lr = 1e-3 })
+restored:load_state_dict(state)
+```
+
+- `param_groups[g].params` lists **1-based global positions**: parameters are
+  numbered in the order they were added, groups first, then within a group.
+  `state` uses the same positions, so the two stay aligned.
+- The dict holds copies, not aliases: mutating it later cannot touch the live
+  optimizer, and vice versa.
+- `load_state_dict` is strict. It errors on a non-table, a missing
+  `param_groups`, a different number of groups, a different number of
+  parameters in any group, repeated positions, out-of-range positions, and
+  state entries for parameters that do not exist. The optimizer is left
+  untouched when validation fails.
+- Restored state is keyed by the identity of the **current** parameters, so
+  load into an optimizer constructed over the same modules, in the same order
+  and grouping, after `model:load_state_dict`/`model:load`.
+- Restored group options (including `lr`) replace the constructor options.
+
+A full checkpoint therefore looks like:
+
+```lua
+local checkpoint = {
+  model = model:state_dict(),
+  optimizer = optimizer:state_dict(),
+  scheduler = scheduler:state_dict(),
+  epoch = epoch,
+}
+```
+
+Every field except the optimizer state is a flat table, or a table of tables
+and tensors (`optimizer.state` is `{[position] = {field = value}}`).
+`nn.save`/`nn.load` only write a flat `name -> Tensor` mapping, so they cannot
+persist `optimizer.state` or a nested `checkpoint`; keep the model dict in the
+model file and serialize the optimizer dict with your own writer (or one file
+per state entry keyed by position).
+
 ### Linear
 
 `nn.Linear` uses a single `addmm` for 2D inputs, folding the bias into the
@@ -534,6 +584,39 @@ Create the optimizer **after** converting the model dtype, because
 model:to(torch.float64)
 local optimizer = optim.Adam(model:parameters(), { lr = 1e-3 })
 ```
+
+#### Scheduler checkpoints
+
+Schedulers also provide `state_dict()` and `load_state_dict(dict)`. The dict
+holds every scalar field of the scheduler (`last_epoch`, `step_size`, `gamma`,
+`T_max`, `base_lrs`, and so on), the current `param_groups` rates, and a
+`name` field identifying the class:
+
+```lua
+local saved = scheduler:state_dict()
+local resumed = optim.lr_scheduler.StepLR(optimizer, 30, 0.5)
+resumed:load_state_dict(saved)   -- restores last_epoch and the rates
+```
+
+- Loading a dict into a different scheduler class raises an error
+  (`StepLR:load_state_dict: state dict is for scheduler 'CosineAnnealingLR',
+  not 'StepLR'`), as does a non-table argument or a missing `name`.
+- The optimizer is not serialized. Create the scheduler over the optimizer you
+  will resume with, and reload the **optimizer** dict too: a scheduler dict
+  alone does not give the optimizer its resumed rate. When the dict records a
+  single rate it is applied to every group; otherwise the per-group rates in
+  the dict are applied. Both cases work with a freshly constructed optimizer.
+- Lambda-based schedulers (`LambdaLR`, `MultiplicativeLR`) do not save their
+  closure; pass the same function when rebuilding the scheduler before loading
+  the dict.
+- `ReduceLROnPlateau` keeps its best metric, patience counter and cooldown in
+  the dict, so `scheduler:step(metric)` continues the same decision sequence
+  after a resume.
+
+With the model, optimizer and scheduler dicts restored, continued training
+reproduces the uninterrupted run bit for bit: the next losses, the per-group
+learning rates and the parameters are identical (see
+`tests/test_optim_state_dict.lua`).
 
 ## Saving and loading models
 

@@ -7,6 +7,18 @@
 local Scheduler = {}
 Scheduler.__index = Scheduler
 
+local function copy_state_value(value)
+  if type(value) == "table" then
+    local copy = {}
+    for key, item in pairs(value) do copy[key] = copy_state_value(item) end
+    return copy
+  end
+  if require("torch").is_tensor(value) then
+    return value:clone()
+  end
+  return value
+end
+
 local function groups(optimizer)
   return optimizer.param_groups or
     { { params = optimizer.params, lr = optimizer.lr } }
@@ -64,6 +76,92 @@ end
 
 function Scheduler:get_last_lr()
   return self.optimizer.lr
+end
+
+-- State dictionaries ---------------------------------------------------------
+--
+-- A scheduler's resume position is everything it stores except the optimizer
+-- and function-valued options (LambdaLR/MultiplicativeLR closures): last_epoch,
+-- the captured base rates and per-scheduler counters.  Tensors are cloned, so
+-- the dict never aliases live state.  The class name is recorded so that a
+-- dict is not silently loaded into a different scheduler type.
+
+local function class_name(self)
+  return getmetatable(self).__name or "Scheduler"
+end
+
+function Scheduler:state_dict()
+  local dict = { name = class_name(self) }
+  for key, value in pairs(self) do
+    local kind = type(value)
+    if key ~= "optimizer" and kind ~= "function" then
+      dict[key] = copy_state_value(value)
+    end
+  end
+  return dict
+end
+
+function Scheduler:load_state_dict(state_dict)
+  local name = class_name(self)
+  if type(state_dict) ~= "table" then
+    error(name .. ":load_state_dict expects a state dictionary table", 2)
+  end
+  if state_dict.name ~= name then
+    error(name .. ":load_state_dict: state dict is for scheduler '" ..
+      tostring(state_dict.name) .. "', not '" .. name .. "'", 2)
+  end
+  local saved_groups = state_dict.param_groups
+  local has_base_lrs = state_dict.base_lrs ~= nil
+  for key, value in pairs(state_dict) do
+    if key ~= "optimizer" and key ~= "name" then
+      self[key] = copy_state_value(value)
+    end
+  end
+  -- Restore the rates as saved.  The dict carries the optimizer groups when it
+  -- was taken, and the rates each scheduler can redraw from its captured base
+  -- rates otherwise (the optimizer was then restored from its own dict, whose
+  -- rates the scheduler dict does not own).
+  local restored = groups(self.optimizer)
+  if type(saved_groups) == "table" then
+    for index, saved in ipairs(saved_groups) do
+      if type(saved) == "table" and restored[index] and
+          type(saved.lr) == "number" then
+        restored[index].lr = saved.lr
+      end
+    end
+  elseif has_base_lrs and self.base_lrs then
+    for index, group in ipairs(restored) do
+      local base = self.base_lrs[index]
+      if base ~= nil then
+        if self.last_epoch == 0 then
+          group.lr = base
+        elseif self.T_max ~= nil then
+          local epoch = math.min(self.last_epoch, self.T_max)
+          group.lr = self.eta_min + (base - self.eta_min) *
+            (1 + math.cos(math.pi * epoch / self.T_max)) / 2
+        elseif self.T_i ~= nil then
+          -- CosineAnnealingWarmRestarts stores its position in T_cur; a step
+          -- after the load advances it and the next step() lands on the same
+          -- point as the resumed run.
+          local epoch = self.T_cur or 0
+          group.lr = self.eta_min + (base - self.eta_min) *
+            (1 + math.cos(math.pi * epoch / self.T_i)) / 2
+        elseif self.cyclic_base_lr ~= nil then
+          local period = (self.step_size_up or 1) +
+            (self.step_size_down or 0)
+          local position = (self.last_epoch - 1) % period
+          local scale = position < (self.step_size_up or 1) and
+            position / (self.step_size_up or 1) or
+            1 - (position - (self.step_size_up or 1)) /
+              (self.step_size_down or 1)
+          group.lr = self.cyclic_base_lr + (self.max_lr -
+            self.cyclic_base_lr) * scale
+        end
+      end
+    end
+  end
+  sync_root(self.optimizer)
+  return self
 end
 
 function Scheduler:format()

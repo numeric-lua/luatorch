@@ -53,7 +53,14 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.init` gains `trunc_normal_`, `dirac_`, `sparse_` and `eye_`;
 - `Embedding` accepts `padding_idx`, which zeroes the padding row and keeps its
   gradient at zero;
-- `Module:requires_grad_` flips `requires_grad` on every parameter.
+- `Module:requires_grad_` flips `requires_grad` on every parameter;
+- every optimizer has `state_dict()`/`load_state_dict`, with PyTorch-shaped
+  `state` and `param_groups` entries keyed by 1-based parameter positions, and
+  strict validation of group and parameter counts;
+- every learning-rate scheduler has `state_dict()`/`load_state_dict`, which
+  restore `last_epoch`, counters and the current rates and reject a dict from
+  another scheduler class. Model, optimizer and scheduler dicts together
+  resume training bit-exactly.
 
 ### Fixed
 
@@ -124,6 +131,9 @@ All notable changes to luatorch are recorded here. The format follows
   `nn.PReLU`, `nn.GLU`, the parameter containers, and the new initializers;
 - `tests/test_nn_normalization_extra.lua` covers the `InstanceNorm2d` shape
   validation, including the unbatched CHW error paths;
+- `tests/test_optim_state_dict.lua` covers the optimizer and scheduler state
+  dicts, their validation errors, and bit-exact resume of Adam, AdamW,
+  AMSGrad and SGD runs across learning-rate changes.
 
 ## [0.55.2] — 2026-12-05
 

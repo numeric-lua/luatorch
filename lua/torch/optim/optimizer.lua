@@ -69,7 +69,10 @@ function Optimizer.new(params, defaults)
     params = list,
     param_groups = groups,
     defaults = defaults,
-    state = {},
+    -- Weak keys: the identity-keyed state of the current parameters must not
+    -- keep older parameter objects alive, so a dropped parameter's address can
+    -- be reused and the state entry identified again by the stored handle.
+    state = setmetatable({}, { __mode = "k" }),
   }, Optimizer)
   return self
 end
@@ -117,7 +120,7 @@ end
 function Optimizer:state_for(parameter)
   local state = self.state[parameter]
   if state == nil then
-    state = {}
+    state = { parameter = parameter }
     self.state[parameter] = state
   end
   return state
@@ -125,6 +128,166 @@ end
 
 function Optimizer:step()
   error("step() is not implemented for this optimizer", 2)
+end
+
+-- State dictionaries ---------------------------------------------------------
+--
+--   state[i]        per-parameter state of the i-th parameter, in the order
+--                   the parameters were added across param_groups (1-based);
+--                   tensors are clones and scalars (step counters, flags) are
+--                   copied, so later optimizer steps do not touch the dict.
+--                   The optimizer's own `state` table stays keyed by tensor
+--                   identity; the dict is detached from it.
+--   param_groups[i] the group's options (including `lr`) plus `params`, a
+--                   1-based list of global parameter indices
+
+local function copy_state_value(value)
+  if torch.is_tensor(value) then
+    return value:clone()
+  end
+  if type(value) == "table" then
+    local copy = {}
+    for key, item in pairs(value) do copy[key] = copy_state_value(item) end
+    return copy
+  end
+  return value
+end
+
+local function index_groups(self)
+  local positions = {}
+  local offset = 0
+  for group_index, group in ipairs(self.param_groups) do
+    for parameter_index = 1, #group.params do
+      positions[group.params[parameter_index]] = offset + parameter_index
+    end
+    offset = offset + #group.params
+  end
+  return positions, offset
+end
+
+function Optimizer:state_dict()
+  local positions = index_groups(self)
+  local state = {}
+  for _, entry in pairs(self.state) do
+    local position = entry.parameter and positions[entry.parameter]
+    if position ~= nil then
+      local copy = copy_state_value(entry)
+      copy.parameter = nil
+      state[position] = copy
+    end
+  end
+  local param_groups = {}
+  for group_index, group in ipairs(self.param_groups) do
+    local options = {}
+    for key, value in pairs(group) do
+      if key ~= "params" then options[key] = copy_state_value(value) end
+    end
+    options.params = {}
+    for parameter_index = 1, #group.params do
+      options.params[parameter_index] = positions[group.params[parameter_index]]
+    end
+    param_groups[group_index] = options
+  end
+  return {
+    state = state,
+    param_groups = param_groups,
+  }
+end
+
+function Optimizer:load_state_dict(state_dict)
+  local name = getmetatable(self).__name or "Optimizer"
+  if type(state_dict) ~= "table" then
+    error(name .. ":load_state_dict expects a state dictionary table", 2)
+  end
+  local saved_groups = state_dict.param_groups
+  local saved_state = state_dict.state
+  if type(saved_groups) ~= "table" then
+    error(name .. ":load_state_dict: state dictionary has no " ..
+      "param_groups table", 2)
+  end
+  if saved_state ~= nil and type(saved_state) ~= "table" then
+    error(name .. ":load_state_dict: state dictionary `state` must be a " ..
+      "table", 2)
+  end
+  if #saved_groups ~= #self.param_groups then
+    error(name .. ":load_state_dict: parameter group count mismatch " ..
+      "(optimizer has " .. #self.param_groups .. ", state dict has " ..
+      #saved_groups .. ")", 2)
+  end
+
+  local positions, total = index_groups(self)
+  local parameters = {}
+  for group_index, group in ipairs(self.param_groups) do
+    for parameter_index = 1, #group.params do
+      parameters[positions[group.params[parameter_index]]] = group.params[
+        parameter_index]
+    end
+  end
+
+  local target = {}
+  for group_index, saved in ipairs(saved_groups) do
+    if type(saved) ~= "table" or type(saved.params) ~= "table" then
+      error(name .. ":load_state_dict: group " .. group_index ..
+        " in the state dict must be a table with a params list", 2)
+    end
+    local group = self.param_groups[group_index]
+    if #saved.params ~= #group.params then
+      error(name .. ":load_state_dict: parameter count mismatch in group " ..
+        group_index .. " (optimizer has " .. #group.params ..
+        ", state dict has " .. #saved.params .. ")", 2)
+    end
+    for parameter_index, index in ipairs(saved.params) do
+      if type(index) ~= "number" or index % 1 ~= 0 or
+          index < 1 or index > total then
+        error(name .. ":load_state_dict: group " .. group_index ..
+          " parameter " .. parameter_index .. " has invalid index '" ..
+          tostring(index) .. "' (expected 1.." .. total .. ")", 2)
+      end
+      if parameters[index] == nil then
+        error(name .. ":load_state_dict: parameter index " .. index ..
+          " appears more than once in the state dict", 2)
+      end
+      target[index] = parameters[index]
+      parameters[index] = nil
+    end
+  end
+  for index = 1, total do
+    if parameters[index] ~= nil then
+      error(name .. ":load_state_dict: parameter index " .. index ..
+        " is missing from the state dict", 2)
+    end
+  end
+
+  local restored = {}
+  if saved_state ~= nil then
+    for index, entry in pairs(saved_state) do
+      if type(index) ~= "number" or target[index] == nil then
+        local shown = type(index) == "number" and ("parameter " .. index) or
+          type(index)
+        error(name .. ":load_state_dict: state key " .. shown ..
+          " does not match any parameter (keys must be 1-based parameter " ..
+          "indices)", 2)
+      end
+      if type(entry) ~= "table" then
+        error(name .. ":load_state_dict: state for parameter " .. index ..
+          " must be a table", 2)
+      end
+      restored[target[index]] = copy_state_value(entry)
+    end
+  end
+
+  for group_index, saved in ipairs(saved_groups) do
+    local group = self.param_groups[group_index]
+    for key, value in pairs(saved) do
+      if key ~= "params" then group[key] = copy_state_value(value) end
+    end
+  end
+  -- Schedulers write group learning rates; keep the optimizer-level copy equal
+  -- to the restored first group so a restored run uses the same rate.
+  if type(self.lr) == "number" then self.lr = self.param_groups[1].lr end
+  self.state = restored
+  self:sync_lr()
+  return self
 end
 
 function Optimizer:format()

@@ -260,6 +260,7 @@ local files = {
   "test_optim_extra.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
+  "test_optim_state_dict.lua",
   "test_data.lua",
   "test_data_samplers.lua",
   "test_luafun.lua",
