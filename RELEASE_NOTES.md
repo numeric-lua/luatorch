@@ -1,3 +1,14 @@
+# luatorch 0.54.1
+
+- `who()` now matches Torch7/trepl: it prints `== User Variables ==`, one padded
+  `[name] = type/size` row per user global, and the closing `==`; `who(true)`
+  includes the `== System Variables ==` section;
+- the `%who`/`who_ls`/`%modules` aliases and separate module command were
+  removed; there is exactly one listing function;
+- `who()` itself is hidden from the user listing, and multiline REPL results
+  use CRLF in raw mode;
+- 1235 tests, 0 failures.
+
 # luatorch 0.54.0
 
 - `%who` (also `who`, `who()`, `%who_ls`) lists user variables since startup

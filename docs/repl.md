@@ -1,6 +1,6 @@
 # Interactive REPL and Torch7-style import
 
-Status: **0.54.0** ships the interactive REPL: raw-mode line editing, history,
+Status: **0.54.1** ships the interactive REPL: raw-mode line editing, history,
 completion (globals, `torch.*`, `Tensor` methods, paths), multiline input, soft
 wrapping, bracketed paste, `~/.luatorchrc`, `_`/`?`, ANSI syntax highlighting
 and a colored, cycle-safe table pretty-printer.
@@ -12,7 +12,7 @@ scripts/repl.sh        # or: make repl
 ```
 
 ```text
-luatorch 0.54.0 — LuaJIT 2.1...
+luatorch 0.54.1 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -28,33 +28,23 @@ require("fun")()     -- installs luafun helpers: map, filter, reduce, ...
 `require("torch")` without the call still returns the module and leaves globals
 alone; `torch.install_globals()` is the explicit function behind the call.
 
-## Seeing what is loaded
+## Seeing your variables with `who()`
 
-`%who` (or `who`, `who()`, `%who_ls`) lists the variables defined since the
-REPL started, with a compact description:
+`who()` mirrors Torch7's trepl helper: it lists the globals defined since the
+REPL started, hiding the preloaded system symbols:
 
 ```text
 > a = {1, 2}
 > x = tensor({1, 2, 3})
-> %who
-Variables (2):
-  a = table (2 entries)
-  x = tensor/object tensor([1., 2., 3.])
+> who()
+== User Variables ==
+[a] = table - size: 2
+[x] = FloatTensor - size: 3
+==
 ```
 
-`%modules` (or `modules`, `modules()`) lists the loaded non-standard modules:
-
-```text
-> %modules
-Loaded modules (3):
-  torch
-  torch.nn
-  torch.optim
-```
-
-`%who` is the IPython `%who` analogue and the Torch7-style `who()` equivalent;
-the startup baseline (torch/tensor/Tensor/fun/luafun and luafun helpers) is
-hidden, so only your variables appear.
+`who(true)` also prints the `== System Variables ==` section. This is the only
+listing command; there are no `%who`/`%modules` aliases.
 
 ## Current limitations
 

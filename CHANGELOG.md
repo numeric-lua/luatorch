@@ -5,6 +5,18 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.54.1] — 2026-12-05
+
+### Fixed
+
+- the REPL command surface is now exactly one function, `who()`, matching
+  Torch7/trepl: it prints `== User Variables ==`, padded `[name] = type/size`
+  rows and the closing `==`; `who(true)` adds `== System Variables ==`;
+- removed the `%who`, `who`, `who_ls` and `%modules` aliases and the separate
+  module listing;
+- the REPL hides `who` itself and converts multiline results to CRLF in raw
+  mode; tests updated (1235 total).
+
 ## [0.54.0] — 2026-12-05
 
 ### Added

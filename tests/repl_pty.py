@@ -80,10 +80,8 @@ def main():
         assigned = read_until(fd, b"b = 2", 5.0)
         if b"table:" in assigned:
             raise AssertionError("assigned table leaked: %r" % assigned)
-        os.write(fd, b"%who\r")
-        read_until(fd, b"Variables", 5.0)
-        os.write(fd, b"%modules\r")
-        read_until(fd, b"Loaded modules", 5.0)
+        os.write(fd, b"who()\r")
+        read_until(fd, b"== User Variables ==", 5.0)
         os.write(fd, b"\x04")
         deadline = time.time() + 5.0
         status = None

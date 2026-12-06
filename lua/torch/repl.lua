@@ -433,119 +433,85 @@ function M.format(value, color, width)
   return tostring(value)
 end
 
-local standard_globals = {
-  _G = true, _VERSION = true, assert = true, bit = true, collectgarbage = true,
-  coroutine = true, debug = true, dofile = true, error = true, ffi = true,
-  getfenv = true, getmetatable = true, io = true, ipairs = true, jit = true,
-  load = true, loadfile = true, loadstring = true, math = true, module = true,
-  newproxy = true, next = true, os = true, package = true, pairs = true,
-  pcall = true, print = true, rawequal = true, rawget = true, rawset = true,
-  require = true, select = true, setfenv = true, setmetatable = true,
-  string = true, table = true, tonumber = true, tostring = true, type = true,
-  unpack = true, xpcall = true,
-  -- installed by scripts/repl.sh
-  torch = true, tensor = true, Tensor = true, fun = true, luafun = true,
-}
-
-local standard_modules = {
-  _G = true, package = true, string = true, table = true, math = true,
-  io = true, os = true, debug = true, coroutine = true, jit = true,
-  bit = true, ffi = true,
-}
-
-local function paint(text, style, color)
-  if color and theme[style] then return theme[style] .. text .. RESET end
-  return text
+local function tensor_description(value)
+  local ok, kind = pcall(function() return value:type() end)
+  if not ok or type(kind) ~= "string" then return nil end
+  kind = kind:gsub("^torch%.", "")
+  if value:dim() == 0 then return kind .. " - empty" end
+  local sizes = value:sizes()
+  local parts = {}
+  for index = 1, #sizes do parts[index] = tostring(sizes[index]) end
+  return kind .. " - size: " .. table.concat(parts, "x")
 end
 
 local function describe_value(value)
   local kind = type(value)
   if kind == "table" then
-    local metatable = getmetatable(value)
-    if metatable and rawget(metatable, "__tostring") then
-      local ok, text = pcall(tostring, value)
-      if ok then
-        text = text:gsub("\n.*", "")
-        if #text > 60 then text = text:sub(1, 57) .. "..." end
-        return "tensor/object " .. text
-      end
-    end
-    local count = 0
-    for _ in pairs(value) do count = count + 1 end
-    return "table (" .. count .. " entries)"
+    local tensor = tensor_description(value)
+    if tensor then return tensor end
+    return "table - size: " .. #value
   elseif kind == "string" then
-    local text = string.format("%q", value)
-    if #text > 50 then text = text:sub(1, 47) .. "..." end
-    return "string " .. text
+    local text = value:gsub("\n", "\\n")
+    if #text > 40 then text = text:sub(1, 40) .. "..." end
+    return 'string : "' .. text .. '"'
   elseif kind == "function" then
     return "function"
-  elseif kind == "userdata" or kind == "thread" then
-    return kind
+  elseif kind == "userdata" or kind == "cdata" then
+    return "userdata"
+  elseif kind == "thread" then
+    return "thread"
   end
-  return kind .. " " .. tostring(value)
+  return tostring(value)
 end
 
+-- Mirrors trepl's who(): hide globals that existed when the REPL started and
+-- print the Torch7-style "[name] = description" listing.  who(true) includes
+-- the system/preloaded variables as well.
 function M.who(env, opts)
   env = env or _G
   opts = opts or {}
-  local color = opts.color == true
-  local variables = {}
-  local exclude = opts.baseline or standard_globals
-  for key, value in pairs(env) do
-    if type(key) == "string" and not exclude[key] then
-      variables[#variables + 1] = { key, value }
-    end
+  local baseline = opts.baseline or {}
+  local include_system = opts.system == true
+  local maxlen = 0
+  for key in pairs(env) do
+    local length = #tostring(key)
+    if length > maxlen then maxlen = length end
   end
-  table.sort(variables, function(a, b) return a[1] < b[1] end)
+  local function render(is_system)
+    local keys = {}
+    for key in pairs(env) do
+      local preloaded = baseline[key] == true
+      if (is_system and preloaded) or (not is_system and not preloaded) then
+        keys[#keys + 1] = key
+      end
+    end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    local out = {}
+    for _, key in ipairs(keys) do
+      local name = "[" .. tostring(key) .. "]"
+      name = name .. string.rep(" ", maxlen - #tostring(key) + 2)
+      out[#out + 1] = name .. " = " .. describe_value(env[key])
+    end
+    return out
+  end
   local out = {}
-  out[#out + 1] = paint("Variables (" .. #variables .. "):", "keyword", color)
-  if #variables == 0 then
-    out[#out + 1] = "  (none)"
-  else
-    for _, entry in ipairs(variables) do
-      out[#out + 1] = "  " .. paint(entry[1], "key", color) .. " = " ..
-        paint(describe_value(entry[2]), "hint", color)
-    end
+  if include_system then
+    out[#out + 1] = "== System Variables =="
+    for _, line in ipairs(render(true)) do out[#out + 1] = line end
   end
+  out[#out + 1] = "== User Variables =="
+  for _, line in ipairs(render(false)) do out[#out + 1] = line end
+  out[#out + 1] = "=="
   return table.concat(out, "\n")
 end
 
-function M.modules(opts)
-  opts = opts or {}
-  local color = opts.color == true
-  local names = {}
-  for name in pairs(package.loaded) do
-    if type(name) == "string" and not standard_modules[name] then
-      names[#names + 1] = name
-    end
+function M.install_who(env, baseline)
+  env = env or _G
+  baseline = baseline or {}
+  env.who = function(system)
+    return M.who(env, { baseline = baseline, system = system == true })
   end
-  table.sort(names)
-  local out = { paint("Loaded modules (" .. #names .. "):", "keyword", color) }
-  if #names == 0 then
-    out[#out + 1] = "  (none)"
-  else
-    for _, name in ipairs(names) do
-      out[#out + 1] = "  " .. paint(name, "key", color)
-    end
-  end
-  return table.concat(out, "\n")
-end
-
-local function command_matches(line, aliases)
-  local trimmed = line:match("^%s*(.-)%s*$")
-  for _, alias in ipairs(aliases) do
-    if trimmed == alias then return true end
-  end
-  return false
-end
-
-function M.run_command(line, env, color, baseline)
-  if command_matches(line, { "%who", "who", "who()", "%who_ls", "who_ls" }) then
-    return M.who(env, { color = color, baseline = baseline })
-  elseif command_matches(line, { "%modules", "modules", "modules()", "%mod" }) then
-    return M.modules({ color = color })
-  end
-  return nil
+  return env.who
 end
 
 function M.eval(code, env)
@@ -690,11 +656,8 @@ local function run_plain(env, history, limit, baseline)
     local line = io.read("*l")
     if not line then break end
     if pending == "" and (line == "exit" or line == "quit") then break end
-    local command = pending == "" and M.run_command(line, env, false, baseline) or nil
-    if command then
-      print(command)
-    elseif pending == "" and line == "?" then
-      print("commands: who/%who, modules/%modules, exit/quit, ?; multiline blocks continue until balanced")
+    if pending == "" and line == "?" then
+      print("commands: who() (or who(true)), exit/quit, ?; multiline blocks continue until balanced")
     else
       local code = pending == "" and line or (pending .. "\n" .. line)
       if M.incomplete(code) then
@@ -714,7 +677,7 @@ local function run_plain(env, history, limit, baseline)
 end
 
 local HELP = [[
-Commands: who/%who, modules/%modules, exit/quit, ? for this help.
+Commands: who() (or who(true) for system variables), exit/quit, ? for this help.
 Ctrl-C cancels a line, Ctrl-D exits.
 Editing: arrows, Home/End, Backspace/Delete, Ctrl-A/E/K/U/W, Ctrl-L.
 Completion: Tab for globals, torch.* fields and :methods; _ is the last result.
@@ -740,6 +703,8 @@ function M.start(opts)
   end
   local rc_ok, rc_err = M.load_rc(rc, env)
   if not rc_ok then io.stderr:write("luatorchrc: ", tostring(rc_err), "\n") end
+  M.install_who(env, baseline)
+  baseline.who = true
   local no_banner = opts.no_banner or os.getenv("LUATORCH_REPL_NO_BANNER") == "1"
   local eval_code = opts.eval or os.getenv("LUATORCH_REPL_EVAL")
   if eval_code and eval_code ~= "" then
@@ -835,13 +800,6 @@ function M.start(opts)
       if pending == "" and (line == "exit" or line == "quit") then
         error("__EXIT__", 0)
       end
-      local command = pending == "" and M.run_command(line, env, true, baseline) or nil
-      if command then
-        io.write("\r\n", command, "\r\n")
-        reset()
-        render()
-        return
-      end
       if pending == "" and line == "?" then
         io.write("\r\n", HELP)
         reset()
@@ -863,7 +821,10 @@ function M.start(opts)
         io.write(theme.error, tostring(eval_err), RESET, "\r\n")
       else
         for _, value in ipairs(results) do
-          if value ~= nil then io.write(M.format(value, true, terminal_width()), "\r\n") end
+          if value ~= nil then
+            local text = M.format(value, true, terminal_width())
+            io.write((text:gsub("\n", "\r\n")), "\r\n")
+          end
         end
       end
       reset()

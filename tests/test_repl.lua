@@ -140,24 +140,24 @@ test("repl bare expressions are complete", function()
   assert_eq(value[1], env.a)
 end)
 
-test("repl who and modules", function()
+test("repl who matches trepl formatting", function()
   local repl = require("torch.repl")
-  local env = { alpha = 42, data = { 1, 2 }, torch = {} }
-  local who = repl.who(env, { color = false })
-  assert_true(who:find("alpha = number 42", 1, true) ~= nil)
-  assert_true(who:find("data = table (2 entries)", 1, true) ~= nil)
-  assert_true(who:find("torch", 1, true) == nil)
-  local modules = repl.modules({ color = false })
-  assert_true(modules:find("torch", 1, true) ~= nil)
-  assert_true(repl.run_command("%who", env, false):find("alpha", 1, true) ~= nil)
-  assert_true(repl.run_command("modules", env, false):find("torch", 1, true) ~= nil)
-  assert_eq(repl.run_command("1 + 1", env, false), nil)
-end)
-
-test("repl who baseline", function()
-  local repl = require("torch.repl")
-  local env = { torch = {}, helper = 1, alpha = 2 }
-  local who = repl.who(env, { color = false, baseline = { torch = true, helper = true } })
-  assert_true(who:find("alpha = number 2", 1, true) ~= nil)
-  assert_true(who:find("helper", 1, true) == nil)
+  local env = { alpha = 42, data = { 1, 2 }, text = "hello", fn = function() end }
+  local who = repl.who(env, { baseline = {} })
+  assert_true(who:find("== User Variables ==", 1, true) ~= nil)
+  assert_true(who:find("[alpha]", 1, true) ~= nil)
+  assert_true(who:find("= 42", 1, true) ~= nil)
+  assert_true(who:find("data", 1, true) ~= nil)
+  assert_true(who:find("table - size: 2", 1, true) ~= nil)
+  assert_true(who:find("string : \"hello\"", 1, true) ~= nil)
+  assert_true(who:find("fn", 1, true) ~= nil)
+  assert_true(who:find("==\n", 1, true) ~= nil)
+  local system = repl.who({ print = true, alpha = 1 },
+    { baseline = { print = true }, system = true })
+  assert_true(system:find("== System Variables ==", 1, true) ~= nil)
+  assert_true(system:find("== User Variables ==", 1, true) ~= nil)
+  local installed = {}
+  repl.install_who(installed, {})
+  installed.alpha = 1
+  assert_true(installed.who():find("== User Variables ==", 1, true) ~= nil)
 end)
