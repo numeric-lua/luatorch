@@ -214,6 +214,7 @@ test("DataLoader seeded shuffle is deterministic with workers", function()
   end
 
   local expected = collect({ batch_size = 5, shuffle = true, seed = 123 })
+  assert_eq(collect({ batch_size = 5, shuffle = true, seed = 123 }), expected)
   local with_workers = collect({
     batch_size = 5, shuffle = true, seed = 123,
     num_workers = 3, prefetch = 2,
@@ -233,11 +234,41 @@ test("DataLoader seeded shuffle is deterministic with workers", function()
     assert_true(seen[i], "missing sample " .. i)
   end
 
-  local loader = data.DataLoader(dataset, {
+  -- A seeded loader draws a fresh order per epoch and replays the sequence
+  -- from its creation seed (see test_data_samplers.lua).
+  local function collect_epochs(loader, count)
+    local epochs = {}
+    for i = 1, count do
+      local values = {}
+      for batch in loader:iter() do
+        for j = 1, batch:size(1) do
+          values[#values + 1] = batch:get(j)
+        end
+      end
+      epochs[i] = values
+    end
+    return epochs
+  end
+
+  local loader = data.DataLoader(dataset, { batch_size = 5, shuffle = true, seed = 123 })
+  local epochs = collect_epochs(loader, 2)
+  assert_eq(epochs[1], expected)
+  assert_true(table.concat(epochs[2], ",") ~= table.concat(epochs[1], ","),
+    "seeded loader repeated the epoch-one order")
+  -- The private PRNG advances per epoch on the loader itself.
+  local third = collect_epochs(loader, 1)[1]
+  assert_true(table.concat(third, ",") ~= table.concat(epochs[1], ",") and
+    table.concat(third, ",") ~= table.concat(epochs[2], ","),
+    "third epoch repeated an earlier order")
+
+  -- An identically seeded loader replays the same epoch sequence.
+  local replay = data.DataLoader(dataset, {
     batch_size = 5, shuffle = true, seed = 123, num_workers = 2,
   })
-  assert_eq(collect(loader), expected)
-  assert_eq(collect(loader), expected)
+  local replayed = collect_epochs(replay, 3)
+  assert_eq(replayed[1], epochs[1])
+  assert_eq(replayed[2], epochs[2])
+  assert_eq(replayed[3], third)
 
   -- A loader seed must not consume or depend on the global torch RNG.
   torch.manual_seed(31337)

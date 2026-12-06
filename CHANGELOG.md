@@ -32,7 +32,15 @@ All notable changes to luatorch are recorded here. The format follows
 - `t[mask] = value` assigns numbers or Tensors to the `true` elements of a
   boolean mask in place;
 - `masked_fill` and `masked_fill_` accept tensor values, and
-  `masked_scatter_` adds the in-place scatter.
+  `masked_scatter_` adds the in-place scatter;
+- `torch.utils.data.Subset` and `torch.utils.data.random_split` expose 1-based
+  index views of a dataset, with an optional seed for the split;
+- `SequentialSampler`, `RandomSampler`, `SubsetRandomSampler`,
+  `WeightedRandomSampler` and `BatchSampler` supply sampling orders;
+- `DataLoader` accepts `sampler`, `batch_sampler` and `collate_fn` options and
+  rejects conflicting combinations;
+- `BatchSampler:num_batches()` reports the batches per epoch, and
+  `DataLoader:num_batches()` uses it when a `batch_sampler` is configured.
 
 ### Fixed
 
@@ -40,7 +48,11 @@ All notable changes to luatorch are recorded here. The format follows
   broadcasting rules instead of the old equal-length 1-D index restriction;
 - CI checks out `luaplotlib` and points `scripts/repl.sh` at it through
   `LUAPLOTLIB_ROOT`, so the PTY figure coverage exercises the real library
-  instead of failing when the optional dependency is not installed.
+  instead of failing when the optional dependency is not installed;
+- a seeded `DataLoader` no longer reuses the same shuffle every epoch: orders
+  now advance per epoch and the whole sequence replays from the seed;
+- samplers passed to `DataLoader`/`BatchSampler` as objects lost `self`, so
+  their `sample()` methods received the wrong argument.
 
 ### Tests
 
@@ -65,6 +77,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_index_put_mask.lua` covers boolean-mask indexing and
   assignment, broadcasting integer indices, 0-d values, tensor-valued
   masked_fill, masked_scatter_, and their validation;
+- `tests/test_data_samplers.lua` covers `Subset`, `random_split`, every
+  sampler, `collate_fn` with and without workers, per-epoch seeded shuffles,
+  and option-conflict errors;
 
 ## [0.55.2] — 2026-12-05
 

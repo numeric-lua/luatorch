@@ -1441,13 +1441,17 @@ documented in [docs/data.md](data.md).
 local data = require("torch.utils.data")   -- or torch.utils.data
 
 local dataset = data.TensorDataset(inputs, labels)  -- 1-based get()
-local loader = data.DataLoader(dataset, {
+local train_set, val_set = data.random_split(dataset, {800, 200}, {seed = 7})
+local loader = data.DataLoader(train_set, {
   batch_size = 64,
   shuffle = true,
   drop_last = false,
   num_workers = 2,      -- cooperative coroutine workers (default 0)
   prefetch = 4,         -- batches prepared ahead (default 2*num_workers, or 0)
   seed = 42,            -- optional deterministic shuffle
+  sampler = nil,        -- optional sampler; conflicts with shuffle/batch_size
+  batch_sampler = nil,  -- optional batch-yielding sampler; conflicts with the above
+  collate_fn = nil,     -- optional function(batch) -> anything
 })
 for batch_inputs, batch_labels in loader:iter() do
   -- ...
@@ -1457,6 +1461,29 @@ end
 Custom datasets implement `size()` and `get(index)`; an optional `batch(indices)`
 can return a whole batch at once. The dataset contract is unchanged by workers
 and prefetch.
+
+Datasets, samplers and batching:
+
+```lua
+data.Subset(dataset, indices)                -- 1-based view, duplicates allowed
+data.random_split(dataset, lengths, { seed = s })  -- array of Subset views
+
+data.SequentialSampler(dataset)              -- 1 .. size, every epoch
+data.RandomSampler(dataset, { seed = s })    -- one permutation per epoch
+data.SubsetRandomSampler(indices, { seed = s })
+data.WeightedRandomSampler(weights, num_samples, { replacement = true, seed = s })
+data.BatchSampler(sampler, batch_size, drop_last)  -- yields index lists
+sampler:sample()                             -- one epoch, as 1-based indices
+batch_sampler:num_batches()                  -- batches per epoch
+```
+
+`sampler` and `batch_sampler` take any object exposing `sample()` or a plain
+function. Setting `sampler` together with `shuffle`, and setting `batch_sampler`
+together with `batch_size`, `drop_last`, `shuffle` or `sampler`, raises an
+error. Without `collate_fn`, samples are stacked along a new first dimension
+(each sample may be one tensor, a table of tensors, or a table of nesting of
+those); `loader:num_batches()` reports batches per epoch, also for a
+`batch_sampler`.
 
 `loader:iter()` returns a callable iterator. It is exhausted with `nil`, closes
 its workers at the end of the epoch, and can be closed early with
@@ -1482,7 +1509,8 @@ for a given seed and dataset size.
 
 Without `seed`, shuffling uses the global `torch` RNG (`torch.manual_seed`).
 With `seed`, the loader uses a private deterministic PRNG, does not consume the
-global RNG, and produces the same order each epoch. Worker failures are re-raised
+global RNG, and gives a different order each epoch while replaying exactly from
+the seed. Worker failures are re-raised
 on the batch that failed, with worker context, and close the iterator. See
 [docs/nn.md](nn.md#data-loading) for datasets, modules, losses and optimizers.
 

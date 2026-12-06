@@ -193,7 +193,8 @@ dilation accept a number or `{height, width}`.
 
 ## Data loading
 
-`torch.utils.data` ships an in-memory dataset and a batcher. The full option,
+`torch.utils.data` ships in-memory datasets, index views (`Subset`,
+`random_split`), samplers and a batcher. The full option,
 iterator-lifecycle, worker, and limit reference is in [docs/data.md](data.md).
 A quick example:
 
@@ -223,11 +224,16 @@ end
   (TensorDataset uses `index_select`, avoiding per-sample overhead).
 - Without `seed`, shuffling uses the global RNG; call `torch.manual_seed` for
   reproducibility. With `seed`, shuffling is deterministic per loader, does not
-  consume the global RNG, and repeats the same order each epoch.
+  consume the global RNG, advances to a new order each epoch, and replays the
+  same sequence of epochs when given the same seed.
 - `drop_last` discards an incomplete final batch; `loader:num_batches()` gives
-  the number of batches per epoch.
+  the number of batches per epoch, also when a `batch_sampler` is used.
 - `num_workers` and `prefetch` do not change batch order. `prefetch` is bounded:
   at most `prefetch + 1` batches are held, and `0` disables look-ahead.
+- Optional `sampler`, `batch_sampler` and `collate_fn` replace shuffle/batching
+  and the default stacking; `data.Subset` and `data.random_split` carve
+  train/validation splits out of one dataset. See
+  [docs/data.md](data.md#samplers).
 - There are no built-in image/text datasets yet; build tensors and wrap them.
 
 Workers are Lua coroutines, not OS threads or processes. LuaJIT executes one Lua

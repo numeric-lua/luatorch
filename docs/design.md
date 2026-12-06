@@ -202,8 +202,18 @@ Design points:
   the way in.
 - **DataLoader** produces batches from an in-memory dataset. `TensorDataset`
   batches with `index_select`; custom datasets are collated by stacking
-  per-sample tensors. Shuffling uses `randperm` converted to 1-based indices, or
-  a private seeded PRNG when `seed` is set. `num_workers` uses Lua coroutines,
+  per-sample tensors, or by the user's `collate_fn` when one is given. Sampling
+  is separated from batching: a sampler yields one epoch of 1-based indices
+  (`SequentialSampler`, `RandomSampler`, `SubsetRandomSampler`,
+  `WeightedRandomSampler`, or any object with `sample()`), `BatchSampler`
+  groups that order, and `Subset`/`random_split` present index views of a
+  parent dataset so splits share storage. Shuffling uses `randperm` converted to
+  1-based indices, or a private seeded PRNG when `seed` is set; the private PRNG
+  carries state across epochs, so a seeded loader advances to a new order each
+  epoch and replays the whole sequence from its seed. Seeded weighted sampling
+  reuses that PRNG (Gumbel top-k) instead of the global `torch.multinomial`
+  state. `collate_fn` runs inside the worker coroutine like the default
+  collation, so it must not call back into the loader. `num_workers` uses Lua coroutines,
   not OS threads: workers yield one batch per resume and are drained by a
   bounded ordered `prefetch` queue. This keeps dataset access single-threaded,
   preserves order across worker counts, and avoids locks/IPC, but cooperative

@@ -47,6 +47,7 @@ local function describe(value)
 end
 
 local function compare(actual, expected, tolerance, path)
+  path = path or "value"
   if type(expected) == "table" then
     if type(actual) ~= "table" then
       error(string.format("%s: expected a table, got %s", path, type(actual)), 0)
@@ -258,6 +259,7 @@ local files = {
   "test_optim_extra.lua",
   "test_schedulers_extra.lua",
   "test_data.lua",
+  "test_data_samplers.lua",
   "test_luafun.lua",
   "test_io.lua",
   "test_print.lua",

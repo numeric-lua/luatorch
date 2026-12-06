@@ -1,8 +1,8 @@
 # Data loading
 
-`torch.utils.data` provides an in-memory dataset interface and a deterministic
-batcher. It is deliberately small: there are no built-in image datasets, no
-samplers, and no OS-level worker processes.
+`torch.utils.data` provides an in-memory dataset interface, index samplers, and a
+deterministic batcher. It is deliberately small: there are no built-in image
+datasets and no OS-level worker processes.
 
 ```lua
 local torch = require("torch")
@@ -55,14 +55,157 @@ rejects non-Tensors, scalars, and mismatched sample counts at construction.
 | `num_workers` | `0` | non-negative integer |
 | `prefetch` | `2 * num_workers`, or `0` | non-negative integer |
 | `seed` | `nil` | integer |
+| `sampler` | `nil` | function or object with `sample()` |
+| `batch_sampler` | `nil` | function or object with `sample()` |
+| `collate_fn` | `nil` | function |
 
 Invalid numeric options raise at `DataLoader(dataset, options)` time. `shuffle`
 and `drop_last` follow Lua truthiness; `shuffle = false` is the default.
 
+`sampler` supplies the epoch order and is mutually exclusive with `shuffle`.
+`batch_sampler` supplies the batches themselves and is mutually exclusive with
+`batch_size`, `shuffle`, and `drop_last`; put `drop_last` on the
+`BatchSampler` instead. Violations raise when the loader is constructed:
+
+```lua
+data.DataLoader(dataset, { sampler = s, shuffle = true })   -- error
+data.DataLoader(dataset, { batch_sampler = bs, batch_size = 2 })  -- error
+```
+
+A sampler is either a function returning one epoch of 1-based indices, or a
+table with a `sample()` method. `DataLoader` calls the sampler once per
+`loader:iter()`. The indices may repeat, omit samples, or be shorter or longer
+than the dataset; each index must lie in `1 .. dataset:size()`. With a sampler,
+`num_batches()` counts
+`floor(#order / batch_size)` (or `ceil` without `drop_last`), so keep the order
+length fixed if you rely on it.
+
+With a custom `batch_sampler`, each batch is an arbitrary list of 1-based
+indices: any order, any size, and any number of batches. Invalid batches raise
+when the iterator reaches them, with messages that name the batch and the index.
+
+## Subset
+
+`data.Subset(dataset, indices)` is a read-only view whose position `i` is parent
+sample `indices[i]`.
+
+```lua
+local subset = data.Subset(dataset, { 10, 2, 7 })
+subset:size()          -- 3
+subset:get(1)          -- dataset:get(10)
+subset:batch({ 3, 1 }) -- parent batch of samples 7 and 10
+```
+
+`indices` is a Lua array or a 1-D integer Tensor. Entries must be 1-based and
+within `1 .. dataset:size()`; the list may be empty. `Subset` forwards `batch()`
+to the parent when it has one and otherwise collates through the default path.
+Wrapper tensors: a `TensorDataset` sample that comes back as a 0-d scalar is
+reshaped to a 1-D row, so `Subset` matches the `TensorDataset` sample shape.
+
+## Parallel data: random_split
+
+`data.random_split(dataset, lengths, { seed = n })` returns one `Subset` per
+entry of `lengths`. Lengths must be non-negative integers that sum to
+`dataset:size()`.
+
+- Without `seed`, the subsets keep the dataset order.
+- With `seed`, the samples are permuted first with a private PRNG, so partitions
+  differ per seed and never overlap. The same seed and dataset size give the
+  same split.
+
+```lua
+local train, test = data.random_split(dataset, { 800, 200 }, { seed = 1 })
+local train_loader = data.DataLoader(train, { batch_size = 32, shuffle = true,
+  seed = 1 })
+```
+
+## Samplers
+
+Each sampler exposes `sample()`, returning one epoch of 1-based indices, and
+accepts an optional `{ seed = n }`.
+
+| Sampler | Order |
+| --- | --- |
+| `data.SequentialSampler(dataset)` | `1 .. size`, ascending |
+| `data.RandomSampler(dataset, { seed })` | a permutation of `1 .. size` |
+| `data.SubsetRandomSampler(indices, { seed })` | a permutation of the given 1-based indices |
+| `data.WeightedRandomSampler(weights, num_samples, opts)` | weighted draws |
+| `data.BatchSampler(sampler, batch_size, drop_last)` | the sampler's order cut into groups |
+
+```lua
+local loader = data.DataLoader(dataset, {
+  batch_size = 16,
+  sampler = data.RandomSampler(dataset, { seed = 7 }),
+})
+
+local balanced = data.DataLoader(dataset, {
+  batch_sampler = data.BatchSampler(
+    data.WeightedRandomSampler(class_weights, 64), 8, true),
+})
+```
+
+`DataLoader` also accepts a bare function in place of any sampler, which is the
+easiest way to feed a scripted sequence.
+
+`WeightedRandomSampler` takes non-negative weights as a 1-D float Tensor or Lua
+array. `num_samples` defaults to the number of weights. `{ replacement = true }`
+is the default; without replacement, `num_samples` may not exceed the weight
+count. Weights must have a positive sum.
+
+- Without `seed`, draws use `torch.multinomial` and consume the global `torch`
+  RNG.
+- With `seed`, draws use the sampler's private PRNG. Sampling with replacement
+  is direct inverse-CDF; sampling without replacement uses a Gumbel top-k over
+  private exponential noise. The global RNG is untouched, and a seeded sampler
+  replays exactly.
+
+`BatchSampler(sampler, batch_size, drop_last)` calls the wrapped sampler once
+per `sample()`. `drop_last` discards an incomplete final group.
+
+## Collation
+
+By default the loader calls `dataset:batch(indices)` and otherwise stacks each
+sample column along a new first dimension; see
+[Dataset protocol](#dataset-protocol). `collate_fn` replaces that path:
+
+```lua
+data.DataLoader(dataset, {
+  batch_size = 8,
+  collate_fn = function(samples)
+    -- samples[i] is { dataset:get(index) ... } for one sample
+    local xs, ys = {}, {}
+    for i = 1, #samples do
+      xs[i] = samples[i][1]
+      ys[i] = samples[i][2]
+    end
+    return torch.stack(xs, 1), torch.LongTensor(ys)
+  end,
+})
+```
+
+- `samples` is a Lua array of packed sample results, in batch order.
+- Every value the function returns becomes one batch component, exactly like the
+  default multi-tensor path. Returning a single tensor yields single values.
+- It works with `num_workers` and `prefetch`: collation runs inside the worker
+  coroutine that produced the batch, so an error is reported for that batch:
+  `DataLoader: worker N failed while preparing batch M: <cause>` (or
+  `DataLoader: failed while preparing batch M: <cause>` with `num_workers = 0`).
+- Only functions are accepted; anything else raises
+  `DataLoader: collate_fn must be a function`.
+
+The default path is untouched: `collate_fn` does not disable
+`dataset:batch(indices)`.
+
 `loader:num_batches()` reports the number of batches in one epoch:
 
 - `floor(size / batch_size)` with `drop_last = true`;
-- `ceil(size / batch_size)` otherwise.
+- `ceil(size / batch_size)` otherwise;
+- with a `sampler`, the same formulas over the first order the sampler
+  returned;
+- with a `BatchSampler`, the count of the order it sampled when it was built,
+  which does not disturb the batches you then iterate;
+- with any other `batch_sampler`, the length of one call to it, so a counting
+  call must return the same number of batches as a real epoch.
 
 A dataset smaller than `batch_size` therefore produces one partial batch, or no
 batches with `drop_last = true`. An empty dataset always produces zero batches,
@@ -103,10 +246,15 @@ Indices are 1-based throughout. The loader builds a permutation of
   global `torch` RNG at `loader:iter()` time. Call `torch.manual_seed` before
   creating the iterator for reproducibility.
 - With `seed`, the loader uses a private LCG-based permutation. It neither reads
-  nor advances the global RNG, and it produces the **same order on every
-  epoch**. This differs from PyTorch's `generator`, which advances between
-  epochs. Vary the seed yourself, or use `shuffle = false`, if epochs must
-  differ.
+  nor advances the global RNG. The private state advances once per epoch
+  (Fisher-Yates inside `loader:iter()`), so every epoch gets a different order,
+  and a fresh loader with the same seed replays the epoch sequence exactly:
+  epoch 1, epoch 2, and so on. Interleave `loader:iter()` calls with other work
+  freely; only the epoch count matters.
+
+A sampler passed with `sampler =` owns its own order. A seeded sampler (for
+example `RandomSampler(dataset, { seed })`) likewise advances once per
+`sample()`, so it also varies per epoch and replays exactly.
 
 `num_workers` and `prefetch` never change batch composition or order. The same
 seed and dataset size produce the same batches for any worker count.
@@ -154,10 +302,13 @@ discarded by `close()`.
   work into `next()` calls.
 - **In-memory data only.** The dataset lives in the current Lua state. There is
   no `IterableDataset`, no multiprocessing, no shared memory, no pinned memory,
-  no worker initialization hook, no custom `collate_fn`, and no CUDA transfer.
-- **No samplers.** `shuffle`, `drop_last`, and sequential order are the only
-  epoch policies. Weighted or replacement sampling must be implemented in a
-  custom dataset.
+  no worker initialization hook, and no CUDA transfer.
+- **Samplers are single-dataset.** They run in Lua between epochs. Building a
+  weighted order for millions of samples each epoch is O(size) Lua work; for a
+  static distribution, build the order once and pass it as `sampler`.
+- **One sampler sample per epoch.** A custom `sampler` is called once at
+  `loader:iter()`; a custom `batch_sampler` also once. `num_batches()` therefore
+  adds one extra call to a custom `batch_sampler`, and to a custom `sampler`.
 - **Shuffling is O(size) Lua memory** for the permutation, plus the index tensor
   used by `TensorDataset:batch`.
 - **Prefetch trades memory for look-ahead.** Each queued batch is a full set of
@@ -195,4 +346,18 @@ local loader = data.DataLoader(Squares.new(10), {
   batch_size = 4, shuffle = true, seed = 3, num_workers = 2,
 })
 assert(loader:num_batches() == 3)
+```
+
+## Sampler example
+
+```lua
+-- Two epochs of a seeded loader: different order each time, replayed from the
+-- seed by a fresh loader.
+local loader = data.DataLoader(dataset, { batch_size = 4, shuffle = true, seed = 9 })
+local epoch_one = loader:iter()()
+local epoch_two = loader:iter()()
+assert(not epoch_one:equal(epoch_two))
+
+local replay = data.DataLoader(dataset, { batch_size = 4, shuffle = true, seed = 9 })
+assert(replay:iter()():equal(epoch_one))
 ```

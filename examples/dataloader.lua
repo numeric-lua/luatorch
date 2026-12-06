@@ -27,7 +27,7 @@ print(tostring(dataset))
 local loader = data.DataLoader(dataset, {
   batch_size = 4,
   shuffle = true,
-  seed = 42,           -- private deterministic shuffle, same order each epoch
+  seed = 42,           -- private PRNG: new order per epoch, same seed replays it
   num_workers = 2,     -- cooperative coroutine workers
   prefetch = 2,        -- prepared batches ahead of the one being consumed
 })
