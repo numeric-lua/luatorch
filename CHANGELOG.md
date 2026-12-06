@@ -5,11 +5,21 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `torch.exp_`, `torch.log_`, `torch.cos_`, `torch.sin_`, and `torch.tan_`
+  add in-place transcendental aliases.
+
 ### Fixed
 
 - CI checks out `luaplotlib` and points `scripts/repl.sh` at it through
   `LUAPLOTLIB_ROOT`, so the PTY figure coverage exercises the real library
   instead of failing when the optional dependency is not installed.
+
+### Tests
+
+- `tests/test_inplace_exp_aliases.lua` covers in-place exponential, logarithm,
+  cosine, sine, and tangent mutation, dtypes, and validation;
 
 ## [0.55.2] — 2026-12-05
 

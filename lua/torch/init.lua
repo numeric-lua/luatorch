@@ -3177,6 +3177,41 @@ function torch.sigmoid_(tensor)
   return tensor:sigmoid_()
 end
 
+function torch.exp_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.exp_ expects a tensor", 2)
+  end
+  return tensor:exp_()
+end
+
+function torch.log_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.log_ expects a tensor", 2)
+  end
+  return tensor:log_()
+end
+
+function torch.cos_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.cos_ expects a tensor", 2)
+  end
+  return tensor:cos_()
+end
+
+function torch.sin_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.sin_ expects a tensor", 2)
+  end
+  return tensor:sin_()
+end
+
+function torch.tan_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.tan_ expects a tensor", 2)
+  end
+  return tensor:tan_()
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)
