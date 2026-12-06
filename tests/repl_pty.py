@@ -58,6 +58,8 @@ def main():
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
     try:
         read_until(fd, b"> ")
+        os.write(fd, b"if fun == nil and plt ~= nil then print('startup-ok') end\r")
+        read_until(fd, b"startup-ok", 5.0)
         os.write(fd, b"local x = 1 + 2\r")
         typed = read_until(fd, b"\r\n", 5.0)
         if b"\x1b[1;35m" not in typed:

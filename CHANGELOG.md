@@ -5,6 +5,22 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.55.0] — 2026-12-05
+
+### Added
+
+- `scripts/repl.sh` loads `luaplotlib` when available (sibling checkout or
+  installed rock) and exposes it as `plt` and `luaplotlib`, so figures can be
+  built and saved directly from the prompt; the load is optional and warns
+  without aborting;
+- the REPL banner/docs document the plotting globals.
+
+### Changed
+
+- luafun is no longer installed into `_G`: `scripts/repl.sh` does not call
+  `luafun()` or create a global `fun`, so helpers stay behind
+  `require("fun")` / the framework module surface.
+
 ## [0.54.2] — 2026-12-05
 
 ### Changed

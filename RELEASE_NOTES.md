@@ -1,3 +1,15 @@
+# luatorch 0.55.0
+
+- `scripts/repl.sh` now loads luaplotlib when available (sibling checkout or
+  installed rock) and exposes `plt`/`luaplotlib`, enabling figures and
+  `savefig` directly from the prompt; missing luaplotlib only prints a warning;
+- luafun helpers are no longer installed globally: no `luafun()` call and no
+  global `fun`; use `require("fun")` (the framework still ships the module);
+- the prompt namespace is now limited to `torch`, `tensor`, `Tensor`, `plt` and
+  `luaplotlib`;
+- 1235 tests, 0 failures; PTY startup checks that `fun` is absent and `plt`
+  is present.
+
 # luatorch 0.54.2
 
 - Ctrl-L now recalls the previous history entry, matching the up arrow; the

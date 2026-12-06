@@ -739,7 +739,7 @@ function M.start(opts)
   end
   io.write(ESC .. "[?2004h")
   local ok, err = pcall(function()
-    io.write(theme.prompt, "torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.", RESET, "\r\n")
+    io.write(theme.prompt, "torch, tensor and Tensor globals loaded; plt/luaplotlib available. Ctrl-D exits.", RESET, "\r\n")
     local buffer, cursor = "", 1
     local pending, pending_state = "", {}
     local history_index = #history + 1

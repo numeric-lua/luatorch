@@ -1,6 +1,6 @@
 # Interactive REPL and Torch7-style import
 
-Status: **0.54.2** ships the interactive REPL: raw-mode line editing, history,
+Status: **0.55.0** ships the interactive REPL: raw-mode line editing, history,
 completion (globals, `torch.*`, `Tensor` methods, paths), multiline input, soft
 wrapping, bracketed paste, `~/.luatorchrc`, `_`/`?`, ANSI syntax highlighting
 and a colored, cycle-safe table pretty-printer.
@@ -12,8 +12,8 @@ scripts/repl.sh        # or: make repl
 ```
 
 ```text
-luatorch 0.54.2 — LuaJIT 2.1...
-torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
+luatorch 0.55.0 — LuaJIT 2.1...
+torch, tensor and Tensor globals loaded; plt/luaplotlib available. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
 ```
@@ -22,7 +22,7 @@ The same import works in any LuaJIT session:
 
 ```lua
 require("torch")()   -- installs torch, tensor and Tensor globally
-require("fun")()     -- installs luafun helpers: map, filter, reduce, ...
+local fun = require("fun")  -- optional module; its helpers are not installed globally
 ```
 
 `require("torch")` without the call still returns the module and leaves globals
@@ -110,6 +110,32 @@ Table formatting is a vendored adaptation of
 - colors keys, strings, numbers, booleans, punctuation and tensors with the
   16/256-color Luvit themes;
 - degrades to plain text when there is no TTY or when colors are disabled.
+
+## Plotting and luafun
+
+`scripts/repl.sh` loads `luaplotlib` when available (using the sibling checkout
+in development or an installed rock) and exposes it as both `plt` and
+`luaplotlib`:
+
+```text
+> local fig = plt.figure({width = 640, height = 400})
+> fig:plot({1, 2, 3}, {1, 4, 9})
+> fig:title("Squares")
+> fig:savefig("squares.svg")
+```
+
+`luaplotlib` is optional; if it is not installed the REPL still starts and
+prints a warning.
+
+luafun is a normal module, not a global installation:
+
+```lua
+local fun = require("fun")
+```
+
+The REPL deliberately does **not** run `luafun()` or create a global `fun`, so
+the prompt namespace stays limited to `torch`, `tensor`, `Tensor`, `plt` and
+`luaplotlib`.
 
 ## Design
 

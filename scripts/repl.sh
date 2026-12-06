@@ -5,7 +5,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-export LUA_PATH="$ROOT/lua/?.lua;$ROOT/lua/?/init.lua;;"
+LUA_PATH="$ROOT/lua/?.lua;$ROOT/lua/?/init.lua"
+# Use the sibling luaplotlib checkout when developing the numeric-lua stack;
+# installed rocks are still found through the trailing ';;'.
+if [ -d "$ROOT/../luaplotlib" ]; then
+  LUA_PATH="$LUA_PATH;$ROOT/../luaplotlib/?.lua"
+fi
+export LUA_PATH="$LUA_PATH;;"
 
 no_banner=0
 eval_code=""
@@ -26,9 +32,15 @@ export LUATORCH_REPL_NO_BANNER="$no_banner"
 export LUATORCH_REPL_EVAL="$eval_code"
 exec luajit -e '
 require("torch")()
-local luafun = require("fun")
-luafun()
-fun = luafun
+-- luafun stays a normal module (require("fun")); do not install its helpers
+-- into _G, so the REPL namespace only contains torch/tensor/Tensor.
+local plt_ok, plt_mod = pcall(require, "luaplotlib")
+if plt_ok then
+  luaplotlib = plt_mod
+  plt = plt_mod
+else
+  io.stderr:write("repl: luaplotlib not available: " .. tostring(plt_mod) .. "\n")
+end
 local ok = require("torch.repl").start()
 os.exit(ok and 0 or 1)
 '
