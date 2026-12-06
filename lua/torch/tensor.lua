@@ -1747,6 +1747,38 @@ function Tensor:frac_()
   return self:sub_(self:trunc())
 end
 
+local function assign_inplace(self, result)
+  if result:dtype() ~= self:dtype() then
+    result = result:to(self:dtype())
+  end
+  self:copy_(result)
+  return self
+end
+
+function Tensor:softplus_(beta, threshold)
+  return assign_inplace(self, self:softplus(beta, threshold))
+end
+
+function Tensor:silu_()
+  return assign_inplace(self, self:silu())
+end
+
+function Tensor:gelu_(approximate)
+  return assign_inplace(self, self:gelu(approximate))
+end
+
+function Tensor:elu_(alpha)
+  return assign_inplace(self, self:elu(alpha))
+end
+
+function Tensor:mish()
+  return self:mul(self:softplus():tanh())
+end
+
+function Tensor:mish_()
+  return assign_inplace(self, self:mish())
+end
+
 function Tensor:sinc()
   if not is_dtype_floating(self:dtype_id()) then
     error("sinc requires a floating-point tensor", 3)

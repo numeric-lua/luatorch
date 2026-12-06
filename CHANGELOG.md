@@ -16,7 +16,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.erf_`, `torch.erfc_`, `torch.erfinv_`, `torch.log2_`, and
   `torch.log10_` add in-place error-function and logarithm aliases;
 - `torch.expm1_`, `torch.log1p_`, `torch.sinc_`, `torch.rsqrt_`, and
-  `torch.sign_` add in-place remaining unary aliases.
+  `torch.sign_` add in-place remaining unary aliases;
+- `torch.softplus_`, `torch.silu_`, `torch.gelu_`, `torch.elu_`, and
+  `torch.mish_` add in-place activation aliases.
 
 ### Fixed
 
@@ -36,6 +38,8 @@ All notable changes to luatorch are recorded here. The format follows
   mutation, domain NaNs, dtypes, and validation;
 - `tests/test_inplace_more.lua` covers in-place expm1/log1p/sinc/rsqrt/sign
   mutation, dtypes, and validation;
+- `tests/test_inplace_activations.lua` covers in-place softplus/silu/gelu/
+  elu/mish mutation, alpha, dtypes, and validation;
 
 ## [0.55.2] — 2026-12-05
 

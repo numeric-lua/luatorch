@@ -3352,6 +3352,41 @@ function torch.sign_(tensor)
   return tensor:sign_()
 end
 
+function torch.softplus_(tensor, beta, threshold)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.softplus_ expects a tensor", 2)
+  end
+  return tensor:softplus_(beta, threshold)
+end
+
+function torch.silu_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.silu_ expects a tensor", 2)
+  end
+  return tensor:silu_()
+end
+
+function torch.gelu_(tensor, approximate)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.gelu_ expects a tensor", 2)
+  end
+  return tensor:gelu_(approximate)
+end
+
+function torch.elu_(tensor, alpha)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.elu_ expects a tensor", 2)
+  end
+  return tensor:elu_(alpha)
+end
+
+function torch.mish_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.mish_ expects a tensor", 2)
+  end
+  return tensor:mish_()
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)

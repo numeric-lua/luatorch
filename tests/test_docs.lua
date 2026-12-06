@@ -115,7 +115,7 @@ test("documented public functions exist", function()
       "tan_", "acos_", "asin_", "atan_", "sinh_", "cosh_", "floor_",
       "ceil_", "round_", "trunc_", "frac_", "erf_", "erfc_", "erfinv_",
       "log2_", "log10_", "expm1_", "log1p_", "sinc_", "rsqrt_", "sign_",
-      "relu",
+      "softplus_", "silu_", "gelu_", "elu_", "mish_", "relu",
       "sigmoid", "tanh", "exp", "log", "cos", "sin", "tan", "acos",
       "asin", "atan", "sinh", "cosh", "floor", "ceil", "round", "trunc",
       "rsqrt", "neg", "clamp", "softmin", "logsigmoid", "threshold",
