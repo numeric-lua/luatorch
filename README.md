@@ -313,11 +313,11 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.55.1 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.55.2 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, numerical `gradcheck`/`gradgradcheck`, higher-order `autograd.grad`, functional
 `vjp`/`jvp`/`jacobian`/`hessian`, in-place unary aliases, automatic colored table pretty-printing, `who()`, the fusion
 > JIT, fused optimizer updates,
-> first-order fused backward, fused reductions, and **1235 tests**. The 0.35
+> first-order fused backward, fused reductions, and **1236 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
 > functions, layer, pooling, normalization, loss, and lr-scheduler coverage,
 > NaN-aware reductions, and a large batch of constructors, shape helpers, and
@@ -447,7 +447,7 @@ fast fusion backend; without it, fusion falls back to LuaJIT loops.
 ```bash
 scripts/fetch_libtorch.sh     # downloads ~170 MB into third_party/libtorch
 scripts/build.sh              # builds build/libluatorch.so
-scripts/test.sh               # 1235 tests
+scripts/test.sh               # 1236 tests
 scripts/bench.sh              # micro-benchmarks
 scripts/repl.sh               # interactive REPL
 ```
@@ -461,7 +461,7 @@ Torch7-style globals installed:
 
 ```text
 $ make repl
-luatorch 0.55.1 — LuaJIT 2.1...
+luatorch 0.55.2 — LuaJIT 2.1...
 torch, tensor and Tensor globals loaded; plt/luaplotlib available. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -502,6 +502,9 @@ fig = plt.figure({width = 640, height = 400})
 fig:plot({1, 2, 3}, {1, 4, 9})
 fig:savefig("squares.svg")
 ```
+
+Plotting methods return the figure; the REPL suppresses that self-return, and
+typing `fig` shows `<luaplotlib Figure 640x400>` instead of its internals.
 
 Inside the REPL, assign to a global (`fig = ...`, no `local`) if you want to
 reuse the figure on the next line; a `local` is scoped to that input chunk.

@@ -1,3 +1,10 @@
+# luatorch 0.55.2
+
+- figure methods such as `fig:plot(...)` return the figure object; the REPL now
+  suppresses that self-return instead of dumping `_series`/style internals;
+- evaluating `fig` prints `<luaplotlib Figure 640x400>` (compact, no internals);
+- PTY coverage exercises both paths; 1236 tests, 0 failures.
+
 # luatorch 0.55.1
 
 - fix the luaplotlib REPL examples: assign `fig = plt.figure(...)` globally

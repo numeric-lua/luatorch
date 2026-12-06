@@ -426,7 +426,24 @@ function M.pretty(value, opts)
   })
 end
 
+local function is_figure(value)
+  return type(value) == "table" and type(value.savefig) == "function" and
+         type(value.plot) == "function" and rawget(value, "_series") ~= nil
+end
+
+function M.is_figure(value) return is_figure(value) end
+
+function M.should_suppress_result(code, value)
+  return is_figure(value) and code:match(":%s*[%a_][%w_]*%s*%(") ~= nil
+end
+
 function M.format(value, color, width)
+  if is_figure(value) then
+    local text = string.format("<luaplotlib Figure %sx%s>",
+      tostring(value.width or "?"), tostring(value.height or "?"))
+    if color then return theme.global .. text .. RESET end
+    return text
+  end
   if type(value) == "table" then
     return M.pretty(value, { color = color, width = width })
   end
@@ -821,7 +838,7 @@ function M.start(opts)
         io.write(theme.error, tostring(eval_err), RESET, "\r\n")
       else
         for _, value in ipairs(results) do
-          if value ~= nil then
+          if value ~= nil and not M.should_suppress_result(code, value) then
             local text = M.format(value, true, terminal_width())
             io.write((text:gsub("\n", "\r\n")), "\r\n")
           end

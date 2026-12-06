@@ -82,6 +82,14 @@ def main():
         assigned = read_until(fd, b"b = 2", 5.0)
         if b"table:" in assigned:
             raise AssertionError("assigned table leaked: %r" % assigned)
+        os.write(fd, b"fig = plt.figure({width=320, height=200})\r")
+        read_until(fd, b"> ", 5.0)
+        os.write(fd, b"fig:plot({1,2,3},{4,5,6})\r")
+        plotted = read_until(fd, b"> ", 5.0)
+        if b"_series" in plotted:
+            raise AssertionError("figure internals leaked: %r" % plotted)
+        os.write(fd, b"fig\r")
+        read_until(fd, b"<luaplotlib Figure 320x200>", 5.0)
         os.write(fd, b"who()\r")
         read_until(fd, b"== User Variables ==", 5.0)
         os.write(fd, b"\x0c")

@@ -1,6 +1,6 @@
 # Interactive REPL and Torch7-style import
 
-Status: **0.55.1** ships the interactive REPL: raw-mode line editing, history,
+Status: **0.55.2** ships the interactive REPL: raw-mode line editing, history,
 completion (globals, `torch.*`, `Tensor` methods, paths), multiline input, soft
 wrapping, bracketed paste, `~/.luatorchrc`, `_`/`?`, ANSI syntax highlighting
 and a colored, cycle-safe table pretty-printer.
@@ -12,7 +12,7 @@ scripts/repl.sh        # or: make repl
 ```
 
 ```text
-luatorch 0.55.1 — LuaJIT 2.1...
+luatorch 0.55.2 — LuaJIT 2.1...
 torch, tensor and Tensor globals loaded; plt/luaplotlib available. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -125,7 +125,8 @@ in development or an installed rock) and exposes it as both `plt` and
 ```
 
 `luaplotlib` is optional; if it is not installed the REPL still starts and
-prints a warning.  Omit `local` when assigning a figure you want to use on the
+prints a warning.  Figure methods return the figure, but the REPL suppresses
+that self-return; typing `fig` prints `<luaplotlib Figure 640x400>`.  Omit `local` when assigning a figure you want to use on the
 next prompt line: `local` is scoped to the current input chunk.
 
 luafun is a normal module, not a global installation:

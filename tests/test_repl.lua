@@ -161,3 +161,13 @@ test("repl who matches trepl formatting", function()
   installed.alpha = 1
   assert_true(installed.who():find("== User Variables ==", 1, true) ~= nil)
 end)
+test("repl hides luaplotlib figure internals", function()
+  local repl = require("torch.repl")
+  local fig = { width = 640, height = 400, _series = {},
+    savefig = function() end, plot = function() end }
+  assert_true(repl.is_figure(fig))
+  assert_eq(repl.format(fig, false), "<luaplotlib Figure 640x400>")
+  assert_true(repl.should_suppress_result("fig:plot({1}, {2})", fig))
+  assert_false(repl.should_suppress_result("fig", fig))
+  assert_false(repl.should_suppress_result("fig:plot({1}, {2})", { 1, 2 }))
+end)

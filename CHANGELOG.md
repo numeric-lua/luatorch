@@ -5,6 +5,17 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.55.2] — 2026-12-05
+
+### Fixed
+
+- luaplotlib figure methods return the figure itself; the REPL now suppresses
+  that self-return for `fig:method(...)` calls, avoiding a dump of `_series` and
+  style internals;
+- typing `fig` prints a concise `<luaplotlib Figure WxH>` instead of the whole
+  table;
+- PTY coverage checks the plot call and the concise display (1236 tests total).
+
 ## [0.55.1] — 2026-12-05
 
 ### Fixed
