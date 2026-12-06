@@ -127,7 +127,16 @@ All notable changes to luatorch are recorded here. The format follows
   their `sample()` methods received the wrong argument;
 - backward hooks no longer abort the process with `PANIC: ... (bad callback)`:
   the native backward and `autograd.grad` calls are marked `jit.off`, because
-  LuaJIT cannot enter an FFI callback from JIT-compiled code.
+  LuaJIT cannot enter an FFI callback from JIT-compiled code;
+- in-place shim functions return their input handle instead of a fresh one the
+  Lua wrapper discards, so `scatter_add_`, `index_add_`, `index_copy_`,
+  `index_fill_`, `put_`, `masked_fill_` and the `masked_fill_` tensor variant
+  no longer leak a tensor handle and an `at::Tensor` copy on every call;
+- the same handle fix covers the dimension-changing in-place calls
+  `squeeze_`, `squeeze_()` with no dimension, and `unsqueeze_`, which leaked on
+  every call whose result was not stored;
+- `nextafter_` against a tensor or a scalar keeps the out-of-place allocation
+  only on its non-in-place path, so repeated in-place calls no longer leak.
 
 ### Changed
 

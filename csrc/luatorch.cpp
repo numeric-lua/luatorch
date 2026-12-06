@@ -2242,7 +2242,7 @@ lt_tensor* lt_nextafter(lt_tensor* a, lt_tensor* b, int inplace) {
     clear_error();
     if (inplace) {
       a->t.nextafter_(b->t);
-      return wrap(a->t);
+      return a;
     }
     return wrap(at::nextafter(a->t, b->t));
   }
@@ -2255,7 +2255,7 @@ lt_tensor* lt_nextafter_scalar(lt_tensor* a, double v, int inplace) {
     at::Tensor other = at::full_like(a->t, at::Scalar(v));
     if (inplace) {
       a->t.nextafter_(other);
-      return wrap(a->t);
+      return a;
     }
     return wrap(at::nextafter(a->t, other));
   }
@@ -3425,7 +3425,8 @@ lt_tensor* lt_squeeze_(lt_tensor* a, int64_t dim) {
   try {
     clear_error();
     int64_t d = resolve_dim(dim, a->t.dim(), "squeeze_");
-    return wrap(a->t.squeeze_(d));
+    a->t.squeeze_(d);
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -3433,7 +3434,8 @@ lt_tensor* lt_squeeze_(lt_tensor* a, int64_t dim) {
 lt_tensor* lt_squeeze_all_(lt_tensor* a) {
   try {
     clear_error();
-    return wrap(a->t.squeeze_());
+    a->t.squeeze_();
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -3450,7 +3452,8 @@ lt_tensor* lt_unsqueeze_(lt_tensor* a, int64_t dim) {
       throw std::runtime_error(
           "unsqueeze_: dimension " + std::to_string(dim) + " out of range");
     }
-    return wrap(a->t.unsqueeze_(d));
+    a->t.unsqueeze_(d);
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -3655,7 +3658,7 @@ lt_tensor* lt_masked_fill_(lt_tensor* a, lt_tensor* mask, double value) {
       throw std::runtime_error("masked_fill_: mask must be a bool tensor");
     }
     a->t.masked_fill_(mask->t, value);
-    return wrap(a->t);
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -3668,7 +3671,7 @@ lt_tensor* lt_masked_fill_tensor_(lt_tensor* a, lt_tensor* mask,
       throw std::runtime_error("masked_fill_: mask must be a bool tensor");
     }
     a->t.masked_fill_(mask->t, value->t);
-    return wrap(a->t);
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -3708,7 +3711,7 @@ lt_tensor* lt_index_fill_(lt_tensor* a, int64_t dim, lt_tensor* index,
       throw std::runtime_error("index_fill_: index must be int64");
     }
     a->t.index_fill_(d, index->t, at::Scalar(value));
-    return wrap(a->t);
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -3810,7 +3813,7 @@ lt_tensor* lt_scatter_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
       throw std::runtime_error("scatter_add_: index must be int64");
     }
     a->t.scatter_add_(d, index->t, src->t);
-    return wrap(a->t);
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -3865,7 +3868,7 @@ lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
       throw std::runtime_error("index_add_: index must be int64");
     }
     a->t.index_add_(d, index->t, src->t, at::Scalar(alpha));
-    return wrap(a->t);
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -3987,7 +3990,7 @@ lt_tensor* lt_put_(lt_tensor* a, lt_tensor* index, lt_tensor* src,
       throw std::runtime_error("put_: index must be int64");
     }
     a->t.put_(index->t, src->t, accumulate != 0);
-    return wrap(a->t);
+    return a;
   }
   LT_CATCH_NULL
 }
@@ -4222,7 +4225,7 @@ lt_tensor* lt_index_copy_(lt_tensor* a, int64_t dim, lt_tensor* index,
       throw std::runtime_error("index_copy_: index must be int64");
     }
     a->t.index_copy_(d, index->t, src->t);
-    return wrap(a->t);
+    return a;
   }
   LT_CATCH_NULL
 }
