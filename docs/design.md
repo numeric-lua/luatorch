@@ -158,7 +158,11 @@ ATen is 0-based; the Lua API is 1-based. Conversions live exclusively in
   uniform/normal/exponential/bernoulli updates are in-place and run through
   ATen's RNG.
 - Thread control exposes `at::set_num_threads` / `at::get_num_threads`; OpenMP
-  availability is determined by the libtorch build.
+  availability is determined by the libtorch build. The fused optimizer and
+  gradient-clipping kernels read that count on every call and use OpenMP above
+  20000 elements per tensor, so changing the thread count needs no state
+  rebuild. The elementwise optimizer updates do not reassociate; the clip-norm
+  reduction does.
 
 ## Printing
 

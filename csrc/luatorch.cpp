@@ -367,60 +367,173 @@ void require_optimizer_tensor(
 }
 
 template <typename scalar_t>
+struct AdamCoefficients {
+  scalar_t beta1;
+  scalar_t one_minus_beta1;
+  scalar_t beta2;
+  scalar_t one_minus_beta2;
+  scalar_t step_size;
+  scalar_t inverse_bias_correction2_sqrt;
+  scalar_t eps;
+  scalar_t decay;
+  scalar_t weight_decay;
+};
+
+// Variant flags are template parameters so each fused update has a
+// branch-free inner loop; the dispatch below picks one instantiation.
+template <typename scalar_t, bool HasDecay, bool Decoupled, bool Amsgrad>
+void adam_step_loop(
+    scalar_t* __restrict p, const scalar_t* __restrict g,
+    scalar_t* __restrict m, scalar_t* __restrict v,
+    scalar_t* __restrict vmax, int64_t n,
+    const AdamCoefficients<scalar_t>& c) {
+  const int threads = at::get_num_threads();
+#pragma omp parallel for simd if(threads > 1 && n > 20000) num_threads(threads)
+  for (int64_t i = 0; i < n; ++i) {
+    scalar_t parameter_value = p[i];
+    scalar_t gradient_value = g[i];
+    if constexpr (HasDecay) {
+      if constexpr (Decoupled) {
+        parameter_value *= (static_cast<scalar_t>(1) - c.decay);
+      } else {
+        gradient_value += c.weight_decay * parameter_value;
+      }
+    }
+    scalar_t first_moment;
+    scalar_t second_moment;
+    if constexpr (HasDecay || Amsgrad) {
+      first_moment = c.beta1 * m[i] + c.one_minus_beta1 * gradient_value;
+      second_moment =
+          c.beta2 * v[i] + c.one_minus_beta2 * gradient_value * gradient_value;
+    } else {
+      // Plain Adam rounds beta1*m and beta2*v before the fused multiply-add,
+      // which is the order the pre-specialization build used for its
+      // non-AMSGrad copy. The decay and AMSGrad instantiations keep the
+      // expression above to match the other copy.
+      first_moment =
+          std::fma(c.one_minus_beta1, gradient_value, c.beta1 * m[i]);
+      second_moment = std::fma(gradient_value,
+                               c.one_minus_beta2 * gradient_value,
+                               c.beta2 * v[i]);
+    }
+    m[i] = first_moment;
+    v[i] = second_moment;
+    scalar_t denominator_source = second_moment;
+    if constexpr (Amsgrad) {
+      if (second_moment > vmax[i]) vmax[i] = second_moment;
+      denominator_source = vmax[i];
+    }
+    const scalar_t denominator =
+        std::sqrt(denominator_source) * c.inverse_bias_correction2_sqrt +
+        c.eps;
+    const scalar_t update = c.step_size * first_moment / denominator;
+    if constexpr (Decoupled) {
+      // Round the decayed parameter first, then subtract, so the vector loop
+      // reproduces the pre-specialization rounding of the decoupled path.
+      parameter_value = std::fma(static_cast<scalar_t>(-1), update,
+                                 parameter_value);
+    } else {
+      parameter_value -= update;
+    }
+    p[i] = parameter_value;
+  }
+}
+
+template <typename scalar_t>
 void adam_step_typed(
     at::Tensor& parameter, const at::Tensor& gradient,
     at::Tensor& exp_avg, at::Tensor& exp_avg_sq,
     at::Tensor* max_exp_avg_sq,
     double lr, double beta1, double beta2, double eps,
     double weight_decay, int64_t step, bool decoupled) {
-  scalar_t* __restrict p = parameter.mutable_data_ptr<scalar_t>();
-  const scalar_t* __restrict g = tensor_const_ptr<scalar_t>(gradient);
-  scalar_t* __restrict m = exp_avg.mutable_data_ptr<scalar_t>();
-  scalar_t* __restrict v = exp_avg_sq.mutable_data_ptr<scalar_t>();
-  scalar_t* __restrict vmax = max_exp_avg_sq != nullptr
+  scalar_t* p = parameter.mutable_data_ptr<scalar_t>();
+  const scalar_t* g = tensor_const_ptr<scalar_t>(gradient);
+  scalar_t* m = exp_avg.mutable_data_ptr<scalar_t>();
+  scalar_t* v = exp_avg_sq.mutable_data_ptr<scalar_t>();
+  scalar_t* vmax = max_exp_avg_sq != nullptr
       ? max_exp_avg_sq->mutable_data_ptr<scalar_t>() : nullptr;
   const int64_t n = parameter.numel();
 
-  const scalar_t beta1_s = static_cast<scalar_t>(beta1);
-  const scalar_t beta2_s = static_cast<scalar_t>(beta2);
-  const scalar_t one_minus_beta1 = static_cast<scalar_t>(1.0 - beta1);
-  const scalar_t one_minus_beta2 = static_cast<scalar_t>(1.0 - beta2);
   const scalar_t bias_correction1 =
       static_cast<scalar_t>(1.0 - std::pow(beta1, static_cast<double>(step)));
   const scalar_t bias_correction2 =
       static_cast<scalar_t>(1.0 - std::pow(beta2, static_cast<double>(step)));
-  const scalar_t step_size = static_cast<scalar_t>(lr) / bias_correction1;
-  const scalar_t inverse_bias_correction2_sqrt =
-      static_cast<scalar_t>(1.0 / std::sqrt(bias_correction2));
-  const scalar_t eps_s = static_cast<scalar_t>(eps);
-  const scalar_t decay = static_cast<scalar_t>(lr * weight_decay);
-  const scalar_t weight_decay_s = static_cast<scalar_t>(weight_decay);
+  const AdamCoefficients<scalar_t> coefficients{
+      static_cast<scalar_t>(beta1),
+      static_cast<scalar_t>(1.0 - beta1),
+      static_cast<scalar_t>(beta2),
+      static_cast<scalar_t>(1.0 - beta2),
+      static_cast<scalar_t>(lr) / bias_correction1,
+      static_cast<scalar_t>(1.0 / std::sqrt(bias_correction2)),
+      static_cast<scalar_t>(eps),
+      static_cast<scalar_t>(lr * weight_decay),
+      static_cast<scalar_t>(weight_decay),
+  };
+  const bool amsgrad = vmax != nullptr;
 
+  if (weight_decay != 0.0) {
+    if (decoupled) {
+      if (amsgrad) {
+        adam_step_loop<scalar_t, true, true, true>(p, g, m, v, vmax, n,
+                                                   coefficients);
+      } else {
+        adam_step_loop<scalar_t, true, true, false>(p, g, m, v, vmax, n,
+                                                    coefficients);
+      }
+    } else if (amsgrad) {
+      adam_step_loop<scalar_t, true, false, true>(p, g, m, v, vmax, n,
+                                                  coefficients);
+    } else {
+      adam_step_loop<scalar_t, true, false, false>(p, g, m, v, vmax, n,
+                                                   coefficients);
+    }
+  } else if (amsgrad) {
+    adam_step_loop<scalar_t, false, false, true>(p, g, m, v, vmax, n,
+                                                 coefficients);
+  } else {
+    adam_step_loop<scalar_t, false, false, false>(p, g, m, v, vmax, n,
+                                                  coefficients);
+  }
+}
+
+template <typename scalar_t>
+struct SgdCoefficients {
+  scalar_t lr;
+  scalar_t momentum;
+  scalar_t one_minus_dampening;
+  scalar_t weight_decay;
+};
+
+template <typename scalar_t, bool HasDecay, bool Momentum, bool Nesterov,
+          bool FirstStep>
+void sgd_step_loop(
+    scalar_t* __restrict p, const scalar_t* __restrict g,
+    scalar_t* __restrict buffer, int64_t n,
+    const SgdCoefficients<scalar_t>& c) {
+  const int threads = at::get_num_threads();
+#pragma omp parallel for simd if(threads > 1 && n > 20000) num_threads(threads)
   for (int64_t i = 0; i < n; ++i) {
     scalar_t parameter_value = p[i];
     scalar_t gradient_value = g[i];
-    if (weight_decay != 0.0) {
-      if (decoupled) {
-        parameter_value *= (static_cast<scalar_t>(1) - decay);
+    if constexpr (HasDecay) {
+      gradient_value += c.weight_decay * parameter_value;
+    }
+    if constexpr (Momentum) {
+      scalar_t buffer_value;
+      if constexpr (FirstStep) {
+        buffer_value = gradient_value;
       } else {
-        gradient_value += weight_decay_s * parameter_value;
+        buffer_value =
+            c.momentum * buffer[i] + c.one_minus_dampening * gradient_value;
+      }
+      buffer[i] = buffer_value;
+      if constexpr (Nesterov) {
+        gradient_value += c.momentum * buffer_value;
+      } else {
+        gradient_value = buffer_value;
       }
     }
-    const scalar_t first_moment =
-        beta1_s * m[i] + one_minus_beta1 * gradient_value;
-    const scalar_t second_moment =
-        beta2_s * v[i] + one_minus_beta2 * gradient_value * gradient_value;
-    m[i] = first_moment;
-    v[i] = second_moment;
-    scalar_t denominator_source = second_moment;
-    if (vmax != nullptr) {
-      if (second_moment > vmax[i]) vmax[i] = second_moment;
-      denominator_source = vmax[i];
-    }
-    const scalar_t denominator =
-        std::sqrt(denominator_source) * inverse_bias_correction2_sqrt + eps_s;
-    parameter_value -= step_size * first_moment / denominator;
-    p[i] = parameter_value;
+    p[i] = parameter_value - c.lr * gradient_value;
   }
 }
 
@@ -430,39 +543,111 @@ void sgd_step_typed(
     at::Tensor* momentum_buffer,
     double lr, double momentum, double dampening,
     double weight_decay, bool nesterov, bool first_step) {
-  scalar_t* __restrict p = parameter.mutable_data_ptr<scalar_t>();
-  const scalar_t* __restrict g = tensor_const_ptr<scalar_t>(gradient);
-  scalar_t* __restrict buffer = momentum_buffer != nullptr
+  scalar_t* p = parameter.mutable_data_ptr<scalar_t>();
+  const scalar_t* g = tensor_const_ptr<scalar_t>(gradient);
+  scalar_t* buffer = momentum_buffer != nullptr
       ? momentum_buffer->mutable_data_ptr<scalar_t>()
       : nullptr;
   const int64_t n = parameter.numel();
 
-  const scalar_t lr_s = static_cast<scalar_t>(lr);
-  const scalar_t momentum_s = static_cast<scalar_t>(momentum);
-  const scalar_t one_minus_dampening = static_cast<scalar_t>(1.0 - dampening);
-  const scalar_t weight_decay_s = static_cast<scalar_t>(weight_decay);
+  const SgdCoefficients<scalar_t> coefficients{
+      static_cast<scalar_t>(lr),
+      static_cast<scalar_t>(momentum),
+      static_cast<scalar_t>(1.0 - dampening),
+      static_cast<scalar_t>(weight_decay),
+  };
+  const bool has_decay = weight_decay != 0.0;
+  const bool has_momentum = momentum != 0.0;
 
-  for (int64_t i = 0; i < n; ++i) {
-    scalar_t parameter_value = p[i];
-    scalar_t gradient_value = g[i];
-    if (weight_decay != 0.0) {
-      gradient_value += weight_decay_s * parameter_value;
-    }
-    if (momentum != 0.0) {
-      scalar_t buffer_value;
-      if (first_step) {
-        buffer_value = gradient_value;
-      } else {
-        buffer_value = momentum_s * buffer[i] + one_minus_dampening * gradient_value;
-      }
-      buffer[i] = buffer_value;
+  if (has_decay) {
+    if (has_momentum) {
       if (nesterov) {
-        gradient_value += momentum_s * buffer_value;
+        if (first_step) {
+          sgd_step_loop<scalar_t, true, true, true, true>(p, g, buffer, n,
+                                                         coefficients);
+        } else {
+          sgd_step_loop<scalar_t, true, true, true, false>(p, g, buffer, n,
+                                                          coefficients);
+        }
+      } else if (first_step) {
+        sgd_step_loop<scalar_t, true, true, false, true>(p, g, buffer, n,
+                                                        coefficients);
       } else {
-        gradient_value = buffer_value;
+        sgd_step_loop<scalar_t, true, true, false, false>(p, g, buffer, n,
+                                                         coefficients);
       }
+    } else {
+      sgd_step_loop<scalar_t, true, false, false, false>(p, g, buffer, n,
+                                                        coefficients);
     }
-    p[i] = parameter_value - lr_s * gradient_value;
+  } else if (has_momentum) {
+    if (nesterov) {
+      if (first_step) {
+        sgd_step_loop<scalar_t, false, true, true, true>(p, g, buffer, n,
+                                                        coefficients);
+      } else {
+        sgd_step_loop<scalar_t, false, true, true, false>(p, g, buffer, n,
+                                                         coefficients);
+      }
+    } else if (first_step) {
+      sgd_step_loop<scalar_t, false, true, false, true>(p, g, buffer, n,
+                                                       coefficients);
+    } else {
+      sgd_step_loop<scalar_t, false, true, false, false>(p, g, buffer, n,
+                                                        coefficients);
+    }
+  } else {
+    sgd_step_loop<scalar_t, false, false, false, false>(p, g, buffer, n,
+                                                       coefficients);
+  }
+}
+
+template <typename scalar_t>
+struct RmspropCoefficients {
+  scalar_t alpha;
+  scalar_t one_minus_alpha;
+  scalar_t lr;
+  scalar_t eps;
+  scalar_t weight_decay;
+  scalar_t momentum;
+};
+
+template <typename scalar_t, bool HasDecay, bool Centered, bool Momentum>
+void rmsprop_step_loop(
+    scalar_t* __restrict p, const scalar_t* __restrict g,
+    scalar_t* __restrict square, scalar_t* __restrict average_grad,
+    scalar_t* __restrict buffer, int64_t n,
+    const RmspropCoefficients<scalar_t>& c) {
+  const int threads = at::get_num_threads();
+#pragma omp parallel for simd if(threads > 1 && n > 20000) num_threads(threads)
+  for (int64_t i = 0; i < n; ++i) {
+    scalar_t gradient_value = g[i];
+    if constexpr (HasDecay) {
+      gradient_value += c.weight_decay * p[i];
+    }
+    const scalar_t square_value =
+        c.alpha * square[i] +
+        c.one_minus_alpha * gradient_value * gradient_value;
+    square[i] = square_value;
+
+    scalar_t average = square_value;
+    if constexpr (Centered) {
+      const scalar_t average_grad_value =
+          c.alpha * average_grad[i] +
+          c.one_minus_alpha * gradient_value;
+      average_grad[i] = average_grad_value;
+      average -= average_grad_value * average_grad_value;
+    }
+
+    const scalar_t denominator = std::sqrt(average) + c.eps;
+    if constexpr (Momentum) {
+      const scalar_t buffer_value =
+          c.momentum * buffer[i] + gradient_value / denominator;
+      buffer[i] = buffer_value;
+      p[i] -= c.lr * buffer_value;
+    } else {
+      p[i] -= c.lr * gradient_value / denominator;
+    }
   }
 }
 
@@ -472,50 +657,77 @@ void rmsprop_step_typed(
     at::Tensor& square_avg, at::Tensor* grad_avg, at::Tensor* momentum_buffer,
     double lr, double alpha, double eps, double weight_decay,
     double momentum, bool centered) {
-  scalar_t* __restrict p = parameter.mutable_data_ptr<scalar_t>();
-  const scalar_t* __restrict g = tensor_const_ptr<scalar_t>(gradient);
-  scalar_t* __restrict square = square_avg.mutable_data_ptr<scalar_t>();
-  scalar_t* __restrict average_grad = grad_avg != nullptr
+  scalar_t* p = parameter.mutable_data_ptr<scalar_t>();
+  const scalar_t* g = tensor_const_ptr<scalar_t>(gradient);
+  scalar_t* square = square_avg.mutable_data_ptr<scalar_t>();
+  scalar_t* average_grad = grad_avg != nullptr
       ? grad_avg->mutable_data_ptr<scalar_t>()
       : nullptr;
-  scalar_t* __restrict buffer = momentum_buffer != nullptr
+  scalar_t* buffer = momentum_buffer != nullptr
       ? momentum_buffer->mutable_data_ptr<scalar_t>()
       : nullptr;
   const int64_t n = parameter.numel();
 
-  const scalar_t alpha_s = static_cast<scalar_t>(alpha);
-  const scalar_t one_minus_alpha = static_cast<scalar_t>(1.0 - alpha);
-  const scalar_t lr_s = static_cast<scalar_t>(lr);
-  const scalar_t eps_s = static_cast<scalar_t>(eps);
-  const scalar_t weight_decay_s = static_cast<scalar_t>(weight_decay);
-  const scalar_t momentum_s = static_cast<scalar_t>(momentum);
+  const RmspropCoefficients<scalar_t> coefficients{
+      static_cast<scalar_t>(alpha),
+      static_cast<scalar_t>(1.0 - alpha),
+      static_cast<scalar_t>(lr),
+      static_cast<scalar_t>(eps),
+      static_cast<scalar_t>(weight_decay),
+      static_cast<scalar_t>(momentum),
+  };
+  const bool has_decay = weight_decay != 0.0;
+  const bool has_momentum = momentum != 0.0;
 
+  if (has_decay) {
+    if (centered) {
+      if (has_momentum) {
+        rmsprop_step_loop<scalar_t, true, true, true>(
+            p, g, square, average_grad, buffer, n, coefficients);
+      } else {
+        rmsprop_step_loop<scalar_t, true, true, false>(
+            p, g, square, average_grad, buffer, n, coefficients);
+      }
+    } else if (has_momentum) {
+      rmsprop_step_loop<scalar_t, true, false, true>(
+          p, g, square, average_grad, buffer, n, coefficients);
+    } else {
+      rmsprop_step_loop<scalar_t, true, false, false>(
+          p, g, square, average_grad, buffer, n, coefficients);
+    }
+  } else if (centered) {
+    if (has_momentum) {
+      rmsprop_step_loop<scalar_t, false, true, true>(
+          p, g, square, average_grad, buffer, n, coefficients);
+    } else {
+      rmsprop_step_loop<scalar_t, false, true, false>(
+          p, g, square, average_grad, buffer, n, coefficients);
+    }
+  } else if (has_momentum) {
+    rmsprop_step_loop<scalar_t, false, false, true>(
+        p, g, square, average_grad, buffer, n, coefficients);
+  } else {
+    rmsprop_step_loop<scalar_t, false, false, false>(
+        p, g, square, average_grad, buffer, n, coefficients);
+  }
+}
+
+template <typename scalar_t, bool HasDecay>
+void adagrad_step_loop(
+    scalar_t* __restrict p, const scalar_t* __restrict g,
+    scalar_t* __restrict accumulator, int64_t n,
+    scalar_t learning_rate, scalar_t eps, scalar_t weight_decay) {
+  const int threads = at::get_num_threads();
+#pragma omp parallel for simd if(threads > 1 && n > 20000) num_threads(threads)
   for (int64_t i = 0; i < n; ++i) {
     scalar_t gradient_value = g[i];
-    if (weight_decay != 0.0) {
-      gradient_value += weight_decay_s * p[i];
+    if constexpr (HasDecay) {
+      gradient_value += weight_decay * p[i];
     }
-    const scalar_t square_value =
-        alpha_s * square[i] + one_minus_alpha * gradient_value * gradient_value;
-    square[i] = square_value;
-
-    scalar_t average = square_value;
-    if (centered) {
-      const scalar_t average_grad_value =
-          alpha_s * average_grad[i] + one_minus_alpha * gradient_value;
-      average_grad[i] = average_grad_value;
-      average -= average_grad_value * average_grad_value;
-    }
-
-    const scalar_t denominator = std::sqrt(average) + eps_s;
-    if (momentum != 0.0) {
-      const scalar_t buffer_value =
-          momentum_s * buffer[i] + gradient_value / denominator;
-      buffer[i] = buffer_value;
-      p[i] -= lr_s * buffer_value;
-    } else {
-      p[i] -= lr_s * gradient_value / denominator;
-    }
+    const scalar_t sum_value =
+        accumulator[i] + gradient_value * gradient_value;
+    accumulator[i] = sum_value;
+    p[i] -= learning_rate * gradient_value / (std::sqrt(sum_value) + eps);
   }
 }
 
@@ -525,9 +737,9 @@ void adagrad_step_typed(
     at::Tensor& sum,
     double lr, double lr_decay, double weight_decay,
     double eps, int64_t step) {
-  scalar_t* __restrict p = parameter.mutable_data_ptr<scalar_t>();
-  const scalar_t* __restrict g = tensor_const_ptr<scalar_t>(gradient);
-  scalar_t* __restrict accumulator = sum.mutable_data_ptr<scalar_t>();
+  scalar_t* p = parameter.mutable_data_ptr<scalar_t>();
+  const scalar_t* g = tensor_const_ptr<scalar_t>(gradient);
+  scalar_t* accumulator = sum.mutable_data_ptr<scalar_t>();
   const int64_t n = parameter.numel();
 
   const scalar_t eps_s = static_cast<scalar_t>(eps);
@@ -536,15 +748,12 @@ void adagrad_step_typed(
       (static_cast<scalar_t>(1) +
        static_cast<scalar_t>((step - 1) * lr_decay));
 
-  for (int64_t i = 0; i < n; ++i) {
-    scalar_t gradient_value = g[i];
-    if (weight_decay != 0.0) {
-      gradient_value += weight_decay_s * p[i];
-    }
-    const scalar_t sum_value =
-        accumulator[i] + gradient_value * gradient_value;
-    accumulator[i] = sum_value;
-    p[i] -= learning_rate * gradient_value / (std::sqrt(sum_value) + eps_s);
+  if (weight_decay != 0.0) {
+    adagrad_step_loop<scalar_t, true>(p, g, accumulator, n, learning_rate,
+                                      eps_s, weight_decay_s);
+  } else {
+    adagrad_step_loop<scalar_t, false>(p, g, accumulator, n, learning_rate,
+                                       eps_s, weight_decay_s);
   }
 }
 
@@ -552,7 +761,12 @@ template <typename scalar_t>
 double gradient_norm_squared(const at::Tensor& gradient) {
   const scalar_t* data = tensor_const_ptr<scalar_t>(gradient);
   const int64_t count = gradient.numel();
+  const int threads = at::get_num_threads();
   double total = 0.0;
+  // A threaded reduction reassociates the sum, the same trade-off as the
+  // fused reductions in lua/torch/fusec.lua; each thread accumulates a
+  // partial and the runtime combines them.
+#pragma omp parallel for reduction(+ : total) if(threads > 1 && count > 20000) num_threads(threads)
   for (int64_t i = 0; i < count; ++i) {
     const double value = static_cast<double>(data[i]);
     total += value * value;
@@ -564,7 +778,9 @@ template <typename scalar_t>
 double gradient_max_abs(const at::Tensor& gradient) {
   const scalar_t* data = tensor_const_ptr<scalar_t>(gradient);
   const int64_t count = gradient.numel();
+  const int threads = at::get_num_threads();
   double maximum = 0.0;
+#pragma omp parallel for reduction(max : maximum) if(threads > 1 && count > 20000) num_threads(threads)
   for (int64_t i = 0; i < count; ++i) {
     const double value = std::fabs(static_cast<double>(data[i]));
     if (value > maximum) maximum = value;
@@ -577,6 +793,8 @@ void gradient_scale(at::Tensor& gradient, double coefficient) {
   scalar_t* data = gradient.mutable_data_ptr<scalar_t>();
   const int64_t count = gradient.numel();
   const scalar_t scale = static_cast<scalar_t>(coefficient);
+  const int threads = at::get_num_threads();
+#pragma omp parallel for simd if(threads > 1 && count > 20000) num_threads(threads)
   for (int64_t i = 0; i < count; ++i) {
     data[i] = static_cast<scalar_t>(data[i] * scale);
   }
@@ -588,6 +806,8 @@ void gradient_clamp(at::Tensor& gradient, double clip_value) {
   const int64_t count = gradient.numel();
   const scalar_t low = static_cast<scalar_t>(-clip_value);
   const scalar_t high = static_cast<scalar_t>(clip_value);
+  const int threads = at::get_num_threads();
+#pragma omp parallel for simd if(threads > 1 && count > 20000) num_threads(threads)
   for (int64_t i = 0; i < count; ++i) {
     const scalar_t value = data[i];
     data[i] = value < low ? low : (value > high ? high : value);

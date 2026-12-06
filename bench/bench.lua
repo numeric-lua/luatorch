@@ -357,6 +357,20 @@ bench("MLP Adam step 128x784", 30, function()
   adam:step()
 end)
 
+-- fused optimizer kernels (threaded above 20000 elements per tensor) ------
+local wide = torch.randn(10000000, { requires_grad = true })
+local wide_adam = optim.Adam({ wide }, { lr = 1e-3 })
+local wide_sgd = optim.SGD({ wide }, { lr = 0.01, momentum = 0.9 })
+wide:sum():backward()
+
+bench("Adam step 10M float32", 20, function()
+  wide_adam:step()
+end, "fused kernel")
+
+bench("SGD momentum step 10M float32", 20, function()
+  wide_sgd:step()
+end, "fused kernel")
+
 local convnet = nn.Sequential(
   nn.Conv2d(3, 16, 3, { padding = 1 }),
   nn.ReLU(),

@@ -417,9 +417,18 @@ reshaped back. This avoids a separate bias kernel and temporary.
 
 Adam, AdamW, SGD, RMSprop and Adagrad execute their update in a single C kernel
 over contiguous float32/float64 storage, instead of a chain of temporary tensor
-ops. Adam/AdamW with `amsgrad = true` use the fused AMSGrad kernel and track the
-maximum second moment per parameter. On a 784→256→10 MLP this reduces the Adam step from ~1.14 ms (PyTorch) to
+ops. The kernel is instantiated once per flag combination (weight decay,
+decoupled decay, AMSGrad, momentum, Nesterov, centered), which keeps the inner
+loop branch-free and lets it vectorize with fused multiply-adds. Adam/AdamW
+with `amsgrad = true` use the fused AMSGrad kernel and track the maximum second
+moment per parameter. On a 784→256→10 MLP this reduces the Adam step from ~1.14 ms (PyTorch) to
 ~0.22 ms, and the complete training step from ~5.1 ms to ~4.0 ms.
+
+Parameters above 20000 elements are spread over OpenMP threads using libtorch's
+thread count (`torch.set_num_threads`). Because each element is updated
+independently, the parameters and optimizer state are bit-identical to the
+single-threaded result; only `optim.clip_grad_norm_` changes at the last bit
+(see below).
 
 Parameters, gradients and optimizer state must be contiguous and float32 or
 float64; non-contiguous parameters raise an error rather than silently copying.
@@ -428,7 +437,10 @@ float64; non-contiguous parameters raise an error rather than silently copying.
 
 Gradient-norm and gradient-value clipping use fused C kernels when every
 gradient is contiguous float32/float64; other layouts fall back to the Lua
-tensor path.
+tensor path. Above 20000 elements they run on OpenMP threads, with the L2 norm
+accumulated as a parallel reduction. The reduction is reassociated, so the
+returned norm can differ from the single-threaded value by a few ULPs and the
+scaled gradients inherit that rounding; the infinity norm (a maximum) is exact.
 
 ```lua
 optim.clip_grad_norm_(model:parameters(), 1.0)        -- global L2 norm

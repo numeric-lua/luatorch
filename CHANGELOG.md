@@ -54,6 +54,18 @@ All notable changes to luatorch are recorded here. The format follows
 - samplers passed to `DataLoader`/`BatchSampler` as objects lost `self`, so
   their `sample()` methods received the wrong argument.
 
+### Changed
+
+- the fused Adam, AdamW, SGD, RMSprop and Adagrad update kernels are
+  specialized at compile time on their flag combinations (weight decay,
+  decoupled decay, AMSGrad, momentum, Nesterov, centered), so the inner loop
+  has no per-element branches;
+- tensors above 20000 elements run the fused optimizer updates and gradient
+  clipping kernels with OpenMP using libtorch's thread count. Adam, SGD,
+  RMSprop and Adagrad results stay bit-identical to the single-threaded path
+  elementwise; the gradient norm is accumulated as a parallel reduction, so
+  its value and the gradients it scales may differ by a few ULPs.
+
 ### Tests
 
 - `tests/test_inplace_exp_aliases.lua` covers in-place exponential, logarithm,
@@ -80,6 +92,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_data_samplers.lua` covers `Subset`, `random_split`, every
   sampler, `collate_fn` with and without workers, per-epoch seeded shuffles,
   and option-conflict errors;
+- `tests/test_optim_large.lua` covers 1.2M-element Adam, SGD, RMSprop and
+  Adagrad steps across thread counts, clip-norm reassociation, and optimizer
+  state validation;
 
 ## [0.55.2] — 2026-12-05
 
