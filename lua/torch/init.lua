@@ -3247,6 +3247,41 @@ function torch.cosh_(tensor)
   return tensor:cosh_()
 end
 
+function torch.floor_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.floor_ expects a tensor", 2)
+  end
+  return tensor:floor_()
+end
+
+function torch.ceil_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.ceil_ expects a tensor", 2)
+  end
+  return tensor:ceil_()
+end
+
+function torch.round_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.round_ expects a tensor", 2)
+  end
+  return tensor:round_()
+end
+
+function torch.trunc_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.trunc_ expects a tensor", 2)
+  end
+  return tensor:trunc_()
+end
+
+function torch.frac_(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.frac_ expects a tensor", 2)
+  end
+  return tensor:frac_()
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)

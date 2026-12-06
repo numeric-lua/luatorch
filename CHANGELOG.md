@@ -10,7 +10,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.exp_`, `torch.log_`, `torch.cos_`, `torch.sin_`, and `torch.tan_`
   add in-place transcendental aliases;
 - `torch.acos_`, `torch.asin_`, `torch.atan_`, `torch.sinh_`, and
-  `torch.cosh_` add in-place inverse/hyperbolic aliases.
+  `torch.cosh_` add in-place inverse/hyperbolic aliases;
+- `torch.floor_`, `torch.ceil_`, `torch.round_`, `torch.trunc_`, and
+  `torch.frac_` add in-place rounding aliases.
 
 ### Fixed
 
@@ -24,6 +26,8 @@ All notable changes to luatorch are recorded here. The format follows
   cosine, sine, and tangent mutation, dtypes, and validation;
 - `tests/test_inplace_inverse_trig.lua` covers in-place inverse trig and
   hyperbolic mutation, domain NaNs, dtypes, and validation;
+- `tests/test_inplace_rounding.lua` covers in-place floor/ceil/round/trunc/
+  frac mutation, bool rejection, dtypes, and validation;
 
 ## [0.55.2] — 2026-12-05
 

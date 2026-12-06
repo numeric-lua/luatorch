@@ -1740,6 +1740,13 @@ function Tensor:frac()
   return self:sub(self:trunc())
 end
 
+function Tensor:frac_()
+  if self:dtype() == "bool" then
+    error("frac_ does not support bool tensors", 3)
+  end
+  return self:sub_(self:trunc())
+end
+
 function Tensor:sinc()
   if not is_dtype_floating(self:dtype_id()) then
     error("sinc requires a floating-point tensor", 3)
