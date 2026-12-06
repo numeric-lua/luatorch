@@ -4049,6 +4049,13 @@ function torch.scatter(tensor, dim, index, source)
   return tensor:scatter(dim, index, source)
 end
 
+function torch.scatter_(tensor, dim, index, source)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.scatter_ expects a tensor", 2)
+  end
+  return tensor:scatter_(dim, index, source)
+end
+
 function torch.index_fill(tensor, dim, index, value)
   return tensor:index_fill(dim, index, value)
 end
@@ -5280,6 +5287,31 @@ end
 function torch.manual_seed(seed)
   lib.lt_manual_seed(seed)
   return seed
+end
+
+function torch.seed()
+  local out = ffi.new("uint64_t[1]")
+  if lib.lt_seed(out) ~= 0 then
+    error(ffi.string(lib.lt_last_error()), 2)
+  end
+  return tonumber(out[0])
+end
+
+function torch.get_rng_state()
+  local pointer = lib.lt_get_rng_state()
+  if pointer == nil then
+    error(ffi.string(lib.lt_last_error()), 2)
+  end
+  return Tensor._wrap(pointer)
+end
+
+function torch.set_rng_state(state)
+  if not Tensor.is_tensor(state) then
+    error("torch.set_rng_state expects a tensor", 2)
+  end
+  if lib.lt_set_rng_state(state.h) ~= 0 then
+    error(ffi.string(lib.lt_last_error()), 2)
+  end
 end
 
 function torch.set_default_dtype(dtype)

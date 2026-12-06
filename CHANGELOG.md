@@ -92,7 +92,15 @@ All notable changes to luatorch are recorded here. The format follows
   form;
 - `torch.dist(a, b, p?)` and `torch.one_hot(t, num_classes?)`, whose labels
   are 1-based;
-- `Tensor:squeeze_` and `Tensor:unsqueeze_` mutate in place.
+- `Tensor:squeeze_` and `Tensor:unsqueeze_` mutate in place;
+- `clamp`, `clamp_min`, `clamp_max` and their in-place variants accept
+  broadcastable Tensor bounds, mixed freely with scalar bounds;
+- `Tensor:scatter_` and `torch.scatter_` write a source tensor or a scalar
+  into the positions named by a 1-based index tensor, in place;
+- `sum`, `mean`, `prod`, `max`, `min`, `var`, `std`, `var_mean`, and
+  `std_mean` accept a table of dimensions and reduce them simultaneously;
+- `torch.seed`, `torch.get_rng_state`, and `torch.set_rng_state` seed the
+  default generator and save or restore its state.
 
 ### Fixed
 

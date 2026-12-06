@@ -1139,6 +1139,26 @@ function Tensor:scatter(dim, index, source)
   return wrap(lib.lt_scatter(self.h, self:_cdim(dim), zero_based.h, source.h))
 end
 
+function Tensor:scatter_(dim, index, source)
+  if not is_tensor(index) then
+    error("scatter_ expects an index Tensor", 3)
+  end
+  local zero_based = index:to(2):sub(1)
+  local result
+  if is_tensor(source) then
+    result = lib.lt_scatter_(self.h, self:_cdim(dim), zero_based.h, source.h)
+  elseif type(source) == "number" then
+    result = lib.lt_scatter_value_(self.h, self:_cdim(dim), zero_based.h,
+                                   source)
+  else
+    error("scatter_ expects a source Tensor or a number", 3)
+  end
+  if result == nil then
+    error(last_error(), 3)
+  end
+  return self
+end
+
 local function index_add_checks(self, dim, index, source)
   if not is_tensor(index) or not is_tensor(source) then
     error("index_add expects index and source Tensors", 4)
@@ -2402,7 +2422,24 @@ local function clamp_bound(tensor, value, name)
   end
 end
 
+local function clamp_tensor_bound(tensor, value, name)
+  if is_tensor(value) then
+    return value
+  end
+  if type(value) ~= "number" or value ~= value then
+    error(name .. " bound must be a number or a Tensor", 3)
+  end
+  if not is_dtype_floating(tensor:dtype()) and value % 1 ~= 0 then
+    error(name .. " bound is not representable in an integer tensor", 3)
+  end
+  return scalar_tensor_like(tensor, value)
+end
+
 function Tensor:clamp_min(minimum)
+  if is_tensor(minimum) then
+    activation_dtype(self, "clamp_min")
+    return wrap(lib.lt_clamp_min_tensor(self.h, minimum.h, 0))
+  end
   clamp_bound(self, minimum, "clamp_min")
   local threshold = full_like_value(self, minimum)
   local mask = self:lt(minimum)
@@ -2410,10 +2447,21 @@ function Tensor:clamp_min(minimum)
 end
 
 function Tensor:clamp_min_(minimum)
+  if is_tensor(minimum) then
+    activation_dtype(self, "clamp_min_")
+    if lib.lt_clamp_min_tensor(self.h, minimum.h, 1) == nil then
+      error(last_error(), 3)
+    end
+    return self
+  end
   return self:copy_(self:clamp_min(minimum))
 end
 
 function Tensor:clamp_max(maximum)
+  if is_tensor(maximum) then
+    activation_dtype(self, "clamp_max")
+    return wrap(lib.lt_clamp_max_tensor(self.h, maximum.h, 0))
+  end
   clamp_bound(self, maximum, "clamp_max")
   local threshold = full_like_value(self, maximum)
   local mask = self:gt(maximum)
@@ -2421,6 +2469,13 @@ function Tensor:clamp_max(maximum)
 end
 
 function Tensor:clamp_max_(maximum)
+  if is_tensor(maximum) then
+    activation_dtype(self, "clamp_max_")
+    if lib.lt_clamp_max_tensor(self.h, maximum.h, 1) == nil then
+      error(last_error(), 3)
+    end
+    return self
+  end
   return self:copy_(self:clamp_max(maximum))
 end
 
@@ -2572,12 +2627,33 @@ function Tensor:clamp(minimum, maximum)
   if minimum == nil or maximum == nil then
     error("clamp expects a minimum and a maximum", 3)
   end
+  if is_tensor(minimum) or is_tensor(maximum) then
+    local lo = clamp_tensor_bound(self, minimum, "clamp")
+    local hi = clamp_tensor_bound(self, maximum, "clamp")
+    return wrap(lib.lt_clamp_tensor(self.h, lo.h, hi.h, 0))
+  end
+  if type(minimum) ~= "number" or minimum ~= minimum or
+      type(maximum) ~= "number" or maximum ~= maximum then
+    error("clamp bound must be a number or a Tensor", 3)
+  end
   return wrap(lib.lt_clamp(self.h, minimum, maximum, 0))
 end
 
 function Tensor:clamp_(minimum, maximum)
   if minimum == nil or maximum == nil then
     error("clamp_ expects a minimum and a maximum", 3)
+  end
+  if is_tensor(minimum) or is_tensor(maximum) then
+    local lo = clamp_tensor_bound(self, minimum, "clamp_")
+    local hi = clamp_tensor_bound(self, maximum, "clamp_")
+    if lib.lt_clamp_tensor(self.h, lo.h, hi.h, 1) == nil then
+      error(last_error(), 3)
+    end
+    return self
+  end
+  if type(minimum) ~= "number" or minimum ~= minimum or
+      type(maximum) ~= "number" or maximum ~= maximum then
+    error("clamp_ bound must be a number or a Tensor", 3)
   end
   if lib.lt_clamp(self.h, minimum, maximum, 1) == nil then
     error(last_error(), 3)
@@ -4853,15 +4929,55 @@ local function reduction(self, fn, dim, keepdim)
   return wrap(fn(self.h, self:_cdim(dim), keepdim and 1 or 0))
 end
 
+local function reduction_dimensions(tensor, dim, name)
+  if #dim == 0 then
+    error(name .. " dim table must not be empty", 3)
+  end
+  local dims, seen = {}, {}
+  for i = 1, #dim do
+    local resolved = dimension_argument(dim[i], tensor:dim(), name) - 1
+    if seen[resolved] then
+      error(name .. " dim table must not repeat dimensions", 3)
+    end
+    seen[resolved] = true
+    dims[#dims + 1] = resolved
+  end
+  table.sort(dims)
+  return dims
+end
+
+local function dimension_cdata(dims)
+  local array = ffi.new("int64_t[?]", #dims)
+  for i = 1, #dims do
+    array[i - 1] = dims[i]
+  end
+  return array, #dims
+end
+
+local function table_reduction(self, fn, name, dim, keepdim)
+  local dims = reduction_dimensions(self, dim, name)
+  local array, count = dimension_cdata(dims)
+  return wrap(fn(self.h, count, array, keepdim and 1 or 0))
+end
+
 function Tensor:sum(dim, keepdim)
+  if type(dim) == "table" then
+    return table_reduction(self, lib.lt_sum_dims, "sum", dim, keepdim)
+  end
   return reduction(self, lib.lt_sum, dim, keepdim)
 end
 
 function Tensor:mean(dim, keepdim)
+  if type(dim) == "table" then
+    return table_reduction(self, lib.lt_mean_dims, "mean", dim, keepdim)
+  end
   return reduction(self, lib.lt_mean, dim, keepdim)
 end
 
 function Tensor:prod(dim, keepdim)
+  if type(dim) == "table" then
+    return table_reduction(self, lib.lt_prod_dims, "prod", dim, keepdim)
+  end
   return reduction(self, lib.lt_prod, dim, keepdim)
 end
 
@@ -4893,6 +5009,9 @@ function Tensor:nanprod(dim, keepdim)
 end
 
 function Tensor:max(dim, keepdim)
+  if type(dim) == "table" then
+    return table_reduction(self, lib.lt_max_dims, "max", dim, keepdim)
+  end
   local values = reduction(self, lib.lt_max, dim, keepdim)
   if dim == nil then
     return values
@@ -4901,6 +5020,9 @@ function Tensor:max(dim, keepdim)
 end
 
 function Tensor:min(dim, keepdim)
+  if type(dim) == "table" then
+    return table_reduction(self, lib.lt_min_dims, "min", dim, keepdim)
+  end
   local values = reduction(self, lib.lt_min, dim, keepdim)
   if dim == nil then
     return values
@@ -5120,11 +5242,23 @@ end
 
 function Tensor:var(dim, unbiased, keepdim)
   if unbiased == nil then unbiased = true end
+  if type(dim) == "table" then
+    local dims = reduction_dimensions(self, dim, "var")
+    local array, count = dimension_cdata(dims)
+    return wrap(lib.lt_var_dims(self.h, count, array, keepdim and 1 or 0,
+                                unbiased and 1 or 0))
+  end
   return wrap(lib.lt_var(self.h, self:_cdim(dim), keepdim and 1 or 0, unbiased and 1 or 0))
 end
 
 function Tensor:std(dim, unbiased, keepdim)
   if unbiased == nil then unbiased = true end
+  if type(dim) == "table" then
+    local dims = reduction_dimensions(self, dim, "std")
+    local array, count = dimension_cdata(dims)
+    return wrap(lib.lt_std_dims(self.h, count, array, keepdim and 1 or 0,
+                                unbiased and 1 or 0))
+  end
   return wrap(lib.lt_std(self.h, self:_cdim(dim), keepdim and 1 or 0, unbiased and 1 or 0))
 end
 

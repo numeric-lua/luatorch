@@ -293,6 +293,7 @@ local files = {
   "test_unary_wrappers.lua",
   "test_functional_ops.lua",
   "test_special_aliases.lua",
+  "test_tensor_parity_slice.lua",
 }
 
 print("luatorch " .. torch.version .. " - " .. root)

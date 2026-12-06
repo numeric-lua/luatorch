@@ -215,6 +215,22 @@ Samples are drawn in `float64` and cast to the requested floating dtype.
 and is intended for small rates. `randint_like` and `bernoulli_like` preserve
 the source tensor shape and default to its dtype.
 
+`torch.manual_seed(seed)` seeds the default CPU generator and returns `seed`.
+`torch.seed()` draws a non-deterministic seed, installs it, and returns it as a
+Lua number; the value is kept within 53 bits so `torch.manual_seed(torch.seed())`
+reproduces the installed state exactly.
+`torch.get_rng_state()` returns a 1-D uint8 tensor holding the generator state,
+and `torch.set_rng_state(state)` restores it (a state from another PyTorch
+version may still be rejected by the backend):
+
+```lua
+torch.manual_seed(2024)
+local state = torch.get_rng_state()
+local first = torch.rand(4)
+torch.set_rng_state(state)
+assert(first:equal(torch.rand(4)))
+```
+
 Like-constructors:
 
 ```lua
@@ -357,6 +373,7 @@ t:index_fill_(dim, index, value)   -- in-place version
 t:gather(dim, index)               -- 1-based index tensor
 t:index_select_batch(dim, {i1,i2}) -- one C call for several index tensors
 t:scatter(dim, index, source)      -- out-of-place, 1-based index tensor
+t:scatter_(dim, index, source)     -- in-place; source is a tensor or number
 t:scatter_add(dim, index, source)  -- add instead of overwrite
 t:scatter_add_(dim, index, source) -- in-place version
 t:scatter_reduce(dim, index, source, reduce?, include_self?)
@@ -519,7 +536,7 @@ not guaranteed. The module-level forms are `torch.log2`, `torch.log10`,
 Plus:
 
 ```lua
-t:clamp(min, max)     t:clamp_(min, max)
+t:clamp(min, max)     t:clamp_(min, max)   -- bounds: number or Tensor
 t:clip(min?, max?)    t:clip_(min?, max?)   -- aliases of clamp; bounds optional
 t:absolute()          t:absolute_()         -- aliases of abs
 t:addcmul(t1, t2, value?)   -- self + value * (t1 * t2)
@@ -606,6 +623,21 @@ differentiable and accept float16/float32/float64; module-level forms are
 
 `clamp_min` and `clamp_max` are one-sided clamps with `_` in-place variants;
 they accept float16/float32/float64 inputs and preserve NaN entries.
+`clamp`, `clamp_min`, and `clamp_max` also accept Tensor bounds that broadcast
+against the input; a bound may be a 0-dim Tensor or any shape that broadcasts.
+Numbers may be mixed with Tensor bounds and are converted to the input dtype,
+so a fractional number bound on an integer tensor is rejected instead of being
+rounded. `clamp` follows ATen's type promotion when bounds are tensors (an
+int64 input with float32 bounds yields float32), while `clamp_min` and
+`clamp_max` keep their float-only input contract. In-place variants mutate the
+input and return it:
+
+```lua
+local t = torch.tensor({{-2, -1}, {0, 1}, {2, 3}}, {dtype = torch.float64})
+print(t:clamp(torch.tensor({{-1}, {0}, {1}}, {dtype = torch.float64}), 2)
+  :totable())                   -- {{-1, -1}, {0, 1}, {2, 2}}
+```
+
 `logit(eps?)` is the inverse sigmoid `log(x/(1-x))`; with `eps` in `[0, 0.5)`
 the input is clamped to `[eps, 1-eps]` first. Module-level forms are
 `torch.clamp_min`, `torch.clamp_max`, and `torch.logit`.
@@ -1612,9 +1644,9 @@ concatenates along the second dimension; `row_stack` is an alias of `vstack`.
 ## Reductions
 
 ```lua
-t:sum(dim?, keepdim?)
-t:mean(dim?, keepdim?)
-t:prod(dim?, keepdim?)
+t:sum(dim?, keepdim?)          -- dim may be an integer or a table
+t:mean(dim?, keepdim?)         -- dim may be an integer or a table
+t:prod(dim?, keepdim?)         -- dim may be an integer or a table
 t:max(dim?, keepdim?)          -- values[, indices] when dim is given
 t:min(dim?, keepdim?)          -- values[, indices] when dim is given
 t:aminmax(dim?, keepdim?)      -- minimum and maximum values only
@@ -1632,8 +1664,8 @@ t:nancumsum(dim?)             -- cumulative sum ignoring NaN
 t:nancumprod(dim?)            -- cumulative product ignoring NaN
 t:argmax(dim?, keepdim?)       -- 1-based indices
 t:argmin(dim?, keepdim?)
-t:var(dim?, unbiased?, keepdim?)
-t:std(dim?, unbiased?, keepdim?)
+t:var(dim?, unbiased?, keepdim?)       -- dim may be an integer or a table
+t:std(dim?, unbiased?, keepdim?)       -- dim may be an integer or a table
 t:var_mean(dim?, unbiased?, keepdim?)  -- variance, mean
 t:std_mean(dim?, unbiased?, keepdim?)  -- std, mean
 t:remainder(other)             -- Python-style modulo
@@ -1654,6 +1686,22 @@ t:any(dim?, keepdim?)
 ```lua
 local values, indices = t:max(2)
 ```
+
+`sum`, `mean`, `prod`, `max`, `min`, `var`, and `std` also accept a non-empty
+table of distinct dimensions and reduce all of them at once. Negative
+dimensions count from the end, order does not matter, and `keepdim` keeps each
+reduced dimension as size one. With a dimension table, `max` and `min` return
+only the values (matching `amax`/`amin`); indices are available only with a
+single integer dimension. `var_mean` and `std_mean` follow the same rule:
+
+```lua
+local t = torch.arange(0, 24, 1, {dtype = torch.float64}):reshape(2, 3, 4)
+print(t:sum({1, 3}):totable())        -- {60, 92, 124}
+print(t:mean({3, 1}, true):shape())   -- {1, 3, 1}
+```
+
+An empty table, a repeated dimension, a non-integer entry, or an
+out-of-range dimension is an error.
 
 `aminmax` returns the minimum and maximum values as two tensors without
 materializing the indices. With no dimension both results are 0-dim and
@@ -2061,6 +2109,7 @@ torch.select_scatter(t, src, dim, index) / torch.diagonal_scatter(t, src, ...)
 torch.slice_scatter(t, src, dim?, start?, stop?, step?)
 torch.index_copy_(t, dim, index, source) / torch.index_fill_(t, dim, index, v)
 torch.masked_fill_(t, mask, value) / torch.masked_scatter_(t, mask, source)
+torch.scatter_(t, dim, index, source_or_number)
 torch.scatter_add_(t, dim, index, source)
 torch.scatter_reduce(t, dim, index, source, reduce?, include_self?)
 torch.index_reduce(t, dim, index, source, reduce?, include_self?)
@@ -2119,7 +2168,8 @@ torch.meshgrid(t1, t2, ..., indexing?)
 torch.cosine_similarity(x1, x2, dim?, eps?)
 torch.pairwise_distance(x1, x2, p?, eps?, keepdim?)
 torch.pdist(x, p?) / torch.cdist(x1, x2, p?)
-torch.manual_seed(seed)
+torch.manual_seed(seed) / torch.seed()
+torch.get_rng_state() / torch.set_rng_state(state)
 torch.set_default_dtype(dtype)
 torch.get_default_dtype()
 torch.dtype_name(dtype)

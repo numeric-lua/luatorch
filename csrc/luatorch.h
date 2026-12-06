@@ -64,6 +64,9 @@ lt_tensor* lt_randperm(int64_t n, int dtype);
 lt_tensor* lt_from_data(const void* data, int64_t ndim, const int64_t* sizes, int dtype);
 lt_tensor* lt_from_blob(const void* data, int64_t ndim, const int64_t* sizes, int dtype);
 void       lt_manual_seed(uint64_t seed);
+int        lt_seed(uint64_t* out);
+lt_tensor* lt_get_rng_state(void);
+int        lt_set_rng_state(lt_tensor* state);
 
 /* ------------------------------------------------------------------ */
 /* metadata                                                           */
@@ -223,6 +226,10 @@ lt_tensor* lt_sign(lt_tensor* a, int inplace);
 lt_tensor* lt_square(lt_tensor* a, int inplace);
 lt_tensor* lt_reciprocal(lt_tensor* a, int inplace);
 lt_tensor* lt_clamp(lt_tensor* a, double lo, double hi, int inplace);
+lt_tensor* lt_clamp_tensor(lt_tensor* a, lt_tensor* lo, lt_tensor* hi,
+                           int inplace);
+lt_tensor* lt_clamp_min_tensor(lt_tensor* a, lt_tensor* minimum, int inplace);
+lt_tensor* lt_clamp_max_tensor(lt_tensor* a, lt_tensor* maximum, int inplace);
 lt_tensor* lt_fill(lt_tensor* a, double value, int inplace);
 
 /* ------------------------------------------------------------------ */
@@ -393,6 +400,9 @@ lt_tensor* lt_gather(lt_tensor* a, int64_t dim, lt_tensor* index);
 lt_tensor* lt_scatter(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 lt_tensor* lt_scatter_add(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
 lt_tensor* lt_scatter_add_(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
+lt_tensor* lt_scatter_(lt_tensor* a, int64_t dim, lt_tensor* index, lt_tensor* src);
+lt_tensor* lt_scatter_value_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                             double value);
 lt_tensor* lt_index_add(lt_tensor* a, int64_t dim, lt_tensor* index,
                         lt_tensor* src, double alpha);
 lt_tensor* lt_index_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
@@ -466,6 +476,20 @@ lt_tensor* lt_argmax(lt_tensor* a, int64_t dim, int keepdim);
 lt_tensor* lt_argmin(lt_tensor* a, int64_t dim, int keepdim);
 lt_tensor* lt_var(lt_tensor* a, int64_t dim, int keepdim, int unbiased);
 lt_tensor* lt_std(lt_tensor* a, int64_t dim, int keepdim, int unbiased);
+lt_tensor* lt_sum_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim);
+lt_tensor* lt_mean_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                        int keepdim);
+lt_tensor* lt_prod_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                        int keepdim);
+lt_tensor* lt_max_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim);
+lt_tensor* lt_min_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim);
+lt_tensor* lt_var_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim, int unbiased);
+lt_tensor* lt_std_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim, int unbiased);
 lt_tensor* lt_norm(lt_tensor* a, double p, int64_t dim, int keepdim);
 lt_tensor* lt_cumsum(lt_tensor* a, int64_t dim);
 lt_tensor* lt_cumprod(lt_tensor* a, int64_t dim);

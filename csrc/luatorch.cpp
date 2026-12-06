@@ -9,6 +9,7 @@
 #include "luatorch.h"
 
 #include <ATen/ATen.h>
+#include <ATen/CPUGeneratorImpl.h>
 #include <ATen/ops/special_bessel_j0.h>
 #include <ATen/ops/special_bessel_j1.h>
 #include <ATen/ops/special_bessel_y0.h>
@@ -27,6 +28,8 @@
 #include <torch/csrc/autograd/custom_function.h>
 #include <torch/csrc/autograd/autograd.h>
 #include <optional>
+#include <algorithm>
+#include <random>
 
 extern "C" {
 void lt_log_softmax_f32(
@@ -191,6 +194,29 @@ std::vector<int64_t> all_dims(int64_t ndim) {
   return dims;
 }
 
+std::vector<int64_t> resolve_dims(
+    const int64_t* dims, int64_t ndim, int64_t rank, const char* what) {
+  if (dims == nullptr) {
+    throw std::runtime_error(std::string(what) + ": null dims pointer");
+  }
+  if (ndim <= 0) {
+    throw std::runtime_error(std::string(what) +
+                             ": dim table must not be empty");
+  }
+  std::vector<int64_t> resolved;
+  resolved.reserve(static_cast<size_t>(ndim));
+  for (int64_t i = 0; i < ndim; ++i) {
+    int64_t d = resolve_dim(dims[i], rank, what);
+    if (std::find(resolved.begin(), resolved.end(), d) != resolved.end()) {
+      throw std::runtime_error(std::string(what) +
+                               ": dim table must not repeat dimensions");
+    }
+    resolved.push_back(d);
+  }
+  std::sort(resolved.begin(), resolved.end());
+  return resolved;
+}
+
 lt_tensor* wrap(at::Tensor tensor) {
   auto* handle = new lt_tensor();
   handle->t = std::move(tensor);
@@ -277,6 +303,40 @@ at::Tensor variance_impl(
   }
   int64_t n = tensor.size(d);
   value = unbiased ? value / (n - 1) : value / n;
+  return value;
+}
+
+at::Tensor variance_dims_impl(
+    const at::Tensor& tensor,
+    const std::vector<int64_t>& dims,
+    bool keepdim,
+    bool unbiased) {
+  if (dims.size() == 1) {
+    return variance_impl(tensor, dims[0], keepdim, unbiased);
+  }
+  at::Tensor mean = tensor.mean(dims, true);
+  at::Tensor diff = tensor - mean;
+  at::Tensor value = (diff * diff).sum(dims, true);
+  if (!keepdim) {
+    for (size_t i = dims.size(); i-- > 0;) {
+      value = value.squeeze(dims[i]);
+    }
+  }
+  int64_t n = 1;
+  for (int64_t d : dims) {
+    n *= tensor.size(d);
+  }
+  return unbiased ? value / (n - 1) : value / n;
+}
+
+at::Tensor prod_dims_impl(
+    const at::Tensor& tensor,
+    const std::vector<int64_t>& dims,
+    bool keepdim) {
+  at::Tensor value = tensor;
+  for (size_t i = dims.size(); i-- > 0;) {
+    value = value.prod(dims[i], keepdim);
+  }
   return value;
 }
 
@@ -1712,6 +1772,48 @@ void lt_manual_seed(uint64_t seed) {
   at::manual_seed(seed);
 }
 
+int lt_seed(uint64_t* out) {
+  try {
+    clear_error();
+    std::random_device device;
+    // Keep the seed within 2^53 so LuaJIT's double can round-trip it exactly;
+    // manual_seed(torch.seed()) must reproduce the installed state.
+    uint64_t seed = (static_cast<uint64_t>(device() & 0x1FFFFFu) << 32) ^
+                    static_cast<uint64_t>(device());
+    at::manual_seed(seed);
+    if (out != nullptr) {
+      *out = seed;
+    }
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+lt_tensor* lt_get_rng_state(void) {
+  try {
+    clear_error();
+    at::Generator generator = at::detail::getDefaultCPUGenerator();
+    return wrap(generator.get_state());
+  }
+  LT_CATCH_NULL
+}
+
+int lt_set_rng_state(lt_tensor* state) {
+  try {
+    clear_error();
+    if (state->t.scalar_type() != at::kByte) {
+      throw std::runtime_error("set_rng_state: state must be a ByteTensor");
+    }
+    if (state->t.dim() != 1) {
+      throw std::runtime_error("set_rng_state: state must be a 1-D tensor");
+    }
+    at::Generator generator = at::detail::getDefaultCPUGenerator();
+    generator.set_state(state->t.contiguous());
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
 /* ------------------------------------------------------------------ */
 /* metadata                                                           */
 /* ------------------------------------------------------------------ */
@@ -2466,6 +2568,47 @@ lt_tensor* lt_clamp(lt_tensor* a, double lo, double hi, int inplace) {
       return a;
     }
     return wrap(a->t.clamp(lo, hi));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_clamp_tensor(lt_tensor* a, lt_tensor* lo, lt_tensor* hi,
+                           int inplace) {
+  try {
+    clear_error();
+    std::optional<at::Tensor> minimum;
+    std::optional<at::Tensor> maximum;
+    if (lo != nullptr) minimum = lo->t;
+    if (hi != nullptr) maximum = hi->t;
+    if (inplace) {
+      a->t.clamp_(minimum, maximum);
+      return a;
+    }
+    return wrap(a->t.clamp(minimum, maximum));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_clamp_min_tensor(lt_tensor* a, lt_tensor* minimum, int inplace) {
+  try {
+    clear_error();
+    if (inplace) {
+      a->t.clamp_min_(minimum->t);
+      return a;
+    }
+    return wrap(a->t.clamp_min(minimum->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_clamp_max_tensor(lt_tensor* a, lt_tensor* maximum, int inplace) {
+  try {
+    clear_error();
+    if (inplace) {
+      a->t.clamp_max_(maximum->t);
+      return a;
+    }
+    return wrap(a->t.clamp_max(maximum->t));
   }
   LT_CATCH_NULL
 }
@@ -3672,6 +3815,34 @@ lt_tensor* lt_scatter_add_(lt_tensor* a, int64_t dim, lt_tensor* index,
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_scatter_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                       lt_tensor* src) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "scatter_");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("scatter_: index must be int64");
+    }
+    a->t.scatter_(d, index->t, src->t);
+    return a;
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_scatter_value_(lt_tensor* a, int64_t dim, lt_tensor* index,
+                             double value) {
+  try {
+    clear_error();
+    int64_t d = resolve_dim(dim, a->t.dim(), "scatter_");
+    if (index->t.scalar_type() != at::kLong) {
+      throw std::runtime_error("scatter_: index must be int64");
+    }
+    a->t.scatter_(d, index->t, scalar_for(a->t, value));
+    return a;
+  }
+  LT_CATCH_NULL
+}
+
 lt_tensor* lt_index_add(lt_tensor* a, int64_t dim, lt_tensor* index,
                         lt_tensor* src, double alpha) {
   try {
@@ -4232,6 +4403,79 @@ lt_tensor* lt_std(lt_tensor* a, int64_t dim, int keepdim, int unbiased) {
   try {
     clear_error();
     return wrap(variance_impl(a->t, dim, keepdim != 0, unbiased != 0).sqrt());
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_sum_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim) {
+  try {
+    clear_error();
+    std::vector<int64_t> resolved = resolve_dims(dims, ndim, a->t.dim(), "sum");
+    return wrap(a->t.sum(resolved, keepdim != 0));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_mean_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                        int keepdim) {
+  try {
+    clear_error();
+    std::vector<int64_t> resolved =
+        resolve_dims(dims, ndim, a->t.dim(), "mean");
+    return wrap(a->t.mean(resolved, keepdim != 0));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_prod_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                        int keepdim) {
+  try {
+    clear_error();
+    std::vector<int64_t> resolved =
+        resolve_dims(dims, ndim, a->t.dim(), "prod");
+    return wrap(prod_dims_impl(a->t, resolved, keepdim != 0));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_max_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim) {
+  try {
+    clear_error();
+    std::vector<int64_t> resolved = resolve_dims(dims, ndim, a->t.dim(), "max");
+    return wrap(at::amax(a->t, resolved, keepdim != 0));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_min_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim) {
+  try {
+    clear_error();
+    std::vector<int64_t> resolved = resolve_dims(dims, ndim, a->t.dim(), "min");
+    return wrap(at::amin(a->t, resolved, keepdim != 0));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_var_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim, int unbiased) {
+  try {
+    clear_error();
+    std::vector<int64_t> resolved = resolve_dims(dims, ndim, a->t.dim(), "var");
+    return wrap(variance_dims_impl(a->t, resolved, keepdim != 0, unbiased != 0));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_std_dims(lt_tensor* a, int64_t ndim, const int64_t* dims,
+                       int keepdim, int unbiased) {
+  try {
+    clear_error();
+    std::vector<int64_t> resolved = resolve_dims(dims, ndim, a->t.dim(), "std");
+    return wrap(
+        variance_dims_impl(a->t, resolved, keepdim != 0, unbiased != 0).sqrt());
   }
   LT_CATCH_NULL
 }
