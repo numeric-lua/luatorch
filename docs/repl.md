@@ -1,6 +1,6 @@
 # Interactive REPL and Torch7-style import
 
-Status: **0.54.1** ships the interactive REPL: raw-mode line editing, history,
+Status: **0.54.2** ships the interactive REPL: raw-mode line editing, history,
 completion (globals, `torch.*`, `Tensor` methods, paths), multiline input, soft
 wrapping, bracketed paste, `~/.luatorchrc`, `_`/`?`, ANSI syntax highlighting
 and a colored, cycle-safe table pretty-printer.
@@ -12,7 +12,7 @@ scripts/repl.sh        # or: make repl
 ```
 
 ```text
-luatorch 0.54.1 — LuaJIT 2.1...
+luatorch 0.54.2 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])
@@ -117,7 +117,7 @@ Table formatting is a vendored adaptation of
 
 The shipped backend is a self-contained LuaJIT FFI editor: termios raw mode,
 UTF-8/grapheme-aware cursor movement, terminal-width soft wrapping, history,
-completion, bracketed paste and ANSI redraw.  A pure-Lua `io.read("*l")` loop
+completion, bracketed paste, Ctrl-L = previous history entry and ANSI redraw.  A pure-Lua `io.read("*l")` loop
 keeps the REPL usable when stdin is not a TTY.  The editor is only loaded by
 `torch.repl`, never by non-interactive `luajit script.lua` execution.
 

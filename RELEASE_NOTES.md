@@ -1,3 +1,10 @@
+# luatorch 0.54.2
+
+- Ctrl-L now recalls the previous history entry, matching the up arrow; the
+  old screen-clear action was removed.
+- PTY coverage presses Ctrl-L after a command and checks the recalled line;
+  `?` help/docs updated.
+
 # luatorch 0.54.1
 
 - `who()` now matches Torch7/trepl: it prints `== User Variables ==`, one padded

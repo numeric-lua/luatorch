@@ -679,7 +679,7 @@ end
 local HELP = [[
 Commands: who() (or who(true) for system variables), exit/quit, ? for this help.
 Ctrl-C cancels a line, Ctrl-D exits.
-Editing: arrows, Home/End, Backspace/Delete, Ctrl-A/E/K/U/W, Ctrl-L.
+Editing: arrows, Home/End, Backspace/Delete, Ctrl-A/E/K/U/W; Ctrl-L = history up.
 Completion: Tab for globals, torch.* fields and :methods; _ is the last result.
 Startup: ~/.luatorchrc (or LUATORCH_REPL_RC) runs before the banner.
 Configuration: require("torch.repl").configure{ prompt=..., theme={...} }.
@@ -830,6 +830,23 @@ function M.start(opts)
       reset()
       render()
     end
+    local function history_previous()
+      if history_index > 1 then
+        if history_index == #history + 1 then saved_line = buffer end
+        history_index = history_index - 1
+        buffer, cursor = history[history_index] or "", #(history[history_index] or "") + 1
+      end
+    end
+    local function history_next()
+      if history_index < #history then
+        history_index = history_index + 1
+        buffer, cursor = history[history_index] or "", #(history[history_index] or "") + 1
+      elseif history_index == #history then
+        history_index = #history + 1
+        buffer, cursor = saved_line, #saved_line + 1
+      end
+    end
+
     while true do
       render()
       local c = io.stdin:read(1)
@@ -880,9 +897,8 @@ function M.start(opts)
       elseif byte == 21 then
         buffer = buffer:sub(cursor)
         cursor = 1
-      elseif byte == 12 then
-        io.write(ESC .. "[2J", ESC .. "[H")
-        last_cursor_row = 0
+      elseif byte == 12 then -- Ctrl-L: previous history entry
+        history_previous()
       elseif byte == 27 then
         local function read_escape()
           local seq = ""
@@ -916,19 +932,9 @@ function M.start(opts)
             insert(pasted)
           end
         elseif seq == "[A" then
-          if history_index > 1 then
-            if history_index == #history + 1 then saved_line = buffer end
-            history_index = history_index - 1
-            buffer, cursor = history[history_index], #history[history_index] + 1
-          end
+          history_previous()
         elseif seq == "[B" then
-          if history_index < #history then
-            history_index = history_index + 1
-            buffer, cursor = history[history_index], #history[history_index] + 1
-          elseif history_index == #history then
-            history_index = #history + 1
-            buffer, cursor = saved_line, #saved_line + 1
-          end
+          history_next()
         elseif seq == "[C" then
           if cursor <= #buffer then cursor = next_char(buffer, cursor) end
         elseif seq == "[D" then

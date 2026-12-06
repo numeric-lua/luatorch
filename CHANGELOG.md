@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.54.2] — 2026-12-05
+
+### Changed
+
+- Ctrl-L now moves to the previous history entry (same as the up arrow); the
+  screen-clear binding was removed. `?` help and docs were updated.
+
 ## [0.54.1] — 2026-12-05
 
 ### Fixed

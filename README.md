@@ -313,7 +313,7 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.54.1 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.54.2 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, numerical `gradcheck`/`gradgradcheck`, higher-order `autograd.grad`, functional
 `vjp`/`jvp`/`jacobian`/`hessian`, in-place unary aliases, automatic colored table pretty-printing, `who()`, the fusion
 > JIT, fused optimizer updates,
@@ -461,7 +461,7 @@ Torch7-style globals installed:
 
 ```text
 $ make repl
-luatorch 0.54.1 — LuaJIT 2.1...
+luatorch 0.54.2 — LuaJIT 2.1...
 torch, tensor, Tensor and luafun globals loaded. Ctrl-D exits.
 > tensor({1,2,3,4,5,6,7,8,9,10}):cumsum()
 tensor([ 1.,  3.,  6., 10., 15., 21., 28., 36., 45., 55.])

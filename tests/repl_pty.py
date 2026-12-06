@@ -82,6 +82,9 @@ def main():
             raise AssertionError("assigned table leaked: %r" % assigned)
         os.write(fd, b"who()\r")
         read_until(fd, b"== User Variables ==", 5.0)
+        os.write(fd, b"\x0c")
+        read_until(fd, b"who()", 5.0)
+        os.write(fd, b"\x03")
         os.write(fd, b"\x04")
         deadline = time.time() + 5.0
         status = None
