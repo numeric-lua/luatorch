@@ -79,6 +79,28 @@ test("hook errors surface from backward", function()
   assert_tensor(y:grad(), { 3 })
 end)
 
+test("hooked backward is safe from a JIT-compiled caller", function()
+  if jit == nil then
+    return
+  end
+  local x = torch.tensor({ 2 }, { requires_grad = true })
+  -- Compile a trace around the un-hooked call first.  Without the jit.off
+  -- wrappers the first hooked call reuses that trace and LuaJIT aborts with
+  -- "bad callback" when ATen enters the hook trampoline.
+  for _ = 1, 300 do
+    x:zero_grad()
+    x:mul(1):backward()
+  end
+  x:register_hook(function(grad)
+    return grad:mul(2)
+  end)
+  for _ = 1, 300 do
+    x:zero_grad()
+    x:mul(1):backward()
+  end
+  assert_tensor(x:grad(), { 2 })
+end)
+
 test("hook must return a Tensor or nil", function()
   local x = torch.tensor({ 1 }, { requires_grad = true })
   x:register_hook(function()

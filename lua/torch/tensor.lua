@@ -663,6 +663,31 @@ end
 -- backward hooks
 -- ---------------------------------------------------------------------------
 
+-- LuaJIT cannot enter an FFI callback while a JIT trace is active: it raises
+-- "bad callback" and exits the process.  Hooks are invoked from inside the
+-- native backward call, so run these wrappers under jit.off.  Any trace that
+-- tries to call them aborts and the call happens in the interpreter instead.
+local function native_backward(handle, gradient, retain, create)
+  if retain ~= 0 or create ~= 0 then
+    return lib.lt_backward_ex(handle, gradient, retain, create)
+  end
+  return lib.lt_backward(handle, gradient)
+end
+
+local function native_autograd_grad(output, grad_output, inputs, ninputs,
+                                    create_graph, retain_graph, results)
+  return lib.lt_autograd_grad(output, grad_output, inputs, ninputs,
+                              create_graph, retain_graph, results)
+end
+
+if jit ~= nil and jit.off ~= nil then
+  jit.off(native_backward)
+  jit.off(native_autograd_grad)
+end
+
+-- torch.autograd.grad lives in init.lua but must use the same safe wrapper.
+Tensor._native_autograd_grad = native_autograd_grad
+
 -- Hook functions are looked up by a small integer so the C callback does not
 -- need to hold a Lua reference.  Entries are weak values here and kept alive
 -- by the tensor that owns them (`_hook_entries`).
@@ -795,12 +820,8 @@ function Tensor:backward(gradient, opts)
   local retain = opts.retain_graph and 1 or 0
   local create = opts.create_graph and 1 or 0
   Tensor._clear_hook_error()
-  if retain ~= 0 or create ~= 0 then
-    check(lib.lt_backward_ex(self.h, gradient and gradient.h or nil,
-      retain, create))
-  else
-    check(lib.lt_backward(self.h, gradient and gradient.h or nil))
-  end
+  check(native_backward(self.h, gradient and gradient.h or nil,
+    retain, create))
   local hook_error = Tensor._take_hook_error()
   if hook_error ~= nil then
     error("backward hook failed: " .. hook_error, 3)

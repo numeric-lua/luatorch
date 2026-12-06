@@ -116,7 +116,10 @@ All notable changes to luatorch are recorded here. The format follows
 - a seeded `DataLoader` no longer reuses the same shuffle every epoch: orders
   now advance per epoch and the whole sequence replays from the seed;
 - samplers passed to `DataLoader`/`BatchSampler` as objects lost `self`, so
-  their `sample()` methods received the wrong argument.
+  their `sample()` methods received the wrong argument;
+- backward hooks no longer abort the process with `PANIC: ... (bad callback)`:
+  the native backward and `autograd.grad` calls are marked `jit.off`, because
+  LuaJIT cannot enter an FFI callback from JIT-compiled code.
 
 ### Changed
 

@@ -1388,7 +1388,7 @@ function torch.autograd_grad(outputs, inputs, grad_outputs, opts)
   local result = ffi.new("lt_tensor*[?]", #inputs)
   for index, input in ipairs(inputs) do array[index - 1] = input.h end
   Tensor._clear_hook_error()
-  local status = lib.lt_autograd_grad(outputs.h,
+  local status = Tensor._native_autograd_grad(outputs.h,
     grad_outputs and grad_outputs.h or nil, array, #inputs,
     opts.create_graph and 1 or 0,
     (opts.retain_graph or opts.create_graph) and 1 or 0, result)
