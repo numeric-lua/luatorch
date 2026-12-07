@@ -456,6 +456,11 @@ F.cross_entropy(x, target, reduction)
 F.nll_loss(x, target, reduction)
 F.binary_cross_entropy_with_logits(x, target, reduction)
 F.binary_cross_entropy(x, target, reduction)   -- probabilities
+F.multi_margin_loss(x, target, p?, margin?, reduction?)
+F.multilabel_margin_loss(x, target, reduction?)
+F.gaussian_nll_loss(x, target, variance, reduction?, full?, eps?)
+F.triplet_margin_with_distance_loss(a, p, n, margin?, distance?, swap?, reduction?)
+F.unfold(x, kernel, dilation?, padding?, stride?)
 F.dropout(x, p, training, inplace)
 F.pad(x, pad, mode?, value?)   -- pad order: last dim first; opts table also
 F.interpolate(x, opts)         -- nearest/linear/bilinear/bicubic/trilinear

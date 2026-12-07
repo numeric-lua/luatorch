@@ -2013,6 +2013,39 @@ function torch.kl_div(input, target, reduction, log_target)
   return activation_functional().kl_div(input, target, reduction, log_target)
 end
 
+function torch.multi_margin_loss(input, target, p, margin, reduction)
+  if not Tensor.is_tensor(input) then
+    error("torch.multi_margin_loss expects a tensor", 2)
+  end
+  return activation_functional().multi_margin_loss(input, target, p, margin,
+    reduction)
+end
+
+function torch.multilabel_margin_loss(input, target, reduction)
+  if not Tensor.is_tensor(input) then
+    error("torch.multilabel_margin_loss expects a tensor", 2)
+  end
+  return activation_functional().multilabel_margin_loss(input, target,
+    reduction)
+end
+
+function torch.gaussian_nll_loss(input, target, variance, reduction, full, eps)
+  if not Tensor.is_tensor(input) then
+    error("torch.gaussian_nll_loss expects a tensor", 2)
+  end
+  return activation_functional().gaussian_nll_loss(input, target, variance,
+    reduction, full, eps)
+end
+
+function torch.triplet_margin_with_distance_loss(anchor, positive, negative,
+    margin, distance, swap, reduction)
+  if not Tensor.is_tensor(anchor) then
+    error("torch.triplet_margin_with_distance_loss expects tensors", 2)
+  end
+  return activation_functional().triplet_margin_with_distance_loss(anchor,
+    positive, negative, margin, distance, swap, reduction)
+end
+
 function torch.poisson_nll_loss(input, target, reduction, log_input, full,
     eps)
   if not Tensor.is_tensor(input) then

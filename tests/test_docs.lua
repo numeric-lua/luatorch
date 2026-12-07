@@ -128,6 +128,8 @@ test("documented public functions exist", function()
       "cosine_embedding_loss", "triplet_margin_loss",
       "binary_cross_entropy", "kl_div", "poisson_nll_loss",
       "soft_margin_loss", "multilabel_soft_margin_loss", "dim",
+      "multi_margin_loss", "multilabel_margin_loss", "gaussian_nll_loss",
+      "triplet_margin_with_distance_loss",
       "dsplit", "greater", "less", "greater_equal", "less_equal",
       "not_equal", "clone", "contiguous", "detach", "is_contiguous",
       "is_cuda", "ndimension", "device", "dtype", "element_size",

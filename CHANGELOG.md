@@ -5,6 +5,19 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `F.multi_margin_loss`, `F.multilabel_margin_loss`,
+  `F.gaussian_nll_loss`, `F.triplet_margin_with_distance_loss`, and
+  `F.unfold` add the remaining functional losses and sliding-window
+  extraction, with top-level aliases for the losses.
+
+### Tests
+
+- `tests/test_losses_unfold.lua` covers multi-margin, multilabel-margin,
+  Gaussian NLL, distance-based triplet loss, unfold values, gradients, and
+  validation;
+
 ## [0.56.0] — 2026-12-06
 
 ### Added

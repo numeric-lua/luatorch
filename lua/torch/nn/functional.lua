@@ -828,6 +828,141 @@ end
 
 -- Losses ---------------------------------------------------------------------
 
+function F.multi_margin_loss(input, target, p, margin, reduction)
+  reduction = normalize_reduction(reduction)
+  p = p or 1
+  margin = margin or 1
+  if input:dim() ~= 2 then
+    error("multi_margin_loss expects a 2-D input", 3)
+  end
+  if target:dim() ~= 1 or target:size(1) ~= input:size(1) then
+    error("multi_margin_loss expects one target per sample", 3)
+  end
+  local count = input:size(1)
+  local classes = input:size(2)
+  local losses = {}
+  for i = 1, count do
+    local row = input:select(1, i)
+    local label = target:get(i)
+    if label < 1 or label > classes then
+      error("multi_margin_loss target is out of range", 3)
+    end
+    local correct = row:select(1, label)
+    local terms = row:sub(correct):add(margin):clamp_min(0):pow(p)
+    local mask = torch.zeros(classes, { dtype = torch.bool })
+    mask:set(label, true)
+    losses[i] = torch.where(mask, torch.zeros_like(terms), terms)
+      :sum():div(classes)
+  end
+  return apply_reduction(torch.stack(losses, 1), reduction)
+end
+
+function F.multilabel_margin_loss(input, target, reduction)
+  reduction = normalize_reduction(reduction)
+  if input:dim() ~= 2 or target:dim() ~= 2 then
+    error("multilabel_margin_loss expects 2-D input and target", 3)
+  end
+  local count = input:size(1)
+  local classes = input:size(2)
+  local losses = {}
+  for i = 1, count do
+    local row = input:select(1, i)
+    local loss = torch.zeros(1, { dtype = input:dtype() })
+    local mask = torch.zeros(classes, { dtype = torch.bool })
+    for k = 1, target:size(2) do
+      local label = target:get(i, k)
+      if label < 0 then break end
+      if label < 1 or label > classes then
+        error("multilabel_margin_loss target is out of range", 3)
+      end
+      mask:set(label, true)
+    end
+    for k = 1, target:size(2) do
+      local label = target:get(i, k)
+      if label < 0 then break end
+      local correct = row:select(1, label)
+      local terms = row:sub(correct):add(1):clamp_min(0)
+      loss = loss:add(torch.where(mask, torch.zeros_like(terms), terms)
+        :sum():div(classes))
+    end
+    losses[i] = loss:reshape(1)
+  end
+  return apply_reduction(torch.cat(losses, 1), reduction)
+end
+
+function F.gaussian_nll_loss(input, target, variance, reduction, full, eps)
+  reduction = normalize_reduction(reduction)
+  if not torch.is_tensor(variance) then
+    error("gaussian_nll_loss variance must be a tensor", 3)
+  end
+  eps = eps or 1e-6
+  local safe = variance:clamp_min(eps)
+  local loss = input:sub(target):pow(2):div(safe):add(safe:log())
+    :mul(0.5)
+  if full then loss = loss:add(0.5 * math.log(2 * math.pi)) end
+  return apply_reduction(loss, reduction)
+end
+
+function F.triplet_margin_with_distance_loss(anchor, positive, negative,
+    margin, distance, swap, reduction)
+  reduction = normalize_reduction(reduction)
+  margin = margin or 1.0
+  if distance == nil then
+    distance = function(first, second)
+      return first:sub(second):pow(2):sum(-1):add(1e-6):pow(0.5)
+    end
+  end
+  if type(distance) ~= "function" then
+    error("triplet_margin_with_distance_loss distance must be a function", 3)
+  end
+  local positive_distance = distance(anchor, positive)
+  local negative_distance = distance(anchor, negative)
+  if swap then
+    local swapped = distance(positive, negative)
+    negative_distance = torch.where(swapped:lt(negative_distance), swapped,
+      negative_distance)
+  end
+  local loss = positive_distance:sub(negative_distance):add(margin)
+    :clamp_min(0)
+  return apply_reduction(loss, reduction)
+end
+
+function F.unfold(input, kernel_size, dilation, padding, stride)
+  if input:dim() ~= 4 then
+    error("unfold expects an NCHW tensor", 3)
+  end
+  local kh, kw = kernel_size, kernel_size
+  if type(kernel_size) == "table" then kh, kw = kernel_size[1], kernel_size[2] end
+  local dh, dw = dilation or 1, dilation or 1
+  if type(dilation) == "table" then dh, dw = dilation[1], dilation[2] end
+  local ph, pw = padding or 0, padding or 0
+  if type(padding) == "table" then ph, pw = padding[1], padding[2] end
+  local sh, sw = stride or 1, stride or 1
+  if type(stride) == "table" then sh, sw = stride[1], stride[2] end
+  local padded = F.pad(input, { pw, pw, ph, ph }, "constant", 0)
+  local height, width = padded:size(3), padded:size(4)
+  local out_h = math.floor((height - dh * (kh - 1) - 1) / sh) + 1
+  local out_w = math.floor((width - dw * (kw - 1) - 1) / sw) + 1
+  if out_h < 1 or out_w < 1 then
+    error("unfold kernel is larger than the padded input", 3)
+  end
+  local batch, channels = input:size(1), input:size(2)
+  local columns = {}
+  for i = 1, out_h do
+    for j = 1, out_w do
+      local rows, cols = {}, {}
+      for r = 1, kh do rows[r] = (i - 1) * sh + (r - 1) * dh + 1 end
+      for r = 1, kw do cols[r] = (j - 1) * sw + (r - 1) * dw + 1 end
+      local block = padded:index_select(3, torch.tensor(rows,
+        { dtype = torch.int64 })):index_select(4, torch.tensor(cols,
+        { dtype = torch.int64 }))
+      columns[#columns + 1] = block:reshape(batch, channels * kh * kw)
+    end
+  end
+  local matrix = torch.stack(columns, 3)
+  return matrix:reshape(batch, channels * kh * kw, out_h * out_w)
+end
+
 function F.mse_loss(input, target, reduction)
   reduction = normalize_reduction(reduction)
   local squared = input:sub(target):pow(2)
