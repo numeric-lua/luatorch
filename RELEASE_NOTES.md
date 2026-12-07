@@ -1,3 +1,10 @@
+# luatorch 0.105.0
+
+- add the model-level benchmark (`scripts/bench_models.lua`) for MLP/CNN/
+  Transformer forwards and fused linear+ReLU epilogues; results are diagnostic,
+  including the small-size loss (0.73x) where launch overhead dominates;
+- 1705 tests, 0 failures.
+
 # luatorch 0.104.0
 
 - add CPU memory diagnostics (`torch.cpu.memory_info`/`memory_usage`) from

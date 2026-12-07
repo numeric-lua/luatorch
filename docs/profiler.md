@@ -1,3 +1,17 @@
+## Model-level benchmark
+
+`luajit scripts/bench_models.lua [iterations]` measures MLP, CNN and
+Transformer-layer forwards plus eager versus fused linear+ReLU epilogues. On
+this CPU (10 iterations):
+
+- MLP 128→256→64→10, batch 32: ~0.13 ms
+- CNN 3→16→32, 8×3×32×32: ~3.85 ms
+- TransformerEncoderLayer d=32, 4 heads, seq 16: ~0.94 ms
+- Linear+ReLU epilogue: eager ~0.022 ms, fused ~0.030 ms (0.73x at this small
+  size; the kernel launch/allocation overhead dominates)
+
+These are diagnostic numbers, not CI gates.
+
 ## Fusion cache identity
 
 AOT kernels are keyed by generated source, compiler flags and an ABI identity

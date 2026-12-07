@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.105.0] — 2026-12-07
+
+### Added
+
+- `scripts/bench_models.lua`: MLP/CNN/Transformer-layer forwards and eager vs
+  fused linear+ReLU epilogue, with documented results (diagnostic, no CI gate).
+
 ## [0.104.0] — 2026-12-07
 
 ### Added
