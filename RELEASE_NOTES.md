@@ -1,3 +1,9 @@
+# luatorch 0.114.0
+
+- add `optim.LBFGS` (two-loop recursion + backtracking line search,
+  closure-based step);
+- 1718 tests, 0 failures.
+
 # luatorch 0.113.0
 
 - add `torch.metrics.roc_auc` and `average_precision` for binary 0/1 labels;

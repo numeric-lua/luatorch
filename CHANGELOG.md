@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.114.0] — 2026-12-07
+
+### Added
+
+- `optim.LBFGS` with two-loop recursion, backtracking line search, configurable
+  history/tolerances and a closure-based `step`; quadratic convergence test
+  (1718 total).
+
 ## [0.113.0] — 2026-12-07
 
 ### Added
