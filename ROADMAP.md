@@ -152,8 +152,14 @@ measured parity.
 - release automation: changelog gate, asset checksums, LuaRocks publishing,
   versioned docs.
 
-Exit criteria: no known P0/P1 correctness or security bugs, a supported ABI, and
-a release checklist that a non-author can execute.
+Status: phase 6 executable scope is closed — Lua/C ABI versioned and checked,
+checkpoint parser hardened (payload/shape/duplicate/truncation/fuzz), allocation
+stress tests, header installed by `cmake --install`, release checksums and
+LuaRocks automation are in place.  Blocked in this environment: prebuilt
+macOS/Linux binaries, sanitizer/fuzzing CI matrix and signed assets (no macOS
+runner, CUDA runner or signing key).  Exit criteria: no known P0/P1 correctness
+or security bugs, a supported ABI, and a release checklist that a non-author can
+execute.
 
 ## 0.500.0 — long-term candidate
 

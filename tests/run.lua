@@ -312,6 +312,8 @@ local files = {
   "test_fuse_fallback_audit.lua",
   "test_tensor_memory.lua",
   "test_serialization_version.lua",
+  "test_serialization_security.lua",
+  "test_serialization_fuzz.lua",
   "test_fuse_phase4_close.lua",
   "test_cpu_device_semantics.lua",
   "test_grad_contexts.lua",

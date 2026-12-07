@@ -5,6 +5,18 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.132.0] — 2026-12-07
+
+### Added
+
+- checkpoint parser hardening: expected payload bytes, shape/count/ceiling and
+  duplicate-key validation, truncation checks and garbage-fuzz tests;
+- allocation stress test;
+- C header installed by `cmake --install` under `include/luatorch`;
+- phase 6 executable scope documented; prebuilt binaries/sanitizer matrix and
+  signing remain blocked by the environment;
+- 1739 tests, 0 failures.
+
 ## [0.131.0] — 2026-12-07
 
 ### Added

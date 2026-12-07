@@ -39,3 +39,4 @@ set_target_properties(luatorch PROPERTIES
 #   cmake --install build --prefix ~/.local
 install(DIRECTORY lua/ DESTINATION share/lua/5.1)
 install(TARGETS luatorch LIBRARY DESTINATION share/lua/5.1/torch)
+install(FILES csrc/luatorch.h DESTINATION include/luatorch)

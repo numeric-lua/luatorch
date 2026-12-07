@@ -1,4 +1,4 @@
-# luatorch API reference (0.131.0)
+# luatorch API reference (0.132.0)
 
 All examples assume:
 
@@ -343,6 +343,21 @@ strings (`"cpu"`/`"cpu:0"`) and rejects CUDA; constructors reject non-CPU
 `device` options. `torch.set_default_device`/`get_default_device` track the
 default (CPU only). `torch.cuda.is_available()` is false, `device_count()` is 0
 and CUDA calls error clearly.
+
+## Installation layout
+
+`cmake --install build --prefix PREFIX` (or `./scripts/install.sh`) installs the
+Lua modules under `PREFIX/share/lua/5.1`, the native library under
+`PREFIX/share/lua/5.1/torch` and the C header at
+`PREFIX/include/luatorch/luatorch.h`.
+
+## Checkpoint parser security
+
+The native checkpoint loader validates the format version, tensor count, header
+token count, non-negative integer shapes, expected payload bytes (dtype ×
+shape), duplicate keys, truncation and a size ceiling before allocating.  The
+test suite includes malformed-header, duplicate-key and deterministic garbage
+fuzz cases plus an allocation stress test.
 
 ## Version, ABI and build metadata
 
@@ -2536,6 +2551,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.131.0")
+torch.VERSION             -- luatorch version string ("0.132.0")
 torch.version             -- libtorch version string
 ```

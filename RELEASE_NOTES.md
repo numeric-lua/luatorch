@@ -1,3 +1,11 @@
+# luatorch 0.132.0
+
+- harden the native checkpoint parser (payload/shape/duplicate/truncation/fuzz);
+- install the C header and document the installation layout;
+- add allocation stress coverage; phase 6 executable scope is closed, with
+  prebuilt binary matrices/signing documented as environment-blocked;
+- 1739 tests, 0 failures.
+
 # luatorch 0.131.0
 
 - close the CPU scope of phase 5: transfer methods, memory summary/cache,

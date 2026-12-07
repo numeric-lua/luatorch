@@ -101,7 +101,7 @@ function Serialization.load(module, path)
   end
 
   local count = tonumber(file:read("*l"))
-  if count == nil or count < 0 then
+  if count == nil or count < 0 or count % 1 ~= 0 or count > 1000000 then
     file:close()
     error("corrupt luatorch model file: bad tensor count", 2)
   end
@@ -126,21 +126,33 @@ function Serialization.load(module, path)
     local dtype = tonumber(tokens[2])
     local ndim = tonumber(tokens[3])
     if dtype == nil or dtype_sizes[dtype] == nil or ndim == nil or
-      #tokens ~= 4 + ndim then
+      ndim < 0 or ndim > 64 or #tokens ~= 4 + ndim then
       file:close()
       error("corrupt luatorch model header for '" .. key .. "'", 2)
     end
+    if state[key] ~= nil then
+      file:close()
+      error("duplicate tensor key in luatorch model: '" .. key .. "'", 2)
+    end
 
     local sizes = {}
+    local expected = dtype_sizes[dtype]
     for dimension = 1, ndim do
       sizes[dimension] = tonumber(tokens[3 + dimension])
-      if sizes[dimension] == nil then
+      local size = sizes[dimension]
+      if size == nil or size < 0 or size % 1 ~= 0 then
         file:close()
         error("corrupt shape for '" .. key .. "'", 2)
       end
+      expected = expected * size
+      if expected > 1099511627776 then
+        file:close()
+        error("tensor '" .. key .. "' is too large", 2)
+      end
     end
     local nbytes = tonumber(tokens[4 + ndim])
-    if nbytes == nil then
+    if nbytes == nil or nbytes < 0 or nbytes % 1 ~= 0 or
+        nbytes ~= expected then
       file:close()
       error("corrupt payload size for '" .. key .. "'", 2)
     end
