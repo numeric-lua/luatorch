@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.109.0] — 2026-12-07
+
+### Added
+
+- `torch.distributions` with Normal, Bernoulli, Uniform and Categorical
+  `sample`/`log_prob` over tensors; tests preserve the original random-distribution
+  suite and add normal/Bernoulli/Uniform/Categorical coverage (1712 total).
+
 ## [0.108.0] — 2026-12-07
 
 ### Added

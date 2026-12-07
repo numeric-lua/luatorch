@@ -1,3 +1,9 @@
+# luatorch 0.109.0
+
+- add `torch.distributions` with Normal, Bernoulli, Uniform and Categorical
+  `sample`/`log_prob`; original random-distribution tests remain intact;
+- 1712 tests, 0 failures.
+
 # luatorch 0.108.0
 
 - add `optim.lr_scheduler.PolynomialLR`;

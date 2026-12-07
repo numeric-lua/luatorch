@@ -1,4 +1,4 @@
-# luatorch API reference (0.108.0)
+# luatorch API reference (0.109.0)
 
 All examples assume:
 
@@ -354,6 +354,18 @@ virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 parallelism (set interop once, before parallel work); `torch.parallel_info()`
 returns the ATen/OpenMP/MKL diagnostic string. `torch.set_flush_denormal(on)`
 toggles FTZ/DAZ and returns whether the mode was applied.
+
+## `torch.distributions`
+
+`Normal`, `Bernoulli`, `Uniform` and `Categorical` expose `sample(shape?)` and
+`log_prob(value)` over tensors (Normal/Uniform accept numeric parameters;
+Categorical supports 1-D and 2-D probability tables with 1-based labels).
+
+```lua
+local normal = torch.distributions.Normal(0, 1)
+local values = normal:sample({ 4 })
+local logp = normal:log_prob(values)
+```
 
 ## `torch.linalg` namespace
 
@@ -2492,6 +2504,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.108.0")
+torch.VERSION             -- luatorch version string ("0.109.0")
 torch.version             -- libtorch version string
 ```

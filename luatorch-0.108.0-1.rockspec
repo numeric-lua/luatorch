@@ -64,6 +64,7 @@ build = {
     ["torch.tensor"] = "lua/torch/tensor.lua",
     ["torch.amp"] = "lua/torch/amp.lua",
     ["torch.metrics"] = "lua/torch/metrics.lua",
+    ["torch.distributions"] = "lua/torch/distributions.lua",
     ["torch.signal"] = "lua/torch/signal.lua",
     ["torch.utils.data"] = "lua/torch/utils/data.lua",
     ["torch.utils"] = "lua/torch/utils/init.lua",
