@@ -1021,6 +1021,21 @@ local function generate_reduce(expression, signature, dtype, reduction, layout)
   return table.concat({ helper, table.concat(body, "\n") }, "\n")
 end
 
+-- Cache identity: generated kernels are ABI-specific (FFI scalar widths,
+-- architecture, endianness) and the generated source already carries the
+-- dtype/shape layout.  LUATORCH_CACHE_TAG lets a caller isolate toolchains or
+-- CPU-feature sets further.
+local CACHE_ABI = table.concat({
+  "luatorch-fuse-1",
+  tostring(jit and jit.version or "lua"),
+  ffi.os,
+  ffi.arch,
+  ffi.abi("64bit") and "64" or "32",
+  ffi.abi("le") and "le" or "be",
+  os.getenv("LUATORCH_CACHE_TAG") or "",
+}, "|")
+M.cache_abi = CACHE_ABI
+
 local function hash(text)
   local value = 2166136261
   for index = 1, #text do
@@ -1052,7 +1067,7 @@ local function compile_source(source, extra_flags)
   local cache_dir = os.getenv("LUATORCH_CACHE") or ".luatorch-cache"
   os.execute("mkdir -p '" .. cache_dir .. "' 2>/dev/null")
 
-  local key = hash(source .. "|" .. extra_flags)
+  local key = hash(source .. "|" .. extra_flags .. "|" .. CACHE_ABI)
   local c_path = cache_dir .. "/" .. key .. ".c"
   local so_path = cache_dir .. "/" .. key .. ".so"
   local log_path = cache_dir .. "/" .. key .. ".log"

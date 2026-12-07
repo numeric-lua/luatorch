@@ -5,6 +5,15 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.86.0] — 2026-12-07
+
+### Added
+
+- AOT fusion cache keys now include an ABI identity (schema, LuaJIT version,
+  OS/arch/word size/endianness) exposed as `fusec.cache_abi`;
+  `LUATORCH_CACHE_TAG` adds a caller tag;
+- cache-identity test (1672 total).
+
 ## [0.85.0] — 2026-12-07
 
 ### Added

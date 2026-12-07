@@ -1,3 +1,9 @@
+# luatorch 0.86.0
+
+- tie AOT fusion cache keys to an ABI/version identity (`fusec.cache_abi`), with
+  `LUATORCH_CACHE_TAG` for toolchain/CPU isolation;
+- 1672 tests, 0 failures.
+
 # luatorch 0.85.0
 
 - extend `torch.linalg` with inv_ex, tensorinv/tensorsolve, cholesky_inverse/

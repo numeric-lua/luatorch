@@ -1,3 +1,10 @@
+## Fusion cache identity
+
+AOT kernels are keyed by generated source, compiler flags and an ABI identity
+(`fusec.cache_abi`: schema, LuaJIT version, OS, architecture, word size,
+endianness).  `LUATORCH_CACHE_TAG` appends a caller-chosen tag to isolate
+toolchains or CPU feature sets.
+
 ## Fusion diagnostics and benchmark
 
 `fused:diagnostics()` returns the last trace error, last C-compiler error, the
