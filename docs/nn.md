@@ -900,12 +900,32 @@ local accuracy = model(test_inputs):argmax(2):eq(test_targets)
   training. `Dropout1d`/`2d`/`3d` drop whole channels, while
   `AlphaDropout`/`FeatureAlphaDropout` use the SELU-preserving affine.
 
+## Weight normalisation
+
+`nn.utils.weight_norm(module, name?, dim?)` replaces the selected parameter
+(default `weight`, `dim = 0`) with a magnitude `weight_g` and direction
+`weight_v`; every forward recomputes `weight = g * v / ||v||` (the norm runs
+over every dimension except `dim`). `module.weight` exposes the computed tensor
+for the layer's normal path.
+
+```lua
+local linear = nn.Linear(16, 32)
+nn.utils.weight_norm(linear)
+-- parameters: weight_g (32,1), weight_v (32,16)
+print(nn.utils.is_weight_norm(linear)) -- true
+linear:state_dict()                    -- weight_g / weight_v
+nn.utils.remove_weight_norm(linear)    -- restores a normal weight parameter
+```
+
+`dim = 0` is supported; `Linear` and convolution layers work. The state dict
+stores `weight_g`/`weight_v`, and removing the reparameterisation restores a
+plain `weight` parameter.
+
 ## Current limitations
 
 - No built-in datasets; `DataLoader` works on in-memory tensors and custom
   dataset objects.
 - `nn.save`/`nn.load` use a luatorch-specific format; safetensors provides
   PyTorch state-dict interchange.
-- Weight-norm layers are not implemented.
 - Weighted/ignore-index classification losses currently require 2-D logits.
 - Modules are CPU-only until the CUDA libtorch build lands.

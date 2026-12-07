@@ -18,10 +18,12 @@ local Module = require("torch.nn.module")
 local functional = require("torch.nn.functional")
 local serialization = require("torch.nn.serialization")
 local safetensors = require("torch.nn.safetensors")
+local utils = require("torch.nn.utils")
 
 local nn = {
   Module = Module,
   functional = functional,
+  utils = utils,
 }
 
 local groups = {

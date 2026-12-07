@@ -5,6 +5,21 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.58.0] — 2026-12-07
+
+### Added
+
+- `nn.utils.weight_norm` replaces a module's weight with `weight_g`/`weight_v`
+  and recomputes the normalised weight through a forward pre-hook;
+  `nn.utils.remove_weight_norm` restores a plain parameter, `dim = 0` is
+  supported, and state dicts use `weight_g`/`weight_v`;
+- `tests/test_weight_norm.lua` covers the reparameterisation, gradients,
+  state-dict round-trip, removal and validation (1596 tests total).
+
+### Changed
+
+- `docs/nn.md` documents weight normalisation and drops the old limitation.
+
 ## [0.57.0] — 2026-12-07
 
 ### Added

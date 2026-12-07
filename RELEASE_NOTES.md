@@ -1,3 +1,14 @@
+# luatorch 0.58.0
+
+- add `nn.utils.weight_norm(module, name?, dim?)`: the selected weight is split
+  into `weight_g`/`weight_v`, and a forward pre-hook recomputes
+  `weight = g * v / ||v||` over every dimension except `dim` (default 0);
+- `nn.utils.remove_weight_norm` restores a plain parameter;
+  `nn.utils.is_weight_norm` reports the state;
+- state dicts contain `weight_g`/`weight_v`; `Linear` and convolution layers are
+  covered;
+- 1596 tests, 0 failures.
+
 # luatorch 0.57.0
 
 - fix `MultiheadAttention` 3-D `attn_mask` padding when combined with
