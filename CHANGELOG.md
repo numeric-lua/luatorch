@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.103.0] — 2026-12-07
+
+### Added
+
+- `optim.lr_scheduler.OneCycleLR` with warmup/anneal phases, cosine/linear
+  strategies and configurable div/final-div factors;
+- OneCycleLR tests (1704 total).
+
 ## [0.102.0] — 2026-12-07
 
 ### Added

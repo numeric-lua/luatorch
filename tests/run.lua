@@ -301,6 +301,7 @@ local files = {
   "test_rfftn.lua",
   "test_stft.lua",
   "test_spectrogram.lua",
+  "test_onecycle.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

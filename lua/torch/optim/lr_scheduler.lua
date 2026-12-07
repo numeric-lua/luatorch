@@ -517,6 +517,77 @@ function CyclicLR:step()
   return set_lrs(self, function() return lr end)
 end
 
+-- OneCycleLR ----------------------------------------------------------------
+
+local OneCycleLR = class("OneCycleLR")
+
+function OneCycleLR.new(optimizer, options)
+  options = options or {}
+  local max_lr = options.max_lr
+  local total_steps = options.total_steps
+  if type(max_lr) ~= "number" or max_lr <= 0 then
+    error("OneCycleLR: max_lr must be positive", 3)
+  end
+  if type(total_steps) ~= "number" or total_steps < 1 or total_steps % 1 ~= 0 then
+    error("OneCycleLR: total_steps must be a positive integer", 3)
+  end
+  local pct_start = options.pct_start or 0.3
+  local div_factor = options.div_factor or 25
+  local final_div = options.final_div_factor or 1e4
+  local anneal = options.anneal_strategy or "cos"
+  if pct_start <= 0 or pct_start >= 1 then
+    error("OneCycleLR: pct_start must be in (0, 1)", 3)
+  end
+  if div_factor <= 0 or final_div <= 0 then
+    error("OneCycleLR: div_factor/final_div_factor must be positive", 3)
+  end
+  if anneal ~= "cos" and anneal ~= "linear" then
+    error("OneCycleLR: anneal_strategy must be cos or linear", 3)
+  end
+  local self = setmetatable(Scheduler.new(optimizer), OneCycleLR)
+  self.max_lr = max_lr
+  self.total_steps = total_steps
+  self.initial_lr = max_lr / div_factor
+  self.final_lr = self.initial_lr / final_div
+  self.pct_start = pct_start
+  self.anneal = anneal
+  local up = math.floor(total_steps * pct_start)
+  if up < 1 then up = 1 end
+  if up > total_steps then up = total_steps end
+  self.step_size_up = up
+  self.step_size_down = total_steps - up
+  self:_set(self.initial_lr)
+  return self
+end
+
+function OneCycleLR:_phase(progress)
+  if self.anneal == "linear" then return progress end
+  return 0.5 * (1 - math.cos(math.pi * progress))
+end
+
+function OneCycleLR:_set(lr)
+  return set_lrs(self, function() return lr end)
+end
+
+function OneCycleLR:step()
+  Scheduler.step(self)
+  local position = self.last_epoch
+  local lr
+  if position <= self.step_size_up then
+    local progress = self.step_size_up == 0 and 1 or
+      position / self.step_size_up
+    lr = self.initial_lr +
+      (self.max_lr - self.initial_lr) * self:_phase(progress)
+  else
+    local down_position = position - self.step_size_up
+    local progress = self.step_size_down == 0 and 1 or
+      down_position / self.step_size_down
+    lr = self.final_lr +
+      (self.max_lr - self.final_lr) * self:_phase(1 - progress)
+  end
+  return self:_set(lr)
+end
+
 return {
   Scheduler = Scheduler,
   StepLR = StepLR,
@@ -530,4 +601,5 @@ return {
   MultiplicativeLR = MultiplicativeLR,
   CosineAnnealingWarmRestarts = CosineAnnealingWarmRestarts,
   CyclicLR = CyclicLR,
+  OneCycleLR = OneCycleLR,
 }

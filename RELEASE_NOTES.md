@@ -1,3 +1,9 @@
+# luatorch 0.103.0
+
+- add `optim.lr_scheduler.OneCycleLR` (warmup + cosine/linear anneal,
+  configurable div factors);
+- 1704 tests, 0 failures.
+
 # luatorch 0.102.0
 
 - add `torch.signal.spectrogram`, mel filter banks, `mel_spectrogram` and

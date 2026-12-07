@@ -1063,6 +1063,14 @@ local columns = nn.Unfold(2, 1, 0, 2)(x) -- (N, C*4, L)
 local folded = nn.Fold({4, 4}, 2, 1, 0, 2)(columns)
 ```
 
+### OneCycleLR
+
+`optim.lr_scheduler.OneCycleLR(optimizer, {max_lr, total_steps, pct_start?,
+div_factor?, final_div_factor?, anneal_strategy?})` warms up from
+`max_lr/div_factor` to `max_lr` over the first `pct_start` fraction and anneals
+to `max_lr/(div_factor*final_div_factor)` with a cosine (default) or linear
+schedule.
+
 ### Adamax and Adadelta
 
 `optim.Adamax` and `optim.Adadelta` follow the PyTorch update rules and accept
