@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.101.0"
+torch.VERSION = "0.102.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -38,6 +38,8 @@ torch.metrics = require("torch.metrics")
 torch.signal = require("torch.signal")
 torch.stft = torch.signal.stft
 torch.istft = torch.signal.istft
+torch.spectrogram = torch.signal.spectrogram
+torch.mel_spectrogram = torch.signal.mel_spectrogram
 torch.fun = fun
 torch.luafun = fun
 

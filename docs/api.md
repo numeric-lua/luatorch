@@ -1,4 +1,4 @@
-# luatorch API reference (0.101.0)
+# luatorch API reference (0.102.0)
 
 All examples assume:
 
@@ -1925,6 +1925,15 @@ center; `ifftshift` is its inverse for even and odd lengths. `dims` is a 1-based
 number or table (all dimensions by default), and complex tensors are shifted
 without changing dtype.
 
+### Spectrogram and mel filters
+
+`torch.signal.spectrogram` wraps `stft` and returns power (`power=2`), magnitude
+(`1`) or complex (`0`) frames. `torch.signal.melscale_fbanks(n_freqs, f_min,
+f_max, n_mels, sample_rate, norm?)` builds triangular mel filters (optionally
+Slaney-normalized), and `torch.signal.mel_spectrogram` applies them to a power
+spectrogram. `amplitude_to_db`/`power_to_db` convert to dB with `amin` and
+`top_db`.
+
 ### STFT / inverse STFT
 
 `torch.stft(input, n_fft, hop_length?, win_length?, window?, center?,
@@ -2474,6 +2483,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.101.0")
+torch.VERSION             -- luatorch version string ("0.102.0")
 torch.version             -- libtorch version string
 ```

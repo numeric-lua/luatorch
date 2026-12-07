@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.102.0] — 2026-12-07
+
+### Added
+
+- `torch.signal.spectrogram` (power/magnitude/complex), mel filter banks,
+  `mel_spectrogram` and `amplitude_to_db`/`power_to_db`;
+- spectrogram/mel/DB tests (1703 total).
+
 ## [0.101.0] — 2026-12-07
 
 ### Added

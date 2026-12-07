@@ -229,4 +229,107 @@ function M.istft(input, n_fft, hop_length, win_length, window, center,
   return torch.stack(results, 1)
 end
 
+-- Spectrogram / mel -----------------------------------------------------------
+
+function M.spectrogram(input, n_fft, hop_length, win_length, window, center,
+    pad_mode, normalized, onesided, power)
+  local spectrum = M.stft(input, n_fft, hop_length, win_length, window,
+    center, pad_mode, normalized, onesided)
+  if power == nil then power = 2 end
+  if power == 0 then return spectrum end
+  local real, imag = spectrum:real(), spectrum:imag()
+  local magnitude = real:mul(real):add(imag:mul(imag))
+  if power == 1 then return magnitude:sqrt() end
+  if power ~= 2 then
+    error("spectrogram power must be 0, 1 or 2", 3)
+  end
+  return magnitude
+end
+
+local function hz_to_mel(hz) return 2595 * math.log10(1 + hz / 700) end
+local function mel_to_hz(mel) return 700 * (10 ^ (mel / 2595) - 1) end
+
+function M.melscale_fbanks(n_freqs, f_min, f_max, n_mels, sample_rate, norm)
+  local torch = get_torch()
+  if type(n_freqs) ~= "number" or n_freqs < 1 or n_freqs % 1 ~= 0 then
+    error("melscale_fbanks n_freqs must be a positive integer", 3)
+  end
+  if type(n_mels) ~= "number" or n_mels < 1 or n_mels % 1 ~= 0 then
+    error("melscale_fbanks n_mels must be a positive integer", 3)
+  end
+  if type(sample_rate) ~= "number" or sample_rate <= 0 then
+    error("melscale_fbanks sample_rate must be positive", 3)
+  end
+  f_min = f_min or 0
+  f_max = f_max or sample_rate / 2
+  if f_max <= f_min then
+    error("melscale_fbanks f_max must exceed f_min", 3)
+  end
+  local mel_min, mel_max = hz_to_mel(f_min), hz_to_mel(f_max)
+  local points = {}
+  for index = 1, n_mels + 2 do
+    local mel = mel_min + (mel_max - mel_min) * (index - 1) / (n_mels + 1)
+    points[index] = hz_to_mel(mel_to_hz(mel))
+  end
+  local filters = torch.zeros(n_freqs, n_mels)
+  for bin = 1, n_freqs do
+    local hz = (bin - 1) * (sample_rate / 2) / math.max(n_freqs - 1, 1)
+    local mel = hz_to_mel(hz)
+    for filter = 1, n_mels do
+      local left, center, right = points[filter], points[filter + 1],
+        points[filter + 2]
+      local weight = 0
+      if mel >= left and mel <= center then
+        weight = (mel - left) / math.max(center - left, 1e-12)
+      elseif mel > center and mel <= right then
+        weight = (right - mel) / math.max(right - center, 1e-12)
+      end
+      filters:set(bin, filter, weight)
+    end
+  end
+  if norm == "slaney" then
+    for filter = 1, n_mels do
+      local area = 0
+      for bin = 1, n_freqs do area = area + filters:get(bin, filter) end
+      if area > 0 then
+        for bin = 1, n_freqs do
+          filters:set(bin, filter, filters:get(bin, filter) * 2 / area)
+        end
+      end
+    end
+  end
+  return filters
+end
+
+function M.mel_spectrogram(input, n_mels, n_fft, hop_length, win_length,
+    window, center, pad_mode, normalized, onesided, sample_rate, f_min, f_max)
+  local torch = get_torch()
+  local spectrum = M.spectrogram(input, n_fft, hop_length, win_length, window,
+    center, pad_mode, normalized, onesided, 2)
+  sample_rate = sample_rate or 16000
+  local freq_dim = spectrum:dim() - 1
+  local filters = M.melscale_fbanks(spectrum:size(freq_dim), f_min, f_max,
+    n_mels, sample_rate)
+  if spectrum:dim() == 2 then
+    return filters:t():matmul(spectrum)
+  end
+  return spectrum:matmul(filters):transpose(spectrum:dim() - 1, spectrum:dim())
+end
+
+function M.amplitude_to_db(input, multiplier, amin, top_db)
+  local torch = get_torch()
+  if not torch.is_tensor(input) then
+    error("amplitude_to_db expects a Tensor", 3)
+  end
+  multiplier = multiplier or 10
+  amin = amin or 1e-10
+  local result = input:clamp_min(amin):log():mul(multiplier / math.log(10))
+  if top_db ~= nil then
+    result = result:clamp_min(result:max():item() - top_db)
+  end
+  return result
+end
+
+M.power_to_db = M.amplitude_to_db
+
 return M

@@ -1,3 +1,9 @@
+# luatorch 0.102.0
+
+- add `torch.signal.spectrogram`, mel filter banks, `mel_spectrogram` and
+  dB conversion helpers;
+- 1703 tests, 0 failures.
+
 # luatorch 0.101.0
 
 - add `torch.stft`/`torch.istft` with windows, centering, reflect/constant
