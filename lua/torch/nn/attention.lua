@@ -168,19 +168,23 @@ end
 
 -- Expand a user attn_mask so its last dimension covers the bias_kv / zero
 -- attention columns that were appended to key and value.
-local function pad_attn_mask(mask, extras, rows, columns)
+local function pad_attn_mask(mask, extras, rows)
   if extras == 0 then
     return mask
   end
+  -- Keep the leading slice count: a 3-D mask can have one slice per
+  -- batch*head, not just one.  Padding with a leading size of 1 only worked
+  -- for the broadcast form and failed for the common (N*H, L, S) shape.
+  local leading = mask:dim() == 3 and mask:size(1) or 1
   if mask:dtype_id() == BOOL then
     return torch.cat({
       mask,
-      torch.zeros(rows, columns, extras, { dtype = torch.bool }),
+      torch.zeros(leading, rows, extras, { dtype = torch.bool }),
     }, 3)
   end
   return torch.cat({
     mask,
-    torch.zeros(rows, columns, extras, { dtype = mask:dtype() }),
+    torch.zeros(leading, rows, extras, { dtype = mask:dtype() }),
   }, 3)
 end
 
@@ -294,7 +298,7 @@ function MultiheadAttention:forward(query, key, value, options)
           batch * heads), 2)
       end
     end
-    attention_mask = pad_attn_mask(attention_mask, extras, 1, length)
+    attention_mask = pad_attn_mask(attention_mask, extras, length)
     if mask_dim == 2 or attention_mask:size(1) == 1 then
       attention_mask = attention_mask:expand(batch * heads, length, source)
     end
