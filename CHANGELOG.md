@@ -28,6 +28,16 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_layout_autograd_aliases.lua` covers stride/offset, retain_grad,
   hooks, requires_grad_, dtypes, and validation;
 
+## [0.56.1] — 2026-12-07
+
+### Fixed
+
+- `MultiheadAttention` padding of a 3-D `attn_mask` now preserves the mask's
+  leading `N*H` dimension; combining per-head float/boolean masks with
+  `add_bias_kv` or `add_zero_attn` no longer fails in `torch.cat`;
+- regression coverage exercises both mask dtypes with both extra-key modes
+  (1571 tests total).
+
 ## [0.56.0] — 2026-12-06
 
 ### Added

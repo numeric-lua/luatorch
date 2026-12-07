@@ -1,3 +1,12 @@
+# luatorch 0.56.1
+
+- fix `MultiheadAttention` when a 3-D `attn_mask` is combined with
+  `add_bias_kv` or `add_zero_attn`: the padding tensor now keeps the mask's
+  leading `N*H` dimension instead of forcing size 1, avoiding a `torch.cat`
+  shape error for per-head float and boolean masks;
+- regression test covers both mask dtypes with both extra-key modes;
+- 1571 tests, 0 failures.
+
 # luatorch 0.56.0
 
 - performance: the fused SGD/Adam/AdamW/RMSprop/Adagrad update kernels are
