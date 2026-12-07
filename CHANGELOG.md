@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.74.0] — 2026-12-07
+
+### Added
+
+- `nn.RNNCell`, `nn.LSTMCell` and `nn.GRUCell` single-step recurrent cells
+  with PyTorch parameter names, optional bias/nonlinearity, state tables and
+  unbatched inputs;
+- tests for shapes, state evolution, bias=false, gradients and validation
+  (1645 total).
+
 ## [0.73.0] — 2026-12-07
 
 ### Added

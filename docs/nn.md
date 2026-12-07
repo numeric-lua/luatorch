@@ -986,6 +986,26 @@ saved epoch, so the next `iter()` produces the same order as the original run.
 seeded loader and an epoch boundary; unseeded/global-RNG loaders cannot resume
 deterministically.
 
+## Recurrent cells
+
+`nn.RNNCell`, `nn.LSTMCell` and `nn.GRUCell` are the single-step counterparts of
+the recurrent layers, with PyTorch parameter names (`weight_ih`, `weight_hh`,
+`bias_ih`, `bias_hh`):
+
+```lua
+local rnn = nn.RNNCell(16, 32)
+local h = rnn(input)                 -- initial hidden state is zero
+local h2 = rnn(input, h)
+
+local lstm = nn.LSTMCell(16, 32)
+local h, c = lstm(input)
+```
+
+Cells accept `[batch, input_size]` (or a 1-D unbatched input), optional
+nonlinearity for RNNCell, `bias = false`, and LSTM state tables
+(`{ h, c }`). Multi-layer/bidirectional sequence models use `nn.RNN`,
+`nn.LSTM` and `nn.GRU`.
+
 ## Fold and Unfold
 
 `nn.Unfold(kernel_size, dilation?, padding?, stride?)` and

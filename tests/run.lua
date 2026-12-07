@@ -280,6 +280,7 @@ local files = {
   "test_dataloader_checkpoint.lua",
   "test_transforms.lua",
   "test_checkpoint_pt.lua",
+  "test_rnn_cells.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

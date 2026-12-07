@@ -344,8 +344,174 @@ function GRU:format()
     tostring(self.bidirectional))
 end
 
+-- Standalone cells ----------------------------------------------------------
+
+local function cell_parameters(self, gates, bias)
+  self.gates = gates
+  self.has_bias = bias ~= false
+  self:register_parameter("weight_ih",
+    uniform_parameter(gates * self.hidden_size, self.input_size))
+  self:register_parameter("weight_hh",
+    uniform_parameter(gates * self.hidden_size, self.hidden_size))
+  if self.has_bias then
+    self:register_parameter("bias_ih",
+      uniform_parameter(1, gates * self.hidden_size):reshape(gates * self.hidden_size))
+    self:register_parameter("bias_hh",
+      uniform_parameter(1, gates * self.hidden_size):reshape(gates * self.hidden_size))
+  end
+  self.weight_ih = self._parameters.weight_ih
+  self.weight_hh = self._parameters.weight_hh
+  self.bias_ih = self._parameters.bias_ih
+  self.bias_hh = self._parameters.bias_hh
+end
+
+local function cell_input(input, batch, hidden_size)
+  if input:dim() == 1 then input = input:reshape(1, input:size(1)) end
+  if input:dim() ~= 2 or input:size(1) ~= batch or
+      input:size(2) ~= hidden_size then
+    error("recurrent cell expects [batch, input_size]", 3)
+  end
+  if input:size(2) == 0 then
+    error("recurrent cell input_size must be positive", 3)
+  end
+  return input
+end
+
+local function cell_state(hidden, batch, hidden_size)
+  if hidden == nil then
+    return torch.zeros(batch, hidden_size)
+  end
+  if hidden:dim() ~= 2 or hidden:size(1) ~= batch or
+      hidden:size(2) ~= hidden_size then
+    error("recurrent cell hidden state shape mismatch", 3)
+  end
+  return hidden
+end
+
+local function affine(self, input, hidden)
+  local value = input:matmul(self.weight_ih:t())
+    :add(hidden:matmul(self.weight_hh:t()))
+  if self.has_bias then
+    value = value:add(self.bias_ih):add(self.bias_hh)
+  end
+  return value
+end
+
+local RNNCell = class("RNNCell")
+
+function RNNCell.new(input_size, hidden_size, options)
+  options = options or {}
+  if type(input_size) ~= "number" or type(hidden_size) ~= "number" or
+      input_size < 1 or hidden_size < 1 then
+    error("RNNCell requires positive input_size and hidden_size", 3)
+  end
+  local self = setmetatable(Module.new(), RNNCell)
+  self.input_size, self.hidden_size = input_size, hidden_size
+  self.nonlinearity = options.nonlinearity or "tanh"
+  if self.nonlinearity ~= "tanh" and self.nonlinearity ~= "relu" then
+    error("RNNCell nonlinearity must be 'tanh' or 'relu'", 3)
+  end
+  cell_parameters(self, 1, options.bias)
+  return self
+end
+
+function RNNCell:forward(input, hidden)
+  local batch = input:dim() == 1 and 1 or input:size(1)
+  input = cell_input(input, batch, self.input_size)
+  hidden = cell_state(hidden, batch, self.hidden_size)
+  local value = affine(self, input, hidden)
+  if self.nonlinearity == "relu" then return value:relu() end
+  return value:tanh()
+end
+
+function RNNCell:format()
+  return string.format("RNNCell(%d -> %d, %s)", self.input_size,
+    self.hidden_size, self.nonlinearity)
+end
+
+local LSTMCell = class("LSTMCell")
+
+function LSTMCell.new(input_size, hidden_size, options)
+  options = options or {}
+  if type(input_size) ~= "number" or type(hidden_size) ~= "number" or
+      input_size < 1 or hidden_size < 1 then
+    error("LSTMCell requires positive input_size and hidden_size", 3)
+  end
+  local self = setmetatable(Module.new(), LSTMCell)
+  self.input_size, self.hidden_size = input_size, hidden_size
+  cell_parameters(self, 4, options.bias)
+  return self
+end
+
+function LSTMCell:forward(input, hidden, cell)
+  if type(hidden) == "table" then hidden, cell = hidden[1], hidden[2] end
+  local batch = input:dim() == 1 and 1 or input:size(1)
+  input = cell_input(input, batch, self.input_size)
+  hidden = cell_state(hidden, batch, self.hidden_size)
+  if cell == nil then
+    cell = torch.zeros(batch, self.hidden_size, { dtype = input:dtype() })
+  elseif cell:dim() ~= 2 or cell:size(1) ~= batch or
+      cell:size(2) ~= self.hidden_size then
+    error("LSTMCell cell state shape mismatch", 3)
+  end
+  local combined = affine(self, input, hidden)
+  local size = self.hidden_size
+  local input_gate = combined:narrow(2, 1, size):sigmoid()
+  local forget_gate = combined:narrow(2, size + 1, size):sigmoid()
+  local cell_gate = combined:narrow(2, 2 * size + 1, size):tanh()
+  local output_gate = combined:narrow(2, 3 * size + 1, size):sigmoid()
+  cell = forget_gate:mul(cell):add(input_gate:mul(cell_gate))
+  return output_gate:mul(cell:tanh()), cell
+end
+
+function LSTMCell:format()
+  return string.format("LSTMCell(%d -> %d)", self.input_size, self.hidden_size)
+end
+
+local GRUCell = class("GRUCell")
+
+function GRUCell.new(input_size, hidden_size, options)
+  options = options or {}
+  if type(input_size) ~= "number" or type(hidden_size) ~= "number" or
+      input_size < 1 or hidden_size < 1 then
+    error("GRUCell requires positive input_size and hidden_size", 3)
+  end
+  local self = setmetatable(Module.new(), GRUCell)
+  self.input_size, self.hidden_size = input_size, hidden_size
+  cell_parameters(self, 3, options.bias)
+  return self
+end
+
+function GRUCell:forward(input, hidden)
+  local batch = input:dim() == 1 and 1 or input:size(1)
+  input = cell_input(input, batch, self.input_size)
+  hidden = cell_state(hidden, batch, self.hidden_size)
+  local size = self.hidden_size
+  local weight_ih, weight_hh = self.weight_ih, self.weight_hh
+  local input_part = input:matmul(weight_ih:t())
+  local hidden_part = hidden:matmul(weight_hh:t())
+  if self.has_bias then
+    input_part = input_part:add(self.bias_ih)
+    hidden_part = hidden_part:add(self.bias_hh)
+  end
+  local reset = input_part:narrow(2, 1, size)
+    :add(hidden_part:narrow(2, 1, size)):sigmoid()
+  local update = input_part:narrow(2, size + 1, size)
+    :add(hidden_part:narrow(2, size + 1, size)):sigmoid()
+  local candidate = input_part:narrow(2, 2 * size + 1, size)
+    :add(reset:mul(hidden_part:narrow(2, 2 * size + 1, size))):tanh()
+  return candidate:mul(update:neg():add(1)):add(update:mul(hidden))
+end
+
+function GRUCell:format()
+  return string.format("GRUCell(%d -> %d)", self.input_size, self.hidden_size)
+end
+
 return {
   RNN = RNN,
   LSTM = LSTM,
   GRU = GRU,
+  RNNCell = RNNCell,
+  LSTMCell = LSTMCell,
+  GRUCell = GRUCell,
 }

@@ -1,3 +1,9 @@
+# luatorch 0.74.0
+
+- add `nn.RNNCell`, `nn.LSTMCell` and `nn.GRUCell` with PyTorch parameter names,
+  optional bias/nonlinearity, LSTM state tables and unbatched inputs;
+- 1645 tests, 0 failures.
+
 # luatorch 0.73.0
 
 - add `Module:save_pytorch`/`load_pytorch`: state dicts are written into a
