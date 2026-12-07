@@ -35,6 +35,11 @@ counts around representative forwards (on this CPU):
 - TransformerEncoderLayer 4×16×32: ~1.03 MB, 95 tensors;
 - a 64 MB tensor peaks at ~64.45 MB and returns to ~0.45 MB after GC.
 
+`luajit scripts/bench_memory_training.lua [steps]` runs Adam training on the
+MLP.  With 100 steps and the default 64 MB GC watermark, pre-GC live memory
+reaches ~35.9 MB (1,423 tensors) but two collections take it back to ~0.80 MB
+and 23 tensors — i.e. the growth is pending wrapper garbage, not a leak.
+
 ## Fusion cache identity
 
 AOT kernels are keyed by generated source, compiler flags and an ABI identity

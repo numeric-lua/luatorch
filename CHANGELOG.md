@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.126.0] — 2026-12-07
+
+### Added
+
+- `scripts/bench_memory_training.lua`: 100-step Adam/MLP memory audit showing
+  ~35.9 MB pending wrapper garbage pre-GC versus ~0.80 MB / 23 tensors after
+  collection (no leak).
+
 ## [0.125.0] — 2026-12-07
 
 ### Added

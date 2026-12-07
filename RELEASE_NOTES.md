@@ -1,3 +1,9 @@
+# luatorch 0.126.0
+
+- add the training-loop memory audit; pending GC garbage is distinguished from
+  leaks (35.9 MB pre-GC → 0.80 MB post-GC over 100 Adam steps);
+- 1728 tests, 0 failures.
+
 # luatorch 0.125.0
 
 - add the model memory benchmark and document live/peak tensor usage;
