@@ -1,4 +1,4 @@
-# luatorch API reference (0.92.0)
+# luatorch API reference (0.93.0)
 
 All examples assume:
 
@@ -346,8 +346,8 @@ ones as guarded wrappers over the Tensor methods: `svd`, `svdvals`, `qr`,
 `cholesky`, `solve`, `det`, `slogdet`, `norm`/`vector_norm`/`matrix_norm`,
 `lstsq`, `pinv`, `inv`, `inv_ex`, `tensorinv`, `tensorsolve`,
 `cholesky_inverse`, `cholesky_ex`, `eigh`, `eigvalsh`, `householder_product`,
-`solve_triangular`, `solve_ex`, LU factor/solve/unpack, `matrix_power`, LDL
-factor/solve, `eig`, `eigvals` and `multi_dot`. Existing specialised
+`solve_triangular`, `solve_ex`, LU factor/solve/unpack, `matrix_power`, `matrix_rank`, `cond`, LDL factor/solve, `eig`, `eigvals`
+and `multi_dot`. Existing specialised
 implementations are never overwritten.
 
 ## Tensor metadata
@@ -2408,6 +2408,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.92.0")
+torch.VERSION             -- luatorch version string ("0.93.0")
 torch.version             -- libtorch version string
 ```

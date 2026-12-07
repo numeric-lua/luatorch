@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.92.0"
+torch.VERSION = "0.93.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -5062,6 +5062,50 @@ end)
 linalg_define("inv", function(a)
   if not Tensor.is_tensor(a) then error("torch.linalg.inv expects a tensor", 3) end
   return a:inverse()
+end)
+
+linalg_define("matrix_rank", function(a, tol, hermitian)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.matrix_rank expects a tensor", 3)
+  end
+  if a:dim() ~= 2 then
+    error("torch.linalg.matrix_rank currently expects a 2-D matrix", 3)
+  end
+  local values
+  if hermitian then
+    values = a:eigvalsh():abs()
+  else
+    values = a:svdvals()
+  end
+  if values:numel() == 0 then return 0 end
+  if tol == nil then
+    local eps = a:dtype() == "float64" and 2.220446049250313e-16 or
+      1.1920928955078125e-7
+    tol = math.max(a:size(1), a:size(2)) * eps * values:max():item()
+  end
+  local count = 0
+  for index = 1, values:numel() do
+    if values:get(index) > tol then count = count + 1 end
+  end
+  return count
+end)
+
+linalg_define("cond", function(a, p)
+  if not Tensor.is_tensor(a) then error("torch.linalg.cond expects a tensor", 3) end
+  if a:dim() ~= 2 then
+    error("torch.linalg.cond currently expects a 2-D matrix", 3)
+  end
+  p = p or 2
+  if p == 2 then
+    local values = a:svdvals()
+    local largest, smallest = values:max():item(), values:min():item()
+    if smallest == 0 then return math.huge end
+    return largest / smallest
+  elseif p == "fro" then
+    local inverse = a:inverse()
+    return a:norm("fro"):item() * inverse:norm("fro"):item()
+  end
+  error("torch.linalg.cond supports p = 2 or 'fro'", 3)
 end)
 
 linalg_define("inv_ex", function(a, options)

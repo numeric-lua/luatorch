@@ -1,3 +1,9 @@
+# luatorch 0.93.0
+
+- add `torch.linalg.matrix_rank` and `cond` (2-norm/Frobenius), extending the
+  linear-algebra namespace;
+- 1683 tests, 0 failures.
+
 # luatorch 0.92.0
 
 - `torch.autograd.functional.jvp` now computes exact tangents with forward-mode

@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.93.0] — 2026-12-07
+
+### Added
+
+- `torch.linalg.matrix_rank` (SVD/hermitian tolerance) and `cond` for the
+  2-norm/Frobenius entry points, with rank/condition tests (1683 total).
+
 ## [0.92.0] — 2026-12-07
 
 ### Changed
