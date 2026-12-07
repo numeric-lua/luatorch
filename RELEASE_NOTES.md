@@ -1,3 +1,9 @@
+# luatorch 0.91.0
+
+- add `torch.get_cpu_capability()` and `torch.show_config()` build/CPU
+  diagnostics;
+- 1681 tests, 0 failures.
+
 # luatorch 0.90.0
 
 - add CPU performance controls: inter-op thread count, `parallel_info()` and

@@ -16,3 +16,12 @@ test("flush-denormal toggle restores the previous mode", function()
   assert_true(enabled == true or enabled == false)
   torch.set_flush_denormal(false)
 end)
+
+test("CPU capability and build configuration diagnostics", function()
+  local capability = torch.get_cpu_capability()
+  assert_true(type(capability) == "string" and #capability > 0)
+  local config = torch.show_config()
+  assert_true(type(config) == "string" and #config > 0)
+  assert_true(config:find("PyTorch", 1, true) ~= nil or
+    config:find("ATen", 1, true) ~= nil)
+end)

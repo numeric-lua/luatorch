@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.90.0"
+torch.VERSION = "0.91.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -5772,6 +5772,14 @@ end
 
 function torch.get_num_interop_threads()
   return lib.lt_get_num_interop_threads()
+end
+
+function torch.get_cpu_capability()
+  return ffi.string(lib.lt_get_cpu_capability())
+end
+
+function torch.show_config()
+  return ffi.string(lib.lt_show_config())
 end
 
 function torch.parallel_info()

@@ -12,6 +12,7 @@
 #include <ATen/ops/_make_dual.h>
 #include <ATen/cpu/FlushDenormal.h>
 #include <ATen/Parallel.h>
+#include <ATen/Version.h>
 #include <ATen/ops/col2im.h>
 #include <torch/csrc/autograd/forward_grad.h>
 #include <torch/serialize.h>
@@ -5404,6 +5405,28 @@ const char* lt_parallel_info(void) {
     clear_error();
     info = at::get_parallel_info();
     return info.c_str();
+  } catch (...) {
+    return "";
+  }
+}
+
+const char* lt_get_cpu_capability(void) {
+  static std::string capability;
+  try {
+    clear_error();
+    capability = at::get_cpu_capability();
+    return capability.c_str();
+  } catch (...) {
+    return "";
+  }
+}
+
+const char* lt_show_config(void) {
+  static std::string config;
+  try {
+    clear_error();
+    config = at::show_config();
+    return config.c_str();
   } catch (...) {
     return "";
   }

@@ -646,6 +646,8 @@ int lt_set_flush_denormal(int on);
 int lt_set_num_interop_threads(int count);
 int lt_get_num_interop_threads(void);
 const char* lt_parallel_info(void);
+const char* lt_get_cpu_capability(void);
+const char* lt_show_config(void);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

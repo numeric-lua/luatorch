@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.91.0] — 2026-12-07
+
+### Added
+
+- `torch.get_cpu_capability()` and `torch.show_config()` diagnostics;
+- test coverage for capability/build strings (1681 total).
+
 ## [0.90.0] — 2026-12-07
 
 ### Added
