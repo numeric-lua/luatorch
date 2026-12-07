@@ -13,7 +13,10 @@ All notable changes to luatorch are recorded here. The format follows
   extraction, with top-level aliases for the losses;
 - `nn.MultiMarginLoss`, `nn.MultiLabelMarginLoss`, `nn.GaussianNLLLoss`,
   `nn.TripletMarginWithDistanceLoss`, and `nn.Unfold` expose those functions
-  as modules.
+  as modules;
+- `torch.stride`, `torch.storage_offset`, `torch.retain_grad`,
+  `torch.register_hook`, and `torch.requires_grad_` add layout and autograd
+  aliases.
 
 ### Tests
 
@@ -22,6 +25,8 @@ All notable changes to luatorch are recorded here. The format follows
   validation;
 - `tests/test_loss_modules_extra.lua` covers the corresponding modules,
   distance callbacks, Unfold blocks, gradients, and validation;
+- `tests/test_layout_autograd_aliases.lua` covers stride/offset, retain_grad,
+  hooks, requires_grad_, dtypes, and validation;
 
 ## [0.56.0] — 2026-12-06
 

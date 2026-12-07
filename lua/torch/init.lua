@@ -3715,6 +3715,41 @@ function torch.fill_diagonal_(input, value)
   return input:fill_diagonal_(value)
 end
 
+function torch.stride(tensor, dim)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.stride expects a tensor", 2)
+  end
+  return tensor:stride(dim)
+end
+
+function torch.storage_offset(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.storage_offset expects a tensor", 2)
+  end
+  return tensor:storage_offset()
+end
+
+function torch.retain_grad(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.retain_grad expects a tensor", 2)
+  end
+  return tensor:retain_grad()
+end
+
+function torch.register_hook(tensor, hook)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.register_hook expects a tensor", 2)
+  end
+  return tensor:register_hook(hook)
+end
+
+function torch.requires_grad_(tensor, flag)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.requires_grad_ expects a tensor", 2)
+  end
+  return tensor:requires_grad_(flag)
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)

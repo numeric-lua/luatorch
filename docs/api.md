@@ -2110,6 +2110,8 @@ torch.flatten(t, start_dim?, end_dim?) / torch.squeeze(t, dim?)
 torch.unsqueeze(t, dim) / torch.transpose(t, d0, d1)
 torch.narrow(t, dim, start, length)  -- 1-based start
 torch.unfold(t, dim, size, step) / torch.as_strided(t, sizes, strides, offset?)
+torch.stride(t, dim) / torch.storage_offset(t)
+torch.retain_grad(t) / torch.register_hook(t, fn) / torch.requires_grad_(t, flag)
 torch.pad(t, pad, mode?, value?)     -- nn.functional.pad; see docs/nn.md
 torch.interpolate(t, opts)           -- nn.functional.interpolate; see docs/nn.md
 torch.permute(t, d1, d2, ...) / torch.select(t, dim, index)
