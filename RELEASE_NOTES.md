@@ -1,3 +1,8 @@
+# luatorch 0.119.0
+
+- add `torch.distributions.Independent`;
+- 1723 tests, 0 failures.
+
 # luatorch 0.118.0
 
 - add Kaiser, Tukey and Nuttall windows to `torch.signal.windows`;

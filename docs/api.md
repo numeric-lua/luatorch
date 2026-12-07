@@ -1,4 +1,4 @@
-# luatorch API reference (0.118.0)
+# luatorch API reference (0.119.0)
 
 All examples assume:
 
@@ -371,7 +371,7 @@ toggles FTZ/DAZ and returns whether the mode was applied.
 
 ## `torch.distributions`
 
-`Normal`, `Bernoulli`, `Uniform` and `Categorical` expose `sample(shape?)`,
+`Normal`, `Bernoulli`, `Uniform`, `Categorical` and `Independent` expose `sample(shape?)`,
 `log_prob(value)`, `entropy()`, `kl_divergence(p, q)` and (for Normal)
 `cdf`/`rsample` over tensors (Normal/Uniform accept numeric parameters;
 Categorical supports 1-D and 2-D probability tables with 1-based labels).
@@ -2527,6 +2527,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.118.0")
+torch.VERSION             -- luatorch version string ("0.119.0")
 torch.version             -- libtorch version string
 ```

@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.119.0] — 2026-12-07
+
+### Added
+
+- `torch.distributions.Independent` for summing trailing batch dimensions in
+  log_prob/entropy, with tests (1723 total).
+
 ## [0.118.0] — 2026-12-07
 
 ### Added

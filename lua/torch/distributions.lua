@@ -251,10 +251,52 @@ local function kl_divergence(p, q)
   error("kl_divergence does not support " .. tostring(name), 3)
 end
 
+local Independent = {}
+Independent.__index = Independent
+Independent.__name = "Independent"
+
+function Independent.new(base, reinterpreted_batch_ndims)
+  if type(base) ~= "table" or base.log_prob == nil then
+    error("Independent expects a distribution", 3)
+  end
+  if type(reinterpreted_batch_ndims) ~= "number" or
+      reinterpreted_batch_ndims < 1 or reinterpreted_batch_ndims % 1 ~= 0 then
+    error("Independent reinterpreted_batch_ndims must be positive", 3)
+  end
+  return setmetatable({
+    base = base,
+    reinterpreted_batch_ndims = reinterpreted_batch_ndims,
+  }, Independent)
+end
+
+local function reduce_last(value, count, method)
+  local result = value
+  for _ = 1, count do result = result[method](result, -1) end
+  return result
+end
+
+function Independent:sample(shape) return self.base:sample(shape) end
+
+function Independent:log_prob(value)
+  return reduce_last(self.base:log_prob(value),
+    self.reinterpreted_batch_ndims, "sum")
+end
+
+function Independent:entropy()
+  return reduce_last(self.base:entropy(),
+    self.reinterpreted_batch_ndims, "sum")
+end
+
+function Independent:mean() return self.base:mean() end
+function Independent:stddev()
+  return self.base.stddev and self.base:stddev() or nil
+end
+
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
 M.Bernoulli = function(probs) return Bernoulli.new(probs) end
 M.Uniform = function(low, high) return Uniform.new(low, high) end
 M.Categorical = function(probs) return Categorical.new(probs) end
+M.Independent = function(base, n) return Independent.new(base, n) end
 M.kl_divergence = kl_divergence
 
 return M
