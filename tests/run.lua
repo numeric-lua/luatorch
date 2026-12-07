@@ -309,6 +309,7 @@ local files = {
   "test_ranking_metrics.lua",
   "test_lbfgs.lua",
   "test_radam.lua",
+  "test_fuse_fallback_audit.lua",
   "test_grad_contexts.lua",
   "test_version_metadata.lua",
   "test_griffin_lim.lua",

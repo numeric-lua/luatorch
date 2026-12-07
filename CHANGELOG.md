@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.121.0] — 2026-12-07
+
+### Added
+
+- fusion fallback audit: diagnostics now record unsupported argument types,
+  non-broadcastable shapes, dtype mismatches and trace/generator failures, with
+  regression tests (1726 total).
+
 ## [0.120.0] — 2026-12-07
 
 ### Added

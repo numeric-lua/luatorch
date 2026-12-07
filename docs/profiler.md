@@ -22,7 +22,9 @@ toolchains or CPU feature sets.
 ## Fusion diagnostics and benchmark
 
 `fused:diagnostics()` returns the last trace error, last C-compiler error, the
-most recent eager-fallback reason and the trace cache.  `fused:into(output, ...)`
+most recent eager-fallback reason and the trace cache. Fallback reasons cover
+dtype mismatches, non-broadcastable shapes, unsupported argument types, integer
+dtypes, autograd inputs and trace/generator failures.  `fused:into(output, ...)`
 writes a fused kernel into a caller-provided contiguous buffer.
 
 `luajit scripts/bench_fusion.lua [elements]` compares eager and fused elementwise

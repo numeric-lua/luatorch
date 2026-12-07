@@ -840,6 +840,7 @@ function Fused:_execute_slow(given_output, args, count)
     elseif type(value) == "number" then
       signature_parts[index] = "S"
     else
+      self.last_fallback = "unsupported argument type: " .. type(value)
       return fallback()
     end
   end
@@ -937,11 +938,13 @@ function Fused:_execute_slow(given_output, args, count)
     if traced == nil then
       self.traces[signature] = false
       self.last_error = error_message
+      self.last_fallback = error_message
       return fallback()
     end
     expression = traced
     self.traces[signature] = expression
   elseif expression == false then
+    self.last_fallback = "trace failed: " .. tostring(self.last_error)
     return fallback()
   end
   local output_count = 1
@@ -976,6 +979,7 @@ function Fused:_execute_slow(given_output, args, count)
       if source == nil then
         self.traces[signature] = false
         self.last_error = error_message
+        self.last_fallback = error_message
         return fallback()
       end
       local chunk, load_error = loadstring(source, "=torch.fuse")

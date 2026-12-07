@@ -1,3 +1,9 @@
+# luatorch 0.121.0
+
+- fusion fallback audit and diagnostics reasons for dtype/shape/argument/trace
+  failures;
+- 1726 tests, 0 failures.
+
 # luatorch 0.120.0
 
 - add `optim.RAdam` (rectified Adam);
