@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.93.0"
+torch.VERSION = "0.94.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1804,6 +1804,64 @@ function torch.fft.irfft(input, n, dim, norm)
     error("torch.fft.irfft expects a real/imag pair in the last dimension", 3)
   end
   return fft_call("irfft", lib.lt_fft_irfft, input, n, dim, norm)
+end
+
+local function fft_nd(name, fn, input, s, dims, norm, require_complex)
+  if not torch.is_tensor(input) then
+    error("torch.fft." .. name .. " expects a Tensor", 3)
+  end
+  if require_complex and not input:is_complex() then
+    error("torch.fft." .. name .. " expects a complex Tensor", 3)
+  end
+  if not input:is_complex() and not input:is_floating_point() then
+    error("torch.fft." .. name .. " expects a floating-point Tensor", 3)
+  end
+  if norm ~= nil and norm ~= "backward" and norm ~= "ortho" and
+      norm ~= "forward" then
+    error("torch.fft." .. name .. " norm must be backward, ortho or forward", 3)
+  end
+  if dims == nil then
+    dims = {}
+    for dimension = 1, input:dim() do dims[dimension] = dimension end
+  end
+  if type(dims) ~= "table" or #dims == 0 then
+    error("torch.fft." .. name .. " dims must be a non-empty table", 3)
+  end
+  if s ~= nil and type(s) ~= "table" then
+    error("torch.fft." .. name .. " s must be a table of sizes", 3)
+  end
+  if s ~= nil and #s ~= #dims then
+    error("torch.fft." .. name .. " s must have one size per dimension", 3)
+  end
+  local result = input
+  for index = 1, #dims do
+    local size = s and s[index] or nil
+    if size ~= nil and (type(size) ~= "number" or size < 1 or size % 1 ~= 0) then
+      error("torch.fft." .. name .. " sizes must be positive integers", 3)
+    end
+    local axis = result:_cdim(dims[index])
+    result = torch.Tensor._wrap_pointer(fn(result.h, size or 0,
+      size and 1 or 0, axis, norm))
+  end
+  return result
+end
+
+function torch.fft.fft2(input, s, dim, norm)
+  return fft_nd("fft2", lib.lt_fft_fft_c, input, s,
+    dim or { -2, -1 }, norm, false)
+end
+
+function torch.fft.ifft2(input, s, dim, norm)
+  return fft_nd("ifft2", lib.lt_fft_ifft_c, input, s,
+    dim or { -2, -1 }, norm, true)
+end
+
+function torch.fft.fftn(input, s, dim, norm)
+  return fft_nd("fftn", lib.lt_fft_fft_c, input, s, dim, norm, false)
+end
+
+function torch.fft.ifftn(input, s, dim, norm)
+  return fft_nd("ifftn", lib.lt_fft_ifft_c, input, s, dim, norm, true)
 end
 
 function torch.fft.fftfreq(n, d)

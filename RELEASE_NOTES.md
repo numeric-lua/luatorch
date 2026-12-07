@@ -1,3 +1,10 @@
+# luatorch 0.94.0
+
+- add `torch.fft.fft2`/`ifft2` and `fftn`/`ifftn` with 1-based dimension tables
+  and optional sizes; real inputs produce complex spectra, ifft requires
+  complex input;
+- 1686 tests, 0 failures.
+
 # luatorch 0.93.0
 
 - add `torch.linalg.matrix_rank` and `cond` (2-norm/Frobenius), extending the

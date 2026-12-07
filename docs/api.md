@@ -1,4 +1,4 @@
-# luatorch API reference (0.93.0)
+# luatorch API reference (0.94.0)
 
 All examples assume:
 
@@ -1897,6 +1897,18 @@ and `torch.fft.rfftfreq(n, d?)` return frequency tensors. The ATen complex
 kernel is used internally; autograd flows through the real view. A true complex
 dtype and complex-valued public tensors remain future work.
 
+### Multidimensional FFT
+
+`torch.fft.fft2`/`ifft2` transform the last two dimensions (or a 1-based `dim`
+table); `fftn`/`ifftn` transform every dimension by default or the listed
+dimensions.  Real inputs produce complex outputs; `ifft2`/`ifftn` require
+complex inputs.  `s` optionally supplies one size per transformed dimension.
+
+```lua
+local spectrum = torch.fft.fft2(image)
+local full = torch.fft.fftn(volume, nil, { 1, 2, 3 })
+```
+
 ### Forward-mode AD (dual numbers)
 
 ```lua
@@ -2408,6 +2420,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.93.0")
+torch.VERSION             -- luatorch version string ("0.94.0")
 torch.version             -- libtorch version string
 ```

@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.94.0] — 2026-12-07
+
+### Added
+
+- multidimensional FFT: `fft2`/`ifft2` (last two dimensions or a 1-based dim
+  table) and `fftn`/`ifftn` (all or selected dimensions), with optional sizes;
+- real-to-complex `fft2`/`fftn` and complex round-trip tests (1686 total).
+
 ## [0.93.0] — 2026-12-07
 
 ### Added

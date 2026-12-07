@@ -1,0 +1,30 @@
+local torch = require("torch")
+
+test("fft2/ifft2 round-trip complex tensors", function()
+  local x = torch.complex(
+    torch.tensor({ { 1.0, 2.0 }, { 3.0, 4.0 } }),
+    torch.tensor({ { 0.5, 0.0 }, { -0.5, 1.0 } }))
+  local spectrum = torch.fft.fft2(x)
+  assert_true(spectrum:is_complex())
+  assert_eq(spectrum:sizes(), { 2, 2 })
+  local back = torch.fft.ifft2(spectrum)
+  assert_true(back:real():allclose(x:real(), 1e-5))
+  assert_true(back:imag():allclose(x:imag(), 1e-5))
+end)
+
+test("fft2 accepts real input and fftn covers all dimensions", function()
+  local real = torch.tensor({ { 1.0, 2.0 }, { 3.0, 4.0 } })
+  local spectrum = torch.fft.fft2(real)
+  assert_true(spectrum:is_complex())
+  local cube = torch.complex(torch.randn(2, 3, 4), torch.randn(2, 3, 4))
+  local transformed = torch.fft.fftn(cube)
+  local back = torch.fft.ifftn(transformed)
+  assert_true(back:real():allclose(cube:real(), 1e-5))
+  assert_true(back:imag():allclose(cube:imag(), 1e-5))
+end)
+
+test("fft2 validates complex/real requirements", function()
+  local real = torch.tensor({ { 1.0 } })
+  assert_error(function() torch.fft.ifft2(real) end, "complex")
+  assert_error(function() torch.fft.fft2(real, { 1, 2, 3 }) end, "one size")
+end)
