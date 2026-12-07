@@ -987,6 +987,23 @@ saved epoch, so the next `iter()` produces the same order as the original run.
 seeded loader and an epoch boundary; unseeded/global-RNG loaders cannot resume
 deterministically.
 
+## Classification metrics
+
+`torch.metrics` works on 1-based integer labels and logits:
+
+```lua
+local acc = torch.metrics.accuracy(logits, target)          -- scalar
+local acc5 = torch.metrics.accuracy(logits, target, { topk = 5 })
+local cm = torch.metrics.confusion_matrix(logits, target)   -- rows=true, cols=pred
+local scores = torch.metrics.precision_recall_fscore(logits, target,
+  { average = "macro" })                                    -- .precision/.recall/.f1
+```
+
+`precision_recall_fscore` supports `macro`, `micro`, `weighted` and `none`
+(per-class tables), plus `beta` and `num_classes`. Targets must be 1-D or
+`[N,1]` integer tensors; logits are `[N, C, ...]` with the class dimension
+last.
+
 ## Module utilities
 
 `model:apply(fn)` visits every child module before the parent;

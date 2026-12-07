@@ -1,3 +1,9 @@
+# luatorch 0.78.0
+
+- add `torch.metrics`: top-k accuracy, confusion matrices and
+  precision/recall/F1 (macro, micro, weighted and per-class);
+- 1657 tests, 0 failures.
+
 # luatorch 0.77.0
 
 - add `Module:apply(fn)` (children before parent);

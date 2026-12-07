@@ -62,6 +62,7 @@ build = {
     ["torch.pretty_print"] = "lua/torch/pretty_print.lua",
     ["torch.tensor"] = "lua/torch/tensor.lua",
     ["torch.amp"] = "lua/torch/amp.lua",
+    ["torch.metrics"] = "lua/torch/metrics.lua",
     ["torch.utils.data"] = "lua/torch/utils/data.lua",
     ["torch.utils"] = "lua/torch/utils/init.lua",
   },

@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.78.0] — 2026-12-07
+
+### Added
+
+- `torch.metrics`: top-k accuracy, confusion matrices and
+  precision/recall/F1 with macro/micro/weighted/none averages;
+- tests for top-k, confusion layout, averages and validation (1657 total).
+
 ## [0.77.0] — 2026-12-07
 
 ### Added
