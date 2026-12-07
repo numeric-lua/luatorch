@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.108.0] — 2026-12-07
+
+### Added
+
+- `optim.lr_scheduler.PolynomialLR` with configurable total iterations/power
+  and tests (1710 total).
+
 ## [0.107.0] — 2026-12-07
 
 ### Added

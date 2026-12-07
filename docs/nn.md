@@ -1064,6 +1064,11 @@ local columns = nn.Unfold(2, 1, 0, 2)(x) -- (N, C*4, L)
 local folded = nn.Fold({4, 4}, 2, 1, 0, 2)(columns)
 ```
 
+### PolynomialLR
+
+`optim.lr_scheduler.PolynomialLR(optimizer, total_iters?, power?)` multiplies
+the base rates by `(1 - step/total_iters)^power`, reaching zero at the end.
+
 ### OneCycleLR
 
 `optim.lr_scheduler.OneCycleLR(optimizer, {max_lr, total_steps, pct_start?,

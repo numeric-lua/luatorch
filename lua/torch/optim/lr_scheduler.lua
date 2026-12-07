@@ -588,6 +588,34 @@ function OneCycleLR:step()
   return self:_set(lr)
 end
 
+-- PolynomialLR --------------------------------------------------------------
+
+local PolynomialLR = class("PolynomialLR")
+
+function PolynomialLR.new(optimizer, total_iters, power)
+  total_iters = total_iters or 5
+  power = power or 1
+  if type(total_iters) ~= "number" or total_iters < 1 or total_iters % 1 ~= 0 then
+    error("PolynomialLR: total_iters must be a positive integer", 3)
+  end
+  if type(power) ~= "number" or power <= 0 then
+    error("PolynomialLR: power must be positive", 3)
+  end
+  local self = setmetatable(Scheduler.new(optimizer), PolynomialLR)
+  self.total_iters = total_iters
+  self.power = power
+  return self
+end
+
+function PolynomialLR:step()
+  Scheduler.step(self)
+  local progress = math.min(self.last_epoch / self.total_iters, 1)
+  local factor = (1 - progress) ^ self.power
+  return set_lrs(self, function(index)
+    return self.base_lrs[index] * factor
+  end)
+end
+
 return {
   Scheduler = Scheduler,
   StepLR = StepLR,
@@ -602,4 +630,5 @@ return {
   CosineAnnealingWarmRestarts = CosineAnnealingWarmRestarts,
   CyclicLR = CyclicLR,
   OneCycleLR = OneCycleLR,
+  PolynomialLR = PolynomialLR,
 }

@@ -1,3 +1,8 @@
+# luatorch 0.108.0
+
+- add `optim.lr_scheduler.PolynomialLR`;
+- 1710 tests, 0 failures.
+
 # luatorch 0.107.0
 
 - add `optim.ASGD` with averaged parameters, eta decay, weight decay and state
