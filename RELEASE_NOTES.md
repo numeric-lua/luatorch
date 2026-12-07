@@ -1,3 +1,8 @@
+# luatorch 0.135.1
+
+- fix the missing `make asan` rule; `make clean` also removes `build-asan`;
+- 1740 tests, 0 failures; ASAN/UBSAN suite passes locally.
+
 # luatorch 0.135.0
 
 - add `scripts/asan.sh` / `make asan` for ASAN+UBSAN coverage; full suite passes

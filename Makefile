@@ -8,6 +8,9 @@ build:
 test: build
 	./scripts/test.sh
 
+asan:
+	./scripts/asan.sh
+
 bench: build
 	./scripts/bench.sh
 
@@ -21,4 +24,4 @@ test-repl: build
 	./scripts/repl-startup.sh
 
 clean:
-	rm -rf build
+	rm -rf build build-asan

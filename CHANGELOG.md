@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.135.1] — 2026-12-07
+
+### Fixed
+
+- add the missing `make asan` rule (the script existed but the target did not)
+  and include `build-asan` in `make clean`.
+
 ## [0.135.0] — 2026-12-07
 
 ### Added
