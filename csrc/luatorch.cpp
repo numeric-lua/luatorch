@@ -5434,4 +5434,31 @@ const char* lt_show_config(void) {
 
 int lt_abi_version(void) { return 1; }
 
+static const char* cache_version_string(std::string& storage,
+    std::string (*fn)()) {
+  try {
+    storage = fn();
+    return storage.c_str();
+  } catch (...) {
+    return "";
+  }
+}
+
+const char* lt_get_mkl_version(void) {
+  static std::string value;
+  return cache_version_string(value, &at::get_mkl_version);
+}
+const char* lt_get_mkldnn_version(void) {
+  static std::string value;
+  return cache_version_string(value, &at::get_mkldnn_version);
+}
+const char* lt_get_openmp_version(void) {
+  static std::string value;
+  return cache_version_string(value, &at::get_openmp_version);
+}
+const char* lt_get_cxx_flags(void) {
+  static std::string value;
+  return cache_version_string(value, &at::get_cxx_flags);
+}
+
 }  // extern "C"

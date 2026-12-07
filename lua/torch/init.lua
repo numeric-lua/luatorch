@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.127.0"
+torch.VERSION = "0.128.0"
 torch.version = libmod.version
 local major, minor, patch = tostring(libmod.version):match("^(%d+)%.(%d+)%.(%d+)")
 torch.version_info = {
@@ -54,6 +54,10 @@ function torch.build_info()
     mkl = true,
     openmp = true,
     cpu_capability = torch.get_cpu_capability(),
+    mkl_version = ffi.string(lib.lt_get_mkl_version()),
+    mkldnn_version = ffi.string(lib.lt_get_mkldnn_version()),
+    openmp_version = ffi.string(lib.lt_get_openmp_version()),
+    cxx_flags = ffi.string(lib.lt_get_cxx_flags()),
   }
 end
 torch.__version = libmod.version

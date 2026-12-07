@@ -18,3 +18,11 @@ test("ABI check rejects a Lua/shim mismatch", function()
   assert_error(function() torch.check_abi() end, "mismatch")
   torch.abi_version = saved
 end)
+
+test("build_info includes library versions", function()
+  local build = torch.build_info()
+  assert_true(type(build.mkl_version) == "string")
+  assert_true(type(build.mkldnn_version) == "string")
+  assert_true(type(build.openmp_version) == "string")
+  assert_true(#build.cxx_flags > 0)
+end)

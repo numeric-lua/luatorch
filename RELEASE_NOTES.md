@@ -1,3 +1,8 @@
+# luatorch 0.128.0
+
+- extend `build_info` with MKL/MKLDNN/OpenMP versions and C++ flags;
+- 1730 tests, 0 failures.
+
 # luatorch 0.127.0
 
 - add native ABI versioning and `torch.check_abi()` Lua/shim agreement check;

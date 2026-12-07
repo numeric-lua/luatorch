@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.128.0] — 2026-12-07
+
+### Added
+
+- `build_info` now includes MKL, MKLDNN, OpenMP versions and C++ flags, with
+  tests (1730 total).
+
 ## [0.127.0] — 2026-12-07
 
 ### Added

@@ -649,6 +649,10 @@ const char* lt_parallel_info(void);
 const char* lt_get_cpu_capability(void);
 const char* lt_show_config(void);
 int lt_abi_version(void);
+const char* lt_get_mkl_version(void);
+const char* lt_get_mkldnn_version(void);
+const char* lt_get_openmp_version(void);
+const char* lt_get_cxx_flags(void);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
