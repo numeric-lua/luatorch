@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.92.0] — 2026-12-07
+
+### Changed
+
+- `torch.autograd.functional.jvp` now uses exact forward-mode dual tensors and
+  only falls back to central differences when an operation lacks dual support;
+- exact sin/product jvp test (1682 total).
+
 ## [0.91.0] — 2026-12-07
 
 ### Added

@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.91.0"
+torch.VERSION = "0.92.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1522,6 +1522,28 @@ function torch.autograd.functional.jvp(func, inputs, v, opts)
   if type(v) ~= "table" or #v ~= #inputs then
     error("jvp: v must be a table with one tangent per input", 3)
   end
+  local tangents = {}
+  for index, input in ipairs(inputs) do
+    tangents[index] = vector_like(input, v[index], "jvp")
+  end
+
+  -- Prefer exact forward-mode AD.  Some user functions use operations without
+  -- dual support; fall back to central differences in that case.
+  local ok, primal, tangent = pcall(function()
+    local duals = {}
+    for index, input in ipairs(inputs) do
+      duals[index] = torch.autograd.forward_ad.make_dual(input, tangents[index])
+    end
+    local output = func(unpack(duals))
+    if not torch.is_tensor(output) then
+      error("jvp: function must return a tensor", 3)
+    end
+    return torch.autograd.forward_ad.unpack_dual(output)
+  end)
+  if ok then
+    return primal, tangent
+  end
+
   local eps = opts.eps or 1e-6
   local base_output = func(unpack(inputs))
   if not torch.is_tensor(base_output) then
@@ -1529,14 +1551,12 @@ function torch.autograd.functional.jvp(func, inputs, v, opts)
   end
   local plus, minus = {}, {}
   for index, input in ipairs(inputs) do
-    local tangent = vector_like(input, v[index], "jvp")
-    plus[index] = input + tangent * eps
-    minus[index] = input - tangent * eps
+    plus[index] = input + tangents[index] * eps
+    minus[index] = input - tangents[index] * eps
   end
   local out_plus = func(unpack(plus))
   local out_minus = func(unpack(minus))
-  local jvp = (out_plus - out_minus) / (2 * eps)
-  return base_output, jvp
+  return base_output, (out_plus - out_minus) / (2 * eps)
 end
 
 local function zero_block(rows, cols, dtype)

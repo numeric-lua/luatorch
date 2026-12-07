@@ -1,3 +1,9 @@
+# luatorch 0.92.0
+
+- `torch.autograd.functional.jvp` now computes exact tangents with forward-mode
+  dual tensors, falling back to central differences only for unsupported ops;
+- 1682 tests, 0 failures.
+
 # luatorch 0.91.0
 
 - add `torch.get_cpu_capability()` and `torch.show_config()` build/CPU
