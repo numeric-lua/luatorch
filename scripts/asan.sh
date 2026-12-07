@@ -12,7 +12,8 @@ cmake -S "$ROOT" -B "$BUILD_DIR" -G Ninja \
 cmake --build "$BUILD_DIR" -j "$JOBS"
 
 ASAN_LIB="$(gcc -print-file-name=libasan.so)"
-LD_PRELOAD="$ASAN_LIB" \
+CXX_LIB="$(gcc -print-file-name=libstdc++.so)"
+LD_PRELOAD="$ASAN_LIB:$CXX_LIB" \
 ASAN_OPTIONS="detect_leaks=0:abort_on_error=1" \
 UBSAN_OPTIONS="halt_on_error=1:print_stacktrace=1" \
 LUATORCH_LIB="$BUILD_DIR/libluatorch.so" \

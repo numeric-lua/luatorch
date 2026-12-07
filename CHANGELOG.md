@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.136.1] — 2026-12-07
+
+### Fixed
+
+- preload libstdc++ alongside libasan so the ASAN `__cxa_throw` interceptor
+  works in the gcc CI job (fixes the 0.136.0 sanitizer job abort).
+
 ## [0.136.0] — 2026-12-07
 
 ### Added
