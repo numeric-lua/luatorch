@@ -936,6 +936,25 @@ nn.utils.is_spectral_norm(module) -- true
 nn.utils.remove_spectral_norm(module)
 ```
 
+## AMP gradient scaling
+
+`torch.amp.GradScaler(opts?)` implements the usual loss-scaling contract for
+low-precision training (CPU autocast is not implemented yet):
+
+```lua
+local scaler = torch.amp.GradScaler({ init_scale = 65536 })
+optimizer:zero_grad()
+scaler:scale(loss):backward()
+if scaler:step(optimizer) then
+  scaler:update()
+end
+```
+
+`scale` multiplies the loss, `unscale_` divides parameter gradients and detects
+non-finite values, `step` skips the optimizer update when the scale is bad, and
+`update` applies growth/backoff (defaults: factor 2, backoff 0.5, interval
+2000). `get_scale`/`set_scale` and `enabled = false` are supported.
+
 ## Current limitations
 
 - No built-in datasets; `DataLoader` works on in-memory tensors and custom

@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.69.0] — 2026-12-07
+
+### Added
+
+- `torch.amp.GradScaler` implements loss scaling, `unscale_`, finite-gradient
+  detection, optimizer step skipping, growth/backoff, `get_scale`/`set_scale`
+  and `enabled = false`;
+- `tests/test_amp.lua` covers normal steps, non-finite skipping and growth
+  (1629 tests total).
+
 ## [0.68.0] — 2026-12-07
 
 ### Added

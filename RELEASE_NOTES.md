@@ -1,3 +1,12 @@
+# luatorch 0.69.0
+
+- add `torch.amp.GradScaler` for low-precision gradient scaling: scaled loss,
+  `unscale_`, non-finite detection, step skipping, growth/backoff and
+  `get_scale`/`set_scale`;
+- CPU autocast is not implemented yet; the scaler works with existing float16
+  and float32 paths;
+- 1629 tests, 0 failures.
+
 # luatorch 0.68.0
 
 - module serialization supports complex64/complex128 buffers and parameters;
