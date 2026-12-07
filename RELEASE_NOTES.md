@@ -1,3 +1,12 @@
+# luatorch 0.87.0
+
+- add fused multi-output: `torch.fuse` functions may return several tensors and
+  the generated C/Lua kernel writes all outputs in one pass; the eager fallback
+  preserves every return value;
+- equal-shaped inputs required for the compiled fast path; `fused:into` stays
+  single-output;
+- 1675 tests, 0 failures.
+
 # luatorch 0.86.0
 
 - tie AOT fusion cache keys to an ABI/version identity (`fusec.cache_abi`), with

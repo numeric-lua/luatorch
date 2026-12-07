@@ -5,6 +5,15 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.87.0] — 2026-12-07
+
+### Added
+
+- fused multi-output: functions returning several tensor expressions compile to
+  one kernel writing all outputs in a single pass (C and Lua backends); eager
+  fallback preserves every return value;
+- tests for cached multi-output kernels, Lua backend and fallback (1675 total).
+
 ## [0.86.0] — 2026-12-07
 
 ### Added

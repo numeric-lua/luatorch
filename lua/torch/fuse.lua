@@ -384,9 +384,17 @@ local function generate(expression, signature, dtype, layout)
     end
   end
 
-  local result
+  local expressions
+  if type(expression) == "table" and getmetatable(expression) ~= Symbol then
+    expressions = expression
+  else
+    expressions = { expression }
+  end
+  local results = {}
   local ok, error_message = pcall(function()
-    result = emit(expression, context)
+    for index = 1, #expressions do
+      results[index] = emit(expressions[index], context)
+    end
   end)
   if not ok then
     return nil, error_message
@@ -412,7 +420,10 @@ local function generate(expression, signature, dtype, layout)
   if layout == nil then
     source_lines[#source_lines + 1] = "  for i = 0, n - 1 do"
     source_lines[#source_lines + 1] = "    " .. table.concat(context.lines, "\n    ")
-    source_lines[#source_lines + 1] = "    out[i] = " .. result
+    for index = 1, #results do
+      source_lines[#source_lines + 1] = string.format(
+        "    out[i + %d * n] = %s", index - 1, results[index])
+    end
     source_lines[#source_lines + 1] = "  end"
   else
     source_lines[#source_lines + 1] = "  local o = 0"
@@ -428,7 +439,10 @@ local function generate(expression, signature, dtype, layout)
     for _, line in ipairs(context.lines) do
       source_lines[#source_lines + 1] = indent .. line
     end
-    source_lines[#source_lines + 1] = indent .. "out[o] = " .. result
+    for index = 1, #results do
+      source_lines[#source_lines + 1] = string.format(
+        "%sout[o + %d * n] = %s", indent, index - 1, results[index])
+    end
     source_lines[#source_lines + 1] = indent .. "o = o + 1"
     for dimension = layout.rank, 1, -1 do
       source_lines[#source_lines + 1] = indents[dimension] .. "end"
@@ -455,17 +469,22 @@ local function trace(function_value, args)
     end
   end
 
-  local ok, result, extra = pcall(function_value, unpack(symbolic, 1, count))
-  if not ok then
-    return nil, tostring(result)
+  local output = pack(pcall(function_value, unpack(symbolic, 1, count)))
+  if not output[1] then
+    return nil, tostring(output[2])
   end
-  if extra ~= nil then
-    return nil, "fusion only supports a single return value"
-  end
-  if not is_symbol(result) then
+  local results = {}
+  for index = 2, output.n do results[#results + 1] = output[index] end
+  if #results == 0 then
     return nil, "fusion function did not return a tensor expression"
   end
-  return result
+  for index = 1, #results do
+    if not is_symbol(results[index]) then
+      return nil, "fusion function did not return a tensor expression"
+    end
+  end
+  if #results == 1 then return results[1] end
+  return results
 end
 
 -- Fused callable ------------------------------------------------------------
@@ -581,11 +600,13 @@ function Fused:_execute_fast(args, count)
     self._fast_numel = elements
   end
 
+  local output_count = 1
   local fast_key = mask * 64 + count * 2 + dtype
   local entry = self._fast_kernels[fast_key]
   local kernel = nil
   if entry ~= nil and self.kernels[entry.key] == entry.kernel then
     kernel = entry.kernel
+    output_count = entry.output_count or 1
   end
   if kernel == nil then
     local parts = {}
@@ -610,7 +631,11 @@ function Fused:_execute_fast(args, count)
     elseif expression == false then
       return nil
     end
-    local key = signature .. "|" .. dtype
+    output_count = 1
+    if type(expression) == "table" and getmetatable(expression) ~= Symbol then
+      output_count = #expression
+    end
+    local key = signature .. "|" .. dtype .. "|" .. output_count
     kernel = self.kernels[key]
     if kernel == nil then
       if self.backend ~= "lua" then
@@ -639,17 +664,32 @@ function Fused:_execute_fast(args, count)
       end
       self.kernels[key] = kernel
     end
-    self._fast_kernels[fast_key] = { key = key, kernel = kernel }
+    self._fast_kernels[fast_key] = { key = key, kernel = kernel,
+      output_count = output_count }
   end
 
-  local output = Tensor._wrap(
-    lib.lt_empty(rank, self._fast_shape_cdata, dtype))
+  local output
+  local output_shape_cdata = self._fast_shape_cdata
+  if output_count > 1 then
+    local multi_shape = ffi.new("int64_t[?]", rank + 1)
+    multi_shape[0] = output_count
+    for dimension = 0, rank - 1 do
+      multi_shape[dimension + 1] = self._fast_shape_cdata[dimension]
+    end
+    output = Tensor._wrap(lib.lt_empty(rank + 1, multi_shape, dtype))
+    output_shape_cdata = multi_shape
+  else
+    output = Tensor._wrap(lib.lt_empty(rank, self._fast_shape_cdata, dtype))
+  end
   if output == nil then
     return nil
   end
   local elements = self._fast_numel
   if elements == 0 then
-    return output
+    if output_count == 1 then return output end
+    local outputs = {}
+    for index = 1, output_count do outputs[index] = output:select(1, index) end
+    return unpack(outputs, 1, output_count)
   end
 
   local contiguous = self._fast_contiguous
@@ -724,6 +764,11 @@ function Fused:_execute_fast(args, count)
   end
 
   for clear = 1, pointer_count do contiguous[clear] = nil end
+  if output_count > 1 then
+    local outputs = {}
+    for index = 1, output_count do outputs[index] = output:select(1, index) end
+    return unpack(outputs, 1, output_count)
+  end
   return output
 end
 
@@ -734,9 +779,9 @@ function Fused:_execute(given_output, ...)
     error("fused:into expects a Tensor output buffer", 3)
   end
   if given_output == nil and count > 0 and count <= 31 then
-    local output = self:_execute_fast(args, count)
-    if output ~= nil then
-      return output
+    local outputs = pack(self:_execute_fast(args, count))
+    if outputs[1] ~= nil then
+      return unpack(outputs, 1, outputs.n)
     end
   end
   return self:_execute_slow(given_output, args, count)
@@ -744,15 +789,15 @@ end
 
 function Fused:_execute_slow(given_output, args, count)
   local function fallback()
-    local result = self.fn(unpack(args, 1, count))
+    local results = pack(self.fn(unpack(args, 1, count)))
     if given_output ~= nil then
-      if not Tensor.is_tensor(result) then
+      if results.n ~= 1 or not Tensor.is_tensor(results[1]) then
         error("fused:into requires a function that returns one tensor", 3)
       end
-      given_output:copy_(result)
+      given_output:copy_(results[1])
       return given_output
     end
-    return result
+    return unpack(results, 1, results.n)
   end
 
   if given_output ~= nil and not Tensor.is_tensor(given_output) then
@@ -897,6 +942,10 @@ function Fused:_execute_slow(given_output, args, count)
     expression = traced
     self.traces[signature] = expression
   elseif expression == false then
+    return fallback()
+  end
+  if type(expression) == "table" and getmetatable(expression) ~= Symbol then
+    self.last_fallback = "multi-output requires equal-shaped inputs"
     return fallback()
   end
 

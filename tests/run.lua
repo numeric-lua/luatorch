@@ -290,6 +290,7 @@ local files = {
   "test_concat_dataset.lua",
   "test_embedding_bag.lua",
   "test_linalg_namespace.lua",
+  "test_fuse_multi.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

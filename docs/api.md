@@ -1,4 +1,4 @@
-# luatorch API reference (0.86.0)
+# luatorch API reference (0.87.0)
 
 All examples assume:
 
@@ -297,6 +297,23 @@ promoted numeric id. Booleans defer to the other operand, integers widen to the
 larger signed width (`uint8` plus a signed 8-bit type becomes `int16`), floats
 take precedence over integers, and larger floats win. `torch.result_type` is
 the tensor-only form; it promotes the two tensor dtypes and rejects scalars.
+
+## Fused multi-output
+
+`torch.fuse` accepts functions returning several tensor expressions. The
+kernel writes all outputs in one pass; equal-shaped tensor inputs are required
+for the compiled fast path, and the eager fallback still returns every value.
+
+```lua
+local fused = torch.fuse(function(a, b)
+  return a + b, a * b, (a * b):relu()
+end)
+local sum, product, activated = fused(a, b)
+```
+
+`fused:into(out, ...)` remains single-output. Broadcast inputs and the Lua
+backend use the same multi-output protocol; unsupported expressions fall back
+to eager.
 
 ## `torch.linalg` namespace
 
@@ -2367,6 +2384,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.86.0")
+torch.VERSION             -- luatorch version string ("0.87.0")
 torch.version             -- libtorch version string
 ```
