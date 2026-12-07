@@ -1,3 +1,10 @@
+# luatorch 0.84.0
+
+- complete the `torch.linalg` namespace with svd/svdvals, qr, cholesky, solve,
+  det, slogdet, norm aliases, lstsq, pinv and inv; only missing entries are
+  defined, existing specialised implementations stay in place;
+- 1670 tests, 0 failures.
+
 # luatorch 0.83.0
 
 - add `nn.EmbeddingBag` (sum/mean/max) for 2-D bags and 1-D inputs with offsets,

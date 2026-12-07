@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.84.0] — 2026-12-07
+
+### Added
+
+- `torch.linalg` namespace coverage: svd/svdvals, qr, cholesky, solve, det,
+  slogdet, norm aliases, lstsq, pinv and inv as guarded wrappers over the
+  existing Tensor methods (specialised implementations are not overwritten);
+- namespace tests for decompositions, solves, determinants and pseudo-inverse
+  (1670 total).
+
 ## [0.83.0] — 2026-12-07
 
 ### Added

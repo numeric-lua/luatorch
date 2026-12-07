@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.83.0"
+torch.VERSION = "0.84.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -4977,6 +4977,80 @@ torch.linalg = {
 -- middle operands must be 2-D. The dynamic program minimizes scalar
 -- multiplications before building the expression, and matmul carries the
 -- autograd graph.
+local function linalg_define(name, fn)
+  if torch.linalg[name] == nil then torch.linalg[name] = fn end
+end
+
+linalg_define("svd", function(a, full_matrices)
+  if not Tensor.is_tensor(a) then error("torch.linalg.svd expects a tensor", 3) end
+  if full_matrices == nil then full_matrices = true end
+  return a:svd(full_matrices)
+end)
+
+linalg_define("svdvals", function(a)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.svdvals expects a tensor", 3)
+  end
+  return a:svdvals()
+end)
+
+linalg_define("qr", function(a, mode)
+  if not Tensor.is_tensor(a) then error("torch.linalg.qr expects a tensor", 3) end
+  return a:qr(mode)
+end)
+
+linalg_define("cholesky", function(a, upper)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.cholesky expects a tensor", 3)
+  end
+  return a:cholesky(upper)
+end)
+
+linalg_define("solve", function(a, b, options)
+  if not Tensor.is_tensor(a) or not Tensor.is_tensor(b) then
+    error("torch.linalg.solve expects two tensors", 3)
+  end
+  return a:solve(b, options)
+end)
+
+linalg_define("det", function(a)
+  if not Tensor.is_tensor(a) then error("torch.linalg.det expects a tensor", 3) end
+  return a:det()
+end)
+
+linalg_define("slogdet", function(a)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.slogdet expects a tensor", 3)
+  end
+  return a:slogdet()
+end)
+
+linalg_define("lstsq", function(a, b, options)
+  if not Tensor.is_tensor(a) or not Tensor.is_tensor(b) then
+    error("torch.linalg.lstsq expects two tensors", 3)
+  end
+  return a:lstsq(b, options)
+end)
+
+linalg_define("pinv", function(a, options)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.pinv expects a tensor", 3)
+  end
+  return a:pinv(options)
+end)
+
+linalg_define("inv", function(a)
+  if not Tensor.is_tensor(a) then error("torch.linalg.inv expects a tensor", 3) end
+  return a:inverse()
+end)
+
+if torch.linalg.vector_norm == nil then
+  torch.linalg.vector_norm = torch.linalg.norm
+end
+if torch.linalg.matrix_norm == nil then
+  torch.linalg.matrix_norm = torch.linalg.norm
+end
+
 function torch.linalg.eig(a)
   if not Tensor.is_tensor(a) then
     error("torch.linalg.eig expects a tensor", 3)
