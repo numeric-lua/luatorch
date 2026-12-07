@@ -1,3 +1,9 @@
+# luatorch 0.122.0
+
+- add the fusion scaling benchmark and document where fused elementwise kernels
+  and the linear epilogue actually pay;
+- 1726 tests, 0 failures.
+
 # luatorch 0.121.0
 
 - fusion fallback audit and diagnostics reasons for dtype/shape/argument/trace

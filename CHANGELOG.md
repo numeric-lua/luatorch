@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.122.0] — 2026-12-07
+
+### Added
+
+- `scripts/bench_fusion_scaling.lua` and documented scaling results: elementwise
+  fusion 1.4–4.3x, linear epilogue 0.71–0.97x below batch 512 and 1.33x at 2048.
+
 ## [0.121.0] — 2026-12-07
 
 ### Added

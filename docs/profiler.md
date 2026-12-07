@@ -12,6 +12,19 @@ this CPU (10 iterations):
 
 These are diagnostic numbers, not CI gates.
 
+## Fusion scaling
+
+`luajit scripts/bench_fusion_scaling.lua` measures elementwise fusion and the
+linear+bias+ReLU epilogue across sizes.  This CPU (best of five):
+
+- `(a*b+c):relu()`: 1.4x at 1k elements, 3.6x at 10k/100k, 4.27x at 1M and
+  2.45x at 5M;
+- linear 128→64 epilogue: 0.71–0.97x for batch 1–512 (launch/allocation
+  overhead dominates) and 1.33x at batch 2048.
+
+The epilogue is therefore profitable only for large batches; small-batch
+callers should stay eager.
+
 ## Fusion cache identity
 
 AOT kernels are keyed by generated source, compiler flags and an ABI identity
