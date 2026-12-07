@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.133.0] — 2026-12-07
+
+### Added
+
+- `docs/migration.md` (Torch7/PyTorch), `docs/release_checklist.md` executable
+  by a non-author, and `docs/handoff.md`; docs tests cover their presence and
+  key contents (1740 total).
+
 ## [0.132.0] — 2026-12-07
 
 ### Added

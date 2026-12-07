@@ -1,3 +1,8 @@
+# luatorch 0.133.0
+
+- add migration, release-checklist and maintainer-handoff guides;
+- 1740 tests, 0 failures.
+
 # luatorch 0.132.0
 
 - harden the native checkpoint parser (payload/shape/duplicate/truncation/fuzz);

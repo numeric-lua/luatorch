@@ -35,6 +35,16 @@ test("release version is consistent across docs and packaging", function()
     "README.md status does not name " .. version)
 end)
 
+test("migration, release and handoff guides exist", function()
+  assert_true(exists("docs/migration.md"))
+  assert_true(exists("docs/release_checklist.md"))
+  assert_true(exists("docs/handoff.md"))
+  assert_true(read("docs/migration.md"):find("1-based", 1, true) ~= nil)
+  assert_true(read("docs/release_checklist.md"):find(
+    "luarocks upload", 1, true) ~= nil)
+  assert_true(read("docs/handoff.md"):find("abi_version", 1, true) ~= nil)
+end)
+
 test("every documented torch and Tensor entry exists", function()
   local api = read("docs/api.md")
   local missing = {}
