@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.119.0"
+torch.VERSION = "0.120.0"
 torch.version = libmod.version
 local major, minor, patch = tostring(libmod.version):match("^(%d+)%.(%d+)%.(%d+)")
 torch.version_info = {

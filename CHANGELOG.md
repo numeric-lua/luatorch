@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.120.0] — 2026-12-07
+
+### Added
+
+- `optim.RAdam` (rectified Adam) with per-group options/state and tests
+  (1724 total).
+
 ## [0.119.0] — 2026-12-07
 
 ### Added

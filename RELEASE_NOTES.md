@@ -1,3 +1,8 @@
+# luatorch 0.120.0
+
+- add `optim.RAdam` (rectified Adam);
+- 1724 tests, 0 failures.
+
 # luatorch 0.119.0
 
 - add `torch.distributions.Independent`;

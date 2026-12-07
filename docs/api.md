@@ -1,4 +1,4 @@
-# luatorch API reference (0.119.0)
+# luatorch API reference (0.120.0)
 
 All examples assume:
 
@@ -2527,6 +2527,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.119.0")
+torch.VERSION             -- luatorch version string ("0.120.0")
 torch.version             -- libtorch version string
 ```

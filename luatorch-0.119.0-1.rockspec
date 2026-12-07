@@ -48,6 +48,7 @@ build = {
     ["torch.optim.adagrad"] = "lua/torch/optim/adagrad.lua",
     ["torch.optim.asgd"] = "lua/torch/optim/asgd.lua",
     ["torch.optim.lbfgs"] = "lua/torch/optim/lbfgs.lua",
+    ["torch.optim.radam"] = "lua/torch/optim/radam.lua",
     ["torch.optim.adamax"] = "lua/torch/optim/adamax.lua",
     ["torch.optim.adadelta"] = "lua/torch/optim/adadelta.lua",
     ["torch.optim.rprop"] = "lua/torch/optim/rprop.lua",
