@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.97.0] — 2026-12-07
+
+### Added
+
+- `torch.fft.fftshift`/`ifftshift` for 1-based dimensions, complex tensors and
+  even/odd lengths, with round-trip tests (1692 total).
+
 ## [0.96.0] — 2026-12-07
 
 ### Added

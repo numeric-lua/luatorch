@@ -296,6 +296,7 @@ local files = {
   "test_fft_nd.lua",
   "test_devices.lua",
   "test_signal_windows.lua",
+  "test_fftshift.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

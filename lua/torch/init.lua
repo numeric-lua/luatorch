@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.96.0"
+torch.VERSION = "0.97.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1805,6 +1805,45 @@ function torch.fft.irfft(input, n, dim, norm)
     error("torch.fft.irfft expects a real/imag pair in the last dimension", 3)
   end
   return fft_call("irfft", lib.lt_fft_irfft, input, n, dim, norm)
+end
+
+local function fft_shift(name, input, dims, inverse)
+  if not torch.is_tensor(input) then
+    error("torch.fft." .. name .. " expects a Tensor", 3)
+  end
+  if dims == nil then
+    dims = {}
+    for dimension = 1, input:dim() do dims[dimension] = dimension end
+  elseif type(dims) == "number" then
+    dims = { dims }
+  end
+  if type(dims) ~= "table" then
+    error("torch.fft." .. name .. " dims must be a number or table", 3)
+  end
+  local result = input
+  for index = 1, #dims do
+    local dimension = dims[index]
+    if dimension < 0 then dimension = result:dim() + dimension + 1 end
+    if dimension < 1 or dimension > result:dim() then
+      error("torch.fft." .. name .. " dimension out of range", 3)
+    end
+    local size = result:size(dimension)
+    if size > 1 then
+      local shift = inverse and math.ceil(size / 2) or math.floor(size / 2)
+      local left = result:narrow(dimension, 1, size - shift)
+      local right = result:narrow(dimension, size - shift + 1, shift)
+      result = torch.cat({ right, left }, dimension)
+    end
+  end
+  return result
+end
+
+function torch.fft.fftshift(input, dims)
+  return fft_shift("fftshift", input, dims, false)
+end
+
+function torch.fft.ifftshift(input, dims)
+  return fft_shift("ifftshift", input, dims, true)
 end
 
 local function fft_nd(name, fn, input, s, dims, norm, require_complex)
