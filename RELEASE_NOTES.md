@@ -1,3 +1,8 @@
+# luatorch 0.115.0
+
+- add `torch.inference_mode` and `torch.enable_grad` function contexts;
+- 1719 tests, 0 failures.
+
 # luatorch 0.114.0
 
 - add `optim.LBFGS` (two-loop recursion + backtracking line search,

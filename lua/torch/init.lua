@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.114.0"
+torch.VERSION = "0.115.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1300,7 +1300,31 @@ function torch.no_grad(fn)
   return result
 end
 
--- Autograd numerical gradient checker.  Kept in Lua so it exercises the same
+function torch.enable_grad(fn)
+  if type(fn) ~= "function" then
+    error("torch.enable_grad expects a function", 2)
+  end
+  local previous = lib.lt_is_grad_enabled()
+  lib.lt_set_grad_enabled(1)
+  local ok, result = pcall(fn)
+  lib.lt_set_grad_enabled(previous)
+  if not ok then error(result, 0) end
+  return result
+end
+
+function torch.inference_mode(fn)
+  if type(fn) ~= "function" then
+    error("torch.inference_mode expects a function", 2)
+  end
+  local previous = lib.lt_is_grad_enabled()
+  lib.lt_set_grad_enabled(0)
+  local ok, result = pcall(fn)
+  lib.lt_set_grad_enabled(previous)
+  if not ok then error(result, 0) end
+  return result
+end
+
+-- Autograd numerical gradient checker.-- Autograd numerical gradient checker.  Kept in Lua so it exercises the same
 -- public autograd path users rely on; inputs are cloned and never mutated.
 local function autograd_check_inputs(inputs, name)
   if type(inputs) ~= "table" or #inputs == 0 then

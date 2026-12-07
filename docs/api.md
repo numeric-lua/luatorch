@@ -1,4 +1,4 @@
-# luatorch API reference (0.114.0)
+# luatorch API reference (0.115.0)
 
 All examples assume:
 
@@ -343,6 +343,13 @@ strings (`"cpu"`/`"cpu:0"`) and rejects CUDA; constructors reject non-CPU
 `device` options. `torch.set_default_device`/`get_default_device` track the
 default (CPU only). `torch.cuda.is_available()` is false, `device_count()` is 0
 and CUDA calls error clearly.
+
+## Gradient contexts
+
+`torch.no_grad(fn)` and `torch.inference_mode(fn)` run `fn` with autograd
+disabled and restore the previous state even on errors; `torch.enable_grad(fn)`
+forces it on inside a disabled region. `torch.set_grad_enabled`/`is_grad_enabled`
+remain the primitive pair.
 
 ## CPU performance controls
 
@@ -2505,6 +2512,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.114.0")
+torch.VERSION             -- luatorch version string ("0.115.0")
 torch.version             -- libtorch version string
 ```

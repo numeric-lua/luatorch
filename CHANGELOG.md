@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.115.0] — 2026-12-07
+
+### Added
+
+- `torch.inference_mode(fn)` and `torch.enable_grad(fn)` contexts with state
+  restoration; nested-context tests (1719 total).
+
 ## [0.114.0] — 2026-12-07
 
 ### Added
