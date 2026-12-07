@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.129.0] — 2026-12-07
+
+### Changed
+
+- native checkpoint format is version 2; the loader accepts v1 files and
+  rejects unknown future versions, with compatibility tests (1731 total).
+
 ## [0.128.1] — 2026-12-07
 
 ### Fixed

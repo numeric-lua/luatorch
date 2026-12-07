@@ -5,7 +5,7 @@
 -- PyTorch zip format; it stores a small text header per tensor followed by the
 -- raw contiguous bytes:
 --
---   LUATORCH-NN 1
+--   LUATORCH-NN 2
 --   <number of tensors>
 --   <key> <dtype> <ndim> <size...> <nbytes>
 --   <nbytes of little-endian data>
@@ -21,7 +21,9 @@ local Tensor = require("torch.tensor")
 
 local Serialization = {}
 
-local MAGIC = "LUATORCH-NN 1"
+local MAGIC_PREFIX = "LUATORCH-NN"
+local FORMAT_VERSION = 2
+local MAGIC = MAGIC_PREFIX .. " " .. FORMAT_VERSION
 
 local dtype_sizes = {
   [0] = 4, -- float32
@@ -88,9 +90,14 @@ end
 function Serialization.load(module, path)
   local file = assert(io.open(path, "rb"))
   local magic = file:read("*l")
-  if magic ~= MAGIC then
+  local version = magic and tonumber(magic:match("^LUATORCH%-NN (%d+)$"))
+  if version == nil then
     file:close()
     error("not a luatorch model file: " .. tostring(path), 2)
+  end
+  if version < 1 or version > FORMAT_VERSION then
+    file:close()
+    error("unsupported luatorch model version: " .. tostring(version), 2)
   end
 
   local count = tonumber(file:read("*l"))

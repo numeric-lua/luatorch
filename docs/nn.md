@@ -968,6 +968,12 @@ local composed = data.Compose({ function(x) return x:mul(2) end,
                                 function(x) return x:add(1) end })
 ```
 
+## Native checkpoint format versions
+
+The luatorch-native `nn.save`/`nn.load` format is now `LUATORCH-NN 2`; the loader
+also accepts `LUATORCH-NN 1` files and rejects newer/unknown versions with an
+explicit error. The tensor layout is unchanged.
+
 ## PyTorch `.pt` state-dict checkpoints
 
 `model:save_pytorch(path)` writes the state dict into a torch serialization

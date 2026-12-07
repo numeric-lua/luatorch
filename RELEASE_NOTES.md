@@ -1,3 +1,9 @@
+# luatorch 0.129.0
+
+- bump the native module checkpoint format to `LUATORCH-NN 2`, keeping v1
+  readable and rejecting unknown versions;
+- 1731 tests, 0 failures.
+
 # luatorch 0.128.1
 
 - fix the REPL PTY startup race by draining pending output instead of waiting
