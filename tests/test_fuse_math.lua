@@ -31,3 +31,21 @@ test("fused expressions mix transcendentals", function()
     assert_near(actual:get(i), expected:get(i), 1e-5)
   end
 end)
+
+test("fusion supports maximum, minimum and hypot", function()
+  local a = torch.tensor({ -2.0, 0.0, 3.0, 5.0 })
+  local b = torch.tensor({ 1.0, -1.0, 2.0, 4.0 })
+  local cases = {
+    { "maximum", function(x, y) return x:maximum(y) end },
+    { "minimum", function(x, y) return x:minimum(y) end },
+    { "hypot", function(x, y) return x:hypot(y) end },
+  }
+  for _, case in ipairs(cases) do
+    local fused = torch.fuse(function(x, y) return x[case[1]](x, y) end)
+    local actual = fused(a, b)
+    local expected = case[2](a, b)
+    for i = 1, a:numel() do
+      assert_near(actual:get(i), expected:get(i), 1e-6)
+    end
+  end
+end)

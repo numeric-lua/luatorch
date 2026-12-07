@@ -313,11 +313,11 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.80.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.81.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, numerical `gradcheck`/`gradgradcheck`, higher-order `autograd.grad`, functional
 `vjp`/`jvp`/`jacobian`/`hessian`, in-place unary aliases, automatic colored table pretty-printing, real-bridge FFT/eig, empty/NaN audit, experimental complex dtype/promotion, forward-mode AD, AMP GradScaler, Fold/Unfold, DataLoader checkpoints, dataset transforms, .pt checkpoints, recurrent cells, Adamax/Adadelta/Rprop, module utilities, metrics, extended fusion math, fusion diagnostics, `who()`, the fusion
 > JIT, fused optimizer updates,
-> first-order fused backward, fused reductions, and **1661 tests**. The 0.35
+> first-order fused backward, fused reductions, and **1662 tests**. The 0.35
 > cycle is a parity sweep: the `torch.special` namespace and the activation
 > functions, layer, pooling, normalization, loss, and lr-scheduler coverage,
 > NaN-aware reductions, and a large batch of constructors, shape helpers, and

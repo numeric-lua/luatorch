@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.81.0] — 2026-12-07
+
+### Added
+
+- fused `maximum`, `minimum` and `hypot` binary operations, with eager parity
+  tests (1662 total).
+
 ## [0.80.0] — 2026-12-07
 
 ### Added

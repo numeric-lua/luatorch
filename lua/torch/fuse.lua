@@ -32,11 +32,11 @@ ffi.cdef[[
 float expf(float); float logf(float); float sqrtf(float); float tanhf(float); float powf(float, float);
 float sinf(float); float cosf(float); float tanf(float); float asinf(float); float acosf(float); float atanf(float);
 float sinhf(float); float coshf(float); float floorf(float); float ceilf(float); float roundf(float);
-float log1pf(float); float expm1f(float); float erff(float);
+float log1pf(float); float expm1f(float); float erff(float); float hypotf(float, float);
 double exp(double); double log(double); double sqrt(double); double tanh(double); double pow(double, double);
 double sin(double); double cos(double); double tan(double); double asin(double); double acos(double); double atan(double);
 double sinh(double); double cosh(double); double floor(double); double ceil(double); double round(double);
-double log1p(double); double expm1(double); double erf(double);
+double log1p(double); double expm1(double); double erf(double); double hypot(double, double);
 ]]
 
 local unpack = table.unpack or unpack
@@ -172,6 +172,9 @@ function Symbol:erf() return node("erf", { self }) end
 function Symbol:sign() return node("sign", { self }) end
 function Symbol:square() return node("square", { self }) end
 function Symbol:rsqrt() return node("rsqrt", { self }) end
+function Symbol:maximum(other) return node("maximum", { self, other }) end
+function Symbol:minimum(other) return node("minimum", { self, other }) end
+function Symbol:hypot(other) return node("hypot", { self, other }) end
 
 -- Code generation -----------------------------------------------------------
 
@@ -196,6 +199,7 @@ local math_functions = {
     log1p = "ffi.C.log1pf",
     expm1 = "ffi.C.expm1f",
     erf = "ffi.C.erff",
+    hypot = "ffi.C.hypotf",
     ctype = "float",
   },
   [1] = { -- float64
@@ -218,6 +222,7 @@ local math_functions = {
     log1p = "ffi.C.log1p",
     expm1 = "ffi.C.expm1",
     erf = "ffi.C.erf",
+    hypot = "ffi.C.hypot",
     ctype = "double",
   },
 }
@@ -313,6 +318,18 @@ local function emit(node, context)
       local symbol = ({ add = "+", sub = "-", mul = "*", div = "/" })[op]
       value = new_temporary(context,
         "(" .. first .. " " .. symbol .. " " .. second .. ")")
+    elseif op == "maximum" then
+      local second = emit(args[2], context)
+      value = new_temporary(context,
+        "((" .. first .. " >= " .. second .. ") and " .. first .. " or " .. second .. ")")
+    elseif op == "minimum" then
+      local second = emit(args[2], context)
+      value = new_temporary(context,
+        "((" .. first .. " <= " .. second .. ") and " .. first .. " or " .. second .. ")")
+    elseif op == "hypot" then
+      local second = emit(args[2], context)
+      value = new_temporary(context,
+        context.math.hypot .. "(" .. first .. ", " .. second .. ")")
     elseif op == "pow" then
       local exponent = args[2]
       if type(exponent) == "number" then

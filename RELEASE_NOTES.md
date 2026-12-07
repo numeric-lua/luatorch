@@ -1,3 +1,8 @@
+# luatorch 0.81.0
+
+- add fused `maximum`, `minimum` and `hypot` binary operations;
+- 1662 tests, 0 failures.
+
 # luatorch 0.80.0
 
 - fusion diagnostics (`fused:diagnostics()`) for trace/compiler errors and
