@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.134.0] — 2026-12-07
+
+### Added
+
+- `scripts/checksums.sh` generates and optionally uploads `SHA256SUMS` for a
+  release; the checklist now requires the checksum asset.
+
 ## [0.133.0] — 2026-12-07
 
 ### Added

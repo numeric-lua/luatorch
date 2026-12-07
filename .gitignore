@@ -37,3 +37,5 @@ third_party/luajit-src/
 
 # Local debug logs
 bench/_*.log
+
+SHA256SUMS

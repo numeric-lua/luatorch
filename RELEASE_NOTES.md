@@ -1,3 +1,8 @@
+# luatorch 0.134.0
+
+- add checksum-asset automation (`SHA256SUMS`) and update the release checklist;
+- 1740 tests, 0 failures.
+
 # luatorch 0.133.0
 
 - add migration, release-checklist and maintainer-handoff guides;

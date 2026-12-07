@@ -14,10 +14,12 @@ A non-author can cut a release with these steps.
 7. Wait for the `test` and `Release` workflows for the tag to finish green.
 8. The `Release` workflow creates the GitHub release and attaches the rockspec.
    Edit the notes to include the rockspec sha256 if the generated notes do not.
-9. Upload the rockspec: `luarocks upload luatorch-<version>-1.rockspec`.
-10. Verify `luarocks search luatorch` shows the version and the release asset is
-    present.
-11. Remove any generated `.src.rock` and confirm the worktree is clean.
+9. Generate and upload the checksum asset:
+   `./scripts/checksums.sh <version> --upload`.
+10. Upload the rockspec: `luarocks upload luatorch-<version>-1.rockspec`.
+11. Verify `luarocks search luatorch` shows the version and both release assets
+    (rockspec and `SHA256SUMS`) are present.
+12. Remove any generated `.src.rock` and confirm the worktree is clean.
 
 If Actions is queued or unavailable, create the release manually with the
 rockspec asset and still upload to LuaRocks; record the deviation in the
