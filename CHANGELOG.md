@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.106.0] — 2026-12-07
+
+### Added
+
+- `torch.signal.resample` via half-spectrum truncation/zero-padding with
+  amplitude preservation, for 1-D/2-D real signals (1707 total).
+
 ## [0.105.0] — 2026-12-07
 
 ### Added

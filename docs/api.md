@@ -1,4 +1,4 @@
-# luatorch API reference (0.105.0)
+# luatorch API reference (0.106.0)
 
 All examples assume:
 
@@ -1928,6 +1928,12 @@ center; `ifftshift` is its inverse for even and odd lengths. `dims` is a 1-based
 number or table (all dimensions by default), and complex tensors are shifted
 without changing dtype.
 
+### Spectral resampling
+
+`torch.signal.resample(input, n, dim?)` resamples a real 1-D/2-D signal by
+truncating/zero-padding its half-spectrum and inverse-transforming; the output
+keeps the sine amplitude at the new length.
+
 ### Spectrogram and mel filters
 
 `torch.signal.spectrogram` wraps `stft` and returns power (`power=2`), magnitude
@@ -2486,6 +2492,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.105.0")
+torch.VERSION             -- luatorch version string ("0.106.0")
 torch.version             -- libtorch version string
 ```

@@ -1,3 +1,9 @@
+# luatorch 0.106.0
+
+- add `torch.signal.resample` for real 1-D/2-D signals via half-spectrum
+  resampling, with amplitude-preserving scaling;
+- 1707 tests, 0 failures.
+
 # luatorch 0.105.0
 
 - add the model-level benchmark (`scripts/bench_models.lua`) for MLP/CNN/

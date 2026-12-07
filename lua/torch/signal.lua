@@ -330,6 +330,44 @@ function M.amplitude_to_db(input, multiplier, amin, top_db)
   return result
 end
 
+function M.resample(input, n, dim)
+  local torch = get_torch()
+  if not torch.is_tensor(input) then
+    error("resample expects a Tensor", 3)
+  end
+  if input:is_complex() or not input:is_floating_point() then
+    error("resample expects a real floating-point Tensor", 3)
+  end
+  if input:dim() ~= 1 and input:dim() ~= 2 then
+    error("resample currently supports 1-D and 2-D tensors", 3)
+  end
+  if type(n) ~= "number" or n < 1 or n % 1 ~= 0 then
+    error("resample length must be a positive integer", 3)
+  end
+  dim = dim or input:dim()
+  if dim < 0 then dim = input:dim() + dim + 1 end
+  if dim < 1 or dim > input:dim() then
+    error("resample dimension out of range", 3)
+  end
+  local m = input:size(dim)
+  local half_in = math.floor(m / 2) + 1
+  local half_out = math.floor(n / 2) + 1
+  local pair = torch.fft.rfft(input, m, dim, "backward")
+  local shape = {}
+  for index = 1, pair:dim() - 1 do shape[index] = pair:size(index) end
+  shape[#shape] = half_out
+  shape[#shape + 1] = 2
+  local out = torch.zeros(shape, { dtype = pair:dtype() })
+  local keep = math.min(half_in, half_out)
+  out:narrow(pair:dim() - 1, 1, keep):copy_(
+    pair:narrow(pair:dim() - 1, 1, keep))
+  local complex = torch.complex(out:select(pair:dim(), 1),
+    out:select(pair:dim(), 2))
+  local result = torch.fft.irfft(complex, n, dim, "backward")
+  return result:mul(n / m)
+end
+
+M.power_to_db = M.amplitude_to_db
 M.power_to_db = M.amplitude_to_db
 
 return M
