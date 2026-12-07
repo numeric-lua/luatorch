@@ -5432,4 +5432,6 @@ const char* lt_show_config(void) {
   }
 }
 
+int lt_abi_version(void) { return 1; }
+
 }  // extern "C"

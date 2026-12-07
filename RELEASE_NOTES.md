@@ -1,3 +1,8 @@
+# luatorch 0.127.0
+
+- add native ABI versioning and `torch.check_abi()` Lua/shim agreement check;
+- 1729 tests, 0 failures.
+
 # luatorch 0.126.0
 
 - add the training-loop memory audit; pending GC garbage is distinguished from

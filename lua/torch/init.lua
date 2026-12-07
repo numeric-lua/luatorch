@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.126.0"
+torch.VERSION = "0.127.0"
 torch.version = libmod.version
 local major, minor, patch = tostring(libmod.version):match("^(%d+)%.(%d+)%.(%d+)")
 torch.version_info = {
@@ -34,6 +34,15 @@ torch.abi_version = "1"
 
 function torch.get_abi_version()
   return torch.abi_version
+end
+
+function torch.check_abi()
+  local native = lib.lt_abi_version()
+  if tostring(native) ~= tostring(torch.abi_version) then
+    error(string.format("ABI mismatch: Lua %s, shim %s",
+      tostring(torch.abi_version), tostring(native)), 2)
+  end
+  return true
 end
 
 function torch.build_info()

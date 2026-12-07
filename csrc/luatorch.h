@@ -648,6 +648,7 @@ int lt_get_num_interop_threads(void);
 const char* lt_parallel_info(void);
 const char* lt_get_cpu_capability(void);
 const char* lt_show_config(void);
+int lt_abi_version(void);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

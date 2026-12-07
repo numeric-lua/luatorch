@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.127.0] — 2026-12-07
+
+### Added
+
+- native ABI version (`lt_abi_version`) and `torch.check_abi()` Lua/shim
+  mismatch check, with a negative test (1729 total).
+
 ## [0.126.0] — 2026-12-07
 
 ### Added

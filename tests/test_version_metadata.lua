@@ -10,3 +10,11 @@ test("version, ABI and build metadata", function()
   assert_eq(build.mkl, true)
   assert_true(type(build.cpu_capability) == "string")
 end)
+
+test("ABI check rejects a Lua/shim mismatch", function()
+  assert_true(torch.check_abi())
+  local saved = torch.abi_version
+  torch.abi_version = "999"
+  assert_error(function() torch.check_abi() end, "mismatch")
+  torch.abi_version = saved
+end)
