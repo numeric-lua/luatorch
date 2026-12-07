@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.66.0"
+torch.VERSION = "0.67.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1420,6 +1420,42 @@ function torch.autograd_grad(outputs, inputs, grad_outputs, opts)
   end
   return grads
 end
+
+function torch.autograd_forward_make_dual(primal, tangent)
+  if not torch.is_tensor(primal) or not torch.is_tensor(tangent) then
+    error("forward_ad.make_dual expects two tensors", 3)
+  end
+  if not torch.is_same_size(primal, tangent) then
+    error("forward_ad.make_dual tangent shape mismatch", 3)
+  end
+  if primal:dtype() ~= tangent:dtype() then
+    error("forward_ad.make_dual tensors must share a dtype", 3)
+  end
+  if not primal:is_floating_point() then
+    error("forward_ad.make_dual expects floating-point tensors", 3)
+  end
+  local out = ffi.new("lt_tensor*[1]")
+  local status = lib.lt_make_dual(primal.h, tangent.h, out)
+  if status ~= 0 then error(ffi.string(lib.lt_last_error()), 3) end
+  return Tensor._wrap_pointer(out[0])
+end
+
+function torch.autograd_forward_unpack_dual(dual)
+  if not torch.is_tensor(dual) then
+    error("forward_ad.unpack_dual expects a tensor", 3)
+  end
+  local primal = ffi.new("lt_tensor*[1]")
+  local tangent = ffi.new("lt_tensor*[1]")
+  local status = lib.lt_unpack_dual(dual.h, primal, tangent)
+  if status ~= 0 then error(ffi.string(lib.lt_last_error()), 3) end
+  return Tensor._wrap_pointer(primal[0]), Tensor._wrap_pointer(tangent[0])
+end
+
+torch.autograd = torch.autograd or {}
+torch.autograd.forward_ad = {
+  make_dual = torch.autograd_forward_make_dual,
+  unpack_dual = torch.autograd_forward_unpack_dual,
+}
 
 function torch.autograd_backward(outputs, grad_outputs)
   if not torch.is_tensor(outputs) then

@@ -1,3 +1,11 @@
+# luatorch 0.67.0
+
+- add true forward-mode AD via `torch.autograd.forward_ad.make_dual` and
+  `unpack_dual`; ATen dual tensors propagate tangents through ordinary ops;
+- covered for elementwise/trigonometric operations and matmul, with input
+  validation;
+- 1623 tests, 0 failures.
+
 # luatorch 0.66.0
 
 - `torch.fft.fft`/`ifft` now accept complex tensors and return complex tensors;

@@ -173,6 +173,7 @@ local files = {
   "test_fft.lua",
   "test_empty_nan.lua",
   "test_complex.lua",
+  "test_forward_ad.lua",
   "test_eig.lua",
   "test_linalg_helpers.lua",
   "test_linalg_api.lua",

@@ -1,4 +1,4 @@
-# luatorch API reference (0.66.0)
+# luatorch API reference (0.67.0)
 
 All examples assume:
 
@@ -1845,6 +1845,19 @@ and `torch.fft.rfftfreq(n, d?)` return frequency tensors. The ATen complex
 kernel is used internally; autograd flows through the real view. A true complex
 dtype and complex-valued public tensors remain future work.
 
+### Forward-mode AD (dual numbers)
+
+```lua
+local dual = torch.autograd.forward_ad.make_dual(primal, tangent)
+local y = dual * dual + dual:sin()
+local value, derivative = torch.autograd.forward_ad.unpack_dual(y)
+```
+
+`make_dual` requires same-shape floating tensors and returns an ATen dual
+tensor; ordinary tensor operations propagate the tangent. `unpack_dual`
+returns `(primal, tangent)`. A process-wide forward-AD level is created lazily
+and kept for the lifetime of the process.
+
 ### Eigenvalues (real bridge)
 
 `torch.linalg.eig(a)` returns `(values, vectors)` for a real square matrix;
@@ -2343,6 +2356,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.66.0")
+torch.VERSION             -- luatorch version string ("0.67.0")
 torch.version             -- libtorch version string
 ```

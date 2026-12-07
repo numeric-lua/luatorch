@@ -630,6 +630,10 @@ lt_tensor* lt_fft_ifft_c(const lt_tensor* t, int64_t n, int has_n,
                          int64_t dim, const char* norm);
 lt_tensor* lt_fft_irfft_c(const lt_tensor* t, int64_t n, int has_n,
                           int64_t dim, const char* norm);
+int lt_make_dual(const lt_tensor* primal, const lt_tensor* tangent,
+                  lt_tensor** out);
+int lt_unpack_dual(const lt_tensor* dual, lt_tensor** primal,
+                   lt_tensor** tangent);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

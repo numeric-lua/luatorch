@@ -9,6 +9,9 @@
 #include "luatorch.h"
 
 #include <ATen/ATen.h>
+#include <ATen/ops/_make_dual.h>
+#include <torch/csrc/autograd/forward_grad.h>
+#include <ATen/ops/_unpack_dual.h>
 #include <ATen/ops/fft_fft.h>
 #include <ATen/ops/linalg_eig.h>
 #include <ATen/ops/linalg_eigvals.h>
@@ -5279,6 +5282,43 @@ lt_tensor* lt_fft_irfft_c(const lt_tensor* t, int64_t n, int has_n,
     return wrap(at::fft_irfft(t->t, n_opt, dim, norm_opt));
   }
   LT_CATCH_NULL
+}
+
+
+static uint64_t forward_ad_level() {
+  static bool ready = false;
+  static uint64_t level = 0;
+  static std::shared_ptr<torch::autograd::ForwardADLevel> holder;
+  if (!ready) {
+    level = torch::autograd::ForwardADLevel::get_next_idx();
+    holder = torch::autograd::ForwardADLevel::get_by_idx(level);
+    ready = true;
+  }
+  return level;
+}
+
+int lt_make_dual(const lt_tensor* primal, const lt_tensor* tangent,
+                 lt_tensor** out) {
+  try {
+    clear_error();
+    *out = wrap(at::_make_dual(primal->t, tangent->t,
+                                static_cast<int64_t>(forward_ad_level())));
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_unpack_dual(const lt_tensor* dual, lt_tensor** primal,
+                   lt_tensor** tangent) {
+  try {
+    clear_error();
+    auto pair = at::_unpack_dual(dual->t,
+                                     static_cast<int64_t>(forward_ad_level()));
+    *primal = wrap(std::get<0>(pair));
+    *tangent = wrap(std::get<1>(pair));
+    return 0;
+  }
+  LT_CATCH_INT
 }
 
 }  // extern "C"

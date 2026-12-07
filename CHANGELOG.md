@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.67.0] — 2026-12-07
+
+### Added
+
+- true forward-mode AD: `torch.autograd.forward_ad.make_dual(primal, tangent)`
+  and `unpack_dual` expose ATen dual tensors; ordinary ops propagate the
+  tangent;
+- elementwise, trigonometric and matmul tangent propagation are covered, plus
+  validation (1623 tests total).
+
 ## [0.66.0] — 2026-12-07
 
 ### Added
