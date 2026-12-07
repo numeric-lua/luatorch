@@ -1,4 +1,4 @@
-# luatorch API reference (0.122.0)
+# luatorch API reference (0.123.0)
 
 All examples assume:
 
@@ -360,7 +360,9 @@ remain the primitive pair.
 
 ## CPU performance controls
 
-`torch.cpu.memory_info()` reads `/proc/self/status` and returns resident,
+`torch.memory_allocated()`/`max_memory_allocated()`/`memory_stats()` expose the
+exact live tensor bytes tracked by the Lua wrapper; `reset_peak_memory_stats()`
+resets the peak. `torch.cpu.memory_info()` reads `/proc/self/status` and returns resident,
 virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 
 `torch.set_num_threads(n)`/`get_num_threads()` control intra-op parallelism;
@@ -2527,6 +2529,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.122.0")
+torch.VERSION             -- luatorch version string ("0.123.0")
 torch.version             -- libtorch version string
 ```

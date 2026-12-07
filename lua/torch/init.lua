@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.122.0"
+torch.VERSION = "0.123.0"
 torch.version = libmod.version
 local major, minor, patch = tostring(libmod.version):match("^(%d+)%.(%d+)%.(%d+)")
 torch.version_info = {
@@ -6183,6 +6183,22 @@ local function proc_memory()
   end
   file:close()
   return values
+end
+
+function torch.memory_allocated()
+  return Tensor._memory_stats().allocated_bytes
+end
+
+function torch.max_memory_allocated()
+  return Tensor._memory_stats().peak_bytes
+end
+
+function torch.memory_stats()
+  return Tensor._memory_stats()
+end
+
+function torch.reset_peak_memory_stats()
+  return Tensor._reset_peak_memory_stats()
 end
 
 function torch.cpu.memory_info()

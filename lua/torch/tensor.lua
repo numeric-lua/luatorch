@@ -78,6 +78,7 @@ end
 -- C++ allocations become several times slower than PyTorch's refcounted free.
 -- Track tensor bytes and force a full collection at a configurable threshold.
 local external_bytes = 0
+local peak_external_bytes = 0
 local gc_threshold = tonumber(os.getenv("LUATORCH_GC_THRESHOLD_MB") or "64") * 1024 * 1024
 
 local function release(pointer)
@@ -92,11 +93,27 @@ local function wrap(pointer)
     error(last_error(), 3)
   end
   external_bytes = external_bytes + tonumber(lib.lt_nbytes(pointer))
+  if external_bytes > peak_external_bytes then
+    peak_external_bytes = external_bytes
+  end
   local handle = ffi.gc(pointer, release)
   if external_bytes > gc_threshold then
     collectgarbage("collect")
   end
   return setmetatable({ h = handle }, mt)
+end
+
+function Tensor._memory_stats()
+  return {
+    allocated_bytes = external_bytes,
+    peak_bytes = peak_external_bytes,
+    gc_threshold_bytes = gc_threshold,
+  }
+end
+
+function Tensor._reset_peak_memory_stats()
+  peak_external_bytes = external_bytes
+  return peak_external_bytes
 end
 
 local function is_tensor(value)

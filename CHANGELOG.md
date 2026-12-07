@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.123.0] — 2026-12-07
+
+### Added
+
+- exact live-tensor memory accounting: `torch.memory_allocated`,
+  `max_memory_allocated`, `memory_stats` and `reset_peak_memory_stats`, with
+  free/peak tests (1727 total).
+
 ## [0.122.0] — 2026-12-07
 
 ### Added

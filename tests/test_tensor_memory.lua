@@ -1,0 +1,17 @@
+local torch = require("torch")
+
+test("tensor memory counters track allocation, peak and free", function()
+  collectgarbage("collect")
+  local before = torch.memory_allocated()
+  local tensor = torch.zeros(1024, 1024)
+  local during = torch.memory_allocated()
+  assert_true(during >= before + 4 * 1024 * 1024)
+  assert_true(torch.max_memory_allocated() >= during)
+  torch.reset_peak_memory_stats()
+  assert_true(torch.max_memory_allocated() >= torch.memory_allocated())
+  tensor = nil
+  collectgarbage("collect")
+  collectgarbage("collect")
+  assert_true(torch.memory_allocated() < during)
+  assert_true(torch.memory_stats().allocated_bytes >= 0)
+end)

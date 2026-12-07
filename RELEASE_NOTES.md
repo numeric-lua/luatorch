@@ -1,3 +1,9 @@
+# luatorch 0.123.0
+
+- expose exact live-tensor bytes/peak and reset (`memory_allocated`,
+  `max_memory_allocated`, `memory_stats`, `reset_peak_memory_stats`);
+- 1727 tests, 0 failures.
+
 # luatorch 0.122.0
 
 - add the fusion scaling benchmark and document where fused elementwise kernels
