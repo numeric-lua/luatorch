@@ -306,6 +306,7 @@ local files = {
   "test_resample.lua",
   "test_asgd.lua",
   "test_polynomial_lr.lua",
+  "test_ranking_metrics.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

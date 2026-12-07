@@ -1,3 +1,8 @@
+# luatorch 0.113.0
+
+- add `torch.metrics.roc_auc` and `average_precision` for binary 0/1 labels;
+- 1717 tests, 0 failures.
+
 # luatorch 0.112.0
 
 - add `torch.distributions.kl_divergence` for Normal/Bernoulli/Categorical;

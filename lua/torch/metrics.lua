@@ -174,4 +174,73 @@ function M.mean_iou(output, target, options)
   return count > 0 and total / count or 0
 end
 
+local function ranked_pairs(scores, target)
+  if not torch.is_tensor(scores) or not torch.is_tensor(target) then
+    error("ranking metrics expect Tensor scores and target", 3)
+  end
+  if scores:numel() ~= target:numel() then
+    error("ranking metrics score/label size mismatch", 3)
+  end
+  local score_values = scores:flatten():totable()
+  local label_values = target:flatten():totable()
+  local pairs = {}
+  for index = 1, #score_values do
+    local label = label_values[index]
+    if label ~= 0 and label ~= 1 then
+      error("ranking metrics target labels must be 0 or 1", 3)
+    end
+    pairs[index] = { score = score_values[index], label = label }
+  end
+  table.sort(pairs, function(a, b) return a.score > b.score end)
+  return pairs
+end
+
+function M.roc_auc(scores, target)
+  local pairs = ranked_pairs(scores, target)
+  local positives, negatives = 0, 0
+  for _, pair in ipairs(pairs) do
+    if pair.label == 1 then positives = positives + 1 else negatives = negatives + 1 end
+  end
+  if positives == 0 or negatives == 0 then
+    error("roc_auc requires both positive and negative labels", 3)
+  end
+  local true_positive, false_positive = 0, 0
+  local previous_tpr, previous_fpr = 0, 0
+  local area = 0
+  local index = 1
+  while index <= #pairs do
+    local threshold = pairs[index].score
+    while index <= #pairs and pairs[index].score == threshold do
+      if pairs[index].label == 1 then true_positive = true_positive + 1
+      else false_positive = false_positive + 1 end
+      index = index + 1
+    end
+    local tpr = true_positive / positives
+    local fpr = false_positive / negatives
+    area = area + (fpr - previous_fpr) * (tpr + previous_tpr) / 2
+    previous_tpr, previous_fpr = tpr, fpr
+  end
+  return area
+end
+
+function M.average_precision(scores, target)
+  local pairs = ranked_pairs(scores, target)
+  local positives = 0
+  for _, pair in ipairs(pairs) do
+    if pair.label == 1 then positives = positives + 1 end
+  end
+  if positives == 0 then
+    error("average_precision requires at least one positive label", 3)
+  end
+  local true_positive = 0
+  local total = 0
+  for index = 1, #pairs do
+    if pairs[index].label == 1 then
+      true_positive = true_positive + 1
+      total = total + true_positive / index
+    end
+  end
+  return total / positives
+end
+
 return M

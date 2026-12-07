@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.113.0] — 2026-12-07
+
+### Added
+
+- `torch.metrics.roc_auc` and `average_precision` for binary scores, including
+  tied-score handling and validation (1717 total).
+
 ## [0.112.0] — 2026-12-07
 
 ### Added
