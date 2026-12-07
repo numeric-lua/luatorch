@@ -1,3 +1,10 @@
+# luatorch 0.135.0
+
+- add `scripts/asan.sh` / `make asan` for ASAN+UBSAN coverage; full suite passes
+  1740/1740;
+- signed assets remain blocked because no secret signing key is available;
+- 1740 tests, 0 failures.
+
 # luatorch 0.134.0
 
 - add checksum-asset automation (`SHA256SUMS`) and update the release checklist;

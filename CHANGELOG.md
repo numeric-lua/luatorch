@@ -5,6 +5,15 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.135.0] — 2026-12-07
+
+### Added
+
+- `scripts/asan.sh`/`make asan`: ASAN+UBSAN build of the shim and full-suite run;
+- local sanitizer coverage passes 1740/1740 (leak detection disabled because
+  LuaJIT owns the Lua heap); signing remains blocked by the absence of a secret
+  key.
+
 ## [0.134.0] — 2026-12-07
 
 ### Added

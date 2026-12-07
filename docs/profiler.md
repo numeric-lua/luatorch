@@ -40,6 +40,14 @@ MLP.  With 100 steps and the default 64 MB GC watermark, pre-GC live memory
 reaches ~35.9 MB (1,423 tensors) but two collections take it back to ~0.80 MB
 and 23 tensors — i.e. the growth is pending wrapper garbage, not a leak.
 
+## Sanitizer coverage
+
+`./scripts/asan.sh` builds `build-asan/libluatorch.so` with
+`-fsanitize=address,undefined` and runs the full Lua suite with the sanitizer
+runtime preloaded (`detect_leaks=0`; LuaJIT owns the Lua heap). The suite passes
+1740/1740 under ASAN+UBSAN on this CPU. The script is also exposed as
+`make asan`.
+
 ## Phase 4 closure
 
 Phase 4 closes with these guarantees and explicit limits:

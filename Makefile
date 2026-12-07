@@ -1,4 +1,4 @@
-.PHONY: all build test test-repl bench compare clean repl install
+.PHONY: all build test test-repl bench compare clean repl install asan
 
 all: build
 
