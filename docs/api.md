@@ -1,4 +1,4 @@
-# luatorch API reference (0.95.0)
+# luatorch API reference (0.96.0)
 
 All examples assume:
 
@@ -1907,6 +1907,17 @@ and `torch.fft.rfftfreq(n, d?)` return frequency tensors. The ATen complex
 kernel is used internally; autograd flows through the real view. A true complex
 dtype and complex-valued public tensors remain future work.
 
+### Signal windows
+
+`torch.signal.windows` provides `hann`, `hamming`, `blackman`, `bartlett`,
+`cosine` and `gaussian(n, std, opts?)` as 1-D float32 tensors. Windows are
+periodic by default; pass `{ periodic = false }` for the symmetric form.
+
+```lua
+local w = torch.signal.windows.hann(1024)
+local g = torch.signal.windows.gaussian(1024, 0.4)
+```
+
 ### Multidimensional FFT
 
 `torch.fft.fft2`/`ifft2` transform the last two dimensions (or a 1-based `dim`
@@ -2430,6 +2441,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.95.0")
+torch.VERSION             -- luatorch version string ("0.96.0")
 torch.version             -- libtorch version string
 ```

@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.96.0] — 2026-12-07
+
+### Added
+
+- `torch.signal.windows`: hann, hamming, blackman, bartlett, cosine and
+  gaussian windows (periodic or symmetric) with tests (1690 total).
+
 ## [0.95.0] — 2026-12-07
 
 ### Added

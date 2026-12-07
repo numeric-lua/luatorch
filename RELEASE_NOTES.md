@@ -1,3 +1,9 @@
+# luatorch 0.96.0
+
+- add `torch.signal.windows` with Hann, Hamming, Blackman, Bartlett, cosine and
+  Gaussian windows (periodic by default, symmetric on request);
+- 1690 tests, 0 failures.
+
 # luatorch 0.95.0
 
 - add CPU-only device semantics: `torch.device` objects, CPU `Tensor:to` and
