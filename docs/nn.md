@@ -178,6 +178,7 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.LPPool1d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling for NCL |
 | `nn.LPPool2d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling over the kernel |
 | `nn.LPPool3d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling for NCDHW |
+| `nn.Unfold(kernel, dilation?, padding?, stride?)` | sliding NCHW blocks |
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
 | `nn.BatchNorm1d(features, opts?)` | NC/NCL batch normalization |
 | `nn.BatchNorm3d(features, opts?)` | NCDHW batch normalization |
@@ -371,6 +372,10 @@ the message.
 | `nn.HingeEmbeddingLoss(margin?, reduction?)` | ±1 pair hinge loss |
 | `nn.SoftMarginLoss(reduction?)` | `softplus(-y*x)` |
 | `nn.MultiLabelSoftMarginLoss(reduction?)` | per-label binary cross entropy |
+| `nn.MultiMarginLoss(p?, margin?, reduction?)` | multi-class margin loss |
+| `nn.MultiLabelMarginLoss(reduction?)` | multi-label margin loss |
+| `nn.GaussianNLLLoss(reduction?, full?, eps?)` | Gaussian negative log-likelihood |
+| `nn.TripletMarginWithDistanceLoss(margin?, distance?, swap?, reduction?)` | triplet loss with a distance callback |
 
 `reduction` is `"mean"` (default), `"sum"` or `"none"`. The classification
 losses accept `weight` (one value per class), `ignore_index` (a 1-based label to

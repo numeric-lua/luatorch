@@ -277,6 +277,64 @@ function MultiLabelSoftMarginLoss:forward(input, target)
   return F.multilabel_soft_margin_loss(input, target, self.reduction)
 end
 
+local MultiMarginLoss = class("MultiMarginLoss")
+
+function MultiMarginLoss.new(p, margin, reduction)
+  local self = setmetatable(Module.new(), MultiMarginLoss)
+  self.p = p or 1
+  self.margin = margin or 1
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function MultiMarginLoss:forward(input, target)
+  return F.multi_margin_loss(input, target, self.p, self.margin,
+    self.reduction)
+end
+
+local MultiLabelMarginLoss = class("MultiLabelMarginLoss")
+
+function MultiLabelMarginLoss.new(reduction)
+  local self = setmetatable(Module.new(), MultiLabelMarginLoss)
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function MultiLabelMarginLoss:forward(input, target)
+  return F.multilabel_margin_loss(input, target, self.reduction)
+end
+
+local GaussianNLLLoss = class("GaussianNLLLoss")
+
+function GaussianNLLLoss.new(reduction, full, eps)
+  local self = setmetatable(Module.new(), GaussianNLLLoss)
+  self.reduction = F.normalize_reduction(reduction)
+  self.full = full and true or false
+  self.eps = eps or 1e-6
+  return self
+end
+
+function GaussianNLLLoss:forward(input, target, variance)
+  return F.gaussian_nll_loss(input, target, variance, self.reduction,
+    self.full, self.eps)
+end
+
+local TripletMarginWithDistanceLoss = class("TripletMarginWithDistanceLoss")
+
+function TripletMarginWithDistanceLoss.new(margin, distance, swap, reduction)
+  local self = setmetatable(Module.new(), TripletMarginWithDistanceLoss)
+  self.margin = margin or 1.0
+  self.distance = distance
+  self.swap = swap and true or false
+  self.reduction = F.normalize_reduction(reduction)
+  return self
+end
+
+function TripletMarginWithDistanceLoss:forward(anchor, positive, negative)
+  return F.triplet_margin_with_distance_loss(anchor, positive, negative,
+    self.margin, self.distance, self.swap, self.reduction)
+end
+
 return {
   MSELoss = MSELoss,
   L1Loss = L1Loss,
@@ -294,4 +352,8 @@ return {
   HingeEmbeddingLoss = HingeEmbeddingLoss,
   SoftMarginLoss = SoftMarginLoss,
   MultiLabelSoftMarginLoss = MultiLabelSoftMarginLoss,
+  MultiMarginLoss = MultiMarginLoss,
+  MultiLabelMarginLoss = MultiLabelMarginLoss,
+  GaussianNLLLoss = GaussianNLLLoss,
+  TripletMarginWithDistanceLoss = TripletMarginWithDistanceLoss,
 }

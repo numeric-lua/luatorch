@@ -386,6 +386,22 @@ function LPPool2d:forward(input)
   return pooled:mul(area):pow(1 / self.norm_type)
 end
 
+local Unfold = Module.class("Unfold")
+
+function Unfold.new(kernel_size, dilation, padding, stride)
+  local self = setmetatable(Module.new(), Unfold)
+  self.kernel_size = kernel_size
+  self.dilation = dilation or 1
+  self.padding = padding or 0
+  self.stride = stride or 1
+  return self
+end
+
+function Unfold:forward(input)
+  return F.unfold(input, self.kernel_size, self.dilation, self.padding,
+    self.stride)
+end
+
 return {
   MaxPool2d = MaxPool2d,
   AvgPool2d = AvgPool2d,
@@ -402,4 +418,5 @@ return {
   MaxPool3d = MaxPool3d,
   AvgPool3d = AvgPool3d,
   LPPool3d = LPPool3d,
+  Unfold = Unfold,
 }
