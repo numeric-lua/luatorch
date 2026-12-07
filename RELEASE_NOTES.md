@@ -1,3 +1,10 @@
+# luatorch 0.79.0
+
+- extend the fusion compiler with sin/cos/tan, asin/acos/atan, sinh/cosh,
+  floor/ceil/round, log1p/expm1/erf, sign, square and rsqrt;
+- mixed transcendental fused expressions match eager results;
+- 1659 tests, 0 failures.
+
 # luatorch 0.78.0
 
 - add `torch.metrics`: top-k accuracy, confusion matrices and

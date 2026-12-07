@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.79.0] — 2026-12-07
+
+### Added
+
+- fusion compiler breadth: unary `sin`, `cos`, `tan`, `asin`, `acos`, `atan`,
+  `sinh`, `cosh`, `floor`, `ceil`, `round`, `log1p`, `expm1`, `erf`, `sign`,
+  `square` and `rsqrt` are traced and emitted in fused kernels;
+- mixed transcendental expressions are covered against eager results
+  (1659 total).
+
 ## [0.78.0] — 2026-12-07
 
 ### Added

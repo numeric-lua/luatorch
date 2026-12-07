@@ -1,6 +1,6 @@
 # luatorch roadmap to 0.500.0
 
-Current release: **0.78.0**.  Long-term target: **0.500.0**, the point where the
+Current release: **0.79.0**.  Long-term target: **0.500.0**, the point where the
 Lua API, the C ABI, the fusion compiler, the REPL and the release process are
 stable enough to call a long-term candidate.
 
@@ -93,8 +93,11 @@ supported dtypes, with differential tests against ATen and no silent fallbacks.
   state-dict contract;
 - training examples and reference benchmarks for MLP/CNN/RNN/transformer.
 
-Exit criteria: a standard training script needs no hand-written math and no
-missing layer from the documented Torch7/PyTorch subset.
+Phase 3 is substantially complete (layers, losses, optimizers/schedulers, data,
+checkpoints, AMP scaling); CPU autocast is explicitly deferred until a
+bfloat16 dtype exists.  Exit criteria: a standard training script needs no
+hand-written math and no missing layer from the documented Torch7/PyTorch
+subset.
 
 ## Phase 4 — 0.200–0.299: fusion compiler breadth
 

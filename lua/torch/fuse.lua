@@ -30,7 +30,13 @@ local fusec = require("torch.fusec")
 
 ffi.cdef[[
 float expf(float); float logf(float); float sqrtf(float); float tanhf(float); float powf(float, float);
+float sinf(float); float cosf(float); float tanf(float); float asinf(float); float acosf(float); float atanf(float);
+float sinhf(float); float coshf(float); float floorf(float); float ceilf(float); float roundf(float);
+float log1pf(float); float expm1f(float); float erff(float);
 double exp(double); double log(double); double sqrt(double); double tanh(double); double pow(double, double);
+double sin(double); double cos(double); double tan(double); double asin(double); double acos(double); double atan(double);
+double sinh(double); double cosh(double); double floor(double); double ceil(double); double round(double);
+double log1p(double); double expm1(double); double erf(double);
 ]]
 
 local unpack = table.unpack or unpack
@@ -149,6 +155,23 @@ function Symbol:sqrt() return node("sqrt", { self }) end
 function Symbol:tanh() return node("tanh", { self }) end
 function Symbol:sigmoid() return node("sigmoid", { self }) end
 function Symbol:clamp(low, high) return node("clamp", { self, low, high }) end
+function Symbol:sin() return node("sin", { self }) end
+function Symbol:cos() return node("cos", { self }) end
+function Symbol:tan() return node("tan", { self }) end
+function Symbol:asin() return node("asin", { self }) end
+function Symbol:acos() return node("acos", { self }) end
+function Symbol:atan() return node("atan", { self }) end
+function Symbol:sinh() return node("sinh", { self }) end
+function Symbol:cosh() return node("cosh", { self }) end
+function Symbol:floor() return node("floor", { self }) end
+function Symbol:ceil() return node("ceil", { self }) end
+function Symbol:round() return node("round", { self }) end
+function Symbol:log1p() return node("log1p", { self }) end
+function Symbol:expm1() return node("expm1", { self }) end
+function Symbol:erf() return node("erf", { self }) end
+function Symbol:sign() return node("sign", { self }) end
+function Symbol:square() return node("square", { self }) end
+function Symbol:rsqrt() return node("rsqrt", { self }) end
 
 -- Code generation -----------------------------------------------------------
 
@@ -159,6 +182,20 @@ local math_functions = {
     sqrt = "ffi.C.sqrtf",
     tanh = "ffi.C.tanhf",
     pow = "ffi.C.powf",
+    sin = "ffi.C.sinf",
+    cos = "ffi.C.cosf",
+    tan = "ffi.C.tanf",
+    asin = "ffi.C.asinf",
+    acos = "ffi.C.acosf",
+    atan = "ffi.C.atanf",
+    sinh = "ffi.C.sinhf",
+    cosh = "ffi.C.coshf",
+    floor = "ffi.C.floorf",
+    ceil = "ffi.C.ceilf",
+    round = "ffi.C.roundf",
+    log1p = "ffi.C.log1pf",
+    expm1 = "ffi.C.expm1f",
+    erf = "ffi.C.erff",
     ctype = "float",
   },
   [1] = { -- float64
@@ -167,6 +204,20 @@ local math_functions = {
     sqrt = "ffi.C.sqrt",
     tanh = "ffi.C.tanh",
     pow = "ffi.C.pow",
+    sin = "ffi.C.sin",
+    cos = "ffi.C.cos",
+    tan = "ffi.C.tan",
+    asin = "ffi.C.asin",
+    acos = "ffi.C.acos",
+    atan = "ffi.C.atan",
+    sinh = "ffi.C.sinh",
+    cosh = "ffi.C.cosh",
+    floor = "ffi.C.floor",
+    ceil = "ffi.C.ceil",
+    round = "ffi.C.round",
+    log1p = "ffi.C.log1p",
+    expm1 = "ffi.C.expm1",
+    erf = "ffi.C.erf",
     ctype = "double",
   },
 }
@@ -238,6 +289,20 @@ local function emit(node, context)
     elseif op == "sigmoid" then
       value = new_temporary(context,
         "(1 / (1 + " .. context.math.exp .. "(-" .. first .. ")))")
+    elseif op == "sin" or op == "cos" or op == "tan" or op == "asin" or
+        op == "acos" or op == "atan" or op == "sinh" or op == "cosh" or
+        op == "floor" or op == "ceil" or op == "round" or op == "log1p" or
+        op == "expm1" or op == "erf" then
+      value = new_temporary(context, context.math[op] .. "(" .. first .. ")")
+    elseif op == "sign" then
+      value = new_temporary(context,
+        "(((" .. first .. " > 0) and 1 or ((" .. first ..
+        " < 0) and -1 or 0)))")
+    elseif op == "square" then
+      value = new_temporary(context, "(" .. first .. " * " .. first .. ")")
+    elseif op == "rsqrt" then
+      value = new_temporary(context,
+        "(1 / " .. context.math.sqrt .. "(" .. first .. "))")
     elseif op == "clamp" then
       local low = emit(args[2], context)
       local high = emit(args[3], context)
