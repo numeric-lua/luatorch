@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.82.0] — 2026-12-07
+
+### Added
+
+- `data.ConcatDataset` concatenates datasets in order and composes with
+  DataLoader/Subset/samplers/transforms;
+- tests for index mapping, DataLoader batches and validation (1665 total).
+
 ## [0.81.0] — 2026-12-07
 
 ### Added

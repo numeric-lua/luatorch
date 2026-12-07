@@ -118,6 +118,67 @@ function TensorDataset:__tostring()
     table.concat(parts, ", ") .. ")"
 end
 
+-- ConcatDataset --------------------------------------------------------------
+
+-- A read-only concatenation of datasets. Position i maps to the i-th sample of
+-- the first child, then the second, and so on.
+local ConcatDataset
+ConcatDataset = setmetatable({}, {
+  __call = function(_, datasets) return ConcatDataset.new(datasets) end,
+})
+ConcatDataset.__index = ConcatDataset
+ConcatDataset.__typename = "ConcatDataset"
+
+function ConcatDataset.new(datasets)
+  if type(datasets) ~= "table" or #datasets == 0 then
+    error("ConcatDataset expects a non-empty list of datasets", 3)
+  end
+  local cumulative = {}
+  local total = 0
+  for index = 1, #datasets do
+    local dataset = datasets[index]
+    if not (type(dataset) == "table" and dataset.size and dataset.get) then
+      error("ConcatDataset entry " .. index .. " is not a Dataset", 3)
+    end
+    total = total + dataset:size()
+    cumulative[index] = total
+  end
+  local self = setmetatable(Dataset.new(), ConcatDataset)
+  self.datasets = datasets
+  self.cumulative = cumulative
+  self.total = total
+  return self
+end
+
+function ConcatDataset:size()
+  return self.total
+end
+
+function ConcatDataset:_locate(index)
+  if type(index) ~= "number" or index < 1 or index > self.total or
+      index % 1 ~= 0 then
+    error(string.format("ConcatDataset index %s is out of range (1..%d)",
+      tostring(index), self.total), 3)
+  end
+  for position = 1, #self.cumulative do
+    if index <= self.cumulative[position] then
+      local offset = position == 1 and 0 or self.cumulative[position - 1]
+      return self.datasets[position], index - offset
+    end
+  end
+  error("ConcatDataset could not locate index", 3)
+end
+
+function ConcatDataset:get(index)
+  local dataset, local_index = self:_locate(index)
+  return dataset:get(local_index)
+end
+
+function ConcatDataset:__tostring()
+  return "ConcatDataset(" .. self.total .. " samples, " ..
+    #self.datasets .. " datasets)"
+end
+
 -- Transforms -----------------------------------------------------------------
 
 local function callable(value)
@@ -1289,6 +1350,7 @@ return {
   Dataset = Dataset,
   TensorDataset = TensorDataset,
   Subset = Subset,
+  ConcatDataset = ConcatDataset,
   MapDataset = MapDataset,
   Compose = Compose,
   random_split = random_split,

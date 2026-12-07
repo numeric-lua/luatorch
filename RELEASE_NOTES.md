@@ -1,3 +1,9 @@
+# luatorch 0.82.0
+
+- add `data.ConcatDataset` for ordered dataset concatenation, compatible with
+  DataLoader, Subset, samplers and transforms;
+- 1665 tests, 0 failures.
+
 # luatorch 0.81.0
 
 - add fused `maximum`, `minimum` and `hypot` binary operations;

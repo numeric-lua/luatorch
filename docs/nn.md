@@ -937,6 +937,17 @@ nn.utils.is_spectral_norm(module) -- true
 nn.utils.remove_spectral_norm(module)
 ```
 
+## ConcatDataset
+
+`data.ConcatDataset({first, second, ...})` concatenates datasets in order;
+indices map to the first child, then the next, and the combined dataset works
+with `DataLoader`, `Subset`, samplers and transforms.
+
+```lua
+local all = data.ConcatDataset({ train_a, train_b })
+for batch in data.DataLoader(all, { batch_size = 32 }):iter() do ... end
+```
+
 ## Dataset transforms
 
 `data.MapDataset(dataset, transform)` applies a callable to each sample;
