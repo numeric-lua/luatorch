@@ -1,3 +1,8 @@
+# luatorch 0.110.0
+
+- add entropy for Normal/Bernoulli/Uniform/Categorical, Normal cdf and rsample;
+- 1713 tests, 0 failures.
+
 # luatorch 0.109.0
 
 - add `torch.distributions` with Normal, Bernoulli, Uniform and Categorical

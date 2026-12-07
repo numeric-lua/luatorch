@@ -69,6 +69,20 @@ end
 function Normal:mean() return self.loc end
 function Normal:stddev() return self.scale end
 
+function Normal:entropy()
+  return self.scale:log():add(0.5 * math.log(2 * math.pi * math.exp(1)))
+end
+
+function Normal:rsample(shape) return self:sample(shape) end
+
+function Normal:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Normal value")
+  local z = value:sub(self.loc):div(self.scale:mul(math.sqrt(2)))
+  return torch.special.erf(z):add(1):mul(0.5)
+end
+
+-- Bernoulli ------------------------------------------------------------------
 -- Bernoulli ------------------------------------------------------------------
 
 local Bernoulli = {}
@@ -98,6 +112,13 @@ function Bernoulli:log_prob(value)
   return value:mul(p:log()):add(value:neg():add(1):mul(p:neg():add(1):log()))
 end
 
+function Bernoulli:entropy()
+  local eps = 1e-12
+  local p = self.probs:clamp(eps, 1 - eps)
+  return p:mul(p:log()):add(p:neg():add(1):mul(p:neg():add(1):log())):mul(-1)
+end
+
+function Bernoulli:mean() return self.probs end
 function Bernoulli:mean() return self.probs end
 
 -- Uniform --------------------------------------------------------------------
@@ -128,6 +149,11 @@ function Uniform:log_prob(value)
   return self.high:sub(self.low):log():mul(-1):expand(value:sizes())
 end
 
+function Uniform:entropy()
+  return self.high:sub(self.low):log()
+end
+
+-- Categorical ----------------------------------------------------------------
 -- Categorical ----------------------------------------------------------------
 
 local Categorical = {}
@@ -190,6 +216,13 @@ function Categorical:log_prob(value)
     logs[row] = normalized:get(row, value:get(row)):log()
   end
   return torch.tensor(logs)
+end
+
+function Categorical:entropy()
+  local normalized = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  local terms = normalized:mul(normalized:clamp_min(1e-12):log())
+  if normalized:dim() == 1 then return terms:sum():mul(-1) end
+  return terms:sum(2):mul(-1)
 end
 
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end

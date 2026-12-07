@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.110.0] — 2026-12-07
+
+### Added
+
+- distribution `entropy` for Normal/Bernoulli/Uniform/Categorical, `Normal:cdf`
+  and `Normal:rsample`; entropy/cdf tests (1713 total).
+
 ## [0.109.0] — 2026-12-07
 
 ### Added
