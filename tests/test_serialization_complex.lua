@@ -1,0 +1,31 @@
+local torch = require("torch")
+local nn = require("torch.nn")
+
+test("torch.save/load round-trips complex tensors", function()
+  local original = torch.complex(torch.tensor({ 1.0, 2.0 }),
+    torch.tensor({ 3.0, -4.0 }))
+  local path = os.tmpname()
+  torch.save(original, path)
+  local loaded = torch.load(path)
+  os.remove(path)
+  assert_eq(loaded:dtype(), "complex64")
+  assert_eq(loaded:real():totable(), { 1, 2 })
+  assert_eq(loaded:imag():totable(), { 3, -4 })
+end)
+
+test("module serialization preserves complex buffers", function()
+  local model = nn.Linear(3, 2)
+  local buffer = torch.complex(torch.tensor({ 1.0, 2.0 }),
+    torch.tensor({ 3.0, 4.0 }))
+  model:register_buffer("complex_state", buffer)
+  local path = os.tmpname()
+  nn.save(model, path)
+  local copy = nn.Linear(3, 2)
+  copy:register_buffer("complex_state",
+    torch.complex(torch.tensor({ 0.0, 0.0 }), torch.tensor({ 0.0, 0.0 })))
+  nn.load(copy, path)
+  os.remove(path)
+  assert_eq(copy._buffers.complex_state:dtype(), "complex64")
+  assert_eq(copy._buffers.complex_state:real():totable(), { 1, 2 })
+  assert_eq(copy._buffers.complex_state:imag():totable(), { 3, 4 })
+end)

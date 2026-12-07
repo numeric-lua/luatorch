@@ -33,6 +33,8 @@ local dtype_sizes = {
   [6] = 1, -- uint8
   [7] = 1, -- bool
   [8] = 2, -- float16
+  [9] = 8, -- complex64
+  [10] = 16, -- complex128
 }
 
 local function sorted_keys(dictionary)

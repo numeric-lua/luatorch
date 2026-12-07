@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.68.0] — 2026-12-07
+
+### Added
+
+- module serialization now handles complex64/complex128 tensors; `torch.save`/
+  `torch.load` already round-trip complex ATen tensors;
+- tests cover complex tensor archives and complex module buffers (1625 total).
+
 ## [0.67.0] — 2026-12-07
 
 ### Added

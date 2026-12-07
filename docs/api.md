@@ -1,4 +1,4 @@
-# luatorch API reference (0.67.0)
+# luatorch API reference (0.68.0)
 
 All examples assume:
 
@@ -2127,7 +2127,7 @@ local copy = torch.load("tensor.pt")
 torch.print(t)          -- prints t:format()
 ```
 
-Files use the PyTorch zip archive format (`torch::save` in C++), so tensors can
+Files use the PyTorch zip archive format (`torch::save` in C++), so tensors (including complex) can
 be exchanged with C++/Python tooling that understands that format.
 
 Module state dictionaries can be exchanged as safetensors:
@@ -2356,6 +2356,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.67.0")
+torch.VERSION             -- luatorch version string ("0.68.0")
 torch.version             -- libtorch version string
 ```

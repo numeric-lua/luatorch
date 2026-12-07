@@ -1,3 +1,10 @@
+# luatorch 0.68.0
+
+- module serialization supports complex64/complex128 buffers and parameters;
+- `torch.save`/`torch.load` round-trip complex tensors through the PyTorch zip
+  archive;
+- 1625 tests, 0 failures.
+
 # luatorch 0.67.0
 
 - add true forward-mode AD via `torch.autograd.forward_ad.make_dual` and
