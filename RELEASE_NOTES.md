@@ -1,3 +1,9 @@
+# luatorch 0.76.0
+
+- add `optim.Rprop` with sign-based step-size adaptation, per-group etas and
+  bounds, and state-dict support;
+- 1651 tests, 0 failures.
+
 # luatorch 0.75.0
 
 - add `optim.Adamax` and `optim.Adadelta` with PyTorch-compatible updates,

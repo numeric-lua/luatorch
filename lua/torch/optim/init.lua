@@ -19,6 +19,7 @@ local optim = {
   Adagrad = require("torch.optim.adagrad"),
   Adamax = require("torch.optim.adamax"),
   Adadelta = require("torch.optim.adadelta"),
+  Rprop = require("torch.optim.rprop"),
   lr_scheduler = require("torch.optim.lr_scheduler"),
   clip_grad_norm_ = clip.clip_grad_norm_,
   clip_grad_value_ = clip.clip_grad_value_,

@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.76.0] — 2026-12-07
+
+### Added
+
+- `optim.Rprop` with sign-based step-size adaptation, per-group etas and
+  step-size bounds, state-dict reload and tests (1651 total).
+
 ## [0.75.0] — 2026-12-07
 
 ### Added
