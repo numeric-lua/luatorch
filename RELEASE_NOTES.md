@@ -1,3 +1,34 @@
+# luatorch 0.56.0
+
+- performance: the fused SGD/Adam/AdamW/RMSprop/Adagrad update kernels are
+  branch-specialized and OpenMP-threaded for large parameters; fused
+  reductions gained threading and a `dim`/`keepdim` form; `torch.fuse`
+  inference kernels now broadcast tensor inputs; per-call fused allocation is
+  ~75% lower; `zero_grad` is one batched native call; `nn.Linear` memoizes its
+  weight transpose;
+- attention and transformers: `nn.functional.scaled_dot_product_attention`,
+  `nn.MultiheadAttention`, and
+  `nn.Transformer`/`TransformerEncoder(Layer)`/`TransformerDecoder(Layer)`;
+- indexing: boolean-mask assignment `x[mask] = v`, broadcasting `index_put`
+  with tensor or number values, tensor-valued `masked_fill`, `masked_scatter_`;
+- autograd: `Tensor:register_hook`, `retain_grad`, and module forward /
+  forward-pre / full-backward hooks;
+- checkpointing: optimizer and lr-scheduler `state_dict`/`load_state_dict`
+  resume training bit-exactly;
+- nn: `GRU`, `PReLU`, `GLU`, `RMSNorm`, `InstanceNorm1d/3d`,
+  `ParameterList`/`ParameterDict`, `Embedding` `padding_idx`, new `nn.init`
+  helpers, `F.pad`, `F.interpolate`/`nn.Upsample`, `Tensor:unfold`,
+  `as_strided`;
+- data: `Subset`, `random_split`, five samplers, `collate_fn`; seeded shuffles
+  now vary per epoch;
+- parity batch: `repeat`, `one_hot`, `dist`, RNG state save/restore,
+  tensor-bound `clamp`, in-place `scatter_`, table-of-dims reductions, and a
+  set of in-place/alias spellings;
+- fixes: in-place shim functions no longer leak tensor handles; hooked
+  backward no longer panics when reached from JIT-compiled code; attention
+  mask combination with rectangular masks;
+- 1570 tests, 0 failures.
+
 # luatorch 0.55.2
 
 - figure methods such as `fig:plot(...)` return the figure object; the REPL now

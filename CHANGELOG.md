@@ -5,6 +5,8 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.56.0] — 2026-12-06
+
 ### Added
 
 - `nn.TransformerEncoderLayer`, `nn.TransformerEncoder`,
