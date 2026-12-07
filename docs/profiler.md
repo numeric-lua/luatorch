@@ -25,6 +25,16 @@ linear+bias+ReLU epilogue across sizes.  This CPU (best of five):
 The epilogue is therefore profitable only for large batches; small-batch
 callers should stay eager.
 
+## Model memory diagnostics
+
+`luajit scripts/bench_memory.lua` reports live/peak tensor bytes and tensor
+counts around representative forwards (on this CPU):
+
+- MLP 32×128: live/peak ~0.48 MB, 15 live tensors;
+- CNN 8×3×32×32: ~2.01 MB, 20 tensors;
+- TransformerEncoderLayer 4×16×32: ~1.03 MB, 95 tensors;
+- a 64 MB tensor peaks at ~64.45 MB and returns to ~0.45 MB after GC.
+
 ## Fusion cache identity
 
 AOT kernels are keyed by generated source, compiler flags and an ABI identity

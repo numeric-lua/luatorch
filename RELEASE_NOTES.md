@@ -1,3 +1,8 @@
+# luatorch 0.125.0
+
+- add the model memory benchmark and document live/peak tensor usage;
+- 1728 tests, 0 failures.
+
 # luatorch 0.124.0
 
 - add live tensor count and configurable forced-GC threshold;

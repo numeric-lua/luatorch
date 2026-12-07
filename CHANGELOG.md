@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.125.0] — 2026-12-07
+
+### Added
+
+- `scripts/bench_memory.lua` with documented live/peak/tensor-count results for
+  MLP/CNN/Transformer forwards and a 64 MB allocation/free cycle.
+
 ## [0.124.0] — 2026-12-07
 
 ### Added
