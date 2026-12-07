@@ -1013,7 +1013,8 @@ local scores = torch.metrics.precision_recall_fscore(logits, target,
 ```
 
 `precision_recall_fscore` supports `macro`, `micro`, `weighted` and `none`
-(per-class tables), plus `beta` and `num_classes`. Targets must be 1-D or
+(per-class tables), plus `beta` and `num_classes`. `mean_iou` averages the
+per-class intersection-over-union from the confusion matrix. Targets must be 1-D or
 `[N,1]` integer tensors; logits are `[N, C, ...]` with the class dimension
 last.
 

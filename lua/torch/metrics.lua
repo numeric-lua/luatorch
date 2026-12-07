@@ -154,4 +154,24 @@ function M.precision_recall_fscore(output, target, options)
     confusion_matrix = matrix }
 end
 
+function M.mean_iou(output, target, options)
+  options = options or {}
+  local matrix = M.confusion_matrix(output, target, options)
+  local classes = matrix:size(1)
+  local total, count = 0, 0
+  for label = 1, classes do
+    local intersection = matrix:get(label, label)
+    local union = 0
+    for other = 1, classes do
+      union = union + matrix:get(label, other) + matrix:get(other, label)
+    end
+    union = union - intersection
+    if union > 0 then
+      total = total + intersection / union
+      count = count + 1
+    end
+  end
+  return count > 0 and total / count or 0
+end
+
 return M

@@ -1,3 +1,8 @@
+# luatorch 0.111.0
+
+- add `torch.metrics.mean_iou`;
+- 1714 tests, 0 failures.
+
 # luatorch 0.110.0
 
 - add entropy for Normal/Bernoulli/Uniform/Categorical, Normal cdf and rsample;

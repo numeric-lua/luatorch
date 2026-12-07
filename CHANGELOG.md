@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.111.0] — 2026-12-07
+
+### Added
+
+- `torch.metrics.mean_iou` over the confusion matrix, with perfect/bad tests
+  (1714 total).
+
 ## [0.110.0] — 2026-12-07
 
 ### Added

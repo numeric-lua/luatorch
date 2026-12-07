@@ -47,3 +47,15 @@ test("metrics validate shapes and classes", function()
     metrics.confusion_matrix(logits, target, { num_classes = 2 })
   end, "outside")
 end)
+
+test("mean IoU over the confusion matrix", function()
+  local target = torch.tensor({ 1, 2 }, { dtype = torch.int64 })
+  local perfect = metrics.mean_iou(
+    torch.tensor({ { 2.0, 0.0 }, { 0.0, 2.0 } }), target,
+    { num_classes = 2 })
+  assert_near(perfect, 1, 1e-6)
+  local bad = metrics.mean_iou(
+    torch.tensor({ { 2.0, 0.0 }, { 2.0, 0.0 } }), target,
+    { num_classes = 2 })
+  assert_near(bad, 0.25, 1e-6)
+end)
