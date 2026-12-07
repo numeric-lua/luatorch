@@ -12,6 +12,7 @@
 #include <ATen/ops/_make_dual.h>
 #include <ATen/ops/col2im.h>
 #include <torch/csrc/autograd/forward_grad.h>
+#include <torch/serialize.h>
 #include <ATen/ops/_unpack_dual.h>
 #include <ATen/ops/fft_fft.h>
 #include <ATen/ops/linalg_eig.h>
@@ -5334,6 +5335,38 @@ lt_tensor* lt_fold(const lt_tensor* input, int64_t output_h, int64_t output_w,
     return wrap(out);
   }
   LT_CATCH_NULL
+}
+
+int lt_save_state_dict(const char* path, const char* const* names,
+                       lt_tensor* const* tensors, int count) {
+  try {
+    clear_error();
+    torch::serialize::OutputArchive archive;
+    for (int i = 0; i < count; i++) {
+      archive.write(names[i], tensors[i]->t);
+    }
+    archive.save_to(path);
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_load_state_dict(const char* path, const char* const* names,
+                       int count, lt_tensor** out) {
+  try {
+    clear_error();
+    torch::serialize::InputArchive archive;
+    archive.load_from(path);
+    for (int i = 0; i < count; i++) {
+      at::Tensor tensor;
+      if (!archive.try_read(names[i], tensor)) {
+        throw std::runtime_error(std::string("missing state_dict key: ") + names[i]);
+      }
+      out[i] = wrap(tensor);
+    }
+    return 0;
+  }
+  LT_CATCH_INT
 }
 
 }  // extern "C"

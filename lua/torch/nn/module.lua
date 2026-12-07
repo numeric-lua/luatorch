@@ -5,6 +5,9 @@
 -- Modules only implement forward(); gradients come from Tensor:backward().
 --
 local torch = require("torch")
+local ffi = require("ffi")
+local lib = require("torch.lib").lib
+local Tensor = require("torch.tensor")
 
 local Module = {}
 Module.__index = Module
@@ -481,6 +484,45 @@ end
 
 function Module:load_safetensors(path, options)
   require("torch.nn.safetensors").load(self, path, options)
+  return self
+end
+
+local function sorted_state_keys(state)
+  local keys = {}
+  for key in pairs(state) do keys[#keys + 1] = key end
+  table.sort(keys)
+  return keys
+end
+
+-- PyTorch-loadable state-dict archive: each key is written directly into a
+-- torch::serialize archive, so `torch.load` in Python returns a dict of tensors.
+function Module:save_pytorch(path)
+  local state = self:state_dict()
+  local keys = sorted_state_keys(state)
+  local names = ffi.new("const char*[?]", math.max(#keys, 1))
+  local tensors = ffi.new("lt_tensor*[?]", math.max(#keys, 1))
+  for index = 1, #keys do
+    names[index - 1] = keys[index]
+    tensors[index - 1] = state[keys[index]].h
+  end
+  local status = lib.lt_save_state_dict(path, names, tensors, #keys)
+  if status ~= 0 then error(ffi.string(lib.lt_last_error()), 2) end
+  return self
+end
+
+function Module:load_pytorch(path)
+  local state = self:state_dict()
+  local keys = sorted_state_keys(state)
+  local names = ffi.new("const char*[?]", math.max(#keys, 1))
+  local out = ffi.new("lt_tensor*[?]", math.max(#keys, 1))
+  for index = 1, #keys do names[index - 1] = keys[index] end
+  local status = lib.lt_load_state_dict(path, names, #keys, out)
+  if status ~= 0 then error(ffi.string(lib.lt_last_error()), 2) end
+  local loaded = {}
+  for index = 1, #keys do
+    loaded[keys[index]] = Tensor._wrap_pointer(out[index - 1])
+  end
+  self:load_state_dict(loaded, true)
   return self
 end
 

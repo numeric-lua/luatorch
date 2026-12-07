@@ -5,6 +5,15 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.73.0] — 2026-12-07
+
+### Added
+
+- `Module:save_pytorch(path)` / `Module:load_pytorch(path)` write and read a
+  state dict as a torch serialization archive (PyTorch-loadable `.pt` keys),
+  distinct from the native `nn.save` format;
+- tests cover round-trip, zip magic and missing keys (1641 total).
+
 ## [0.72.0] — 2026-12-07
 
 ### Added

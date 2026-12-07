@@ -952,6 +952,22 @@ local composed = data.Compose({ function(x) return x:mul(2) end,
                                 function(x) return x:add(1) end })
 ```
 
+## PyTorch `.pt` state-dict checkpoints
+
+`model:save_pytorch(path)` writes the state dict into a torch serialization
+archive (a zip `.pt` whose keys are the state-dict names);
+`model:load_pytorch(path)` reads those keys with `torch.serialize` and loads
+them strictly. This is distinct from `nn.save`/`nn.load`, which use the compact
+luatorch-native format.
+
+```lua
+model:save_pytorch("model.pt")
+model:load_pytorch("model.pt")
+```
+
+The archive contains tensors only; optimizer state and arbitrary Lua tables are
+not included.
+
 ## DataLoader checkpoints
 
 Seeded loaders can checkpoint at epoch boundaries:
