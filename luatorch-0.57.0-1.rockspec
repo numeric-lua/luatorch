@@ -44,7 +44,6 @@ build = {
     ["torch.nn.safetensors"] = "lua/torch/nn/safetensors.lua",
     ["torch.nn.serialization"] = "lua/torch/nn/serialization.lua",
     ["torch.nn.transformer"] = "lua/torch/nn/transformer.lua",
-    ["torch.nn.utils"] = "lua/torch/nn/utils.lua",
     ["torch.optim.adagrad"] = "lua/torch/optim/adagrad.lua",
     ["torch.optim.adam"] = "lua/torch/optim/adam.lua",
     ["torch.optim.adamw"] = "lua/torch/optim/adamw.lua",
