@@ -91,3 +91,23 @@ test("complex dtype promotion", function()
     torch.zeros(1, { dtype = torch.complex64 }),
     torch.zeros(1, { dtype = torch.float64 })), torch.complex128)
 end)
+
+test("complex formatting shows real and imaginary parts", function()
+  local c = torch.complex(torch.tensor({ 1.0, -2.5 }),
+    torch.tensor({ 3.0, -4.0 }), { dtype = torch.float32 })
+  local text = tostring(c)
+  assert_true(text:find("1", 1, true) ~= nil)
+  assert_true(text:find("3i", 1, true) ~= nil)
+  assert_true(text:find("complex64", 1, true) ~= nil)
+end)
+
+test("complex autograd flows to the real and imaginary parts", function()
+  local real = torch.tensor({ 1.0, 2.0 }):requires_grad_()
+  local imag = torch.tensor({ 3.0, 4.0 }):requires_grad_()
+  local c = torch.complex(real, imag)
+  c:abs():sum():backward()
+  assert_true(real:has_grad())
+  assert_true(imag:has_grad())
+  assert_near(real:grad():get(1), 1 / math.sqrt(10), 1e-5)
+  assert_near(imag:grad():get(1), 3 / math.sqrt(10), 1e-5)
+end)

@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.65.0] — 2026-12-07
+
+### Added
+
+- complex tensors now print real/imaginary values (`1 + 3i`) instead of a
+  shape-only summary, with empty/large-tensor fallbacks;
+- complex autograd through the real and imaginary parts is covered for a real
+  loss (`abs():sum()`);
+- tests for formatting and complex-part gradients (1619 total).
+
 ## [0.64.0] — 2026-12-07
 
 ### Added

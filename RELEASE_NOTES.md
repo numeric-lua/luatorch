@@ -1,3 +1,11 @@
+# luatorch 0.65.0
+
+- complex tensors print their values as `real + imagi` (with empty and
+  large-tensor fallbacks);
+- autograd through the real/imaginary parts works for real losses such as
+  `abs():sum()`; the complex gradient itself is not exposed yet;
+- 1619 tests, 0 failures.
+
 # luatorch 0.64.0
 
 - complete the experimental complex basics: `get` returns `{real, imag}`,

@@ -5919,11 +5919,31 @@ end
 function Tensor:format()
   local dtype = self:dtype()
   if self:is_complex() then
-    local sizes = self:sizes()
-    local shape = {}
-    for index = 1, #sizes do shape[index] = tostring(sizes[index]) end
-    return string.format("tensor(complex dtype=torch.%s, shape=[%s])",
-      dtype, table.concat(shape, ", "))
+    local suffix = ", dtype=torch." .. dtype
+    if self:requires_grad() then
+      suffix = suffix .. ", requires_grad=True"
+    end
+    if self:numel() == 0 then return "tensor([]" .. suffix .. ")" end
+    if self:numel() > 1000 then
+      local sizes = self:sizes()
+      return string.format("tensor(complex shape=[%s]%s)",
+        table.concat(sizes, ", "), suffix)
+    end
+    local function clean_float(value)
+      return (format_float(value):gsub("%.$", ""))
+    end
+    local function pair_text(value)
+      local real, imag = value[1], value[2]
+      local sign = imag < 0 and " - " or " + "
+      return clean_float(real) .. sign .. clean_float(math.abs(imag)) .. "i"
+    end
+    local function render(value)
+      if value.real ~= nil then return pair_text(value) end
+      local parts = {}
+      for index = 1, #value do parts[index] = render(value[index]) end
+      return "[" .. table.concat(parts, ", ") .. "]"
+    end
+    return "tensor(" .. render(self:totable()) .. suffix .. ")"
   end
   local suffix = ""
   if dtype ~= "float32" and dtype ~= "int64" and dtype ~= "bool" then

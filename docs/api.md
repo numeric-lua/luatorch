@@ -1,4 +1,4 @@
-# luatorch API reference (0.64.0)
+# luatorch API reference (0.65.0)
 
 All examples assume:
 
@@ -338,8 +338,9 @@ For real tensors `real()` returns the tensor, `imag()` returns zeros, and
 such a table (or a real number for a zero imaginary part); `totable` returns
 nested `{real, imag}` pairs. dtype promotion follows complex64 < complex128,
 with complex64 + float64 promoting to complex128 and integer operands keeping
-complex64. Value formatting is still a compact summary, and complex autograd is
-not yet supported.
+complex64. Complex values print as `real + imagi`; autograd through the real and
+imaginary parts works for differentiable real losses (the complex tensor
+gradient itself is not exposed yet).
 
 ## Dtype conversion and copies
 
@@ -2341,6 +2342,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.64.0")
+torch.VERSION             -- luatorch version string ("0.65.0")
 torch.version             -- libtorch version string
 ```
