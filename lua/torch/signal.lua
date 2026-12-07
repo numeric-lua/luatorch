@@ -367,6 +367,47 @@ function M.resample(input, n, dim)
   return result:mul(n / m)
 end
 
+function M.griffin_lim(magnitude, n_fft, hop_length, win_length, window,
+    n_iter, momentum, center, pad_mode)
+  local torch = get_torch()
+  if not torch.is_tensor(magnitude) or magnitude:is_complex() then
+    error("griffin_lim expects a real magnitude Tensor", 3)
+  end
+  if magnitude:dim() ~= 2 and magnitude:dim() ~= 3 then
+    error("griffin_lim expects [freq, frames] or [batch, freq, frames]", 3)
+  end
+  if magnitude:min():item() < 0 then
+    error("griffin_lim magnitude must be non-negative", 3)
+  end
+  n_iter = n_iter or 32
+  momentum = momentum or 0.99
+  if type(n_iter) ~= "number" or n_iter < 1 or n_iter % 1 ~= 0 then
+    error("griffin_lim n_iter must be a positive integer", 3)
+  end
+  if type(momentum) ~= "number" or momentum < 0 or momentum >= 1 then
+    error("griffin_lim momentum must be in [0, 1)", 3)
+  end
+  local phase = torch.zeros_like(magnitude)
+  local previous = torch.zeros_like(magnitude)
+  local waveform
+  for _ = 1, n_iter do
+    local real = magnitude:mul(phase:cos())
+    local imag = magnitude:mul(phase:sin())
+    local complex = torch.complex(real, imag)
+    waveform = M.istft(complex, n_fft, hop_length, win_length, window, center)
+    local rebuilt = M.stft(waveform, n_fft, hop_length, win_length, window,
+      center, pad_mode)
+    local next_phase = torch.atan2(rebuilt:imag(), rebuilt:real())
+    next_phase = next_phase:sub(next_phase:sub(phase):mul(momentum))
+    previous, phase = phase, next_phase
+  end
+  local real = magnitude:mul(phase:cos())
+  local imag = magnitude:mul(phase:sin())
+  return M.istft(torch.complex(real, imag), n_fft, hop_length, win_length,
+    window, center)
+end
+
+M.power_to_db = M.amplitude_to_db
 M.power_to_db = M.amplitude_to_db
 M.power_to_db = M.amplitude_to_db
 

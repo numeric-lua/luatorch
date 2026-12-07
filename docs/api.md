@@ -1,4 +1,4 @@
-# luatorch API reference (0.116.0)
+# luatorch API reference (0.117.0)
 
 All examples assume:
 
@@ -1955,6 +1955,13 @@ center; `ifftshift` is its inverse for even and odd lengths. `dims` is a 1-based
 number or table (all dimensions by default), and complex tensors are shifted
 without changing dtype.
 
+### Griffin-Lim phase reconstruction
+
+`torch.signal.griffin_lim(magnitude, n_fft, hop_length, win_length, window,
+n_iter?, momentum?, center?, pad_mode?)` alternates STFT/iSTFT with momentum to
+estimate phases from a magnitude spectrogram. It is an approximate iterative
+method; results depend on the window/hop and iteration count.
+
 ### Spectral resampling
 
 `torch.signal.resample(input, n, dim?)` resamples a real 1-D/2-D signal by
@@ -2519,6 +2526,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.116.0")
+torch.VERSION             -- luatorch version string ("0.117.0")
 torch.version             -- libtorch version string
 ```

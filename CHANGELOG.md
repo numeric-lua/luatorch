@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.117.0] — 2026-12-07
+
+### Added
+
+- `torch.signal.griffin_lim` iterative magnitude-to-waveform reconstruction
+  with configurable iterations/momentum; shape/energy/validation tests
+  (1721 total).
+
 ## [0.116.0] — 2026-12-07
 
 ### Added

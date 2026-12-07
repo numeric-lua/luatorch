@@ -1,3 +1,9 @@
+# luatorch 0.117.0
+
+- add `torch.signal.griffin_lim` for approximate phase reconstruction from a
+  magnitude spectrogram;
+- 1721 tests, 0 failures.
+
 # luatorch 0.116.0
 
 - add numeric version info, ABI version and build metadata (`torch.build_info`);

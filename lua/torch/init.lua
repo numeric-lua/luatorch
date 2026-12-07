@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.116.0"
+torch.VERSION = "0.117.0"
 torch.version = libmod.version
 local major, minor, patch = tostring(libmod.version):match("^(%d+)%.(%d+)%.(%d+)")
 torch.version_info = {
@@ -65,6 +65,7 @@ torch.istft = torch.signal.istft
 torch.spectrogram = torch.signal.spectrogram
 torch.mel_spectrogram = torch.signal.mel_spectrogram
 torch.resample = torch.signal.resample
+torch.griffin_lim = torch.signal.griffin_lim
 torch.fun = fun
 torch.luafun = fun
 
