@@ -25,3 +25,10 @@ test("CPU capability and build configuration diagnostics", function()
   assert_true(config:find("PyTorch", 1, true) ~= nil or
     config:find("ATen", 1, true) ~= nil)
 end)
+
+test("CPU memory diagnostics report resident/virtual bytes", function()
+  local info = torch.cpu.memory_info()
+  assert_true(info.rss > 0)
+  assert_true(info.virtual >= info.rss)
+  assert_true(torch.cpu.memory_usage() > 0)
+end)

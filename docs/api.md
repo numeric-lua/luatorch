@@ -1,4 +1,4 @@
-# luatorch API reference (0.103.0)
+# luatorch API reference (0.104.0)
 
 All examples assume:
 
@@ -345,6 +345,9 @@ default (CPU only). `torch.cuda.is_available()` is false, `device_count()` is 0
 and CUDA calls error clearly.
 
 ## CPU performance controls
+
+`torch.cpu.memory_info()` reads `/proc/self/status` and returns resident,
+virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 
 `torch.set_num_threads(n)`/`get_num_threads()` control intra-op parallelism;
 `torch.set_num_interop_threads(n)`/`get_num_interop_threads()` control inter-op
@@ -2483,6 +2486,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.103.0")
+torch.VERSION             -- luatorch version string ("0.104.0")
 torch.version             -- libtorch version string
 ```

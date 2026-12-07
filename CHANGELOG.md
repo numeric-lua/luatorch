@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.104.0] — 2026-12-07
+
+### Added
+
+- `torch.cpu.memory_info()` and `memory_usage()` (Linux `/proc` RSS/virtual/data
+  diagnostics) with test (1705 total).
+
 ## [0.103.0] — 2026-12-07
 
 ### Added

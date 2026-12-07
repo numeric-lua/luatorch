@@ -1,3 +1,9 @@
+# luatorch 0.104.0
+
+- add CPU memory diagnostics (`torch.cpu.memory_info`/`memory_usage`) from
+  `/proc/self/status`;
+- 1705 tests, 0 failures.
+
 # luatorch 0.103.0
 
 - add `optim.lr_scheduler.OneCycleLR` (warmup + cosine/linear anneal,

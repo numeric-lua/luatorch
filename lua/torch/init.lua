@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.103.0"
+torch.VERSION = "0.104.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -6119,6 +6119,36 @@ end
 
 function torch.get_num_interop_threads()
   return lib.lt_get_num_interop_threads()
+end
+
+torch.cpu = torch.cpu or {}
+
+local function proc_memory()
+  local file = io.open("/proc/self/status", "r")
+  if file == nil then return nil end
+  local values = {}
+  for line in file:lines() do
+    local key, amount = line:match("^(Vm%a+):%s*(%d+)%s*kB")
+    if key ~= nil then values[key] = tonumber(amount) * 1024 end
+  end
+  file:close()
+  return values
+end
+
+function torch.cpu.memory_info()
+  local values = proc_memory()
+  if values == nil then
+    error("memory_info is only available on Linux /proc systems", 2)
+  end
+  return {
+    rss = values.VmRSS or 0,
+    virtual = values.VmSize or 0,
+    data = values.VmData or 0,
+  }
+end
+
+function torch.cpu.memory_usage()
+  return torch.cpu.memory_info().rss
 end
 
 function torch.get_cpu_capability()
