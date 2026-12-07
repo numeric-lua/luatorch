@@ -5,7 +5,7 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
-## [Unreleased]
+## [0.59.0] — 2026-12-07
 
 ### Added
 

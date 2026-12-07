@@ -1,3 +1,14 @@
+# luatorch 0.59.0
+
+- add `nn.utils.spectral_norm` (power iteration, `weight_orig` plus
+  `weight_u`/`weight_v` buffers), `remove_spectral_norm` and
+  `is_spectral_norm`;
+- `dim = 0` is supported; forward recomputes `weight_orig / sigma` and state
+  dicts round-trip the original and the singular-vector buffers;
+- tests cover the normalised singular value, gradients, state-dict round-trip,
+  removal and validation;
+- 1600 tests, 0 failures.
+
 # luatorch 0.58.0
 
 - add `nn.utils.weight_norm(module, name?, dim?)`: the selected weight is split
