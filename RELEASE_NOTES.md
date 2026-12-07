@@ -1,3 +1,13 @@
+# luatorch 0.64.0
+
+- complete the experimental complex basics: `get` returns `{real, imag}`,
+  `set` accepts a pair (or real number), and `totable` returns nested pairs;
+- dtype promotion handles complex64/complex128, including float64 upgrades and
+  integer operands;
+- value formatting is still a compact summary and complex autograd is not yet
+  supported;
+- 1617 tests, 0 failures.
+
 # luatorch 0.63.0
 
 - experimental complex64/complex128 support: `torch.complex(real, imag)`,

@@ -1,4 +1,4 @@
-# luatorch API reference (0.63.0)
+# luatorch API reference (0.64.0)
 
 All examples assume:
 
@@ -332,9 +332,14 @@ Complex tensors are experimental: `torch.complex(real, imag)` builds a
 complex64/complex128 tensor from two real parts; `torch.real`/`imag`,
 `t:conj()`, `t:abs()`, `t:adjoint()` and `t:view_as_real()` work through ATen.
 For real tensors `real()` returns the tensor, `imag()` returns zeros, and
-`conj()` is the identity. Complex scalar `get`/`set`/`totable`, promotion rules,
-printing values and complex autograd are not yet implemented; build and inspect
-complex tensors through `real()`/`imag()`/`view_as_real()`.
+`conj()` is the identity.
+
+`get` returns a `{real, imag}` table (also indexed `[1]`/`[2]`); `set` accepts
+such a table (or a real number for a zero imaginary part); `totable` returns
+nested `{real, imag}` pairs. dtype promotion follows complex64 < complex128,
+with complex64 + float64 promoting to complex128 and integer operands keeping
+complex64. Value formatting is still a compact summary, and complex autograd is
+not yet supported.
 
 ## Dtype conversion and copies
 
@@ -2336,6 +2341,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.63.0")
+torch.VERSION             -- luatorch version string ("0.64.0")
 torch.version             -- libtorch version string
 ```

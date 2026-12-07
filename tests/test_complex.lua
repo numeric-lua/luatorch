@@ -57,3 +57,37 @@ test("complex dtype constructors and validation", function()
     torch.tensor({ 1, 2 }, { dtype = torch.complex64 })
   end, "torch.complex")
 end)
+
+test("complex scalar access and totable", function()
+  local c = torch.complex(torch.tensor({ 1.0, 2.0 }),
+    torch.tensor({ 3.0, 4.0 }))
+  local first = c:get(1)
+  assert_eq(first[1], 1)
+  assert_eq(first[2], 3)
+  assert_eq(first.real, 1)
+  assert_eq(first.imag, 3)
+  c:set(2, { 7, 8 })
+  local second = c:get(2)
+  assert_eq(second[1], 7)
+  assert_eq(second[2], 8)
+  local values = c:totable()
+  assert_eq(values[1][1], 1)
+  assert_eq(values[1][2], 3)
+  assert_eq(values[2][1], 7)
+  assert_eq(values[2][2], 8)
+  assert_eq(type(c:get(1)), "table")
+end)
+
+test("complex dtype promotion", function()
+  assert_eq(torch.promote_types(torch.complex64, torch.float32),
+    torch.complex64)
+  assert_eq(torch.promote_types(torch.complex64, torch.float64),
+    torch.complex128)
+  assert_eq(torch.promote_types(torch.complex64, torch.int64),
+    torch.complex64)
+  assert_eq(torch.promote_types(torch.complex128, torch.float32),
+    torch.complex128)
+  assert_eq(torch.result_type(
+    torch.zeros(1, { dtype = torch.complex64 }),
+    torch.zeros(1, { dtype = torch.float64 })), torch.complex128)
+end)

@@ -932,6 +932,11 @@ end
 
 function Tensor:get(...)
   local indices = { ... }
+  if self:is_complex() then
+    local real = self:real():get(unpack(indices))
+    local imag = self:imag():get(unpack(indices))
+    return { real = real, imag = imag, [1] = real, [2] = imag }
+  end
   local n = self:dim()
   local array = index_cdata(self, indices)
   local dtype = self:dtype_id()
@@ -956,6 +961,21 @@ function Tensor:set(...)
     error("set expects indices followed by a value", 3)
   end
   local value = table.remove(args)
+  if self:is_complex() then
+    local real, imag
+    if type(value) == "table" then
+      real = value.real or value[1]
+      imag = value.imag or value[2]
+    elseif type(value) == "number" then
+      real, imag = value, 0
+    end
+    if type(real) ~= "number" or type(imag) ~= "number" then
+      error("complex set expects {real, imag} or a real number", 3)
+    end
+    self:real():set(unpack(args, 1, #args), real)
+    self:imag():set(unpack(args, 1, #args), imag)
+    return self
+  end
   local n = self:dim()
   local array = index_cdata(self, args)
   local dtype = self:dtype_id()
@@ -5661,7 +5681,19 @@ local function make_reader(dtype, pointer)
   error("unsupported dtype id " .. tostring(dtype), 3)
 end
 
+local function complex_pairs(real, imag)
+  if type(real) ~= "table" then
+    return { real = real, imag = imag, [1] = real, [2] = imag }
+  end
+  local out = {}
+  for index = 1, #real do out[index] = complex_pairs(real[index], imag[index]) end
+  return out
+end
+
 function Tensor:totable()
+  if self:is_complex() then
+    return complex_pairs(self:real():totable(), self:imag():totable())
+  end
   local contiguous = self:contiguous()
   local count = contiguous:numel()
   if count == 0 then return {} end

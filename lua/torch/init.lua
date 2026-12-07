@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.63.0"
+torch.VERSION = "0.64.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -76,6 +76,8 @@ local dtype_promotion = {
   [8] = { category = 2, bits = 16 },
   [0] = { category = 2, bits = 32 },
   [1] = { category = 2, bits = 64 },
+  [9] = { category = 3, bits = 32 },
+  [10] = { category = 3, bits = 64 },
 }
 
 local integer_by_bits = { [8] = 5, [16] = 4, [32] = 3, [64] = 2 }
@@ -86,6 +88,14 @@ local function promote_dtype_ids(first, second)
     return first
   end
   local a, b = dtype_promotion[first], dtype_promotion[second]
+  if a.category == 3 or b.category == 3 then
+    local complex = a.category == 3 and a or b
+    local other = a.category == 3 and b or a
+    if complex.bits == 64 or (other.category == 2 and other.bits == 64) then
+      return 10
+    end
+    return 9
+  end
   if a.category ~= b.category then
     if a.category > b.category then
       return first

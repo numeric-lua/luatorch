@@ -5,6 +5,21 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.64.0] — 2026-12-07
+
+### Added
+
+- complex scalar access: `get` returns `{real, imag}`, `set` accepts a pair (or
+  a real number), and `totable` returns nested pairs;
+- complex dtype promotion: complex64/complex128, with float64 upgrading
+  complex64 to complex128 and integer operands keeping complex64;
+- tests for access, `totable`, promotion and `result_type` (1617 total).
+
+### Known limits
+
+- complex value formatting remains a compact summary and complex autograd is
+  not implemented yet.
+
 ## [0.63.0] — 2026-12-07
 
 ### Added
