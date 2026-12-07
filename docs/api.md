@@ -1,4 +1,4 @@
-# luatorch API reference (0.87.0)
+# luatorch API reference (0.88.0)
 
 All examples assume:
 
@@ -311,9 +311,9 @@ end)
 local sum, product, activated = fused(a, b)
 ```
 
-`fused:into(out, ...)` remains single-output. Broadcast inputs and the Lua
-backend use the same multi-output protocol; unsupported expressions fall back
-to eager.
+`fused:into(out, ...)` remains single-output. Broadcast inputs compile to a
+stride-aware multi-output kernel, and the Lua backend follows the same
+protocol; unsupported expressions fall back to eager.
 
 ## `torch.linalg` namespace
 
@@ -2384,6 +2384,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.87.0")
+torch.VERSION             -- luatorch version string ("0.88.0")
 torch.version             -- libtorch version string
 ```

@@ -1,3 +1,10 @@
+# luatorch 0.88.0
+
+- compile multi-output fused kernels on the broadcast/strided path too, with
+  one contiguous output block and per-output views; `fused:into` stays
+  single-output;
+- 1676 tests, 0 failures.
+
 # luatorch 0.87.0
 
 - add fused multi-output: `torch.fuse` functions may return several tensors and

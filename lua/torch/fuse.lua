@@ -944,12 +944,12 @@ function Fused:_execute_slow(given_output, args, count)
   elseif expression == false then
     return fallback()
   end
+  local output_count = 1
   if type(expression) == "table" and getmetatable(expression) ~= Symbol then
-    self.last_fallback = "multi-output requires equal-shaped inputs"
-    return fallback()
+    output_count = #expression
   end
 
-  local key = signature .. "|" .. dtype
+  local key = signature .. "|" .. dtype .. "|" .. output_count
   if layout ~= nil then
     -- Broadcast kernels bake the output shape and per-input strides into the
     -- generated source, so the in-memory key must carry the same pattern.
@@ -990,12 +990,31 @@ function Fused:_execute_slow(given_output, args, count)
     end
   end
 
+  if given_output ~= nil and output_count > 1 then
+    error("fused:into requires a single-output function", 3)
+  end
   local output = given_output
   if output == nil then
-    output = Tensor._create("empty", output_shape, { dtype = dtype })
+    if output_count > 1 then
+      local shape = { output_count }
+      for dimension = 1, #output_shape do
+        shape[#shape + 1] = output_shape[dimension]
+      end
+      output = Tensor._create("empty", shape, { dtype = dtype })
+    else
+      output = Tensor._create("empty", output_shape, { dtype = dtype })
+    end
   end
-  local elements = output:numel()
+  local elements = 1
+  for dimension = 1, #output_shape do
+    elements = elements * output_shape[dimension]
+  end
   if elements == 0 then
+    if output_count > 1 then
+      local outputs = {}
+      for index = 1, output_count do outputs[index] = output:select(1, index) end
+      return unpack(outputs, 1, output_count)
+    end
     return output
   end
 
@@ -1056,6 +1075,11 @@ function Fused:_execute_slow(given_output, args, count)
       end
     end
     kernel.fn(unpack(call_arguments, 1, #call_arguments))
+  end
+  if output_count > 1 then
+    local outputs = {}
+    for index = 1, output_count do outputs[index] = output:select(1, index) end
+    return unpack(outputs, 1, output_count)
   end
   return output
 end

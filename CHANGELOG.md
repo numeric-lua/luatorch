@@ -5,6 +5,15 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.88.0] — 2026-12-07
+
+### Added
+
+- multi-output fusion now also compiles the broadcast/strided path: the slow
+  kernel allocates one contiguous block per output and returns views; eager
+  fallback remains for unsupported expressions;
+- broadcast multi-output test (1676 total).
+
 ## [0.87.0] — 2026-12-07
 
 ### Added
