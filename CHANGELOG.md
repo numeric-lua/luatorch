@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.83.0] — 2026-12-07
+
+### Added
+
+- `nn.EmbeddingBag` with sum/mean/max modes, 2-D bags, 1-D inputs with 1-based
+  offsets, `include_last_offset`, padding exclusion and per-sample weights;
+- tests for reductions, padding/offsets and validation (1668 total).
+
 ## [0.82.0] — 2026-12-07
 
 ### Added

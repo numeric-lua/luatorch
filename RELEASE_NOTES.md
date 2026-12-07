@@ -1,3 +1,9 @@
+# luatorch 0.83.0
+
+- add `nn.EmbeddingBag` (sum/mean/max) for 2-D bags and 1-D inputs with offsets,
+  including `include_last_offset`, padding exclusion and per-sample weights;
+- 1668 tests, 0 failures.
+
 # luatorch 0.82.0
 
 - add `data.ConcatDataset` for ordered dataset concatenation, compatible with

@@ -192,6 +192,7 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.GroupNorm(num_groups, channels, opts?)` | `eps`, `affine`; normalizes channel groups in NCHW |
 | `nn.ConvTranspose2d(in, out, kernel, stride, padding, output_padding, groups, bias?)` | transposed convolution; output padding must be smaller than stride |
 | `nn.Embedding(num_embeddings, dim, opts?)` | 1-based index lookup; `padding_idx` (table key, negative counts from the end, or a bare number as 3rd argument) zeroes that row and keeps its gradient zero |
+| `nn.EmbeddingBag(num_embeddings, dim, opts?)` | bag lookup with `mode = "sum"`/`"mean"`/`"max"`, optional `padding_idx`, `offsets` for 1-D inputs and `include_last_offset` |
 | `nn.Dropout(p?, inplace?)` | inverted dropout |
 | `nn.Dropout1d(p?, inplace?)` | drops whole CL/NCL channels |
 | `nn.Dropout2d(p?, inplace?)` | drops whole CHW/NCHW channels |
