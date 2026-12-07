@@ -634,6 +634,10 @@ int lt_make_dual(const lt_tensor* primal, const lt_tensor* tangent,
                   lt_tensor** out);
 int lt_unpack_dual(const lt_tensor* dual, lt_tensor** primal,
                    lt_tensor** tangent);
+lt_tensor* lt_fold(const lt_tensor* input, int64_t output_h, int64_t output_w,
+                   int64_t kernel_h, int64_t kernel_w, int64_t dilation_h,
+                   int64_t dilation_w, int64_t pad_h, int64_t pad_w,
+                   int64_t stride_h, int64_t stride_w);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

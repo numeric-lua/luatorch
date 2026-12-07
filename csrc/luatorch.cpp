@@ -10,6 +10,7 @@
 
 #include <ATen/ATen.h>
 #include <ATen/ops/_make_dual.h>
+#include <ATen/ops/col2im.h>
 #include <torch/csrc/autograd/forward_grad.h>
 #include <ATen/ops/_unpack_dual.h>
 #include <ATen/ops/fft_fft.h>
@@ -5319,6 +5320,20 @@ int lt_unpack_dual(const lt_tensor* dual, lt_tensor** primal,
     return 0;
   }
   LT_CATCH_INT
+}
+
+lt_tensor* lt_fold(const lt_tensor* input, int64_t output_h, int64_t output_w,
+                   int64_t kernel_h, int64_t kernel_w, int64_t dilation_h,
+                   int64_t dilation_w, int64_t pad_h, int64_t pad_w,
+                   int64_t stride_h, int64_t stride_w) {
+  try {
+    clear_error();
+    auto out = at::col2im(input->t, {output_h, output_w},
+      {kernel_h, kernel_w}, {dilation_h, dilation_w}, {pad_h, pad_w},
+      {stride_h, stride_w});
+    return wrap(out);
+  }
+  LT_CATCH_NULL
 }
 
 }  // extern "C"

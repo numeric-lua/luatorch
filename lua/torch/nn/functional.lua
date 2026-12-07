@@ -5,6 +5,7 @@
 -- these functions so custom layers can reuse the same code.
 --
 local torch = require("torch")
+local lib = require("torch.lib").lib
 local libmod = require("torch.lib")
 local ffi = libmod.ffi
 local lib = libmod.lib
@@ -961,6 +962,39 @@ function F.unfold(input, kernel_size, dilation, padding, stride)
   end
   local matrix = torch.stack(columns, 3)
   return matrix:reshape(batch, channels * kh * kw, out_h * out_w)
+end
+
+function F.fold(input, output_size, kernel_size, dilation, padding, stride)
+  if input:dim() ~= 3 then
+    error("fold expects an (N, C*k*k, L) tensor", 3)
+  end
+  local oh, ow = output_size, output_size
+  if type(output_size) == "table" then oh, ow = output_size[1], output_size[2] end
+  if type(oh) ~= "number" or type(ow) ~= "number" or oh < 1 or ow < 1 then
+    error("fold output_size must be positive", 3)
+  end
+  local kh, kw = kernel_size, kernel_size
+  if type(kernel_size) == "table" then kh, kw = kernel_size[1], kernel_size[2] end
+  local dh, dw = dilation or 1, dilation or 1
+  if type(dilation) == "table" then dh, dw = dilation[1], dilation[2] end
+  local ph, pw = padding or 0, padding or 0
+  if type(padding) == "table" then ph, pw = padding[1], padding[2] end
+  local sh, sw = stride or 1, stride or 1
+  if type(stride) == "table" then sh, sw = stride[1], stride[2] end
+  local out_h = math.floor((oh + 2 * ph - dh * (kh - 1) - 1) / sh) + 1
+  local out_w = math.floor((ow + 2 * pw - dw * (kw - 1) - 1) / sw) + 1
+  if out_h < 1 or out_w < 1 then
+    error("fold output_size is smaller than the kernel", 3)
+  end
+  if input:size(3) ~= out_h * out_w then
+    error("fold input has the wrong number of blocks", 3)
+  end
+  local channels = input:size(2)
+  if channels % (kh * kw) ~= 0 then
+    error("fold channels must be divisible by kernel_h*kernel_w", 3)
+  end
+  return torch.Tensor._wrap_pointer(lib.lt_fold(input.h, oh, ow, kh, kw,
+    dh, dw, ph, pw, sh, sw))
 end
 
 function F.mse_loss(input, target, reduction)

@@ -1,3 +1,9 @@
+# luatorch 0.70.0
+
+- add `F.fold`/`nn.Fold` (ATen `col2im`), the inverse of `Unfold`;
+- non-overlapping stride round-trips exactly, overlapping windows sum;
+- input/output validation and tests; 1632 tests, 0 failures.
+
 # luatorch 0.69.0
 
 - add `torch.amp.GradScaler` for low-precision gradient scaling: scaled loss,

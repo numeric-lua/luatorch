@@ -402,6 +402,23 @@ function Unfold:forward(input)
     self.stride)
 end
 
+local Fold = Module.class("Fold")
+
+function Fold.new(output_size, kernel_size, dilation, padding, stride)
+  local self = setmetatable(Module.new(), Fold)
+  self.output_size = output_size
+  self.kernel_size = kernel_size
+  self.dilation = dilation or 1
+  self.padding = padding or 0
+  self.stride = stride or 1
+  return self
+end
+
+function Fold:forward(input)
+  return F.fold(input, self.output_size, self.kernel_size, self.dilation,
+    self.padding, self.stride)
+end
+
 return {
   MaxPool2d = MaxPool2d,
   AvgPool2d = AvgPool2d,
@@ -419,4 +436,5 @@ return {
   AvgPool3d = AvgPool3d,
   LPPool3d = LPPool3d,
   Unfold = Unfold,
+  Fold = Fold,
 }

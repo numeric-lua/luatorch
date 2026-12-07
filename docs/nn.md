@@ -936,6 +936,19 @@ nn.utils.is_spectral_norm(module) -- true
 nn.utils.remove_spectral_norm(module)
 ```
 
+## Fold and Unfold
+
+`nn.Unfold(kernel_size, dilation?, padding?, stride?)` and
+`nn.Fold(output_size, kernel_size, dilation?, padding?, stride?)` expose the
+sliding-window extraction and its inverse (`F.unfold`/`F.fold`). Fold sums
+overlapping blocks and accepts the `(N, C*kh*kw, L)` layout returned by
+Unfold; a non-overlapping stride round-trips exactly.
+
+```lua
+local columns = nn.Unfold(2, 1, 0, 2)(x) -- (N, C*4, L)
+local folded = nn.Fold({4, 4}, 2, 1, 0, 2)(columns)
+```
+
 ## AMP gradient scaling
 
 `torch.amp.GradScaler(opts?)` implements the usual loss-scaling contract for

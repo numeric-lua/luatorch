@@ -1,6 +1,6 @@
 # luatorch roadmap to 0.500.0
 
-Current release: **0.69.0**.  Long-term target: **0.500.0**, the point where the
+Current release: **0.70.0**.  Long-term target: **0.500.0**, the point where the
 Lua API, the C ABI, the fusion compiler, the REPL and the release process are
 stable enough to call a long-term candidate.
 

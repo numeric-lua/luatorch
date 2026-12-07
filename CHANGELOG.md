@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.70.0] — 2026-12-07
+
+### Added
+
+- `F.fold` and `nn.Fold` expose ATen `col2im`, the inverse of `Unfold`;
+  non-overlapping folds round-trip exactly and overlapping blocks sum;
+- validation for block counts, channel divisibility and output sizes;
+- `tests/test_fold.lua` covers round-trip, overlap sums and validation
+  (1632 tests total).
+
 ## [0.69.0] — 2026-12-07
 
 ### Added
