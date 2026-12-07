@@ -5,6 +5,15 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.75.0] — 2026-12-07
+
+### Added
+
+- `optim.Adamax` and `optim.Adadelta` with the PyTorch update formulas,
+  per-group options, weight decay and state-dict support;
+- `tests/test_adamax_adadelta.lua` covers updates, accumulators, groups and
+  state reload (1648 tests total).
+
 ## [0.74.0] — 2026-12-07
 
 ### Added

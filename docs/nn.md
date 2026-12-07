@@ -1019,6 +1019,14 @@ local columns = nn.Unfold(2, 1, 0, 2)(x) -- (N, C*4, L)
 local folded = nn.Fold({4, 4}, 2, 1, 0, 2)(columns)
 ```
 
+### Adamax and Adadelta
+
+`optim.Adamax` and `optim.Adadelta` follow the PyTorch update rules and accept
+the usual per-group options: `Adamax({lr, betas, eps, weight_decay})` and
+`Adadelta({lr, rho, eps, weight_decay})`. Their state dicts contain the
+exponential/maximum or square/delta accumulators and reload through the base
+optimizer state-dict logic.
+
 ## AMP gradient scaling
 
 `torch.amp.GradScaler(opts?)` implements the usual loss-scaling contract for

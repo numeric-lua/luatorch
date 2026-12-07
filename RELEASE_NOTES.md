@@ -1,3 +1,9 @@
+# luatorch 0.75.0
+
+- add `optim.Adamax` and `optim.Adadelta` with PyTorch-compatible updates,
+  per-group options, weight decay and state-dict support;
+- 1648 tests, 0 failures.
+
 # luatorch 0.74.0
 
 - add `nn.RNNCell`, `nn.LSTMCell` and `nn.GRUCell` with PyTorch parameter names,
