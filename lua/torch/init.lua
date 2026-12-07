@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.61.0"
+torch.VERSION = "0.62.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor

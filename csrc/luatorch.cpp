@@ -42,6 +42,7 @@
 #include <torch/csrc/autograd/custom_function.h>
 #include <torch/csrc/autograd/autograd.h>
 #include <optional>
+#include <limits>
 #include <algorithm>
 #include <random>
 
@@ -312,6 +313,9 @@ at::Tensor variance_impl(
     at::Tensor diff = flat - mean;
     at::Tensor value = (diff * diff).sum();
     int64_t n = flat.numel();
+    if (n == 0) {
+      return at::full_like(value, std::numeric_limits<double>::quiet_NaN());
+    }
     value = unbiased ? value / (n - 1) : value / n;
     if (keepdim) {
       value = value.reshape(std::vector<int64_t>(static_cast<size_t>(tensor.dim()), 1));
@@ -326,6 +330,9 @@ at::Tensor variance_impl(
     value = value.squeeze(d);
   }
   int64_t n = tensor.size(d);
+  if (n == 0) {
+    return at::full_like(value, std::numeric_limits<double>::quiet_NaN());
+  }
   value = unbiased ? value / (n - 1) : value / n;
   return value;
 }
@@ -349,6 +356,9 @@ at::Tensor variance_dims_impl(
   int64_t n = 1;
   for (int64_t d : dims) {
     n *= tensor.size(d);
+  }
+  if (n == 0) {
+    return at::full_like(value, std::numeric_limits<double>::quiet_NaN());
   }
   return unbiased ? value / (n - 1) : value / n;
 }

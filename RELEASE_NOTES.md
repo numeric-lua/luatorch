@@ -1,3 +1,11 @@
+# luatorch 0.62.0
+
+- fix empty `var`/`std` reductions: they now return NaN instead of `-0`,
+  including `var_mean`/`std_mean`, `nanvar`/`nanstd`, and multi-dim forms;
+- add an empty/NaN audit covering reductions, boolean identities, cat/matmul,
+  reshape and unique;
+- 1612 tests, 0 failures.
+
 # luatorch 0.61.0
 
 - add `torch.linalg.eig(a)` and `torch.linalg.eigvals(a)` for real square

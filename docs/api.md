@@ -1,4 +1,4 @@
-# luatorch API reference (0.61.0)
+# luatorch API reference (0.62.0)
 
 All examples assume:
 
@@ -1750,7 +1750,7 @@ t:count_nonzero(1):totable()    -- {1, 1, 1}
 t:count_nonzero({1, 2}):item()  -- 3
 ```
 
-`nansum` and `nanmean` reduce while treating NaNs as missing. `nansum` returns
+`nansum` and `nanmean` reduce while treating NaNs as missing. Empty `var`/`std` reductions return NaN (matching ATen), and empty reductions have their usual identities (`sum` 0, `prod` 1, `all` true, `any` false). `nansum` returns
 zero for an all-NaN slice and accepts every dtype; `nanmean` divides by the
 number of non-NaN entries, returns NaN for an all-NaN slice, and requires a
 floating-point dtype. Infinities are ordinary values, and gradients pass only
@@ -2334,6 +2334,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.61.0")
+torch.VERSION             -- luatorch version string ("0.62.0")
 torch.version             -- libtorch version string
 ```

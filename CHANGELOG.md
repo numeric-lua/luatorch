@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.62.0] — 2026-12-07
+
+### Fixed
+
+- `var`/`std` over an empty dimension now return NaN instead of `-0`,
+  matching ATen; this covers full reductions, single-dim and multi-dim forms,
+  `var_mean`/`std_mean` and `nanvar`/`nanstd`;
+- empty reductions/boolean identities and structural operations are covered by
+  `tests/test_empty_nan.lua` (1612 tests total).
+
 ## [0.61.0] — 2026-12-07
 
 ### Added
