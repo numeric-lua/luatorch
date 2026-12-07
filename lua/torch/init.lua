@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.94.0"
+torch.VERSION = "0.95.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -2347,12 +2347,75 @@ function torch.ndimension(tensor)
   return tensor:dim()
 end
 
-function torch.device(tensor)
-  if not Tensor.is_tensor(tensor) then
-    error("torch.device expects a tensor", 2)
-  end
-  return tensor:device()
+local Device = {}
+Device.__index = Device
+
+function Device:__tostring()
+  if self.index ~= nil then return self.type .. ":" .. self.index end
+  return self.type
 end
+
+function Device:__eq(other)
+  return type(other) == "table" and self.type == other.type and
+    self.index == other.index
+end
+
+local function parse_device(value)
+  if type(value) == "table" and value.type ~= nil then
+    if value.type ~= "cpu" and value.type ~= "cuda" then
+      error("unknown device type: " .. tostring(value.type), 3)
+    end
+    return setmetatable({ type = value.type, index = value.index }, Device)
+  end
+  if type(value) ~= "string" then
+    error("device must be a string or a device object", 3)
+  end
+  local kind, index = value:match("^([%a_]+):?(%d*)$")
+  if kind == nil then error("invalid device string: " .. value, 3) end
+  if kind ~= "cpu" and kind ~= "cuda" then
+    error("unknown device type: " .. kind, 3)
+  end
+  return setmetatable({
+    type = kind,
+    index = index ~= "" and tonumber(index) or nil,
+  }, Device)
+end
+
+local default_device = parse_device("cpu")
+
+function torch.device(value)
+  if Tensor.is_tensor(value) then return value:device() end
+  return parse_device(value)
+end
+
+function torch.set_default_device(value)
+  local device = parse_device(value)
+  if device.type ~= "cpu" then
+    error("only the CPU device is supported by this build", 2)
+  end
+  default_device = device
+  return device
+end
+
+function torch.get_default_device()
+  return default_device
+end
+
+torch.cuda = {
+  is_available = function() return false end,
+  is_initialized = function() return false end,
+  device_count = function() return 0 end,
+  current_device = function()
+    error("CUDA is not available in this build", 2)
+  end,
+  synchronize = function()
+    error("CUDA is not available in this build", 2)
+  end,
+  empty_cache = function() end,
+  memory_allocated = function() return 0 end,
+  max_memory_allocated = function() return 0 end,
+  is_bf16_supported = function() return false end,
+}
 
 function torch.dtype(tensor)
   if not Tensor.is_tensor(tensor) then

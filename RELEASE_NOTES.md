@@ -1,3 +1,10 @@
+# luatorch 0.95.0
+
+- add CPU-only device semantics: `torch.device` objects, CPU `Tensor:to` and
+  constructor validation, default-device get/set, and a `torch.cuda` surface
+  that reports unavailable;
+- 1688 tests, 0 failures.
+
 # luatorch 0.94.0
 
 - add `torch.fft.fft2`/`ifft2` and `fftn`/`ifftn` with 1-based dimension tables

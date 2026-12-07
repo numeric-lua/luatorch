@@ -1,4 +1,4 @@
-# luatorch API reference (0.94.0)
+# luatorch API reference (0.95.0)
 
 All examples assume:
 
@@ -330,6 +330,16 @@ local sum, product, activated = fused(a, b)
 `fused:into(out, ...)` remains single-output. Broadcast inputs compile to a
 stride-aware multi-output kernel, and the Lua backend follows the same
 protocol; unsupported expressions fall back to eager.
+
+## Devices (CPU-only)
+
+`torch.device("cpu")`, `"cpu:0"` and `"cuda"` return structural device objects
+(`tostring` round-trips, equality is structural); `torch.device(tensor)` still
+returns the tensor's device string. `Tensor:to` accepts CPU device objects or
+strings (`"cpu"`/`"cpu:0"`) and rejects CUDA; constructors reject non-CPU
+`device` options. `torch.set_default_device`/`get_default_device` track the
+default (CPU only). `torch.cuda.is_available()` is false, `device_count()` is 0
+and CUDA calls error clearly.
 
 ## CPU performance controls
 
@@ -2420,6 +2430,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.94.0")
+torch.VERSION             -- luatorch version string ("0.95.0")
 torch.version             -- libtorch version string
 ```

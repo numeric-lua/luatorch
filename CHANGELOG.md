@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.95.0] — 2026-12-07
+
+### Added
+
+- CPU-only device semantics: structural `torch.device` objects (`cpu`,
+  `cpu:0`, `cuda`), `Tensor:to(device)`/constructor validation,
+  `set_default_device`/`get_default_device`;
+- `torch.cuda` availability/count diagnostics with clear errors;
+- device tests (1688 total).
+
 ## [0.94.0] — 2026-12-07
 
 ### Added

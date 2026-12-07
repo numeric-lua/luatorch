@@ -212,8 +212,13 @@ local function apply_requires_grad(tensor, opts)
   return tensor
 end
 
+local function is_cpu_device(value)
+  if value == "cpu" or value == "cpu:0" then return true end
+  return type(value) == "table" and value.type == "cpu"
+end
+
 local function check_device(opts)
-  if opts and opts.device and opts.device ~= "cpu" then
+  if opts and opts.device and not is_cpu_device(opts.device) then
     error("only the CPU device is supported by this build (requested '" ..
       tostring(opts.device) .. "')", 3)
   end
@@ -655,8 +660,13 @@ function Tensor:to(dtype)
   if dtype == nil then
     return self
   end
-  if type(dtype) == "string" and (dtype == "cpu" or dtype:match("^cuda")) then
-    if dtype ~= "cpu" then
+  if type(dtype) == "table" and dtype.type ~= nil then
+    if dtype.type == "cpu" then return self end
+    error("CUDA is not available in this build", 3)
+  end
+  if type(dtype) == "string" and
+      (dtype == "cpu" or dtype == "cpu:0" or dtype:match("^cuda")) then
+    if dtype ~= "cpu" and dtype ~= "cpu:0" then
       error("CUDA is not available in this build", 3)
     end
     return self

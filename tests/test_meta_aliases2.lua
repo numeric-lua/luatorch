@@ -43,7 +43,7 @@ end)
 
 test("metadata aliases validate tensors", function()
   assert_error(function() torch.ndimension(1) end, "expects a tensor")
-  assert_error(function() torch.device(1) end, "expects a tensor")
+  assert_error(function() torch.device(1) end, "device")
   assert_error(function() torch.dtype(1) end, "expects a tensor")
   assert_error(function() torch.element_size(1) end, "expects a tensor")
   assert_error(function() torch.nbytes(1) end, "expects a tensor")
