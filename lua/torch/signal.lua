@@ -80,4 +80,153 @@ function M.windows.gaussian(n, std, options)
   end, options.periodic)
 end
 
+-- Short-time Fourier transform ------------------------------------------------
+
+local function check_stft_args(n_fft, hop_length, win_length)
+  check_length(n_fft)
+  hop_length = hop_length or math.floor(n_fft / 4)
+  win_length = win_length or n_fft
+  if type(hop_length) ~= "number" or hop_length < 1 or hop_length % 1 ~= 0 then
+    error("stft hop_length must be a positive integer", 3)
+  end
+  if type(win_length) ~= "number" or win_length < 1 or win_length % 1 ~= 0 or
+      win_length > n_fft then
+    error("stft win_length must be in 1..n_fft", 3)
+  end
+  return hop_length, win_length
+end
+
+local function pad_signal(input, pad, mode)
+  if pad == 0 then return input end
+  local last = input:dim()
+  local n = input:size(last)
+  local torch = get_torch()
+  if mode == "constant" then
+    local left = input:narrow(last, 1, pad):clone():zero_()
+    local right = input:narrow(last, 1, pad):clone():zero_()
+    return torch.cat({ left, input, right }, last)
+  end
+  if mode ~= "reflect" then
+    error("stft pad_mode must be 'reflect' or 'constant'", 3)
+  end
+  if pad >= n then
+    error("stft input is too short for reflect padding", 3)
+  end
+  local left = input:narrow(last, 2, pad):flip(last)
+  local right = input:narrow(last, n - pad, pad):flip(last)
+  return torch.cat({ left, input, right }, last)
+end
+
+local function make_window(n_fft, win_length, window)
+  local torch = get_torch()
+  local result
+  if window == nil then
+    result = torch.ones(n_fft)
+  else
+    if not torch.is_tensor(window) or window:dim() ~= 1 then
+      error("stft window must be a 1-D Tensor", 3)
+    end
+    if window:numel() ~= win_length then
+      error("stft window length must match win_length", 3)
+    end
+    if win_length == n_fft then
+      result = window:clone()
+    else
+      result = torch.zeros(n_fft)
+      local offset = math.floor((n_fft - win_length) / 2)
+      result:narrow(1, offset + 1, win_length):copy_(window)
+    end
+  end
+  return result
+end
+
+local function pair_to_complex(pair)
+  local torch = get_torch()
+  local last = pair:dim()
+  return torch.complex(pair:select(last, 1), pair:select(last, 2))
+end
+
+function M.stft(input, n_fft, hop_length, win_length, window, center,
+    pad_mode, normalized, onesided)
+  local torch = get_torch()
+  if not torch.is_tensor(input) or (input:dim() ~= 1 and input:dim() ~= 2) then
+    error("stft expects a 1-D or [batch, time] Tensor", 3)
+  end
+  if not input:is_floating_point() or input:is_complex() then
+    error("stft expects a real floating-point Tensor", 3)
+  end
+  hop_length, win_length = check_stft_args(n_fft, hop_length, win_length)
+  window = make_window(n_fft, win_length, window)
+  local pad = center == false and 0 or math.floor(n_fft / 2)
+  if input:size(input:dim()) + 2 * pad < n_fft then
+    error("stft input is shorter than n_fft", 3)
+  end
+  local mode = pad_mode or "reflect"
+  local padded = pad_signal(input, pad, mode)
+  local frames = {}
+  local count = math.floor((padded:size(padded:dim()) - n_fft) / hop_length) + 1
+  if count < 1 then error("stft input is shorter than n_fft", 3) end
+  local norm = normalized and "ortho" or nil
+  for frame = 1, count do
+    local start = (frame - 1) * hop_length + 1
+    local slice = padded:narrow(padded:dim(), start, n_fft):mul(window)
+    local pair
+    if onesided == false then
+      pair = torch.fft.fft(slice, n_fft, slice:dim(), norm)
+    else
+      pair = torch.fft.rfft(slice, n_fft, slice:dim(), norm)
+    end
+    frames[#frames + 1] = pair_to_complex(pair)
+  end
+  return torch.stack(frames, input:dim() + 1)
+end
+
+function M.istft(input, n_fft, hop_length, win_length, window, center,
+    normalized, length)
+  local torch = get_torch()
+  if not torch.is_tensor(input) or not input:is_complex() then
+    error("istft expects a complex Tensor", 3)
+  end
+  if input:dim() ~= 2 and input:dim() ~= 3 then
+    error("istft expects [freq, frames] or [batch, freq, frames]", 3)
+  end
+  hop_length, win_length = check_stft_args(n_fft, hop_length, win_length)
+  window = make_window(n_fft, win_length, window)
+  local pad = center == false and 0 or math.floor(n_fft / 2)
+  local frames = input:size(input:dim())
+  local total = (frames - 1) * hop_length + n_fft
+  local norm = normalized and "ortho" or nil
+  local function reconstruct(batch)
+    local signal = torch.zeros(total)
+    local weights = torch.zeros(total)
+    for frame = 1, frames do
+      local spectrum = batch == nil and input:select(2, frame)
+        or input:select(1, batch):select(2, frame)
+      local value = torch.fft.irfft(spectrum, n_fft, 1, norm)
+      local start = (frame - 1) * hop_length + 1
+      signal:narrow(1, start, n_fft):add_(value:mul(window))
+      weights:narrow(1, start, n_fft):add_(window:pow(2))
+    end
+    signal:div_(weights:clamp_min(1e-8))
+    if pad > 0 then
+      signal = signal:narrow(1, pad + 1, total - 2 * pad)
+    end
+    if length ~= nil then
+      if type(length) ~= "number" or length < 1 or length % 1 ~= 0 then
+        error("istft length must be a positive integer", 3)
+      end
+      if length <= signal:numel() then
+        signal = signal:narrow(1, 1, length)
+      else
+        signal = torch.cat({ signal, torch.zeros(length - signal:numel()) })
+      end
+    end
+    return signal
+  end
+  if input:dim() == 2 then return reconstruct(nil) end
+  local results = {}
+  for batch = 1, input:size(1) do results[batch] = reconstruct(batch) end
+  return torch.stack(results, 1)
+end
+
 return M

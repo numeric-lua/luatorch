@@ -1,4 +1,4 @@
-# luatorch API reference (0.100.0)
+# luatorch API reference (0.101.0)
 
 All examples assume:
 
@@ -1925,6 +1925,21 @@ center; `ifftshift` is its inverse for even and odd lengths. `dims` is a 1-based
 number or table (all dimensions by default), and complex tensors are shifted
 without changing dtype.
 
+### STFT / inverse STFT
+
+`torch.stft(input, n_fft, hop_length?, win_length?, window?, center?,
+pad_mode?, normalized?, onesided?)` accepts 1-D or `[batch, time]` real input and
+returns complex `[freq, frames]` / `[batch, freq, frames]`.
+`torch.istft(..., length?)` overlap-adds the inverse with the same window and
+can crop/pad to `length`. Padding supports `"reflect"` (default) and
+`"constant"`.
+
+```lua
+local window = torch.signal.windows.hann(64)
+local spec = torch.stft(signal, 64, 16, 64, window)
+local wave = torch.istft(spec, 64, 16, 64, window, true, false, #signal)
+```
+
 ### Signal windows
 
 `torch.signal.windows` provides `hann`, `hamming`, `blackman`, `bartlett`,
@@ -2459,6 +2474,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.100.0")
+torch.VERSION             -- luatorch version string ("0.101.0")
 torch.version             -- libtorch version string
 ```

@@ -5,6 +5,15 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.101.0] — 2026-12-07
+
+### Added
+
+- `torch.stft`/`torch.istft` for 1-D and batched real signals, with windows,
+  centering, reflect/constant padding, overlap-add reconstruction and optional
+  output length;
+- round-trip sine and batched tests (1700 total).
+
 ## [0.100.0] — 2026-12-07
 
 ### Added

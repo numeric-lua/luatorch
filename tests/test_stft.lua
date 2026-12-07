@@ -1,0 +1,31 @@
+local torch = require("torch")
+
+test("stft/istft round-trip a centered sine with a Hann window", function()
+  local n = 512
+  local x = torch.zeros(n)
+  for i = 1, n do x:set(i, math.sin(2 * math.pi * 8 * (i - 1) / n)) end
+  local window = torch.signal.windows.hann(64)
+  local spectrum = torch.stft(x, 64, 16, 64, window, true, "reflect")
+  assert_true(spectrum:is_complex())
+  assert_eq(spectrum:dim(), 2)
+  local back = torch.istft(spectrum, 64, 16, 64, window, true, false, n)
+  assert_eq(back:numel(), n)
+  assert_near(back:sub(x):abs():max():item(), 0, 1e-3)
+end)
+
+test("stft/istft handle batches and no centering", function()
+  local x = torch.randn(2, 256)
+  local window = torch.signal.windows.hamming(32)
+  local spectrum = torch.stft(x, 32, 8, 32, window, false)
+  assert_eq(spectrum:sizes(), { 2, 17, 29 })
+  local back = torch.istft(spectrum, 32, 8, 32, window, false, false, 256)
+  assert_eq(back:sizes(), { 2, 256 })
+  assert_near(back:sub(x):abs():max():item(), 0, 1e-3)
+end)
+
+test("stft validates inputs", function()
+  local x = torch.randn(64)
+  assert_error(function() torch.stft(x, 128, nil, nil, nil, false) end, "shorter")
+  assert_error(function() torch.stft(torch.complex(x, x), 32) end, "real")
+  assert_error(function() torch.istft(x, 32) end, "complex")
+end)

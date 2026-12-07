@@ -1,3 +1,9 @@
+# luatorch 0.101.0
+
+- add `torch.stft`/`torch.istft` with windows, centering, reflect/constant
+  padding, overlap-add reconstruction and optional output length;
+- 1700 tests, 0 failures.
+
 # luatorch 0.100.0
 
 - add `torch.fft.rfftn`/`irfftn` for real N-D inputs, with correct Hermitian

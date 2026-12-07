@@ -1,7 +1,7 @@
 local torch = require("torch")
 
-test("version is 0.100.0", function()
-  assert_eq(torch.VERSION, "0.100.0")
+test("version is 0.101.0", function()
+  assert_eq(torch.VERSION, "0.101.0")
 end)
 
 test("profiler counts tensor method calls", function()
