@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.85.0] — 2026-12-07
+
+### Added
+
+- extended `torch.linalg` namespace: `inv_ex`, `tensorinv`, `tensorsolve`,
+  `cholesky_inverse`, `cholesky_ex`, `eigh`, `eigvalsh`,
+  `householder_product`, `solve_triangular`, `solve_ex`, LU factor/solve/unpack,
+  `matrix_power`, LDL factor/solve (guarded wrappers);
+- tests for eigh, LU solve, matrix_power and tensorinv (1671 total).
+
 ## [0.84.0] — 2026-12-07
 
 ### Added

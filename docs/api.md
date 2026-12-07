@@ -1,4 +1,4 @@
-# luatorch API reference (0.84.0)
+# luatorch API reference (0.85.0)
 
 All examples assume:
 
@@ -297,6 +297,17 @@ promoted numeric id. Booleans defer to the other operand, integers widen to the
 larger signed width (`uint8` plus a signed 8-bit type becomes `int16`), floats
 take precedence over integers, and larger floats win. `torch.result_type` is
 the tensor-only form; it promotes the two tensor dtypes and rejects scalars.
+
+## `torch.linalg` namespace
+
+`torch.linalg` re-exports the linear-algebra entry points and fills in missing
+ones as guarded wrappers over the Tensor methods: `svd`, `svdvals`, `qr`,
+`cholesky`, `solve`, `det`, `slogdet`, `norm`/`vector_norm`/`matrix_norm`,
+`lstsq`, `pinv`, `inv`, `inv_ex`, `tensorinv`, `tensorsolve`,
+`cholesky_inverse`, `cholesky_ex`, `eigh`, `eigvalsh`, `householder_product`,
+`solve_triangular`, `solve_ex`, LU factor/solve/unpack, `matrix_power`, LDL
+factor/solve, `eig`, `eigvals` and `multi_dot`. Existing specialised
+implementations are never overwritten.
 
 ## Tensor metadata
 
@@ -2356,6 +2367,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.84.0")
+torch.VERSION             -- luatorch version string ("0.85.0")
 torch.version             -- libtorch version string
 ```

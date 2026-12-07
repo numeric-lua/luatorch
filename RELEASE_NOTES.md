@@ -1,3 +1,10 @@
+# luatorch 0.85.0
+
+- extend `torch.linalg` with inv_ex, tensorinv/tensorsolve, cholesky_inverse/
+  cholesky_ex, eigh/eigvalsh, householder_product, solve_triangular/solve_ex,
+  LU/LDL factor/solve/unpack and matrix_power (guarded wrappers);
+- 1671 tests, 0 failures.
+
 # luatorch 0.84.0
 
 - complete the `torch.linalg` namespace with svd/svdvals, qr, cholesky, solve,

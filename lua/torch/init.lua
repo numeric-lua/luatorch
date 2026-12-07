@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.84.0"
+torch.VERSION = "0.85.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -5042,6 +5042,135 @@ end)
 linalg_define("inv", function(a)
   if not Tensor.is_tensor(a) then error("torch.linalg.inv expects a tensor", 3) end
   return a:inverse()
+end)
+
+linalg_define("inv_ex", function(a, options)
+  if not Tensor.is_tensor(a) then error("torch.linalg.inv_ex expects a tensor", 3) end
+  return a:inv_ex(options)
+end)
+
+linalg_define("tensorinv", function(a, ind)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.tensorinv expects a tensor", 3)
+  end
+  return a:tensorinv(ind)
+end)
+
+linalg_define("tensorsolve", function(a, b, dims)
+  if not Tensor.is_tensor(a) or not Tensor.is_tensor(b) then
+    error("torch.linalg.tensorsolve expects two tensors", 3)
+  end
+  return a:tensorsolve(b, dims)
+end)
+
+linalg_define("cholesky_inverse", function(a, upper)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.cholesky_inverse expects a tensor", 3)
+  end
+  return a:cholesky_inverse(upper)
+end)
+
+linalg_define("cholesky_ex", function(a, options)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.cholesky_ex expects a tensor", 3)
+  end
+  return a:cholesky_ex(options)
+end)
+
+linalg_define("eigh", function(a, uplo)
+  if not Tensor.is_tensor(a) then error("torch.linalg.eigh expects a tensor", 3) end
+  return a:eigh(uplo)
+end)
+
+linalg_define("eigvalsh", function(a, uplo)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.eigvalsh expects a tensor", 3)
+  end
+  return a:eigvalsh(uplo)
+end)
+
+linalg_define("householder_product", function(a, tau)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.householder_product expects a tensor", 3)
+  end
+  return a:householder_product(tau)
+end)
+
+linalg_define("solve_triangular", function(a, b, options)
+  if not Tensor.is_tensor(a) or not Tensor.is_tensor(b) then
+    error("torch.linalg.solve_triangular expects two tensors", 3)
+  end
+  return a:solve_triangular(b, options)
+end)
+
+linalg_define("solve_ex", function(a, b, options)
+  if not Tensor.is_tensor(a) or not Tensor.is_tensor(b) then
+    error("torch.linalg.solve_ex expects two tensors", 3)
+  end
+  return a:solve_ex(b, options)
+end)
+
+linalg_define("lu", function(a)
+  if not Tensor.is_tensor(a) then error("torch.linalg.lu expects a tensor", 3) end
+  return a:lu()
+end)
+
+linalg_define("lu_factor", function(a)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.lu_factor expects a tensor", 3)
+  end
+  return a:lu_factor()
+end)
+
+linalg_define("lu_factor_ex", function(a, options)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.lu_factor_ex expects a tensor", 3)
+  end
+  return a:lu_factor_ex(options)
+end)
+
+linalg_define("lu_solve", function(lu, pivots, b, options)
+  if not Tensor.is_tensor(lu) or not Tensor.is_tensor(pivots) or
+      not Tensor.is_tensor(b) then
+    error("torch.linalg.lu_solve expects lu, pivots and b tensors", 3)
+  end
+  return lu:lu_solve(pivots, b, options)
+end)
+
+linalg_define("lu_unpack", function(lu, pivots, options)
+  if not Tensor.is_tensor(lu) or not Tensor.is_tensor(pivots) then
+    error("torch.linalg.lu_unpack expects lu and pivots tensors", 3)
+  end
+  return lu:lu_unpack(pivots, options)
+end)
+
+linalg_define("matrix_power", function(a, n)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.matrix_power expects a tensor", 3)
+  end
+  return a:matrix_power(n)
+end)
+
+linalg_define("ldl_factor", function(a, options)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.ldl_factor expects a tensor", 3)
+  end
+  return a:ldl_factor(options)
+end)
+
+linalg_define("ldl_factor_ex", function(a, options)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.ldl_factor_ex expects a tensor", 3)
+  end
+  return a:ldl_factor_ex(options)
+end)
+
+linalg_define("ldl_solve", function(ld, pivots, b, options)
+  if not Tensor.is_tensor(ld) or not Tensor.is_tensor(pivots) or
+      not Tensor.is_tensor(b) then
+    error("torch.linalg.ldl_solve expects ld, pivots and b tensors", 3)
+  end
+  return ld:ldl_solve(pivots, b, options)
 end)
 
 if torch.linalg.vector_norm == nil then
