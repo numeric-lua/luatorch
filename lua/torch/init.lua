@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.97.0"
+torch.VERSION = "0.98.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1805,6 +1805,59 @@ function torch.fft.irfft(input, n, dim, norm)
     error("torch.fft.irfft expects a real/imag pair in the last dimension", 3)
   end
   return fft_call("irfft", lib.lt_fft_irfft, input, n, dim, norm)
+end
+
+function torch.fft.rfft2(input, s, dim, norm)
+  if not torch.is_tensor(input) then
+    error("torch.fft.rfft2 expects a Tensor", 3)
+  end
+  if input:is_complex() then
+    error("torch.fft.rfft2 expects a real Tensor", 3)
+  end
+  local full = torch.fft.fft2(input, s, dim or { -2, -1 }, norm)
+  local dimension = full:dim()
+  local half = math.floor(full:size(dimension) / 2) + 1
+  return full:narrow(dimension, 1, half)
+end
+
+function torch.fft.irfft2(input, s, dim, norm)
+  if not torch.is_tensor(input) then
+    error("torch.fft.irfft2 expects a Tensor", 3)
+  end
+  if not input:is_complex() then
+    error("torch.fft.irfft2 expects a complex Tensor", 3)
+  end
+  local dims = dim or { -2, -1 }
+  if type(dims) ~= "table" or #dims ~= 2 then
+    error("torch.fft.irfft2 dim must be a table with two dimensions", 3)
+  end
+  local last = dims[2]
+  if last < 0 then last = input:dim() + last + 1 end
+  if last < 1 or last > input:dim() then
+    error("torch.fft.irfft2 dimension out of range", 3)
+  end
+  local half = input:size(last)
+  local n = s and s[2] or 2 * (half - 1)
+  if type(n) ~= "number" or n < 1 or n % 1 ~= 0 then
+    error("torch.fft.irfft2 output size must be positive", 3)
+  end
+  if half > math.floor(n / 2) + 1 then
+    error("torch.fft.irfft2 half-spectrum is too large for the output size", 3)
+  end
+  local full
+  if n == half then
+    full = input
+  else
+    local count = n - half
+    if count > 0 then
+      local mirror = input:narrow(last, 2, count):conj():flip(last)
+      full = torch.cat({ input, mirror }, last)
+    else
+      full = input
+    end
+  end
+  local inverse = torch.fft.ifft2(full, s, dims, norm)
+  return inverse:real()
 end
 
 local function fft_shift(name, input, dims, inverse)

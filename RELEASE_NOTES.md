@@ -1,3 +1,9 @@
+# luatorch 0.98.0
+
+- add `torch.fft.rfft2`/`irfft2` for real 2-D inputs, with Hermitian
+  reconstruction and optional output sizes;
+- 1694 tests, 0 failures.
+
 # luatorch 0.97.0
 
 - add `torch.fft.fftshift`/`ifftshift` for 1-based dimensions, complex tensors

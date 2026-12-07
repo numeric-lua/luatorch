@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.98.0] — 2026-12-07
+
+### Added
+
+- `torch.fft.rfft2`/`irfft2` half-spectrum transforms for real 2-D inputs,
+  including Hermitian reconstruction and optional output sizes;
+- round-trip and validation tests (1694 total).
+
 ## [0.97.0] — 2026-12-07
 
 ### Added

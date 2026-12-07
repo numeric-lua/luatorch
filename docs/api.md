@@ -1,4 +1,4 @@
-# luatorch API reference (0.97.0)
+# luatorch API reference (0.98.0)
 
 All examples assume:
 
@@ -1907,6 +1907,12 @@ and `torch.fft.rfftfreq(n, d?)` return frequency tensors. The ATen complex
 kernel is used internally; autograd flows through the real view. A true complex
 dtype and complex-valued public tensors remain future work.
 
+### Real 2-D FFT
+
+`torch.fft.rfft2` returns the non-redundant half-spectrum of a real 2-D input;
+`torch.fft.irfft2` rebuilds the Hermitian full spectrum and returns the real
+inverse, accepting an optional output size.
+
 ### FFT shifts
 
 `torch.fft.fftshift(input, dims?)` moves the zero-frequency component to the
@@ -2448,6 +2454,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.97.0")
+torch.VERSION             -- luatorch version string ("0.98.0")
 torch.version             -- libtorch version string
 ```
