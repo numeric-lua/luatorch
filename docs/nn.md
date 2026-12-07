@@ -664,6 +664,7 @@ the first group. Learning-rate schedulers update every group independently.
 | `optim.RMSprop` | `lr`, `alpha`, `eps`, `weight_decay`, `momentum`, `centered` |
 | `optim.Adagrad` | `lr`, `lr_decay`, `weight_decay`, `eps`, `initial_accumulator_value` |
 | `optim.Rprop` | `lr`, `etas`, `step_sizes_min`, `step_sizes_max` |
+| `optim.ASGD` | averaged SGD; `lr`, `lambd`, `alpha`, `t0`, `weight_decay` |
 
 Passing a number as options means `{lr = number}`. Per-parameter state is keyed
 by tensor identity.

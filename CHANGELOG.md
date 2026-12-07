@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.107.0] — 2026-12-07
+
+### Added
+
+- `optim.ASGD` (averaged SGD with lambda/alpha/t0 decay, weight decay, state
+  dict) and tests (1709 total).
+
 ## [0.106.0] — 2026-12-07
 
 ### Added

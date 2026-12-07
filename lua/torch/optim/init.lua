@@ -17,6 +17,7 @@ local optim = {
   AdamW = require("torch.optim.adamw"),
   RMSprop = require("torch.optim.rmsprop"),
   Adagrad = require("torch.optim.adagrad"),
+  ASGD = require("torch.optim.asgd"),
   Adamax = require("torch.optim.adamax"),
   Adadelta = require("torch.optim.adadelta"),
   Rprop = require("torch.optim.rprop"),

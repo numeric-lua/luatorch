@@ -46,6 +46,7 @@ build = {
     ["torch.nn.transformer"] = "lua/torch/nn/transformer.lua",
     ["torch.nn.utils"] = "lua/torch/nn/utils.lua",
     ["torch.optim.adagrad"] = "lua/torch/optim/adagrad.lua",
+    ["torch.optim.asgd"] = "lua/torch/optim/asgd.lua",
     ["torch.optim.adamax"] = "lua/torch/optim/adamax.lua",
     ["torch.optim.adadelta"] = "lua/torch/optim/adadelta.lua",
     ["torch.optim.rprop"] = "lua/torch/optim/rprop.lua",

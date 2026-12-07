@@ -1,3 +1,9 @@
+# luatorch 0.107.0
+
+- add `optim.ASGD` with averaged parameters, eta decay, weight decay and state
+  dict support;
+- 1709 tests, 0 failures.
+
 # luatorch 0.106.0
 
 - add `torch.signal.resample` for real 1-D/2-D signals via half-spectrum

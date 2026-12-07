@@ -1,0 +1,28 @@
+local torch = require("torch")
+local optim = require("torch.optim")
+
+test("ASGD updates and maintains an averaged parameter", function()
+  local x = torch.tensor({ 1.0 }):requires_grad_()
+  local opt = optim.ASGD({ x }, { lr = 0.1, lambd = 0, t0 = 0 })
+  x:sum():backward()
+  opt:step()
+  assert_near(x:get(1), 0.9, 1e-6)
+  local state = opt:state_for(x)
+  assert_eq(state.step, 1)
+  assert_near(state.ax:get(1), 0.9, 1e-6)
+  assert_near(state.eta, 0.1, 1e-6)
+end)
+
+test("ASGD decays eta and supports groups/state", function()
+  local x = torch.tensor({ 1.0 }):requires_grad_()
+  local opt = optim.ASGD({ x }, { lr = 0.1, lambd = 1.0 })
+  for _ = 1, 2 do
+    x:zero_grad()
+    x:sum():backward()
+    opt:step()
+  end
+  assert_true(opt:state_for(x).eta < 0.1)
+  local copy = optim.ASGD({ { params = { x }, lr = 0.1 } })
+  copy:load_state_dict(opt:state_dict())
+  assert_eq(copy:state_for(x).step, 2)
+end)
