@@ -78,6 +78,7 @@ end
 -- C++ allocations become several times slower than PyTorch's refcounted free.
 -- Track tensor bytes and force a full collection at a configurable threshold.
 local external_bytes = 0
+local external_tensors = 0
 local peak_external_bytes = 0
 local gc_threshold = tonumber(os.getenv("LUATORCH_GC_THRESHOLD_MB") or "64") * 1024 * 1024
 
@@ -86,6 +87,7 @@ local function release(pointer)
   -- message, and finalizers can run inside ffi.string() while Lua is trying to
   -- read that message.
   external_bytes = external_bytes - tonumber(lib.lt_free_counted(pointer))
+  external_tensors = external_tensors - 1
 end
 
 local function wrap(pointer)
@@ -93,6 +95,7 @@ local function wrap(pointer)
     error(last_error(), 3)
   end
   external_bytes = external_bytes + tonumber(lib.lt_nbytes(pointer))
+  external_tensors = external_tensors + 1
   if external_bytes > peak_external_bytes then
     peak_external_bytes = external_bytes
   end
@@ -107,8 +110,21 @@ function Tensor._memory_stats()
   return {
     allocated_bytes = external_bytes,
     peak_bytes = peak_external_bytes,
+    tensor_count = external_tensors,
     gc_threshold_bytes = gc_threshold,
   }
+end
+
+function Tensor._set_gc_threshold(bytes)
+  if type(bytes) ~= "number" or bytes < 0 then
+    error("GC threshold must be non-negative", 3)
+  end
+  gc_threshold = bytes
+  return gc_threshold
+end
+
+function Tensor._get_gc_threshold()
+  return gc_threshold
 end
 
 function Tensor._reset_peak_memory_stats()

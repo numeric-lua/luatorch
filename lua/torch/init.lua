@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.123.0"
+torch.VERSION = "0.124.0"
 torch.version = libmod.version
 local major, minor, patch = tostring(libmod.version):match("^(%d+)%.(%d+)%.(%d+)")
 torch.version_info = {
@@ -6183,6 +6183,17 @@ local function proc_memory()
   end
   file:close()
   return values
+end
+
+function torch.set_gc_threshold_mb(megabytes)
+  if type(megabytes) ~= "number" or megabytes < 0 then
+    error("set_gc_threshold_mb expects a non-negative number", 2)
+  end
+  return Tensor._set_gc_threshold(megabytes * 1024 * 1024)
+end
+
+function torch.get_gc_threshold_mb()
+  return Tensor._get_gc_threshold() / (1024 * 1024)
 end
 
 function torch.memory_allocated()

@@ -1,3 +1,8 @@
+# luatorch 0.124.0
+
+- add live tensor count and configurable forced-GC threshold;
+- 1728 tests, 0 failures.
+
 # luatorch 0.123.0
 
 - expose exact live-tensor bytes/peak and reset (`memory_allocated`,

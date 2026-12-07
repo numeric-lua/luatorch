@@ -15,3 +15,18 @@ test("tensor memory counters track allocation, peak and free", function()
   assert_true(torch.memory_allocated() < during)
   assert_true(torch.memory_stats().allocated_bytes >= 0)
 end)
+
+test("tensor count and GC threshold controls", function()
+  collectgarbage("collect")
+  local before = torch.memory_stats().tensor_count
+  local tensor = torch.zeros(16)
+  assert_true(torch.memory_stats().tensor_count >= before + 1)
+  local old = torch.get_gc_threshold_mb()
+  torch.set_gc_threshold_mb(12)
+  assert_near(torch.get_gc_threshold_mb(), 12, 1e-6)
+  torch.set_gc_threshold_mb(old)
+  tensor = nil
+  collectgarbage("collect")
+  collectgarbage("collect")
+  assert_true(torch.memory_stats().tensor_count <= before + 1)
+end)

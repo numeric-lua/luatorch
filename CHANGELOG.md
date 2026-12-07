@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.124.0] — 2026-12-07
+
+### Added
+
+- live tensor count in `memory_stats`, plus `set_gc_threshold_mb` /
+  `get_gc_threshold_mb` controls and tests (1728 total).
+
 ## [0.123.0] — 2026-12-07
 
 ### Added
