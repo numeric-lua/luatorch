@@ -312,6 +312,7 @@ local files = {
   "test_fuse_fallback_audit.lua",
   "test_tensor_memory.lua",
   "test_serialization_version.lua",
+  "test_fuse_phase4_close.lua",
   "test_grad_contexts.lua",
   "test_version_metadata.lua",
   "test_griffin_lim.lua",

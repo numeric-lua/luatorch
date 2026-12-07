@@ -5,6 +5,17 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.130.0] — 2026-12-07
+
+### Added
+
+- fusion accepts callable modules (`torch.fuse(model)`);
+- `fuse.train(fn, {differentiable=true})` opts into the eager graph for
+  higher-order gradients, while the default remains a fused first-order bridge;
+- phase 4 closure documented with explicit limits (BLAS/conv kernels not fused,
+  no explicit SIMD intrinsics/parallel compilation/arbitrary-code tracing);
+- second-order and callable-module tests (1733 total).
+
 ## [0.129.0] — 2026-12-07
 
 ### Changed

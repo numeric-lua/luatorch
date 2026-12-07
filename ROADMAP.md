@@ -111,8 +111,15 @@ subset.
 - robust fallback policy and diagnostics for every unsupported case;
 - benchmark suite covering eager vs fused vs `torch.compile` on CPU.
 
-Exit criteria: fusion is predictable and profitable on realistic models, with
-documented fallback reasons and regression benchmarks in CI.
+Status: phase 4 is closed with documented limits.  Implemented: linear/conv
+epilogues (trailing work fused; BLAS/conv kernels stay on ATen), multi-output
+and in-place kernels, callable-module tracing, `fuse.train` higher-order opt-in
+(`differentiable=true`), fallback diagnostics, ABI-tagged persistent cache and
+scaling/model benchmarks.  Not implemented by design: fusing the BLAS/conv
+kernel itself, explicit SIMD intrinsics, parallel compilation and automatic
+tracing of arbitrary Lua code.  Exit criteria: fusion is predictable and
+profitable on realistic models, with documented fallback reasons and regression
+benchmarks in CI.
 
 ## Phase 5 — 0.300–0.399: devices and performance
 

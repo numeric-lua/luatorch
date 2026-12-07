@@ -40,6 +40,24 @@ MLP.  With 100 steps and the default 64 MB GC watermark, pre-GC live memory
 reaches ~35.9 MB (1,423 tensors) but two collections take it back to ~0.80 MB
 and 23 tensors — i.e. the growth is pending wrapper garbage, not a leak.
 
+## Phase 4 closure
+
+Phase 4 closes with these guarantees and explicit limits:
+
+- fused elementwise/multi-output/in-place kernels, including broadcast layouts;
+- callable modules can be passed directly to `torch.fuse(model)`;
+- `torch.fuse.train(fn, {differentiable=true})` keeps the eager graph so
+  second-order gradients work; the default `fuse.train` path is a fused C
+  forward/backward and is first-order only;
+- linear/conv epilogues fuse bias/activation, but the matrix-multiply or
+  convolution kernel itself remains ATen;
+- persistent cache keys carry source, flags and ABI identity;
+- fallback reasons are reported by `fused:diagnostics()`.
+
+Not implemented: explicit SIMD intrinsics, parallel kernel compilation, and
+automatic tracing of arbitrary Lua operator code.  Codegen relies on
+`-O3 -march=native` autovectorization.
+
 ## Fusion cache identity
 
 AOT kernels are keyed by generated source, compiler flags and an ABI identity

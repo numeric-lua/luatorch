@@ -41,6 +41,18 @@ double log1p(double); double expm1(double); double erf(double); double hypot(dou
 
 local unpack = table.unpack or unpack
 
+local function callable(value)
+  if type(value) == "function" then return true end
+  if type(value) == "table" then
+    local mt = getmetatable(value)
+    return mt ~= nil and mt.__call ~= nil
+  end
+  return false
+end
+
+local function pack(...)
+  return { n = select("#", ...), ... }
+end
 local function pack(...)
   return { n = select("#", ...), ... }
 end
@@ -493,8 +505,12 @@ local Fused = {}
 Fused.__index = Fused
 
 function Fused.new(function_value, options)
+  if not callable(function_value) then
+    error("torch.fuse expects a function or callable module", 2)
+  end
   if type(function_value) ~= "function" then
-    error("torch.fuse expects a function", 2)
+    local target = function_value
+    function_value = function(...) return target(...) end
   end
   options = options or {}
   local backend = options.backend
@@ -1387,12 +1403,21 @@ local FusedTrain = {}
 FusedTrain.__index = FusedTrain
 
 function FusedTrain.new(function_value, options)
+  if not callable(function_value) then
+    error("torch.fuse.train expects a function or callable module", 2)
+  end
   if type(function_value) ~= "function" then
-    error("torch.fuse.train expects a function", 2)
+    local target = function_value
+    function_value = function(...) return target(...) end
   end
   options = options or {}
+  if options.differentiable ~= nil and
+      type(options.differentiable) ~= "boolean" then
+    error("fuse.train differentiable must be a boolean", 3)
+  end
   return setmetatable({
     fn = function_value,
+    differentiable = options.differentiable == true,
     traces = {},
     kernels = {},
     last_error = nil,
@@ -1402,6 +1427,9 @@ end
 function FusedTrain:run(...)
   local count = select("#", ...)
   local args = pack(...)
+  if self.differentiable then
+    return self.fn(unpack(args, 1, count))
+  end
 
   local function fallback()
     return self.fn(unpack(args, 1, count))

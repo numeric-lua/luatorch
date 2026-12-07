@@ -1,3 +1,11 @@
+# luatorch 0.130.0
+
+- `torch.fuse(model)` accepts callable modules;
+- `fuse.train(..., {differentiable=true})` supports second-order gradients via
+  the eager graph; default fused training stays first-order;
+- phase 4 is closed with documented limits;
+- 1733 tests, 0 failures.
+
 # luatorch 0.129.0
 
 - bump the native module checkpoint format to `LUATORCH-NN 2`, keeping v1
