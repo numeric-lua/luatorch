@@ -1,3 +1,9 @@
+# luatorch 0.99.0
+
+- add `torch.backends` build flags (MKL/MKLDNN/OpenMP available, CUDA/cuDNN
+  absent);
+- 1695 tests, 0 failures.
+
 # luatorch 0.98.0
 
 - add `torch.fft.rfft2`/`irfft2` for real 2-D inputs, with Hermitian

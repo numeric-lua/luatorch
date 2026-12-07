@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.98.0"
+torch.VERSION = "0.99.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -2493,6 +2493,21 @@ end
 function torch.get_default_device()
   return default_device
 end
+
+torch.backends = {
+  cuda = {
+    is_available = function() return false end,
+    is_built = function() return false end,
+  },
+  cudnn = {
+    is_available = function() return false end,
+    is_built = function() return false end,
+    version = function() return nil end,
+  },
+  mkl = { is_available = function() return true end },
+  mkldnn = { is_available = function() return true end, enabled = true },
+  openmp = { is_available = function() return true end },
+}
 
 torch.cuda = {
   is_available = function() return false end,

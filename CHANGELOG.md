@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.99.0] — 2026-12-07
+
+### Added
+
+- `torch.backends` build flags: MKL/MKLDNN/OpenMP availability and CUDA/cuDNN
+  absent, with device tests (1695 total).
+
 ## [0.98.0] — 2026-12-07
 
 ### Added

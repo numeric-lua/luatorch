@@ -1,4 +1,4 @@
-# luatorch API reference (0.98.0)
+# luatorch API reference (0.99.0)
 
 All examples assume:
 
@@ -332,6 +332,9 @@ stride-aware multi-output kernel, and the Lua backend follows the same
 protocol; unsupported expressions fall back to eager.
 
 ## Devices (CPU-only)
+
+`torch.backends` reports the build: MKL/MKLDNN/OpenMP are available on this
+CPU build; CUDA/cuDNN report `is_available()`/`is_built()` false.
 
 `torch.device("cpu")`, `"cpu:0"` and `"cuda"` return structural device objects
 (`tostring` round-trips, equality is structural); `torch.device(tensor)` still
@@ -2454,6 +2457,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.98.0")
+torch.VERSION             -- luatorch version string ("0.99.0")
 torch.version             -- libtorch version string
 ```
