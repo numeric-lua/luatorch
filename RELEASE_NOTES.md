@@ -1,3 +1,11 @@
+# luatorch 0.66.0
+
+- `torch.fft.fft`/`ifft` now accept complex tensors and return complex tensors;
+- `torch.fft.irfft` accepts a complex half-spectrum and returns real values;
+- real tensors keep the existing real/imag pair bridge; `rfft` rejects complex
+  input;
+- complex round-trip tests; 1620 tests, 0 failures.
+
 # luatorch 0.65.0
 
 - complex tensors print their values as `real + imagi` (with empty and

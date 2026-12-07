@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.65.0"
+torch.VERSION = "0.66.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1693,8 +1693,14 @@ local function fft_check(input, name)
   end
 end
 
-local function fft_call(name, fn, input, n, dim, norm)
-  fft_check(input, "torch.fft." .. name)
+local function fft_call(name, fn, input, n, dim, norm, allow_complex)
+  if not torch.is_tensor(input) then
+    error("torch.fft." .. name .. " expects a Tensor", 3)
+  end
+  if not input:is_floating_point() and
+      not (allow_complex and input:is_complex()) then
+    error("torch.fft." .. name .. " expects a floating-point or complex Tensor", 3)
+  end
   if n ~= nil then
     if type(n) ~= "number" or n % 1 ~= 0 or n < 1 then
       error("torch.fft." .. name .. " n must be a positive integer", 3)
@@ -1709,14 +1715,23 @@ local function fft_call(name, fn, input, n, dim, norm)
 end
 
 function torch.fft.rfft(input, n, dim, norm)
+  if input:is_complex() then
+    error("torch.fft.rfft expects a real Tensor", 3)
+  end
   return fft_call("rfft", lib.lt_fft_rfft, input, n, dim, norm)
 end
 
 function torch.fft.fft(input, n, dim, norm)
+  if input:is_complex() then
+    return fft_call("fft", lib.lt_fft_fft_c, input, n, dim, norm, true)
+  end
   return fft_call("fft", lib.lt_fft_fft, input, n, dim, norm)
 end
 
 function torch.fft.ifft(input, n, dim, norm)
+  if input:is_complex() then
+    return fft_call("ifft", lib.lt_fft_ifft_c, input, n, dim, norm, true)
+  end
   if input:dim() == 0 or input:size(input:dim()) ~= 2 then
     error("torch.fft.ifft expects a real/imag pair in the last dimension", 3)
   end
@@ -1724,6 +1739,9 @@ function torch.fft.ifft(input, n, dim, norm)
 end
 
 function torch.fft.irfft(input, n, dim, norm)
+  if input:is_complex() then
+    return fft_call("irfft", lib.lt_fft_irfft_c, input, n, dim, norm, true)
+  end
   if input:dim() == 0 or input:size(input:dim()) ~= 2 then
     error("torch.fft.irfft expects a real/imag pair in the last dimension", 3)
   end

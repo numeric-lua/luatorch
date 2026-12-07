@@ -5242,4 +5242,43 @@ lt_tensor* lt_view_as_real(const lt_tensor* t) {
   LT_CATCH_NULL
 }
 
+lt_tensor* lt_fft_fft_c(const lt_tensor* t, int64_t n, int has_n,
+                        int64_t dim, const char* norm) {
+  try {
+    clear_error();
+    std::optional<int64_t> n_opt;
+    if (has_n) n_opt = n;
+    std::optional<std::string> norm_opt;
+    if (norm != nullptr && norm[0] != '\0') norm_opt = norm;
+    return wrap(at::fft_fft(t->t, n_opt, dim, norm_opt));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_fft_ifft_c(const lt_tensor* t, int64_t n, int has_n,
+                         int64_t dim, const char* norm) {
+  try {
+    clear_error();
+    std::optional<int64_t> n_opt;
+    if (has_n) n_opt = n;
+    std::optional<std::string> norm_opt;
+    if (norm != nullptr && norm[0] != '\0') norm_opt = norm;
+    return wrap(at::fft_ifft(t->t, n_opt, dim, norm_opt));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_fft_irfft_c(const lt_tensor* t, int64_t n, int has_n,
+                          int64_t dim, const char* norm) {
+  try {
+    clear_error();
+    std::optional<int64_t> n_opt;
+    if (has_n) n_opt = n;
+    std::optional<std::string> norm_opt;
+    if (norm != nullptr && norm[0] != '\0') norm_opt = norm;
+    return wrap(at::fft_irfft(t->t, n_opt, dim, norm_opt));
+  }
+  LT_CATCH_NULL
+}
+
 }  // extern "C"

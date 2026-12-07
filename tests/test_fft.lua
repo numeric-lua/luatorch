@@ -61,3 +61,23 @@ test("rfft participates in autograd through the real view", function()
   assert_true(x:has_grad())
   assert_eq(x:grad():sizes(), { 4 })
 end)
+
+test("complex FFT round-trips through the complex dtype", function()
+  local x = torch.complex(torch.tensor({ 1.0, 2.0, 3.0, 4.0 }),
+    torch.tensor({ 0.0, 0.0, 0.0, 0.0 }))
+  local spectrum = torch.fft.fft(x)
+  assert_true(spectrum:is_complex())
+  assert_eq(spectrum:dtype(), "complex64")
+  local back = torch.fft.ifft(spectrum)
+  assert_true(back:is_complex())
+  for i = 1, 4 do
+    assert_near(back:real():get(i), x:real():get(i))
+    assert_near(back:imag():get(i), 0)
+  end
+  local half = torch.fft.rfft(x:real())
+  local half_complex = torch.complex(half:select(2, 1), half:select(2, 2))
+  local real_back = torch.fft.irfft(half_complex)
+  assert_eq(real_back:sizes(), { 4 })
+  for i = 1, 4 do assert_near(real_back:get(i), x:real():get(i)) end
+  assert_error(function() torch.fft.rfft(x) end, "real Tensor")
+end)

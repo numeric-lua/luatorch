@@ -1,4 +1,4 @@
-# luatorch API reference (0.65.0)
+# luatorch API reference (0.66.0)
 
 All examples assume:
 
@@ -1826,8 +1826,9 @@ dimension with fewer than two samples integrates to zero.
 
 ## FFT (real bridge)
 
-FFT results are exposed as a real tensor whose last dimension is
-`{real, imag}` (the complex dtype is still experimental):
+FFT works on real tensors (returning a real tensor whose last dimension is
+`{real, imag}` for the bridge) and on complex tensors (returning a complex
+tensor):
 
 ```lua
 local x = torch.tensor({1.0, 2.0, 3.0, 4.0})
@@ -1838,8 +1839,8 @@ local inverse = torch.fft.ifft(spectrum) -- shape [4, 2]
 ```
 
 `n` (transform length), `dim` (1-based, default last) and `norm`
-(`"backward"`, `"ortho"`, or `"forward"`) follow PyTorch. `torch.fft.ifft` and
-`torch.fft.irfft` require the last dimension to be 2. `torch.fft.fftfreq(n, d?)`
+(`"backward"`, `"ortho"`, or `"forward"`) follow PyTorch. Complex inputs to `fft`/`ifft` return complex tensors; real tensors with a last
+dimension of 2 are accepted by `ifft`/`irfft` as real/imag pairs. `torch.fft.fftfreq(n, d?)`
 and `torch.fft.rfftfreq(n, d?)` return frequency tensors. The ATen complex
 kernel is used internally; autograd flows through the real view. A true complex
 dtype and complex-valued public tensors remain future work.
@@ -2342,6 +2343,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.65.0")
+torch.VERSION             -- luatorch version string ("0.66.0")
 torch.version             -- libtorch version string
 ```

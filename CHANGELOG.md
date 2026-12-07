@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.66.0] — 2026-12-07
+
+### Added
+
+- `torch.fft.fft`/`ifft` accept complex tensors and return complex tensors;
+  `torch.fft.irfft` accepts a complex half-spectrum and returns real values;
+- `rfft` explicitly rejects complex input; the real pair bridge remains for
+  real tensors;
+- complex FFT round-trip coverage (1620 tests total).
+
 ## [0.65.0] — 2026-12-07
 
 ### Added

@@ -624,6 +624,12 @@ lt_tensor* lt_real(const lt_tensor* t);
 lt_tensor* lt_imag(const lt_tensor* t);
 lt_tensor* lt_conj(const lt_tensor* t);
 lt_tensor* lt_view_as_real(const lt_tensor* t);
+lt_tensor* lt_fft_fft_c(const lt_tensor* t, int64_t n, int has_n,
+                         int64_t dim, const char* norm);
+lt_tensor* lt_fft_ifft_c(const lt_tensor* t, int64_t n, int has_n,
+                         int64_t dim, const char* norm);
+lt_tensor* lt_fft_irfft_c(const lt_tensor* t, int64_t n, int has_n,
+                          int64_t dim, const char* norm);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
