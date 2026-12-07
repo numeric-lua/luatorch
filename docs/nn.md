@@ -987,6 +987,20 @@ saved epoch, so the next `iter()` produces the same order as the original run.
 seeded loader and an epoch boundary; unseeded/global-RNG loaders cannot resume
 deterministically.
 
+## Module utilities
+
+`model:apply(fn)` visits every child module before the parent;
+`nn.utils.parameters_to_vector(model:parameters())` flattens parameters into a
+detached 1-D vector (useful for optimizers that operate on a single vector), and
+`nn.utils.vector_to_parameters(vector, parameters)` copies the values back while
+preserving tensor identity and dtypes.
+
+```lua
+local flat = nn.utils.parameters_to_vector(model:parameters())
+-- ... update flat ...
+nn.utils.vector_to_parameters(flat, model:parameters())
+```
+
 ## Recurrent cells
 
 `nn.RNNCell`, `nn.LSTMCell` and `nn.GRUCell` are the single-step counterparts of

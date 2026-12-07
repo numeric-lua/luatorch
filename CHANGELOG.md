@@ -5,6 +5,15 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.77.0] — 2026-12-07
+
+### Added
+
+- `Module:apply(fn)` with child-before-parent traversal;
+- `nn.utils.parameters_to_vector` and `vector_to_parameters` for flat-vector
+  optimization, preserving parameter identity/dtype and validating sizes;
+- tests for traversal order and round-trip (1653 total).
+
 ## [0.76.0] — 2026-12-07
 
 ### Added

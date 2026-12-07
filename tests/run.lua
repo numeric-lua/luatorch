@@ -283,6 +283,7 @@ local files = {
   "test_rnn_cells.lua",
   "test_adamax_adadelta.lua",
   "test_rprop.lua",
+  "test_module_utils.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

@@ -448,6 +448,19 @@ end
 -- to refresh them after dtype conversion replaces parameter objects.
 function Module:_refresh_aliases() end
 
+-- Apply a function to every child module first, then to this module, mirroring
+-- PyTorch's Module.apply traversal.
+function Module:apply(fn)
+  if type(fn) ~= "function" then
+    error("Module:apply expects a function", 2)
+  end
+  for _, name in ipairs(self._module_order) do
+    self._modules[name]:apply(fn)
+  end
+  fn(self)
+  return self
+end
+
 function Module:state_dict()
   local result = {}
   -- Detached clones: mutating the model afterwards must not silently

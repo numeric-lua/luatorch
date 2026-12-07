@@ -220,4 +220,62 @@ function M.is_spectral_norm(module)
   return type(module) == "table" and module._spectral_norm ~= nil
 end
 
+-- Flatten a parameter list into one contiguous vector.  The result is a
+-- detached snapshot; use vector_to_parameters to write values back.
+function M.parameters_to_vector(parameters)
+  if type(parameters) ~= "table" then
+    error("parameters_to_vector expects a list of tensors", 3)
+  end
+  local pieces = {}
+  for index = 1, #parameters do
+    local parameter = parameters[index]
+    if not torch.is_tensor(parameter) then
+      error("parameters_to_vector entry " .. index .. " is not a Tensor", 3)
+    end
+    pieces[#pieces + 1] = parameter:reshape(parameter:numel())
+  end
+  if #pieces == 0 then return torch.zeros(0) end
+  local vector
+  torch.no_grad(function() vector = torch.cat(pieces) end)
+  return vector
+end
+
+-- Copy a flat vector back into the given parameters, preserving tensor
+-- identity and dtype.  The total number of elements must match exactly.
+function M.vector_to_parameters(vector, parameters)
+  if not torch.is_tensor(vector) or vector:dim() ~= 1 then
+    error("vector_to_parameters expects a 1-D Tensor", 3)
+  end
+  if type(parameters) ~= "table" then
+    error("vector_to_parameters expects a list of tensors", 3)
+  end
+  local total = 0
+  for index = 1, #parameters do
+    local parameter = parameters[index]
+    if not torch.is_tensor(parameter) then
+      error("vector_to_parameters entry " .. index .. " is not a Tensor", 3)
+    end
+    total = total + parameter:numel()
+  end
+  if total ~= vector:numel() then
+    error(string.format(
+      "vector_to_parameters size mismatch: vector has %d, parameters have %d",
+      vector:numel(), total), 3)
+  end
+  torch.no_grad(function()
+    local offset = 0
+    for index = 1, #parameters do
+      local parameter = parameters[index]
+      local count = parameter:numel()
+      if count > 0 then
+        local piece = vector:narrow(1, offset + 1, count)
+          :reshape(parameter:sizes())
+        parameter:copy_(piece)
+      end
+      offset = offset + count
+    end
+  end)
+  return parameters
+end
+
 return M

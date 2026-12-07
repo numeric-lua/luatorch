@@ -1,3 +1,10 @@
+# luatorch 0.77.0
+
+- add `Module:apply(fn)` (children before parent);
+- add `nn.utils.parameters_to_vector` and `vector_to_parameters` for flat
+  parameter vectors, with identity/dtype preservation and size validation;
+- 1653 tests, 0 failures.
+
 # luatorch 0.76.0
 
 - add `optim.Rprop` with sign-based step-size adaptation, per-group etas and
