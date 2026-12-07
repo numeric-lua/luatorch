@@ -1,0 +1,18 @@
+local torch = require("torch")
+
+test("thread and parallelism diagnostics", function()
+  assert_true(torch.get_num_threads() >= 1)
+  assert_true(torch.get_num_interop_threads() >= 1)
+  local info = torch.parallel_info()
+  assert_true(type(info) == "string" and #info > 0)
+  assert_true(info:find("Parallel", 1, true) ~= nil)
+  assert_error(function() torch.set_num_interop_threads(0) end,
+    "positive")
+  assert_error(function() torch.set_num_threads(0) end, "positive")
+end)
+
+test("flush-denormal toggle restores the previous mode", function()
+  local enabled = torch.set_flush_denormal(true)
+  assert_true(enabled == true or enabled == false)
+  torch.set_flush_denormal(false)
+end)

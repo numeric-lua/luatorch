@@ -1,3 +1,9 @@
+# luatorch 0.90.0
+
+- add CPU performance controls: inter-op thread count, `parallel_info()` and
+  the FTZ/DAZ `set_flush_denormal` toggle;
+- 1680 tests, 0 failures.
+
 # luatorch 0.89.0
 
 - add `torch.fuse.linear` and `torch.fuse.conv2d` epilogues: bias+activation are

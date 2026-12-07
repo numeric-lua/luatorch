@@ -10,6 +10,8 @@
 
 #include <ATen/ATen.h>
 #include <ATen/ops/_make_dual.h>
+#include <ATen/cpu/FlushDenormal.h>
+#include <ATen/Parallel.h>
 #include <ATen/ops/col2im.h>
 #include <torch/csrc/autograd/forward_grad.h>
 #include <torch/serialize.h>
@@ -5367,6 +5369,44 @@ int lt_load_state_dict(const char* path, const char* const* names,
     return 0;
   }
   LT_CATCH_INT
+}
+
+int lt_set_flush_denormal(int on) {
+  try {
+    clear_error();
+    return at::globalContext().setFlushDenormal(on != 0) ? 1 : 0;
+  } catch (...) {
+    return 0;
+  }
+}
+
+int lt_set_num_interop_threads(int count) {
+  try {
+    clear_error();
+    at::set_num_interop_threads(count);
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+int lt_get_num_interop_threads(void) {
+  try {
+    clear_error();
+    return at::get_num_interop_threads();
+  } catch (...) {
+    return -1;
+  }
+}
+
+const char* lt_parallel_info(void) {
+  static std::string info;
+  try {
+    clear_error();
+    info = at::get_parallel_info();
+    return info.c_str();
+  } catch (...) {
+    return "";
+  }
 }
 
 }  // extern "C"

@@ -1,4 +1,4 @@
-# luatorch API reference (0.89.0)
+# luatorch API reference (0.90.0)
 
 All examples assume:
 
@@ -330,6 +330,14 @@ local sum, product, activated = fused(a, b)
 `fused:into(out, ...)` remains single-output. Broadcast inputs compile to a
 stride-aware multi-output kernel, and the Lua backend follows the same
 protocol; unsupported expressions fall back to eager.
+
+## CPU performance controls
+
+`torch.set_num_threads(n)`/`get_num_threads()` control intra-op parallelism;
+`torch.set_num_interop_threads(n)`/`get_num_interop_threads()` control inter-op
+parallelism (set interop once, before parallel work); `torch.parallel_info()`
+returns the ATen/OpenMP/MKL diagnostic string. `torch.set_flush_denormal(on)`
+toggles FTZ/DAZ and returns whether the mode was applied.
 
 ## `torch.linalg` namespace
 
@@ -2400,6 +2408,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.89.0")
+torch.VERSION             -- luatorch version string ("0.90.0")
 torch.version             -- libtorch version string
 ```

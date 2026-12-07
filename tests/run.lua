@@ -292,6 +292,7 @@ local files = {
   "test_linalg_namespace.lua",
   "test_fuse_multi.lua",
   "test_fuse_epilogue.lua",
+  "test_perf_controls.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

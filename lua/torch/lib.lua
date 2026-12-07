@@ -552,6 +552,10 @@ int lt_save_state_dict(const char* path, const char* const* names,
                        lt_tensor* const* tensors, int count);
 int lt_load_state_dict(const char* path, const char* const* names,
                        int count, lt_tensor** out);
+int lt_set_flush_denormal(int on);
+int lt_set_num_interop_threads(int count);
+int lt_get_num_interop_threads(void);
+const char* lt_parallel_info(void);
 ]]
 
 -- Locate the shared library.  Resolution order:

@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.89.0"
+torch.VERSION = "0.90.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -5751,6 +5751,31 @@ function torch.set_num_threads(count)
     error("set_num_threads expects a positive integer", 2)
   end
   lib.lt_set_num_threads(count)
+end
+
+function torch.set_flush_denormal(enabled)
+  local result = lib.lt_set_flush_denormal(enabled and 1 or 0)
+  if result == 0 and (enabled and 1 or 0) ~= 0 then
+    return false
+  end
+  return result ~= 0
+end
+
+function torch.set_num_interop_threads(count)
+  if type(count) ~= "number" or count < 1 or count % 1 ~= 0 then
+    error("set_num_interop_threads expects a positive integer", 2)
+  end
+  if lib.lt_set_num_interop_threads(count) ~= 0 then
+    error(ffi.string(lib.lt_last_error()), 2)
+  end
+end
+
+function torch.get_num_interop_threads()
+  return lib.lt_get_num_interop_threads()
+end
+
+function torch.parallel_info()
+  return ffi.string(lib.lt_parallel_info())
 end
 
 function torch.get_num_threads()

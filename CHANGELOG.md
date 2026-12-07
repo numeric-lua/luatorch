@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.90.0] — 2026-12-07
+
+### Added
+
+- CPU performance controls: `set_num_interop_threads`/`get_num_interop_threads`,
+  `parallel_info()` and `set_flush_denormal`;
+- tests for thread counts, diagnostics and the denormal toggle (1680 total).
+
 ## [0.89.0] — 2026-12-07
 
 ### Added
