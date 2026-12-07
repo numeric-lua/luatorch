@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.118.0] — 2026-12-07
+
+### Added
+
+- Kaiser, Tukey and Nuttall signal windows, with symmetric/periodic tests
+  (1722 total).
+
 ## [0.117.0] — 2026-12-07
 
 ### Added

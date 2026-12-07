@@ -1,3 +1,8 @@
+# luatorch 0.118.0
+
+- add Kaiser, Tukey and Nuttall windows to `torch.signal.windows`;
+- 1722 tests, 0 failures.
+
 # luatorch 0.117.0
 
 - add `torch.signal.griffin_lim` for approximate phase reconstruction from a

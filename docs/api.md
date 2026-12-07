@@ -1,4 +1,4 @@
-# luatorch API reference (0.117.0)
+# luatorch API reference (0.118.0)
 
 All examples assume:
 
@@ -1995,7 +1995,8 @@ local wave = torch.istft(spec, 64, 16, 64, window, true, false, #signal)
 ### Signal windows
 
 `torch.signal.windows` provides `hann`, `hamming`, `blackman`, `bartlett`,
-`cosine` and `gaussian(n, std, opts?)` as 1-D float32 tensors. Windows are
+`cosine`, `gaussian(n, std, opts?)`, `kaiser(n, beta, opts?)`, `tukey(n,
+alpha, opts?)` and `nuttall(n, opts?)` as 1-D float32 tensors. Windows are
 periodic by default; pass `{ periodic = false }` for the symmetric form.
 
 ```lua
@@ -2526,6 +2527,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.117.0")
+torch.VERSION             -- luatorch version string ("0.118.0")
 torch.version             -- libtorch version string
 ```

@@ -65,6 +65,61 @@ function M.windows.cosine(n, options)
   end, options.periodic)
 end
 
+local function bessel_i0(x)
+  local sum, term = 1, 1
+  for order = 1, 30 do
+    term = term * (x / (2 * order)) ^ 2
+    sum = sum + term
+    if term < 1e-16 * sum then break end
+  end
+  return sum
+end
+
+function M.windows.kaiser(n, beta, options)
+  check_length(n)
+  if type(beta) ~= "number" or beta < 0 then
+    error("kaiser beta must be non-negative", 3)
+  end
+  options = options or {}
+  local denominator = options.periodic == false and math.max(n - 1, 1) or n
+  local normalizer = bessel_i0(beta)
+  return build(n, function(i)
+    local ratio = 2 * i / denominator - 1
+    return bessel_i0(beta * math.sqrt(math.max(1 - ratio * ratio, 0))) /
+      normalizer
+  end, options.periodic)
+end
+
+function M.windows.tukey(n, alpha, options)
+  check_length(n)
+  alpha = alpha or 0.5
+  if type(alpha) ~= "number" or alpha < 0 or alpha > 1 then
+    error("tukey alpha must be in [0, 1]", 3)
+  end
+  options = options or {}
+  local denominator = options.periodic == false and math.max(n - 1, 1) or n
+  return build(n, function(i)
+    local position = i / denominator
+    if alpha == 0 then return 1 end
+    if position < alpha / 2 then
+      return 0.5 * (1 + math.cos(math.pi * (2 * position / alpha - 1)))
+    elseif position > 1 - alpha / 2 then
+      return 0.5 * (1 + math.cos(math.pi * (2 * position / alpha - 2 / alpha + 1)))
+    end
+    return 1
+  end, options.periodic)
+end
+
+function M.windows.nuttall(n, options)
+  check_length(n)
+  options = options or {}
+  return build(n, function(i, denominator)
+    local angle = 2 * math.pi * i / denominator
+    return 0.355768 - 0.487396 * math.cos(angle) +
+      0.144232 * math.cos(2 * angle) - 0.012604 * math.cos(3 * angle)
+  end, options.periodic)
+end
+
 function M.windows.gaussian(n, std, options)
   check_length(n)
   if type(std) ~= "number" or std <= 0 then
@@ -407,8 +462,6 @@ function M.griffin_lim(magnitude, n_fft, hop_length, win_length, window,
     window, center)
 end
 
-M.power_to_db = M.amplitude_to_db
-M.power_to_db = M.amplitude_to_db
 M.power_to_db = M.amplitude_to_db
 
 return M
