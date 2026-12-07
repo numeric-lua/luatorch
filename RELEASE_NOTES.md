@@ -1,3 +1,8 @@
+# luatorch 0.116.0
+
+- add numeric version info, ABI version and build metadata (`torch.build_info`);
+- 1720 tests, 0 failures.
+
 # luatorch 0.115.0
 
 - add `torch.inference_mode` and `torch.enable_grad` function contexts;

@@ -1,4 +1,4 @@
-# luatorch API reference (0.115.0)
+# luatorch API reference (0.116.0)
 
 All examples assume:
 
@@ -343,6 +343,13 @@ strings (`"cpu"`/`"cpu:0"`) and rejects CUDA; constructors reject non-CPU
 `device` options. `torch.set_default_device`/`get_default_device` track the
 default (CPU only). `torch.cuda.is_available()` is false, `device_count()` is 0
 and CUDA calls error clearly.
+
+## Version, ABI and build metadata
+
+`torch.version` is the release string; `torch.version_info` exposes numeric
+major/minor/patch. `torch.abi_version`/`get_abi_version()` identify the shim ABI,
+and `torch.build_info()` reports backend, CUDA/MKL/OpenMP flags and the CPU
+capability.
 
 ## Gradient contexts
 
@@ -2512,6 +2519,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.115.0")
+torch.VERSION             -- luatorch version string ("0.116.0")
 torch.version             -- libtorch version string
 ```

@@ -22,8 +22,31 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.115.0"
+torch.VERSION = "0.116.0"
 torch.version = libmod.version
+local major, minor, patch = tostring(libmod.version):match("^(%d+)%.(%d+)%.(%d+)")
+torch.version_info = {
+  major = tonumber(major) or 0,
+  minor = tonumber(minor) or 0,
+  patch = tonumber(patch) or 0,
+}
+torch.abi_version = "1"
+
+function torch.get_abi_version()
+  return torch.abi_version
+end
+
+function torch.build_info()
+  return {
+    backend = "libtorch/ATen",
+    version = libmod.version,
+    abi = torch.abi_version,
+    cuda = false,
+    mkl = true,
+    openmp = true,
+    cpu_capability = torch.get_cpu_capability(),
+  }
+end
 torch.__version = libmod.version
 torch.Tensor = Tensor
 torch.is_tensor = Tensor.is_tensor

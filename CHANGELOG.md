@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.116.0] — 2026-12-07
+
+### Added
+
+- `torch.version_info`, `torch.abi_version`/`get_abi_version` and
+  `torch.build_info` version/ABI metadata with tests (1720 total).
+
 ## [0.115.0] — 2026-12-07
 
 ### Added

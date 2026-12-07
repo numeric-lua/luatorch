@@ -309,6 +309,7 @@ local files = {
   "test_ranking_metrics.lua",
   "test_lbfgs.lua",
   "test_grad_contexts.lua",
+  "test_version_metadata.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

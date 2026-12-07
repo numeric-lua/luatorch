@@ -1,0 +1,12 @@
+local torch = require("torch")
+
+test("version, ABI and build metadata", function()
+  assert_true(torch.version_info.major >= 0)
+  assert_true(torch.version_info.minor >= 0)
+  assert_eq(torch.get_abi_version(), "1")
+  local build = torch.build_info()
+  assert_eq(build.backend, "libtorch/ATen")
+  assert_eq(build.cuda, false)
+  assert_eq(build.mkl, true)
+  assert_true(type(build.cpu_capability) == "string")
+end)
