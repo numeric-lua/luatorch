@@ -1,4 +1,4 @@
-# luatorch API reference (0.99.0)
+# luatorch API reference (0.100.0)
 
 All examples assume:
 
@@ -1912,9 +1912,11 @@ dtype and complex-valued public tensors remain future work.
 
 ### Real 2-D FFT
 
-`torch.fft.rfft2` returns the non-redundant half-spectrum of a real 2-D input;
-`torch.fft.irfft2` rebuilds the Hermitian full spectrum and returns the real
-inverse, accepting an optional output size.
+`torch.fft.rfft2`/`rfftn` return the non-redundant half-spectrum of real 2-D or
+N-D inputs; `torch.fft.irfft2`/`irfftn` inverse-transform the half-spectrum by
+first inverse-transforming the other dimensions, rebuilding the Hermitian last
+axis, then running the last 1-D inverse.  The optional `s` table supplies output
+sizes (needed for odd original lengths).
 
 ### FFT shifts
 
@@ -2457,6 +2459,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.99.0")
+torch.VERSION             -- luatorch version string ("0.100.0")
 torch.version             -- libtorch version string
 ```

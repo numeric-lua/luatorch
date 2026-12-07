@@ -1,3 +1,10 @@
+# luatorch 0.100.0
+
+- add `torch.fft.rfftn`/`irfftn` for real N-D inputs, with correct Hermitian
+  reconstruction (partial inverse over the other dimensions first) and optional
+  output sizes; `irfft2` shares the fixed path;
+- 1697 tests, 0 failures.
+
 # luatorch 0.99.0
 
 - add `torch.backends` build flags (MKL/MKLDNN/OpenMP available, CUDA/cuDNN

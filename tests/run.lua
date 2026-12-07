@@ -298,6 +298,7 @@ local files = {
   "test_signal_windows.lua",
   "test_fftshift.lua",
   "test_rfft2.lua",
+  "test_rfftn.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

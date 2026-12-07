@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.100.0] — 2026-12-07
+
+### Added
+
+- `torch.fft.rfftn`/`irfftn` half-spectrum transforms for real N-D inputs,
+  with correct Hermitian reconstruction (partial inverse over the other
+  dimensions first) and optional output sizes;
+- `irfft2` now uses the same reconstruction path; round-trip tests cover 2-D/3-D
+  and odd sizes (1697 total).
+
 ## [0.99.0] — 2026-12-07
 
 ### Added

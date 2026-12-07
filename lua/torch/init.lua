@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.99.0"
+torch.VERSION = "0.100.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1820,44 +1820,14 @@ function torch.fft.rfft2(input, s, dim, norm)
   return full:narrow(dimension, 1, half)
 end
 
+local irfft_nd, fft_nd, fft_default_dims, fft_last_dim, irfft_rebuild
+
 function torch.fft.irfft2(input, s, dim, norm)
-  if not torch.is_tensor(input) then
-    error("torch.fft.irfft2 expects a Tensor", 3)
-  end
-  if not input:is_complex() then
-    error("torch.fft.irfft2 expects a complex Tensor", 3)
-  end
   local dims = dim or { -2, -1 }
   if type(dims) ~= "table" or #dims ~= 2 then
     error("torch.fft.irfft2 dim must be a table with two dimensions", 3)
   end
-  local last = dims[2]
-  if last < 0 then last = input:dim() + last + 1 end
-  if last < 1 or last > input:dim() then
-    error("torch.fft.irfft2 dimension out of range", 3)
-  end
-  local half = input:size(last)
-  local n = s and s[2] or 2 * (half - 1)
-  if type(n) ~= "number" or n < 1 or n % 1 ~= 0 then
-    error("torch.fft.irfft2 output size must be positive", 3)
-  end
-  if half > math.floor(n / 2) + 1 then
-    error("torch.fft.irfft2 half-spectrum is too large for the output size", 3)
-  end
-  local full
-  if n == half then
-    full = input
-  else
-    local count = n - half
-    if count > 0 then
-      local mirror = input:narrow(last, 2, count):conj():flip(last)
-      full = torch.cat({ input, mirror }, last)
-    else
-      full = input
-    end
-  end
-  local inverse = torch.fft.ifft2(full, s, dims, norm)
-  return inverse:real()
+  return irfft_nd("irfft2", input, s, dims, norm)
 end
 
 local function fft_shift(name, input, dims, inverse)
@@ -1899,7 +1869,34 @@ function torch.fft.ifftshift(input, dims)
   return fft_shift("ifftshift", input, dims, true)
 end
 
-local function fft_nd(name, fn, input, s, dims, norm, require_complex)
+fft_default_dims = function(input)
+  local dims = {}
+  for dimension = 1, input:dim() do dims[dimension] = dimension end
+  return dims
+end
+
+fft_last_dim = function(dims, rank)
+  local last = dims[#dims]
+  if last < 0 then last = rank + last + 1 end
+  if last < 1 or last > rank then
+    error("FFT dimension out of range", 3)
+  end
+  return last
+end
+
+irfft_rebuild = function(input, last, n)
+  local half = input:size(last)
+  if half > math.floor(n / 2) + 1 then
+    error("irfft half-spectrum is too large for the output size", 3)
+  end
+  if n == half then return input end
+  local count = n - half
+  if count <= 0 then return input end
+  local mirror = input:narrow(last, 2, count):conj():flip(last)
+  return torch.cat({ input, mirror }, last)
+end
+
+fft_nd = function(name, fn, input, s, dims, norm, require_complex)
   if not torch.is_tensor(input) then
     error("torch.fft." .. name .. " expects a Tensor", 3)
   end
@@ -1937,6 +1934,59 @@ local function fft_nd(name, fn, input, s, dims, norm, require_complex)
       size and 1 or 0, axis, norm))
   end
   return result
+end
+
+
+irfft_nd = function(name, input, s, dims, norm)
+  if not torch.is_tensor(input) then
+    error("torch.fft." .. name .. " expects a Tensor", 3)
+  end
+  if not input:is_complex() then
+    error("torch.fft." .. name .. " expects a complex Tensor", 3)
+  end
+  if type(dims) ~= "table" or #dims == 0 then
+    error("torch.fft." .. name .. " dims must be a non-empty table", 3)
+  end
+  local last = fft_last_dim(dims, input:dim())
+  local partial_dims = {}
+  local partial_s = s and {}
+  for index = 1, #dims - 1 do
+    partial_dims[index] = dims[index]
+    if partial_s then partial_s[index] = s[index] end
+  end
+  local partial = input
+  if #partial_dims > 0 then
+    partial = fft_nd(name .. "_partial", lib.lt_fft_ifft_c, input,
+      partial_s, partial_dims, norm, true)
+  end
+  local half = partial:size(last)
+  local n = s and s[#dims] or 2 * (half - 1)
+  if type(n) ~= "number" or n < 1 or n % 1 ~= 0 then
+    error("torch.fft." .. name .. " output size must be positive", 3)
+  end
+  local full = irfft_rebuild(partial, last, n)
+  local inverse = fft_nd(name, lib.lt_fft_ifft_c, full, { n }, { last },
+    norm, true)
+  return inverse:real()
+end
+
+function torch.fft.rfftn(input, s, dim, norm)
+  if not torch.is_tensor(input) then
+    error("torch.fft.rfftn expects a Tensor", 3)
+  end
+  if input:is_complex() then
+    error("torch.fft.rfftn expects a real Tensor", 3)
+  end
+  local dims = dim or fft_default_dims(input)
+  local full = fft_nd("rfftn", lib.lt_fft_fft_c, input, s, dims, norm, false)
+  local last = fft_last_dim(dims, full:dim())
+  local half = math.floor(full:size(last) / 2) + 1
+  return full:narrow(last, 1, half)
+end
+
+function torch.fft.irfftn(input, s, dim, norm)
+  local dims = dim or fft_default_dims(input)
+  return irfft_nd("irfftn", input, s, dims, norm)
 end
 
 function torch.fft.fft2(input, s, dim, norm)
