@@ -1,3 +1,11 @@
+# luatorch 0.80.0
+
+- fusion diagnostics (`fused:diagnostics()`) for trace/compiler errors and
+  eager-fallback reasons, plus in-place `fused:into` coverage;
+- `scripts/bench_fusion.lua` diagnostic benchmark: 11x on `mul_add_relu` and
+  1.46x on a trig chain at 200k elements (best of five, this CPU);
+- 1661 tests, 0 failures.
+
 # luatorch 0.79.0
 
 - extend the fusion compiler with sin/cos/tan, asin/acos/atan, sinh/cosh,

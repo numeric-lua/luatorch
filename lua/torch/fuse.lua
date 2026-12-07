@@ -475,6 +475,7 @@ function Fused.new(function_value, options)
     kernels = {},
     last_error = nil,
     last_c_error = nil,
+    last_fallback = nil,
     fallbacks = 0,
     _fast_kernels = {},
     _fast_contiguous = {},
@@ -759,6 +760,7 @@ function Fused:_execute_slow(given_output, args, count)
       if dtype == nil then
         dtype = value_dtype
       elseif value_dtype ~= dtype then
+        self.last_fallback = "inputs have different dtypes"
         return fallback()
       end
       local sizes = value:sizes()
@@ -768,6 +770,7 @@ function Fused:_execute_slow(given_output, args, count)
       else
         local merged = broadcast_shape(output_shape, sizes)
         if merged == nil then
+          self.last_fallback = "inputs do not broadcast"
           return fallback()
         end
         output_shape = merged
@@ -780,6 +783,7 @@ function Fused:_execute_slow(given_output, args, count)
   end
 
   if output_shape == nil or (dtype ~= 0 and dtype ~= 1) then
+    self.last_fallback = "unsupported dtype for fusion"
     return fallback()
   end
 
@@ -860,6 +864,7 @@ function Fused:_execute_slow(given_output, args, count)
     if given_output ~= nil then
       error("fused:into does not support autograd inputs", 3)
     end
+    self.last_fallback = "inputs require grad; eager autograd path used"
     return fallback()
   end
 
@@ -987,6 +992,15 @@ function Fused:_execute_slow(given_output, args, count)
     kernel.fn(unpack(call_arguments, 1, #call_arguments))
   end
   return output
+end
+
+function Fused:diagnostics()
+  return {
+    last_error = self.last_error,
+    last_c_error = self.last_c_error,
+    last_fallback = self.last_fallback,
+    traced = self.traces,
+  }
 end
 
 function Fused:run(...)

@@ -1,3 +1,12 @@
+## Fusion diagnostics and benchmark
+
+`fused:diagnostics()` returns the last trace error, last C-compiler error, the
+most recent eager-fallback reason and the trace cache.  `fused:into(output, ...)`
+writes a fused kernel into a caller-provided contiguous buffer.
+
+`luajit scripts/bench_fusion.lua [elements]` compares eager and fused elementwise
+chains (best of five); it is a diagnostic tool, not a CI timing gate.
+
 # Profiling tensor methods
 
 `torch.profiler` is an opt-in, Lua-level profiler for tensor method dispatch. It

@@ -5,6 +5,17 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.80.0] — 2026-12-07
+
+### Added
+
+- `fused:diagnostics()` exposes the last trace/compiler error, the latest eager
+  fallback reason and the trace cache; `fused:into` is covered by a test;
+- `scripts/bench_fusion.lua` compares eager/fused chains (best of five,
+  diagnostic only) — measured 11x on `mul_add_relu` and 1.46x on a trig chain
+  at 200k elements on this CPU;
+- 1661 tests, 0 failures.
+
 ## [0.79.0] — 2026-12-07
 
 ### Added
