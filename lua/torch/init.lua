@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.130.0"
+torch.VERSION = "0.131.0"
 torch.version = libmod.version
 local major, minor, patch = tostring(libmod.version):match("^(%d+)%.(%d+)%.(%d+)")
 torch.version_info = {
@@ -6235,6 +6235,31 @@ function torch.cpu.memory_info()
     virtual = values.VmSize or 0,
     data = values.VmData or 0,
   }
+end
+
+function torch.cpu.memory_summary()
+  local info = torch.cpu.memory_info()
+  local tensor_bytes = torch.memory_allocated()
+  local overhead = math.max(info.rss - tensor_bytes, 0)
+  return {
+    rss = info.rss,
+    tensor_bytes = tensor_bytes,
+    overhead = overhead,
+    overhead_ratio = info.rss > 0 and overhead / info.rss or 0,
+    tensor_count = torch.memory_stats().tensor_count,
+    gc_threshold = torch.get_gc_threshold_mb(),
+  }
+end
+
+function torch.cpu.synchronize()
+  return true
+end
+
+function torch.cpu.empty_cache()
+  local before = torch.memory_allocated()
+  collectgarbage("collect")
+  collectgarbage("collect")
+  return math.max(before - torch.memory_allocated(), 0)
 end
 
 function torch.cpu.memory_usage()

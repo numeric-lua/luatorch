@@ -689,6 +689,18 @@ function Tensor:copy_(src)
   return self
 end
 
+function Tensor:cpu()
+  return self
+end
+
+function Tensor:cuda()
+  error("CUDA is not available in this build", 3)
+end
+
+function Tensor:is_cpu()
+  return true
+end
+
 function Tensor:to(dtype)
   if dtype == nil then
     return self

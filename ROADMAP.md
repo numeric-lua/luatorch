@@ -131,8 +131,14 @@ benchmarks in CI.
 - GPU support for nn/optim and fused kernels where profitable;
 - hardware matrix in CI (CPU baseline, CUDA runner where available).
 
-Exit criteria: one code path runs on CPU and CUDA with explicit device semantics
-and measured parity.
+Status: CPU scope is closed — thread/interop controls, flush-denormal,
+capability/config diagnostics, exact live-tensor bytes/peak, model and training
+memory audits, CPU transfer/cache methods and reproducible benchmarks are in
+place.  CUDA is blocked: this workspace has a CPU-only libtorch and no CUDA
+runner, so `device = "cuda"`, `.cuda()` and `torch.cuda.*` return explicit
+unavailable errors.  Exit criteria remain open until a CUDA build/hardware is
+available; one code path runs on CPU and CUDA with explicit device semantics and
+measured parity.
 
 ## Phase 6 — 0.400–0.499: stability, ABI and distribution
 

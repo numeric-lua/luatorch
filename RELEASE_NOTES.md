@@ -1,3 +1,11 @@
+# luatorch 0.131.0
+
+- close the CPU scope of phase 5: transfer methods, memory summary/cache,
+  synchronize no-op;
+- CUDA remains blocked by the CPU-only libtorch and absent hardware; all CUDA
+  entry points error explicitly;
+- 1735 tests, 0 failures.
+
 # luatorch 0.130.0
 
 - `torch.fuse(model)` accepts callable modules;

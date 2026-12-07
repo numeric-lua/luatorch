@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.131.0] — 2026-12-07
+
+### Added
+
+- CPU phase-5 closure: `Tensor:cpu()`/`cuda()`/`is_cpu()`,
+  `torch.cpu.memory_summary()` (RSS vs tensor bytes/overhead),
+  `empty_cache()` and `synchronize()`; CUDA remains explicitly unavailable and
+  documented as blocked by the CPU-only build/hardware;
+- 1735 tests, 0 failures.
+
 ## [0.130.0] — 2026-12-07
 
 ### Added
