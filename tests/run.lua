@@ -240,6 +240,7 @@ local files = {
   "test_autograd.lua",
   "test_hooks.lua",
   "test_weight_norm.lua",
+  "test_spectral_norm.lua",
   "test_nn.lua",
   "test_nn_extra.lua",
   "test_nn_activation.lua",

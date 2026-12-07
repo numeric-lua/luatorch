@@ -109,4 +109,115 @@ function M.is_weight_norm(module)
   return type(module) == "table" and module._weight_norm ~= nil
 end
 
+
+
+-- ---------------------------------------------------------------------------
+-- Spectral normalisation
+-- ---------------------------------------------------------------------------
+
+local function spectral_buffer_sizes(weight)
+  local sizes = weight:sizes()
+  local u, v = {}, {}
+  for index = 1, #sizes do
+    u[index] = index == 1 and sizes[index] or 1
+    v[index] = index == 1 and 1 or sizes[index]
+  end
+  return u, v
+end
+
+local function spectral_sigma(module, state)
+  local orig = module._parameters[state.orig_name]
+  local out = orig:size(1)
+  local rest = math.floor(orig:numel() / out)
+  local matrix = orig:reshape(out, rest)
+  local u = module._buffers[state.u_name]:reshape(out, 1)
+  local v = module._buffers[state.v_name]:reshape(1, rest)
+  local sigma = 1
+  torch.no_grad(function()
+    for _ = 1, state.iterations do
+      v = matrix:t():mm(u)
+      v = v / v:norm():clamp(state.eps, math.huge)
+      u = matrix:mm(v)
+      u = u / u:norm():clamp(state.eps, math.huge)
+    end
+    module._buffers[state.u_name] = u:reshape(module._buffers[state.u_name]:sizes())
+    module._buffers[state.v_name] = v:reshape(module._buffers[state.v_name]:sizes())
+    sigma = u:t():mm(matrix):mm(v):item()
+  end)
+  return math.max(sigma, state.eps)
+end
+
+function M.spectral_norm(module, name, dim, n_power_iterations, eps)
+  name = name or "weight"
+  dim = dim or 0
+  n_power_iterations = n_power_iterations or 1
+  eps = eps or 1e-12
+  if type(module) ~= "table" or type(module._parameters) ~= "table" then
+    error("spectral_norm expects an nn.Module", 3)
+  end
+  if dim ~= 0 then error("spectral_norm currently supports dim=0 only", 3) end
+  if type(n_power_iterations) ~= "number" or n_power_iterations < 1 or
+      n_power_iterations % 1 ~= 0 then
+    error("spectral_norm n_power_iterations must be a positive integer", 3)
+  end
+  if module._spectral_norm ~= nil then
+    error("spectral_norm is already applied to this module", 3)
+  end
+  local weight = module._parameters[name]
+  if weight == nil then
+    error("spectral_norm: module has no parameter '" .. tostring(name) .. "'", 3)
+  end
+  local u_sizes, v_sizes = spectral_buffer_sizes(weight)
+  local u = torch.rand(unpack(u_sizes)):to(weight:dtype())
+  local v = torch.rand(unpack(v_sizes)):to(weight:dtype())
+  remove_parameter(module, name)
+  module[name] = nil
+  module:register_parameter(name .. "_orig", weight:clone():detach())
+  module:register_buffer(name .. "_u", u)
+  module:register_buffer(name .. "_v", v)
+  local state = {
+    name = name,
+    orig_name = name .. "_orig",
+    u_name = name .. "_u",
+    v_name = name .. "_v",
+    iterations = n_power_iterations,
+    eps = eps,
+  }
+  state.handle = module:register_forward_pre_hook(function(self)
+    local sigma = spectral_sigma(self, state)
+    self[name] = self._parameters[state.orig_name] / sigma
+  end)
+  module._spectral_norm = state
+  module[name] = module._parameters[state.orig_name] / spectral_sigma(module, state)
+  return module
+end
+
+function M.remove_spectral_norm(module, name)
+  name = name or "weight"
+  if type(module) ~= "table" or module._spectral_norm == nil then
+    error("remove_spectral_norm: module has no spectral_norm", 3)
+  end
+  local state = module._spectral_norm
+  if state.name ~= name then
+    error("remove_spectral_norm: spectral_norm is on '" .. state.name .. "'", 3)
+  end
+  local weight = module[name]
+  if weight == nil then
+    weight = module._parameters[state.orig_name] /
+      spectral_sigma(module, state)
+  end
+  state.handle:remove()
+  remove_parameter(module, state.orig_name)
+  module._buffers[state.u_name] = nil
+  module._buffers[state.v_name] = nil
+  module:register_parameter(name, weight:clone():detach():requires_grad_(true))
+  module[name] = module._parameters[name]
+  module._spectral_norm = nil
+  return module
+end
+
+function M.is_spectral_norm(module)
+  return type(module) == "table" and module._spectral_norm ~= nil
+end
+
 return M

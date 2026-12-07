@@ -921,6 +921,21 @@ nn.utils.remove_weight_norm(linear)    -- restores a normal weight parameter
 stores `weight_g`/`weight_v`, and removing the reparameterisation restores a
 plain `weight` parameter.
 
+### Spectral normalisation
+
+`nn.utils.spectral_norm(module, name?, dim?, n_power_iterations?, eps?)`
+replaces the parameter with `weight_orig` and keeps `weight_u`/`weight_v`
+buffers. Each forward runs power iteration and sets `module.weight` to
+`weight_orig / sigma`; `nn.utils.remove_spectral_norm` restores the original
+parameter. `dim = 0` is supported; iteration count defaults to 1 and `eps` to
+`1e-12`.
+
+```lua
+nn.utils.spectral_norm(nn.Linear(16, 32), nil, 0, 5)
+nn.utils.is_spectral_norm(module) -- true
+nn.utils.remove_spectral_norm(module)
+```
+
 ## Current limitations
 
 - No built-in datasets; `DataLoader` works on in-memory tensors and custom

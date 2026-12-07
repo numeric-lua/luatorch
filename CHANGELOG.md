@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Added
+
+- `nn.utils.spectral_norm`/`remove_spectral_norm`/`is_spectral_norm` implement
+  power-iteration spectral normalisation with `weight_orig` and
+  `weight_u`/`weight_v` buffers (`dim = 0`);
+- `tests/test_spectral_norm.lua` covers the normalised singular value,
+  gradients, state-dict round-trip, removal and validation.
+
 ## [0.58.0] — 2026-12-07
 
 ### Added
