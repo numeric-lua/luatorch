@@ -118,6 +118,91 @@ function TensorDataset:__tostring()
     table.concat(parts, ", ") .. ")"
 end
 
+-- Transforms -----------------------------------------------------------------
+
+local function callable(value)
+  return type(value) == "function" or
+    (type(value) == "table" and getmetatable(value) ~= nil and
+      getmetatable(value).__call ~= nil)
+end
+
+local function apply_transform(transform, ...)
+  local args = pack(...)
+  local result = pack(transform(unpack(args, 1, args.n)))
+  return unpack(result, 1, result.n)
+end
+
+-- Compose applies transforms left-to-right; each transform may return one or
+-- several values, which become the next transform's arguments.
+local Compose = {}
+Compose.__index = Compose
+Compose.__typename = "Compose"
+
+function Compose.new(transforms)
+  if type(transforms) ~= "table" then
+    error("Compose expects a Lua array of transforms", 3)
+  end
+  for index = 1, #transforms do
+    if not callable(transforms[index]) then
+      error("Compose entry " .. index .. " is not callable", 3)
+    end
+  end
+  return setmetatable({ transforms = transforms }, Compose)
+end
+
+function Compose:__call(...)
+  local values = pack(...)
+  for index = 1, #self.transforms do
+    values = pack(apply_transform(self.transforms[index],
+      unpack(values, 1, values.n)))
+  end
+  return unpack(values, 1, values.n)
+end
+
+function Compose:__tostring()
+  return "Compose(" .. #self.transforms .. " transforms)"
+end
+
+setmetatable(Compose, {
+  __call = function(_, transforms) return Compose.new(transforms) end,
+})
+
+-- MapDataset applies a transform to every sample of another dataset without
+-- copying its storage.
+local MapDataset
+MapDataset = setmetatable({}, {
+  __call = function(_, dataset, transform)
+    return MapDataset.new(dataset, transform)
+  end,
+})
+MapDataset.__index = MapDataset
+MapDataset.__typename = "MapDataset"
+
+function MapDataset.new(dataset, transform)
+  if not (type(dataset) == "table" and dataset.size and dataset.get) then
+    error("MapDataset expects a Dataset", 3)
+  end
+  if not callable(transform) then
+    error("MapDataset transform must be callable", 3)
+  end
+  local self = setmetatable(Dataset.new(), MapDataset)
+  self.dataset = dataset
+  self.transform = transform
+  return self
+end
+
+function MapDataset:size()
+  return self.dataset:size()
+end
+
+function MapDataset:get(index)
+  return apply_transform(self.transform, self.dataset:get(index))
+end
+
+function MapDataset:__tostring()
+  return "MapDataset(" .. self:size() .. " samples)"
+end
+
 -- Helpers --------------------------------------------------------------------
 
 local RNG_MODULUS = 4294967296
@@ -1204,6 +1289,8 @@ return {
   Dataset = Dataset,
   TensorDataset = TensorDataset,
   Subset = Subset,
+  MapDataset = MapDataset,
+  Compose = Compose,
   random_split = random_split,
   SequentialSampler = SequentialSampler,
   RandomSampler = RandomSampler,

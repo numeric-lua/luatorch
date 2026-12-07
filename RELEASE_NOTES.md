@@ -1,3 +1,9 @@
+# luatorch 0.72.0
+
+- add `data.MapDataset` and `data.Compose` for per-sample dataset transforms,
+  including multi-output transforms and DataLoader collation;
+- 1639 tests, 0 failures.
+
 # luatorch 0.71.0
 
 - add seeded DataLoader epoch checkpoints: `state_dict()`, `load_state_dict()`

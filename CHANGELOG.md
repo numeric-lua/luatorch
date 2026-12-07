@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.72.0] — 2026-12-07
+
+### Added
+
+- `data.MapDataset` applies a callable transform per sample, including
+  multiple return values;
+- `data.Compose` chains transforms left-to-right;
+- DataLoader collates transformed samples, with tests for per-sample mapping,
+  composition and multi-output transforms (1639 total).
+
 ## [0.71.0] — 2026-12-07
 
 ### Added

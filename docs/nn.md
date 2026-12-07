@@ -936,6 +936,22 @@ nn.utils.is_spectral_norm(module) -- true
 nn.utils.remove_spectral_norm(module)
 ```
 
+## Dataset transforms
+
+`data.MapDataset(dataset, transform)` applies a callable to each sample;
+`data.Compose({...})` chains transforms left-to-right, and each transform may
+return one or several values. `DataLoader` collates transformed samples with
+the normal stacking rules.
+
+```lua
+local dataset = data.TensorDataset(inputs, targets)
+local normalized = data.MapDataset(dataset, function(x, y)
+  return x:sub(mean):div(std), y
+end)
+local composed = data.Compose({ function(x) return x:mul(2) end,
+                                function(x) return x:add(1) end })
+```
+
 ## DataLoader checkpoints
 
 Seeded loaders can checkpoint at epoch boundaries:
