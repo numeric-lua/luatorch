@@ -982,6 +982,7 @@ function DataLoader.new(dataset, options)
   -- A seeded loader owns a private PRNG advanced once per epoch, so shuffles
   -- are reproducible from the seed but differ between epochs.
   self.rng = self.seed ~= nil and create_rng(self.seed) or nil
+  self.epoch = 0
   self._iterators = setmetatable({}, { __mode = "k" })
   return self
 end
@@ -1037,6 +1038,7 @@ end
 -- a fresh draw. With `seed` the loader's private PRNG is advanced; without it
 -- the global torch RNG is used.
 function DataLoader:_epoch_batches(total)
+  self.epoch = self.epoch + 1
   if self.batch_sampler then
     return self:_validate_batch_indices(self.batch_sampler(), total)
   end
@@ -1085,6 +1087,57 @@ function DataLoader:_epoch_batches(total)
     batches[seq] = indices
   end
   return batches
+end
+
+-- Epoch-boundary checkpointing.  Only seeded loaders are resumable: the
+-- private PRNG is rebuilt from the seed and advanced by `epoch` shuffles so the
+-- next epoch produces the same order as the original run.  Call these methods
+-- between epochs, not in the middle of an iterator.
+function DataLoader:state_dict()
+  return {
+    epoch = self.epoch,
+    seed = self.seed,
+    shuffle = self.shuffle,
+    batch_size = self.batch_size,
+    drop_last = self.drop_last,
+  }
+end
+
+function DataLoader:_rebuild_rng(epoch)
+  if self.seed == nil then
+    error("DataLoader: resuming requires a seeded loader", 3)
+  end
+  self.rng = create_rng(self.seed)
+  if self.shuffle then
+    local total = self.dataset:size()
+    for _ = 1, epoch do
+      local order = {}
+      for i = 1, total do order[i] = i end
+      self.rng:shuffle(order, total)
+    end
+  end
+end
+
+function DataLoader:load_state_dict(state)
+  if type(state) ~= "table" or type(state.epoch) ~= "number" or
+      state.epoch < 0 or state.epoch % 1 ~= 0 then
+    error("DataLoader: invalid state_dict", 3)
+  end
+  if state.seed ~= nil and self.seed ~= nil and state.seed ~= self.seed then
+    error("DataLoader: state seed does not match the loader", 3)
+  end
+  self.epoch = state.epoch
+  self:_rebuild_rng(state.epoch)
+  return self
+end
+
+function DataLoader:set_epoch(epoch)
+  if type(epoch) ~= "number" or epoch < 0 or epoch % 1 ~= 0 then
+    error("DataLoader: set_epoch expects a non-negative integer", 3)
+  end
+  self.epoch = epoch
+  self:_rebuild_rng(epoch)
+  return self
 end
 
 -- Returns a callable iterator over batches:

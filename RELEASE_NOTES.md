@@ -1,3 +1,12 @@
+# luatorch 0.71.0
+
+- add seeded DataLoader epoch checkpoints: `state_dict()`, `load_state_dict()`
+  and `set_epoch()` rebuild the private PRNG from the seed and replay the saved
+  shuffle count;
+- resuming requires a seeded loader and an epoch boundary; deterministic order
+  is covered by tests;
+- 1635 tests, 0 failures.
+
 # luatorch 0.70.0
 
 - add `F.fold`/`nn.Fold` (ATen `col2im`), the inverse of `Unfold`;

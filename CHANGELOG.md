@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.71.0] — 2026-12-07
+
+### Added
+
+- seeded `DataLoader` epoch checkpoints: `state_dict`, `load_state_dict` and
+  `set_epoch` rebuild the private PRNG from the seed and replay the saved
+  number of shuffles;
+- epoch-boundary resume tests for deterministic order, `set_epoch` and
+  validation (1635 tests total).
+
 ## [0.70.0] — 2026-12-07
 
 ### Added

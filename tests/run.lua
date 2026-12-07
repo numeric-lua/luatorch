@@ -277,6 +277,7 @@ local files = {
   "test_optim_extra.lua",
   "test_amp.lua",
   "test_fold.lua",
+  "test_dataloader_checkpoint.lua",
   "test_optim_large.lua",
   "test_schedulers_extra.lua",
   "test_optim_state_dict.lua",

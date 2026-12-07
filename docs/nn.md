@@ -936,6 +936,24 @@ nn.utils.is_spectral_norm(module) -- true
 nn.utils.remove_spectral_norm(module)
 ```
 
+## DataLoader checkpoints
+
+Seeded loaders can checkpoint at epoch boundaries:
+
+```lua
+local state = loader:state_dict()   -- { epoch, seed, shuffle, ... }
+-- later, in a fresh process:
+local loader = data.DataLoader(dataset, { batch_size = 32, shuffle = true,
+  seed = 123 })
+loader:load_state_dict(state)
+```
+
+`load_state_dict` rebuilds the private PRNG from the seed and advances it by the
+saved epoch, so the next `iter()` produces the same order as the original run.
+`set_epoch(epoch)` does the same without a checkpoint. Resuming requires a
+seeded loader and an epoch boundary; unseeded/global-RNG loaders cannot resume
+deterministically.
+
 ## Fold and Unfold
 
 `nn.Unfold(kernel_size, dilation?, padding?, stride?)` and
