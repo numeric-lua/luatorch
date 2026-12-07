@@ -33,6 +33,8 @@ local dtype_ids = {
   uint8 = 6, byte = 6,
   bool = 7, boolean = 7,
   float16 = 8, half = 8,
+  complex64 = 9, cfloat = 9,
+  complex128 = 10, cdouble = 10,
 }
 
 local ctypes = {
@@ -57,6 +59,8 @@ local type_names = {
   [6] = "torch.ByteTensor",
   [7] = "torch.BoolTensor",
   [8] = "torch.HalfTensor",
+  [9] = "torch.ComplexFloatTensor",
+  [10] = "torch.ComplexDoubleTensor",
 }
 
 local function last_error()
@@ -104,7 +108,7 @@ local function resolve_dtype(dtype)
     return nil
   end
   if type(dtype) == "number" then
-    if dtype < 0 or dtype > 8 or dtype % 1 ~= 0 then
+    if dtype < 0 or dtype > 10 or dtype % 1 ~= 0 then
       error("invalid dtype id: " .. tostring(dtype), 3)
     end
     return dtype
@@ -329,6 +333,9 @@ local function from_flat(flat, shape, opts)
   if dtype == 8 then
     return cast_float16(from_flat(flat, shape, { dtype = 0 }), opts)
   end
+  if dtype == 9 or dtype == 10 then
+    error("complex tensors must be built with torch.complex(real, imag)", 3)
+  end
   local ctype = ctypes[dtype]
   local n = #flat
   local buffer = ffi.new(ctype .. "[?]", math.max(tonumber(n), 1))
@@ -496,32 +503,49 @@ end
 
 function Tensor:is_signed()
   local dtype = self:dtype_id()
-  return dtype ~= 6 and dtype ~= 7
+  return dtype ~= 6 and dtype ~= 7 and dtype < 9
 end
 
 function Tensor:is_complex()
-  return false
+  return self:dtype_id() >= 9
 end
 
--- Real-tensor projections of the complex API.  Luatorch has no complex
--- dtype, so real() is the tensor itself, imag() is zeros, adjoint() is the
--- conjugate transpose (plain transpose here) and view_as_real() must fail.
+-- Complex projections.  For real tensors ATen returns the tensor itself for
+-- real(), zeros for imag(), and a plain conjugate (identity); for complex
+-- tensors these are real ATen views.
 function Tensor:real()
-  return self
+  if not self:is_complex() then return self end
+  return wrap(lib.lt_real(self.h))
 end
 
 function Tensor:imag()
-  return self:detach():clone():zero_()
+  if not self:is_complex() then
+    return self:detach():clone():zero_()
+  end
+  return wrap(lib.lt_imag(self.h))
+end
+
+function Tensor:conj()
+  if not self:is_complex() then return self end
+  return wrap(lib.lt_conj(self.h))
 end
 
 function Tensor:adjoint()
   local dimensions = self:dim()
-  if dimensions < 2 then return self:clone() end
-  return self:transpose(dimensions - 1, dimensions)
+  local transposed
+  if dimensions < 2 then
+    transposed = self:clone()
+  else
+    transposed = self:transpose(dimensions - 1, dimensions)
+  end
+  return transposed:conj()
 end
 
 function Tensor:view_as_real()
-  error("view_as_real is only supported for complex tensors", 3)
+  if not self:is_complex() then
+    error("view_as_real is only supported for complex tensors", 3)
+  end
+  return wrap(lib.lt_view_as_real(self.h))
 end
 
 function Tensor:is_conj()
@@ -5862,6 +5886,13 @@ end
 
 function Tensor:format()
   local dtype = self:dtype()
+  if self:is_complex() then
+    local sizes = self:sizes()
+    local shape = {}
+    for index = 1, #sizes do shape[index] = tostring(sizes[index]) end
+    return string.format("tensor(complex dtype=torch.%s, shape=[%s])",
+      dtype, table.concat(shape, ", "))
+  end
   local suffix = ""
   if dtype ~= "float32" and dtype ~= "int64" and dtype ~= "bool" then
     suffix = ", dtype=torch." .. dtype

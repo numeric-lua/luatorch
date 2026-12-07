@@ -1,3 +1,14 @@
+# luatorch 0.63.0
+
+- experimental complex64/complex128 support: `torch.complex(real, imag)`,
+  `is_complex`, `real`/`imag`, `conj`, `adjoint`, `view_as_real`, `abs`, and
+  ATen-backed complex arithmetic/matmul;
+- complex tensors can be created with `torch.zeros`/`empty`/`full` and the new
+  dtype ids/names; real-tensor projections keep their old behavior;
+- limits: complex scalar `get`/`set`/`totable`, promotion and complex autograd
+  are not implemented yet; inspect via `real`/`imag`/`view_as_real`;
+- 1615 tests, 0 failures.
+
 # luatorch 0.62.0
 
 - fix empty `var`/`std` reductions: they now return NaN instead of `-0`,

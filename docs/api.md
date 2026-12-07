@@ -1,4 +1,4 @@
-# luatorch API reference (0.62.0)
+# luatorch API reference (0.63.0)
 
 All examples assume:
 
@@ -317,22 +317,24 @@ the tensor-only form; it promotes the two tensor dtypes and rejects scalars.
 | `t:is_cuda()` | `false` |
 | `t:is_contiguous()` | whether the memory layout is contiguous |
 | `t:is_floating_point()` | true for float16/32/64 |
-| `t:is_signed()` | true for floats and signed integers; false for uint8/bool |
-| `t:is_complex()` | always `false` (complex dtypes are not built) |
+| `t:is_signed()` | true for floats and signed integers; false for uint8/bool/complex |
+| `t:is_complex()` | true for complex64/complex128 |
 | `t:is_conj()` / `t:is_neg()` | always `false` (no conjugate/negative views) |
 | `t:requires_grad()` | autograd flag |
 | `t:element_size()` / `t:nbytes()` | element and total byte size |
 | `t:type()` | Torch7 type name, e.g. `"torch.FloatTensor"` |
 
 `torch.is_signed`, `torch.is_complex`, `torch.is_conj`, and `torch.is_neg` are
-the module-level forms. Since only real dtypes are built, the latter three
-always return `false`; `is_signed` is false for `uint8` and `bool`.
+the module-level forms. `is_signed` is false for `uint8`, `bool` and complex;
+`is_conj`/`is_neg` remain false (no conjugate/negative view flags).
 
-The real projections of the complex API are available: `torch.real(t)` /
-`t:real()` returns the tensor, `torch.imag(t)` / `t:imag()` returns a detached
-zero tensor, `torch.adjoint(t)` / `t:adjoint()` transposes the last two
-dimensions (a copy for vectors), and `torch.view_as_real` raises an error
-because there is no complex dtype.
+Complex tensors are experimental: `torch.complex(real, imag)` builds a
+complex64/complex128 tensor from two real parts; `torch.real`/`imag`,
+`t:conj()`, `t:abs()`, `t:adjoint()` and `t:view_as_real()` work through ATen.
+For real tensors `real()` returns the tensor, `imag()` returns zeros, and
+`conj()` is the identity. Complex scalar `get`/`set`/`totable`, promotion rules,
+printing values and complex autograd are not yet implemented; build and inspect
+complex tensors through `real()`/`imag()`/`view_as_real()`.
 
 ## Dtype conversion and copies
 
@@ -1155,7 +1157,7 @@ print(a:pinv({rtol = 1e-6}):sizes())     -- {2, 3}
 ```
 
 Only real float32/float64 inputs are accepted because the CPU LAPACK SVD path
-has no half-precision kernel and luatorch has no complex dtype; float16,
+has no half-precision kernel; float16,
 integer, and bool inputs are rejected with Lua errors. `atol` and `rtol` must
 be non-negative numbers. The pseudoinverse is differentiable with respect to
 the input, but its derivative diverges at repeated singular values, so
@@ -1818,8 +1820,8 @@ dimension with fewer than two samples integrates to zero.
 
 ## FFT (real bridge)
 
-luatorch has no complex dtype yet, so FFT results are exposed as a real tensor
-whose last dimension is `{real, imag}`:
+FFT results are exposed as a real tensor whose last dimension is
+`{real, imag}` (the complex dtype is still experimental):
 
 ```lua
 local x = torch.tensor({1.0, 2.0, 3.0, 4.0})
@@ -2334,6 +2336,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.62.0")
+torch.VERSION             -- luatorch version string ("0.63.0")
 torch.version             -- libtorch version string
 ```

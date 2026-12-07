@@ -5,6 +5,22 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.63.0] — 2026-12-07
+
+### Added
+
+- experimental complex64/complex128 dtypes: `torch.complex(real, imag)`,
+  `is_complex`, `real`/`imag`, `conj`, `adjoint`, `view_as_real`, `abs`, and
+  ATen-backed complex arithmetic/matmul;
+- dtype names/ids/type names and C shim entries for the complex scalar types;
+- `tests/test_complex.lua` covers construction, projections, arithmetic,
+  adjoint and validation (1615 tests total).
+
+### Known limits
+
+- complex scalar `get`/`set`/`totable`, promotion, formatting of values and
+  complex autograd are not implemented yet; use `real`/`imag`/`view_as_real`.
+
 ## [0.62.0] — 2026-12-07
 
 ### Fixed

@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.62.0"
+torch.VERSION = "0.63.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -55,6 +55,10 @@ torch.bool = 7
 torch.boolean = 7
 torch.float16 = 8
 torch.half = 8
+torch.complex64 = 9
+torch.cfloat = 9
+torch.complex128 = 10
+torch.cdouble = 10
 
 local default_dtype = 0
 
@@ -5547,6 +5551,27 @@ function torch.is_signed(tensor)
     error("torch.is_signed expects a tensor", 2)
   end
   return tensor:is_signed()
+end
+
+function torch.complex(real, imag)
+  if not Tensor.is_tensor(real) or not Tensor.is_tensor(imag) then
+    error("torch.complex expects two tensors", 3)
+  end
+  if not torch.is_same_size(real, imag) then
+    error("torch.complex real and imag must have the same shape", 3)
+  end
+  if not real:is_floating_point() or not imag:is_floating_point() then
+    error("torch.complex expects floating-point parts", 3)
+  end
+  if real:dtype() ~= imag:dtype() then
+    error("torch.complex parts must share a dtype", 3)
+  end
+  local complex = Tensor._wrap_pointer(lib.lt_complex(real.h, imag.h))
+  local expected = real:dtype_id() == 1 and torch.complex128 or torch.complex64
+  if complex:dtype_id() ~= expected then
+    error("torch.complex unsupported dtype combination", 3)
+  end
+  return complex
 end
 
 function torch.real(tensor)

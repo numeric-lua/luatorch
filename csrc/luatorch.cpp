@@ -133,6 +133,8 @@ at::ScalarType to_scalar_type(int dtype) {
     case LT_DTYPE_U8:   return at::kByte;
     case LT_DTYPE_BOOL: return at::kBool;
     case LT_DTYPE_F16:  return at::kHalf;
+    case LT_DTYPE_C64:  return at::kComplexFloat;
+    case LT_DTYPE_C128: return at::kComplexDouble;
     default:
       throw std::runtime_error("unknown dtype id " + std::to_string(dtype));
   }
@@ -149,6 +151,8 @@ int from_scalar_type(at::ScalarType type) {
     case at::kByte:   return LT_DTYPE_U8;
     case at::kBool:   return LT_DTYPE_BOOL;
     case at::kHalf:   return LT_DTYPE_F16;
+    case at::kComplexFloat:  return LT_DTYPE_C64;
+    case at::kComplexDouble: return LT_DTYPE_C128;
     default:
       throw std::runtime_error(
           std::string("unsupported scalar type: ") +
@@ -5193,6 +5197,47 @@ lt_tensor* lt_linalg_eigvals(const lt_tensor* a) {
     clear_error();
     auto result = at::linalg_eigvals(a->t);
     return wrap(at::view_as_real(result).contiguous());
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_complex(const lt_tensor* real, const lt_tensor* imag) {
+  try {
+    clear_error();
+    auto stacked = at::stack({real->t, imag->t}, -1).contiguous();
+    return wrap(at::view_as_complex(stacked));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_real(const lt_tensor* t) {
+  try {
+    clear_error();
+    return wrap(at::real(t->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_imag(const lt_tensor* t) {
+  try {
+    clear_error();
+    return wrap(at::imag(t->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_conj(const lt_tensor* t) {
+  try {
+    clear_error();
+    return wrap(at::conj(t->t));
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_view_as_real(const lt_tensor* t) {
+  try {
+    clear_error();
+    return wrap(at::view_as_real(t->t).contiguous());
   }
   LT_CATCH_NULL
 }

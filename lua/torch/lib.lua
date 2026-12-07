@@ -529,6 +529,11 @@ lt_tensor* lt_fft_irfft(const lt_tensor* t, int64_t n, int has_n,
 int lt_linalg_eig(const lt_tensor* a, lt_tensor** values,
                    lt_tensor** vectors);
 lt_tensor* lt_linalg_eigvals(const lt_tensor* a);
+lt_tensor* lt_complex(const lt_tensor* real, const lt_tensor* imag);
+lt_tensor* lt_real(const lt_tensor* t);
+lt_tensor* lt_imag(const lt_tensor* t);
+lt_tensor* lt_conj(const lt_tensor* t);
+lt_tensor* lt_view_as_real(const lt_tensor* t);
 ]]
 
 -- Locate the shared library.  Resolution order:
@@ -583,6 +588,8 @@ local M = {
     [6] = "uint8",
     [7] = "bool",
     [8] = "float16",
+    [9] = "complex64",
+    [10] = "complex128",
   },
 }
 

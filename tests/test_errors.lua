@@ -8,7 +8,7 @@ end)
 
 test("unknown dtype", function()
   assert_error(function()
-    torch.zeros(2, { dtype = "complex64" })
+    torch.zeros(2, { dtype = "complex32" })
   end, "unknown dtype")
 end)
 

@@ -36,7 +36,9 @@ enum lt_dtype {
   LT_DTYPE_I8   = 5,
   LT_DTYPE_U8   = 6,
   LT_DTYPE_BOOL = 7,
-  LT_DTYPE_F16  = 8
+  LT_DTYPE_F16  = 8,
+  LT_DTYPE_C64  = 9,
+  LT_DTYPE_C128 = 10
 };
 
 /* ------------------------------------------------------------------ */
@@ -617,6 +619,11 @@ lt_tensor* lt_fft_irfft(const lt_tensor* t, int64_t n, int has_n,
 int lt_linalg_eig(const lt_tensor* a, lt_tensor** values,
                    lt_tensor** vectors);
 lt_tensor* lt_linalg_eigvals(const lt_tensor* a);
+lt_tensor* lt_complex(const lt_tensor* real, const lt_tensor* imag);
+lt_tensor* lt_real(const lt_tensor* t);
+lt_tensor* lt_imag(const lt_tensor* t);
+lt_tensor* lt_conj(const lt_tensor* t);
+lt_tensor* lt_view_as_real(const lt_tensor* t);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
