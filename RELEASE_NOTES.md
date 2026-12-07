@@ -1,3 +1,8 @@
+# luatorch 0.112.0
+
+- add `torch.distributions.kl_divergence` for Normal/Bernoulli/Categorical;
+- 1715 tests, 0 failures.
+
 # luatorch 0.111.0
 
 - add `torch.metrics.mean_iou`;

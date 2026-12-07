@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.112.0] — 2026-12-07
+
+### Added
+
+- `torch.distributions.kl_divergence` for Normal/Bernoulli/Categorical with
+  tests (1715 total).
+
 ## [0.111.0] — 2026-12-07
 
 ### Added

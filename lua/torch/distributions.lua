@@ -225,9 +225,36 @@ function Categorical:entropy()
   return terms:sum(2):mul(-1)
 end
 
+local function kl_divergence(p, q)
+  local name = getmetatable(p) and getmetatable(p).__name
+  if name ~= (getmetatable(q) and getmetatable(q).__name) then
+    error("kl_divergence expects distributions of the same family", 3)
+  end
+  if name == "Normal" then
+    local variance_ratio = p.scale:pow(2):div(q.scale:pow(2):mul(2))
+    local mean_term = q.loc:sub(p.loc):pow(2):div(q.scale:pow(2):mul(2))
+    return variance_ratio:add(mean_term):sub(0.5)
+      :add(q.scale:log():sub(p.scale:log()))
+  elseif name == "Bernoulli" then
+    local eps = 1e-12
+    local pprob = p.probs:clamp(eps, 1 - eps)
+    local qprob = q.probs:clamp(eps, 1 - eps)
+    return pprob:mul(pprob:div(qprob):log())
+      :add(pprob:neg():add(1):mul(pprob:neg():add(1):div(qprob:neg():add(1)):log()))
+  elseif name == "Categorical" then
+    local eps = 1e-12
+    local pprob = p.probs:div(p.probs:sum(p.probs:dim(), true))
+    local qprob = q.probs:div(q.probs:sum(q.probs:dim(), true))
+    local terms = pprob:mul(pprob:clamp_min(eps):div(qprob:clamp_min(eps)):log())
+    return terms:sum(p.probs:dim())
+  end
+  error("kl_divergence does not support " .. tostring(name), 3)
+end
+
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
 M.Bernoulli = function(probs) return Bernoulli.new(probs) end
 M.Uniform = function(low, high) return Uniform.new(low, high) end
 M.Categorical = function(probs) return Categorical.new(probs) end
+M.kl_divergence = kl_divergence
 
 return M
