@@ -1520,4 +1520,46 @@ fuse_module.reduce = function(function_value, reduction, options)
   return FusedReduce.new(function_value, reduction, options)
 end
 
+-- Linear/conv epilogues.  The matrix multiply or convolution stays on ATen's
+-- optimized path; bias addition and the activation are compiled into one fused
+-- kernel over the result.  This removes the intermediate bias/activation
+-- tensors without pretending to fuse the BLAS kernel itself.
+local function epilogue_for(activation, options)
+  if activation == nil then
+    return function(value) return value end
+  end
+  if type(activation) ~= "function" then
+    error("fused epilogue activation must be a function", 3)
+  end
+  return fuse(activation, options)
+end
+
+fuse_module.linear = function(activation, options)
+  local torch = require("torch")
+  local epilogue = epilogue_for(activation, options)
+  return function(input, weight, bias)
+    if not Tensor.is_tensor(input) or not Tensor.is_tensor(weight) then
+      error("fused.linear expects input and weight tensors", 3)
+    end
+    local value
+    if bias ~= nil then
+      value = torch.addmm(bias, input, weight:t())
+    else
+      value = torch.mm(input, weight:t())
+    end
+    return epilogue(value)
+  end
+end
+
+fuse_module.conv2d = function(activation, options)
+  local torch = require("torch")
+  local epilogue = epilogue_for(activation, options)
+  return function(input, weight, bias, stride, padding, dilation, groups)
+    local functional = require("torch.nn.functional")
+    local value = functional.conv2d(input, weight, bias, stride, padding,
+      dilation, groups)
+    return epilogue(value)
+  end
+end
+
 return fuse_module

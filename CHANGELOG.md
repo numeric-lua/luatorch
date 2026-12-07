@@ -5,6 +5,16 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.89.0] — 2026-12-07
+
+### Added
+
+- `torch.fuse.linear(activation, opts?)` and `torch.fuse.conv2d(activation,
+  opts?)` compile bias+activation epilogues into one fused kernel while the
+  matrix multiply/convolution stays on ATen;
+- eager-parity tests for linear (with/without bias) and conv2d epilogues
+  (1678 total).
+
 ## [0.88.0] — 2026-12-07
 
 ### Added

@@ -1,4 +1,4 @@
-# luatorch API reference (0.88.0)
+# luatorch API reference (0.89.0)
 
 All examples assume:
 
@@ -297,6 +297,22 @@ promoted numeric id. Booleans defer to the other operand, integers widen to the
 larger signed width (`uint8` plus a signed 8-bit type becomes `int16`), floats
 take precedence over integers, and larger floats win. `torch.result_type` is
 the tensor-only form; it promotes the two tensor dtypes and rejects scalars.
+
+## Fused linear/conv epilogues
+
+`torch.fuse.linear(activation, opts?)` returns `f(input, weight, bias)` that
+runs the matrix multiply on ATen and compiles bias+activation into a fused
+kernel over the result; `torch.fuse.conv2d(activation, opts?)` does the same
+after a 2-D convolution.
+
+```lua
+local linear = torch.fuse.linear(function(y) return y:relu() end)
+local y = linear(x, weight, bias)
+local conv = torch.fuse.conv2d(function(y) return y:sigmoid() end)
+```
+
+The BLAS/conv kernel itself is not fused with the epilogue; only the trailing
+bias/activation tensors are eliminated.
 
 ## Fused multi-output
 
@@ -2384,6 +2400,6 @@ torch.linalg.multi_dot({a, b, ...})
 torch.mv / outer / addmm / baddbmm
 torch.ALL_DIMS            -- -1000 sentinel (internal, exposed for clarity)
 torch.profiler            -- opt-in tensor-method profiler (see docs/profiler.md)
-torch.VERSION             -- luatorch version string ("0.88.0")
+torch.VERSION             -- luatorch version string ("0.89.0")
 torch.version             -- libtorch version string
 ```

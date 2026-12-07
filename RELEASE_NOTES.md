@@ -1,3 +1,11 @@
+# luatorch 0.89.0
+
+- add `torch.fuse.linear` and `torch.fuse.conv2d` epilogues: bias+activation are
+  compiled into one fused kernel around the ATen matmul/convolution;
+- the BLAS/conv kernel itself is not fused; only the trailing elementwise work
+  is eliminated;
+- 1678 tests, 0 failures.
+
 # luatorch 0.88.0
 
 - compile multi-output fused kernels on the broadcast/strided path too, with
