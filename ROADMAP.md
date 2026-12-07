@@ -156,8 +156,8 @@ Status: phase 6 executable scope is closed — Lua/C ABI versioned and checked,
 checkpoint parser hardened (payload/shape/duplicate/truncation/fuzz), allocation
 stress tests, header installed by `cmake --install`, release checksums and
 LuaRocks automation are in place.  Blocked in this environment: prebuilt
-macOS/Linux binaries and signed assets; ASAN/UBSAN local coverage is provided
-by `scripts/asan.sh` (no macOS
+macOS/Linux binaries and signed assets; ASAN/UBSAN coverage is provided locally
+and in the gcc CI job (no macOS
 runner, CUDA runner or signing key).  Exit criteria: no known P0/P1 correctness
 or security bugs, a supported ABI, and a release checklist that a non-author can
 execute.

@@ -5,6 +5,14 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.136.0] — 2026-12-07
+
+### Added
+
+- ASAN+UBSAN suite now runs in the gcc GitHub Actions matrix job; release
+  workflow runs it on tags.  Signed assets, macOS binaries and CUDA remain
+  environment-blocked.
+
 ## [0.135.1] — 2026-12-07
 
 ### Fixed

@@ -1,3 +1,8 @@
+# luatorch 0.136.0
+
+- run the full ASAN+UBSAN suite in the gcc CI job (and therefore on tags);
+- 1740 tests, 0 failures locally; sanitizer suite passes locally.
+
 # luatorch 0.135.1
 
 - fix the missing `make asan` rule; `make clean` also removes `build-asan`;
