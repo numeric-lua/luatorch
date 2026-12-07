@@ -1,3 +1,13 @@
+# luatorch 0.61.0
+
+- add `torch.linalg.eig(a)` and `torch.linalg.eigvals(a)` for real square
+  matrices; results use the real/imag final dimension (no public complex
+  dtype yet);
+- values/vectors are computed by ATen's complex eigensolver and returned as
+  real tensors: values `(..., n, 2)`, vectors `(..., n, n, 2)`;
+- diagonal/rotation eigenvalues, reconstruction and validation are tested;
+- 1609 tests, 0 failures.
+
 # luatorch 0.60.0
 
 - add a real-bridge FFT: `torch.fft.rfft`, `fft`, `ifft`, `irfft` return/accept

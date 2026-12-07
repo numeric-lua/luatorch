@@ -10,6 +10,8 @@
 
 #include <ATen/ATen.h>
 #include <ATen/ops/fft_fft.h>
+#include <ATen/ops/linalg_eig.h>
+#include <ATen/ops/linalg_eigvals.h>
 #include <ATen/ops/fft_ifft.h>
 #include <ATen/ops/fft_irfft.h>
 #include <ATen/ops/fft_rfft.h>
@@ -5160,6 +5162,27 @@ lt_tensor* lt_fft_irfft(const lt_tensor* t, int64_t n, int has_n,
     auto complex = at::view_as_complex(t->t.contiguous());
     auto out = at::fft_irfft(complex, n_opt, dim, norm_opt);
     return wrap(out.contiguous());
+  }
+  LT_CATCH_NULL
+}
+
+int lt_linalg_eig(const lt_tensor* a, lt_tensor** values,
+                  lt_tensor** vectors) {
+  try {
+    clear_error();
+    auto result = at::linalg_eig(a->t);
+    *values = wrap(at::view_as_real(std::get<0>(result)).contiguous());
+    *vectors = wrap(at::view_as_real(std::get<1>(result)).contiguous());
+    return 0;
+  }
+  LT_CATCH_INT
+}
+
+lt_tensor* lt_linalg_eigvals(const lt_tensor* a) {
+  try {
+    clear_error();
+    auto result = at::linalg_eigvals(a->t);
+    return wrap(at::view_as_real(result).contiguous());
   }
   LT_CATCH_NULL
 }

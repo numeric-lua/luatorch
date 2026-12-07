@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.60.0"
+torch.VERSION = "0.61.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -4907,6 +4907,38 @@ torch.linalg = {
 -- middle operands must be 2-D. The dynamic program minimizes scalar
 -- multiplications before building the expression, and matmul carries the
 -- autograd graph.
+function torch.linalg.eig(a)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.eig expects a tensor", 3)
+  end
+  if a:dim() < 2 or a:size(a:dim() - 1) ~= a:size(a:dim()) then
+    error("torch.linalg.eig expects square matrices", 3)
+  end
+  if not a:is_floating_point() then
+    error("torch.linalg.eig expects a floating-point tensor", 3)
+  end
+  local values = ffi.new("lt_tensor*[1]")
+  local vectors = ffi.new("lt_tensor*[1]")
+  local status = lib.lt_linalg_eig(a.h, values, vectors)
+  if status ~= 0 then error(ffi.string(lib.lt_last_error()), 3) end
+  return Tensor._wrap_pointer(values[0]), Tensor._wrap_pointer(vectors[0])
+end
+
+function torch.linalg.eigvals(a)
+  if not Tensor.is_tensor(a) then
+    error("torch.linalg.eigvals expects a tensor", 3)
+  end
+  if a:dim() < 2 or a:size(a:dim() - 1) ~= a:size(a:dim()) then
+    error("torch.linalg.eigvals expects square matrices", 3)
+  end
+  if not a:is_floating_point() then
+    error("torch.linalg.eigvals expects a floating-point tensor", 3)
+  end
+  local pointer = lib.lt_linalg_eigvals(a.h)
+  if pointer == nil then error(ffi.string(lib.lt_last_error()), 3) end
+  return Tensor._wrap_pointer(pointer)
+end
+
 function torch.linalg.multi_dot(tensors)
   if type(tensors) ~= "table" then
     error("multi_dot expects a table of tensors", 3)

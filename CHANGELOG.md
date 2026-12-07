@@ -5,6 +5,17 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.61.0] — 2026-12-07
+
+### Added
+
+- `torch.linalg.eig` and `torch.linalg.eigvals` for real square matrices,
+  returning eigenvalues/eigenvectors with a final `{real, imag}` dimension via
+  ATen's complex eigensolver;
+- validation for square/floating inputs and shape checks;
+- `tests/test_eig.lua` covers diagonal/rotation eigenvalues, eigenvector
+  reconstruction and validation (1609 tests total).
+
 ## [0.60.0] — 2026-12-07
 
 ### Added

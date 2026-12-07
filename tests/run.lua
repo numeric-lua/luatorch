@@ -171,6 +171,7 @@ local files = {
   "test_fusereduce.lua",
   "test_linalg.lua",
   "test_fft.lua",
+  "test_eig.lua",
   "test_linalg_helpers.lua",
   "test_linalg_api.lua",
   "test_linalg_triangular.lua",

@@ -526,6 +526,9 @@ lt_tensor* lt_fft_ifft(const lt_tensor* t, int64_t n, int has_n,
                        int64_t dim, const char* norm);
 lt_tensor* lt_fft_irfft(const lt_tensor* t, int64_t n, int has_n,
                         int64_t dim, const char* norm);
+int lt_linalg_eig(const lt_tensor* a, lt_tensor** values,
+                   lt_tensor** vectors);
+lt_tensor* lt_linalg_eigvals(const lt_tensor* a);
 ]]
 
 -- Locate the shared library.  Resolution order:
