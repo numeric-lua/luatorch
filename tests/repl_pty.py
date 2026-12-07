@@ -44,6 +44,21 @@ def read_until(fd, needle, timeout=TIMEOUT):
                          (needle, buffer[-400:]))
 
 
+def drain(fd, quiet=0.25, timeout=5.0):
+    """Consume pending output until the pty has been quiet for `quiet`."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        ready, _, _ = select.select([fd], [], [], quiet)
+        if not ready:
+            return
+        try:
+            chunk = os.read(fd, 8192)
+        except OSError:
+            return
+        if not chunk:
+            return
+
+
 def main():
     home = tempfile.mkdtemp(prefix="luatorch-repl-home-")
     pid, fd = pty.fork()
@@ -60,7 +75,7 @@ def main():
         read_until(fd, b"> ")
         os.write(fd, b"if fun == nil and plt ~= nil then print('startup-ok') end\r")
         read_until(fd, b"startup-ok", 15.0)
-        read_until(fd, b"> ", 15.0)
+        drain(fd)
         os.write(fd, b"local x = 1 + 2\r")
         typed = read_until(fd, b"\r\n", 15.0)
         if b"\x1b[1;35m" not in typed:

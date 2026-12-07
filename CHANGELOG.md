@@ -5,6 +5,13 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.128.1] — 2026-12-07
+
+### Fixed
+
+- PTY test no longer waits for a prompt that may already have been consumed;
+  it drains pending REPL output before typing (fixes the clang CI startup race).
+
 ## [0.128.0] — 2026-12-07
 
 ### Added

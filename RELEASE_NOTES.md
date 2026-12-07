@@ -1,3 +1,9 @@
+# luatorch 0.128.1
+
+- fix the REPL PTY startup race by draining pending output instead of waiting
+  for a possibly-consumed prompt;
+- 1730 tests, 0 failures (PTY 5/5 local).
+
 # luatorch 0.128.0
 
 - extend `build_info` with MKL/MKLDNN/OpenMP versions and C++ flags;
