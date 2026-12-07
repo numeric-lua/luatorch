@@ -5,6 +5,8 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.57.0] — 2026-12-07
+
 ### Added
 
 - `F.multi_margin_loss`, `F.multilabel_margin_loss`,
@@ -27,8 +29,8 @@ All notable changes to luatorch are recorded here. The format follows
   distance callbacks, Unfold blocks, gradients, and validation;
 - `tests/test_layout_autograd_aliases.lua` covers stride/offset, retain_grad,
   hooks, requires_grad_, dtypes, and validation;
-
-## [0.56.1] — 2026-12-07
+- full suite: 1592 tests, 0 failures; the attention regression covers 3-D
+  float/boolean masks with `add_bias_kv`/`add_zero_attn`.
 
 ### Fixed
 
@@ -36,7 +38,7 @@ All notable changes to luatorch are recorded here. The format follows
   leading `N*H` dimension; combining per-head float/boolean masks with
   `add_bias_kv` or `add_zero_attn` no longer fails in `torch.cat`;
 - regression coverage exercises both mask dtypes with both extra-key modes
-  (1571 tests total).
+  (1592 tests total).
 
 ## [0.56.0] — 2026-12-06
 

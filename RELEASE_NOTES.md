@@ -1,3 +1,14 @@
+# luatorch 0.57.0
+
+- fix `MultiheadAttention` 3-D `attn_mask` padding when combined with
+  `add_bias_kv` or `add_zero_attn`: the padding keeps the per-head leading
+  dimension, so float and boolean per-head masks no longer fail in `torch.cat`;
+- add `F.multi_margin_loss`, `F.multilabel_margin_loss`,
+  `F.gaussian_nll_loss`, `F.triplet_margin_with_distance_loss`, `F.unfold` and
+  their `nn.*` module forms, plus `torch.stride`, `torch.storage_offset`,
+  `torch.retain_grad`, `torch.register_hook` and `torch.requires_grad_` aliases;
+- tests: 1592 passed, 0 failures, including the attention-mask regression.
+
 # luatorch 0.56.1
 
 - fix `MultiheadAttention` when a 3-D `attn_mask` is combined with
