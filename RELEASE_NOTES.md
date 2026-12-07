@@ -1,3 +1,13 @@
+# luatorch 0.60.0
+
+- add a real-bridge FFT: `torch.fft.rfft`, `fft`, `ifft`, `irfft` return/accept
+  a real tensor with a final `{real, imag}` dimension, avoiding a public complex
+  dtype for now;
+- supports `n`, 1-based `dim` and `norm = "backward"|"ortho"|"forward"`, plus
+  `torch.fft.fftfreq`/`rfftfreq`;
+- known DFT values, round-trips, validation and autograd through the real view
+  are covered; 1605 tests, 0 failures.
+
 # luatorch 0.59.0
 
 - add `nn.utils.spectral_norm` (power iteration, `weight_orig` plus

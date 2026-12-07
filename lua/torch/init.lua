@@ -22,7 +22,7 @@ local fun = require("fun")
 
 local torch = {}
 
-torch.VERSION = "0.59.0"
+torch.VERSION = "0.60.0"
 torch.version = libmod.version
 torch.__version = libmod.version
 torch.Tensor = Tensor
@@ -1663,6 +1663,86 @@ function torch.autograd_gradgradcheck(fn, inputs, opts)
   return true
 end
 torch.autograd.gradgradcheck = torch.autograd_gradgradcheck
+
+-- FFT (real bridge) -----------------------------------------------------------
+-- luatorch has no complex dtype yet.  These functions return/accept the ATen
+-- complex result as a real tensor with a final dimension of size 2 (real,
+-- imag), so real-input FFTs are usable without changing the tensor model.
+torch.fft = torch.fft or {}
+
+local function fft_check(input, name)
+  if not torch.is_tensor(input) then
+    error(name .. " expects a Tensor", 3)
+  end
+  if not input:is_floating_point() then
+    error(name .. " expects a floating-point Tensor", 3)
+  end
+end
+
+local function fft_call(name, fn, input, n, dim, norm)
+  fft_check(input, "torch.fft." .. name)
+  if n ~= nil then
+    if type(n) ~= "number" or n % 1 ~= 0 or n < 1 then
+      error("torch.fft." .. name .. " n must be a positive integer", 3)
+    end
+  end
+  if norm ~= nil and norm ~= "backward" and norm ~= "ortho" and
+      norm ~= "forward" then
+    error("torch.fft." .. name .. " norm must be backward, ortho or forward", 3)
+  end
+  local axis = input:_cdim(dim or -1)
+  return torch.Tensor._wrap_pointer(fn(input.h, n or 0, n and 1 or 0, axis, norm))
+end
+
+function torch.fft.rfft(input, n, dim, norm)
+  return fft_call("rfft", lib.lt_fft_rfft, input, n, dim, norm)
+end
+
+function torch.fft.fft(input, n, dim, norm)
+  return fft_call("fft", lib.lt_fft_fft, input, n, dim, norm)
+end
+
+function torch.fft.ifft(input, n, dim, norm)
+  if input:dim() == 0 or input:size(input:dim()) ~= 2 then
+    error("torch.fft.ifft expects a real/imag pair in the last dimension", 3)
+  end
+  return fft_call("ifft", lib.lt_fft_ifft, input, n, dim, norm)
+end
+
+function torch.fft.irfft(input, n, dim, norm)
+  if input:dim() == 0 or input:size(input:dim()) ~= 2 then
+    error("torch.fft.irfft expects a real/imag pair in the last dimension", 3)
+  end
+  return fft_call("irfft", lib.lt_fft_irfft, input, n, dim, norm)
+end
+
+function torch.fft.fftfreq(n, d)
+  if type(n) ~= "number" or n % 1 ~= 0 or n < 1 then
+    error("torch.fft.fftfreq n must be a positive integer", 3)
+  end
+  d = d or 1
+  if type(d) ~= "number" or d <= 0 then
+    error("torch.fft.fftfreq d must be positive", 3)
+  end
+  local values = torch.arange(0, n):to(torch.get_default_dtype())
+    / (n * d)
+  local start = math.floor(n / 2) + 1
+  if n % 2 == 1 then start = start + 1 end
+  for index = start, n do values:set(index, values:get(index) - 1 / d) end
+  return values
+end
+
+function torch.fft.rfftfreq(n, d)
+  if type(n) ~= "number" or n % 1 ~= 0 or n < 1 then
+    error("torch.fft.rfftfreq n must be a positive integer", 3)
+  end
+  d = d or 1
+  if type(d) ~= "number" or d <= 0 then
+    error("torch.fft.rfftfreq d must be positive", 3)
+  end
+  return torch.arange(0, math.floor(n / 2) + 1)
+    :to(torch.get_default_dtype()) / (n * d)
+end
 
 -- free-function aliases ------------------------------------------------------
 

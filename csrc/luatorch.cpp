@@ -9,6 +9,10 @@
 #include "luatorch.h"
 
 #include <ATen/ATen.h>
+#include <ATen/ops/fft_fft.h>
+#include <ATen/ops/fft_ifft.h>
+#include <ATen/ops/fft_irfft.h>
+#include <ATen/ops/fft_rfft.h>
 #include <ATen/CPUGeneratorImpl.h>
 #include <ATen/ops/pad.h>
 #include <ATen/ops/special_bessel_j0.h>
@@ -5098,6 +5102,64 @@ lt_tensor* lt_load(const char* path) {
     at::Tensor tensor;
     torch::load(tensor, std::string(path));
     return wrap(tensor);
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_fft_rfft(const lt_tensor* t, int64_t n, int has_n,
+                       int64_t dim, const char* norm) {
+  try {
+    clear_error();
+    std::optional<int64_t> n_opt;
+    if (has_n) n_opt = n;
+    std::optional<std::string> norm_opt;
+    if (norm != nullptr && norm[0] != '\0') norm_opt = norm;
+    auto out = at::view_as_real(at::fft_rfft(t->t, n_opt, dim, norm_opt));
+    return wrap(out.contiguous());
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_fft_fft(const lt_tensor* t, int64_t n, int has_n,
+                      int64_t dim, const char* norm) {
+  try {
+    clear_error();
+    std::optional<int64_t> n_opt;
+    if (has_n) n_opt = n;
+    std::optional<std::string> norm_opt;
+    if (norm != nullptr && norm[0] != '\0') norm_opt = norm;
+    auto out = at::view_as_real(at::fft_fft(t->t, n_opt, dim, norm_opt));
+    return wrap(out.contiguous());
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_fft_ifft(const lt_tensor* t, int64_t n, int has_n,
+                       int64_t dim, const char* norm) {
+  try {
+    clear_error();
+    std::optional<int64_t> n_opt;
+    if (has_n) n_opt = n;
+    std::optional<std::string> norm_opt;
+    if (norm != nullptr && norm[0] != '\0') norm_opt = norm;
+    auto complex = at::view_as_complex(t->t.contiguous());
+    auto out = at::view_as_real(at::fft_ifft(complex, n_opt, dim, norm_opt));
+    return wrap(out.contiguous());
+  }
+  LT_CATCH_NULL
+}
+
+lt_tensor* lt_fft_irfft(const lt_tensor* t, int64_t n, int has_n,
+                        int64_t dim, const char* norm) {
+  try {
+    clear_error();
+    std::optional<int64_t> n_opt;
+    if (has_n) n_opt = n;
+    std::optional<std::string> norm_opt;
+    if (norm != nullptr && norm[0] != '\0') norm_opt = norm;
+    auto complex = at::view_as_complex(t->t.contiguous());
+    auto out = at::fft_irfft(complex, n_opt, dim, norm_opt);
+    return wrap(out.contiguous());
   }
   LT_CATCH_NULL
 }

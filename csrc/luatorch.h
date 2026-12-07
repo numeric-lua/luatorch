@@ -606,6 +606,14 @@ int        lt_is_grad_enabled(void);
 int        lt_save(const lt_tensor* t, const char* path);
 lt_tensor* lt_load(const char* path);
 
+lt_tensor* lt_fft_rfft(const lt_tensor* t, int64_t n, int has_n,
+                       int64_t dim, const char* norm);
+lt_tensor* lt_fft_fft(const lt_tensor* t, int64_t n, int has_n,
+                      int64_t dim, const char* norm);
+lt_tensor* lt_fft_ifft(const lt_tensor* t, int64_t n, int has_n,
+                       int64_t dim, const char* norm);
+lt_tensor* lt_fft_irfft(const lt_tensor* t, int64_t n, int has_n,
+                        int64_t dim, const char* norm);
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

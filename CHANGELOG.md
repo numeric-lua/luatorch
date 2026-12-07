@@ -5,6 +5,22 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.60.0] — 2026-12-07
+
+### Added
+
+- `torch.fft.rfft`/`fft`/`ifft`/`irfft` expose ATen's complex FFT through a
+  real tensor with a final `{real, imag}` dimension; `n`, `dim` and `norm`
+  follow PyTorch;
+- `torch.fft.fftfreq` and `torch.fft.rfftfreq` build frequency grids;
+- `tests/test_fft.lua` covers known DFT values, round-trips, frequencies,
+  validation and autograd through the real view (1605 tests total).
+
+### Changed
+
+- `docs/api.md` documents the real FFT bridge; a full complex dtype remains
+  future work.
+
 ## [0.59.0] — 2026-12-07
 
 ### Added
