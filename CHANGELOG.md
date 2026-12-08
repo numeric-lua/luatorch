@@ -5,6 +5,17 @@ All notable changes to luatorch are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `F.max_unpool1d`, `F.max_unpool2d`, `F.max_unpool3d`,
+  `nn.MaxUnpool1d`, `nn.MaxUnpool2d`, and `nn.MaxUnpool3d` scatter pooled
+  values back into their spatial positions using integer indices.
+
+### Tests
+
+- `tests/test_max_unpool.lua` covers 1-D/2-D/3-D unpooling, rectangular
+  output sizes, modules, gradients, dtypes, and validation;
+
 ## [0.136.1] — 2026-12-07
 
 ### Fixed

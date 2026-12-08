@@ -179,6 +179,8 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.LPPool2d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling over the kernel |
 | `nn.LPPool3d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling for NCDHW |
 | `nn.Unfold(kernel, dilation?, padding?, stride?)` | sliding NCHW blocks |
+| `nn.Fold(output_size, kernel, dilation?, padding?, stride?)` | inverse of unfold |
+| `nn.MaxUnpool1d/2d/3d(kernel, stride?, padding?)` | scatter pooled values by indices |
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
 | `nn.BatchNorm1d(features, opts?)` | NC/NCL batch normalization |
 | `nn.BatchNorm3d(features, opts?)` | NCDHW batch normalization |
@@ -467,6 +469,7 @@ F.multilabel_margin_loss(x, target, reduction?)
 F.gaussian_nll_loss(x, target, variance, reduction?, full?, eps?)
 F.triplet_margin_with_distance_loss(a, p, n, margin?, distance?, swap?, reduction?)
 F.unfold(x, kernel, dilation?, padding?, stride?)
+F.max_unpool1d/2d/3d(x, indices, output_size, kernel?, stride?, padding?)
 F.dropout(x, p, training, inplace)
 F.pad(x, pad, mode?, value?)   -- pad order: last dim first; opts table also
 F.interpolate(x, opts)         -- nearest/linear/bilinear/bicubic/trilinear

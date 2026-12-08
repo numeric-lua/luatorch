@@ -419,6 +419,28 @@ function Fold:forward(input)
     self.padding, self.stride)
 end
 
+local function make_unpool(name, rank)
+  local cls = Module.class(name)
+  function cls.new(kernel_size, stride, padding)
+    local self = setmetatable(Module.new(), cls)
+    self.kernel_size = kernel_size
+    self.stride = stride or kernel_size
+    self.padding = padding or 0
+    return self
+  end
+  function cls:forward(input, indices, output_size)
+    local fn = rank == 1 and F.max_unpool1d or
+      (rank == 2 and F.max_unpool2d or F.max_unpool3d)
+    return fn(input, indices, output_size, self.kernel_size, self.stride,
+      self.padding)
+  end
+  return cls
+end
+
+local MaxUnpool1d = make_unpool("MaxUnpool1d", 1)
+local MaxUnpool2d = make_unpool("MaxUnpool2d", 2)
+local MaxUnpool3d = make_unpool("MaxUnpool3d", 3)
+
 return {
   MaxPool2d = MaxPool2d,
   AvgPool2d = AvgPool2d,
@@ -437,4 +459,7 @@ return {
   LPPool3d = LPPool3d,
   Unfold = Unfold,
   Fold = Fold,
+  MaxUnpool1d = MaxUnpool1d,
+  MaxUnpool2d = MaxUnpool2d,
+  MaxUnpool3d = MaxUnpool3d,
 }

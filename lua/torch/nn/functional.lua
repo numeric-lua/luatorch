@@ -997,6 +997,59 @@ function F.fold(input, output_size, kernel_size, dilation, padding, stride)
     dh, dw, ph, pw, sh, sw))
 end
 
+local function max_unpool(input, indices, output_size, spatial, name)
+  if input:dim() ~= spatial + 2 or indices:dim() ~= input:dim() then
+    error(name .. " expects matching N,C,spatial tensors", 3)
+  end
+  if not indices:is_floating_point() then
+    -- integer indices are expected
+  else
+    error(name .. " indices must be integer", 3)
+  end
+  local sizes = {}
+  local total = 1
+  if type(output_size) == "number" then
+    for i = 1, spatial do sizes[i] = output_size end
+  elseif type(output_size) == "table" and #output_size == spatial then
+    for i = 1, spatial do sizes[i] = output_size[i] end
+  else
+    error(name .. " output_size must match the spatial rank", 3)
+  end
+  for i = 1, spatial do
+    if type(sizes[i]) ~= "number" or sizes[i] < 1 or sizes[i] % 1 ~= 0 then
+      error(name .. " output_size must contain positive integers", 3)
+    end
+    total = total * sizes[i]
+  end
+  local batch, channels = input:size(1), input:size(2)
+  local length = input:numel() / (batch * channels)
+  if indices:numel() ~= input:numel() then
+    error(name .. " indices must match the input shape", 3)
+  end
+  local output = torch.zeros(batch, channels, total,
+    { dtype = input:dtype() })
+  output = output:scatter(3, indices:reshape(batch, channels, length),
+    input:reshape(batch, channels, length))
+  local shape = { batch, channels }
+  for i = 1, spatial do shape[#shape + 1] = sizes[i] end
+  return output:reshape(shape)
+end
+
+function F.max_unpool1d(input, indices, output_size, kernel_size, stride,
+    padding)
+  return max_unpool(input, indices, output_size, 1, "max_unpool1d")
+end
+
+function F.max_unpool2d(input, indices, output_size, kernel_size, stride,
+    padding)
+  return max_unpool(input, indices, output_size, 2, "max_unpool2d")
+end
+
+function F.max_unpool3d(input, indices, output_size, kernel_size, stride,
+    padding)
+  return max_unpool(input, indices, output_size, 3, "max_unpool3d")
+end
+
 function F.mse_loss(input, target, reduction)
   reduction = normalize_reduction(reduction)
   local squared = input:sub(target):pow(2)

@@ -207,6 +207,7 @@ local files = {
   "test_loss_aliases2.lua",
   "test_losses_unfold.lua",
   "test_loss_modules_extra.lua",
+  "test_max_unpool.lua",
   "test_misc_aliases.lua",
   "test_compare_aliases.lua",
   "test_compare_ops.lua",
