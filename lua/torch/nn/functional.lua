@@ -668,6 +668,64 @@ function F.lp_pool3d(input, norm_type, kernel_size, stride, padding,
   return pooled:mul(kd * kh * kw):pow(1 / norm_type)
 end
 
+function F.pixel_shuffle(input, upscale_factor)
+  if input:dim() ~= 4 then
+    error("pixel_shuffle expects an NCHW tensor", 3)
+  end
+  if type(upscale_factor) ~= "number" or upscale_factor < 1 or
+      upscale_factor % 1 ~= 0 then
+    error("pixel_shuffle upscale_factor must be a positive integer", 3)
+  end
+  local sizes = input:sizes()
+  local batch, channels, height, width = sizes[1], sizes[2], sizes[3], sizes[4]
+  local factor = upscale_factor
+  if channels % (factor * factor) ~= 0 then
+    error("pixel_shuffle channels must be divisible by upscale_factor^2", 3)
+  end
+  local base = channels / (factor * factor)
+  return input:reshape(batch, base, factor, factor, height, width)
+    :permute(1, 2, 5, 3, 6, 4)
+    :reshape(batch, base, height * factor, width * factor)
+end
+
+function F.pixel_unshuffle(input, downscale_factor)
+  if input:dim() ~= 4 then
+    error("pixel_unshuffle expects an NCHW tensor", 3)
+  end
+  if type(downscale_factor) ~= "number" or downscale_factor < 1 or
+      downscale_factor % 1 ~= 0 then
+    error("pixel_unshuffle downscale_factor must be a positive integer", 3)
+  end
+  local sizes = input:sizes()
+  local batch, channels, height, width = sizes[1], sizes[2], sizes[3], sizes[4]
+  local factor = downscale_factor
+  if height % factor ~= 0 or width % factor ~= 0 then
+    error("pixel_unshuffle spatial sizes must be divisible by the factor", 3)
+  end
+  local out_h, out_w = height / factor, width / factor
+  return input:reshape(batch, channels, out_h, factor, out_w, factor)
+    :permute(1, 2, 4, 6, 3, 5)
+    :reshape(batch, channels * factor * factor, out_h, out_w)
+end
+
+function F.channel_shuffle(input, groups)
+  if input:dim() ~= 4 then
+    error("channel_shuffle expects an NCHW tensor", 3)
+  end
+  if type(groups) ~= "number" or groups < 1 or groups % 1 ~= 0 then
+    error("channel_shuffle groups must be a positive integer", 3)
+  end
+  local sizes = input:sizes()
+  local batch, channels, height, width = sizes[1], sizes[2], sizes[3], sizes[4]
+  if channels % groups ~= 0 then
+    error("channel_shuffle channels must be divisible by groups", 3)
+  end
+  local per_group = channels / groups
+  return input:reshape(batch, groups, per_group, height, width)
+    :transpose(2, 3)
+    :reshape(batch, channels, height, width)
+end
+
 -- Interpolation --------------------------------------------------------------
 
 function F.interpolate(input, opts)

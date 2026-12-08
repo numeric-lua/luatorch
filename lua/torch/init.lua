@@ -4291,6 +4291,28 @@ function torch.is_set_to(first, second)
   return first == second
 end
 
+function torch.pixel_shuffle(input, upscale_factor)
+  if not Tensor.is_tensor(input) then
+    error("torch.pixel_shuffle expects a tensor", 2)
+  end
+  return require("torch.nn.functional").pixel_shuffle(input, upscale_factor)
+end
+
+function torch.pixel_unshuffle(input, downscale_factor)
+  if not Tensor.is_tensor(input) then
+    error("torch.pixel_unshuffle expects a tensor", 2)
+  end
+  return require("torch.nn.functional").pixel_unshuffle(input,
+    downscale_factor)
+end
+
+function torch.channel_shuffle(input, groups)
+  if not Tensor.is_tensor(input) then
+    error("torch.channel_shuffle expects a tensor", 2)
+  end
+  return require("torch.nn.functional").channel_shuffle(input, groups)
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)

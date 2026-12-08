@@ -12,7 +12,10 @@ All notable changes to luatorch are recorded here. The format follows
   values back into their spatial positions using integer indices;
 - `torch.initial_seed`, `torch.empty_strided`, `torch.get_flush_denormal`,
   `torch.linalg.cholesky_solve`, and `torch.is_set_to` add runtime and
-  layout aliases.
+  layout aliases;
+- `F.pixel_shuffle`, `F.pixel_unshuffle`, `F.channel_shuffle`,
+  `torch.pixel_shuffle`, `torch.pixel_unshuffle`, and
+  `torch.channel_shuffle` expose the channel-layout transforms functionally.
 
 ### Tests
 
@@ -20,6 +23,8 @@ All notable changes to luatorch are recorded here. The format follows
   output sizes, modules, gradients, dtypes, and validation;
 - `tests/test_runtime_aliases.lua` covers seed tracking, strided allocation,
   flush-denormal state, Cholesky solve, and storage identity;
+- `tests/test_pixel_shuffle_ops.lua` covers pixel/channel shuffles, inverse
+  round-trips, dtypes, gradients, and validation;
 
 ## [0.136.1] — 2026-12-07
 

@@ -469,6 +469,7 @@ F.multilabel_margin_loss(x, target, reduction?)
 F.gaussian_nll_loss(x, target, variance, reduction?, full?, eps?)
 F.triplet_margin_with_distance_loss(a, p, n, margin?, distance?, swap?, reduction?)
 F.unfold(x, kernel, dilation?, padding?, stride?)
+F.pixel_shuffle(x, r) / F.pixel_unshuffle(x, r) / F.channel_shuffle(x, groups)
 F.max_unpool1d/2d/3d(x, indices, output_size, kernel?, stride?, padding?)
 F.dropout(x, p, training, inplace)
 F.pad(x, pad, mode?, value?)   -- pad order: last dim first; opts table also
