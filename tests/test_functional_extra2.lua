@@ -1,0 +1,72 @@
+-- Functional PReLU, RReLU, GLU, Gumbel softmax, adaptive max pool 1-D.
+
+local torch = require("torch")
+local F = require("torch.nn.functional")
+
+test("prelu applies one slope per channel", function()
+  local input = torch.tensor({{-2, 3}, {-4, 5}}, {dtype = torch.float64})
+  local weight = torch.tensor({0.5, 0.25}, {dtype = torch.float64})
+  local output = F.prelu(input, weight)
+  assert_eq(output:get(1, 1), -1)
+  assert_eq(output:get(1, 2), 3)
+  assert_eq(output:get(2, 1), -2)
+  assert_eq(output:get(2, 2), 5)
+end)
+
+test("prelu accepts a single shared weight", function()
+  local input = torch.tensor({-2, 3}, {dtype = torch.float64})
+  local output = F.prelu(input, torch.tensor({0.5}, {dtype = torch.float64}))
+  assert_eq(output:get(1), -1)
+  assert_eq(output:get(2), 3)
+end)
+
+test("rrelu uses the mean slope in eval mode", function()
+  local input = torch.tensor({-2, 3}, {dtype = torch.float64})
+  local output = F.rrelu(input, 0.1, 0.3, false)
+  assert_near(output:get(1), -0.4, 1e-12)
+  assert_eq(output:get(2), 3)
+  local training = F.rrelu(input, 0.1, 0.3, true)
+  assert_true(training:get(1) <= -0.2 and training:get(1) >= -0.6)
+end)
+
+test("glu splits the last dimension", function()
+  local input = torch.tensor({{1, 2}}, {dtype = torch.float64})
+  local output = F.glu(input, 2)
+  assert_shape(output, {1, 1})
+  assert_near(output:get(1, 1), 1 / (1 + math.exp(-2)), 1e-12)
+end)
+
+test("gumbel_softmax returns probabilities or a one-hot sample", function()
+  local logits = torch.tensor({{1, 2, 3}}, {dtype = torch.float64})
+  local soft = F.gumbel_softmax(logits, 1, false, 2)
+  assert_shape(soft, {1, 3})
+  assert_near(soft:sum():item(), 1, 1e-9)
+  local hard = F.gumbel_softmax(logits, 1, true, 2)
+  assert_near(hard:sum():item(), 1, 1e-12)
+  for i = 1, 3 do
+    assert_true(hard:get(1, i) == 0 or hard:get(1, i) == 1)
+  end
+end)
+
+test("adaptive_max_pool1d returns values and indices", function()
+  local input = torch.tensor({{1, 3, 2, 5}}, {dtype = torch.float64})
+  local values, indices = F.adaptive_max_pool1d(input, 2, true)
+  assert_eq(values:totable(), {{3, 5}})
+  assert_eq(indices:totable(), {{2, 4}})
+  local ncl = torch.arange(12, {dtype = torch.float64}):reshape(1, 1, 12)
+  local pooled = F.adaptive_max_pool1d(ncl, 3)
+  assert_shape(pooled, {1, 1, 3})
+end)
+
+test("new functional helpers validate and preserve dtypes", function()
+  local input = torch.tensor({-1, 2}, {dtype = torch.float16})
+  assert_eq(F.prelu(input, torch.tensor({0.5},
+    {dtype = torch.float16})):dtype(), "float16")
+  assert_eq(F.rrelu(input, 0.1, 0.3, false):dtype(), "float16")
+  assert_error(function() F.prelu(input, torch.zeros(3)) end, "weight")
+  assert_error(function() F.rrelu(input, 0.5, 0.1) end, "lower")
+  assert_error(function() F.glu(torch.zeros(3), 1) end, "even")
+  assert_error(function() F.gumbel_softmax(input, 0) end, "tau")
+  assert_error(function() F.adaptive_max_pool1d(torch.zeros(2, 2), 3) end,
+    "exceeds")
+end)

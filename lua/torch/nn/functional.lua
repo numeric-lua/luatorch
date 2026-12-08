@@ -1506,4 +1506,104 @@ function F.feature_alpha_dropout(input, p, training, inplace)
     "feature_alpha_dropout")
 end
 
+function F.prelu(input, weight)
+  if not torch.is_tensor(weight) then
+    error("prelu expects a tensor weight", 3)
+  end
+  local dims = input:dim()
+  if dims == 0 then error("prelu expects at least 1 dimension", 3) end
+  local channels = input:size(dims == 1 and 1 or 2)
+  if weight:numel() ~= 1 and weight:numel() ~= channels then
+    error("prelu weight must have one value or one per channel", 3)
+  end
+  local shape = { 1 }
+  if dims > 1 then
+    shape[2] = weight:numel()
+    for i = 3, dims do shape[i] = 1 end
+  end
+  local w = weight:reshape(shape)
+  return torch.maximum(input, torch.zeros_like(input))
+    :add(torch.minimum(input, torch.zeros_like(input)):mul(w))
+end
+
+function F.rrelu(input, lower, upper, training, inplace)
+  lower = lower or (1 / 8)
+  upper = upper or (1 / 3)
+  if lower < 0 or upper < lower then
+    error("rrelu expects 0 <= lower <= upper", 3)
+  end
+  local slope
+  if training then
+    slope = torch.rand(input:sizes(), { dtype = input:dtype() })
+      :mul(upper - lower):add(lower)
+  else
+    slope = torch.full_like(input, (lower + upper) / 2)
+  end
+  local negative = input:lt(0):to(input:dtype())
+  local output = input:mul(negative:mul(slope):add(negative:neg():add(1)))
+  if inplace then input:copy_(output); return input end
+  return output
+end
+
+function F.glu(input, dim)
+  dim = dim or -1
+  if dim < 0 then dim = input:dim() + dim + 1 end
+  local size = input:size(dim)
+  if size % 2 ~= 0 then
+    error("glu expects an even size along the split dimension", 3)
+  end
+  local half = size / 2
+  local first = input:narrow(dim, 1, half)
+  local second = input:narrow(dim, half + 1, half)
+  return first:mul(second:sigmoid())
+end
+
+function F.gumbel_softmax(logits, tau, hard, dim)
+  tau = tau or 1
+  dim = dim or -1
+  if tau <= 0 then error("gumbel_softmax tau must be positive", 3) end
+  local uniform = torch.rand(logits:sizes(), { dtype = logits:dtype() })
+    :clamp_min(1e-20)
+  local noise = uniform:log():neg():log():neg()
+  local sample = logits:add(noise):div(tau):softmax(dim)
+  if hard then
+    local index = sample:argmax(dim, true)
+    local one_hot = torch.zeros_like(sample)
+    one_hot:scatter_(dim, index, torch.ones_like(index):to(sample:dtype()))
+    return one_hot
+  end
+  return sample
+end
+
+function F.adaptive_max_pool1d(input, output_size, return_indices)
+  if input:dim() ~= 2 and input:dim() ~= 3 then
+    error("adaptive_max_pool1d expects CL or NCL input", 3)
+  end
+  local out = type(output_size) == "table" and output_size[1] or output_size
+  if type(out) ~= "number" or out < 1 or out % 1 ~= 0 then
+    error("adaptive_max_pool1d output_size must be a positive integer", 3)
+  end
+  local length = input:size(input:dim())
+  if out > length then
+    error("adaptive_max_pool1d output_size exceeds the input length", 3)
+  end
+  local last = input:dim()
+  local values, indices = {}, {}
+  for i = 1, out do
+    local start = math.floor((i - 1) * length / out) + 1
+    local finish = math.ceil(i * length / out)
+    local segment = input:narrow(last, start, finish - start + 1)
+    local value, index = segment:max(last)
+    values[i] = value
+    if return_indices then
+      indices[i] = index:add(start - 1)
+    end
+  end
+  local pooled = torch.stack(values, last)
+  if return_indices then
+    return pooled, torch.stack(indices, last)
+  end
+  return pooled
+end
+
 return F

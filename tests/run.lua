@@ -258,6 +258,7 @@ local files = {
   "test_nn_init_extra.lua",
   "test_nn_shape.lua",
   "test_functional_activation.lua",
+  "test_functional_extra2.lua",
   "test_nn_padding.lua",
   "test_nn_padding2.lua",
   "test_pad.lua",

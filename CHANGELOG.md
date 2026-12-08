@@ -19,7 +19,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.dropout1d`, `F.dropout2d`, `F.dropout3d`, `F.alpha_dropout`, and
   `F.feature_alpha_dropout` add the functional dropout variants;
 - `torch.dropout`, `torch.dropout1d/2d/3d`, `torch.alpha_dropout`, and
-  `torch.feature_alpha_dropout` expose those variants at the top level.
+  `torch.feature_alpha_dropout` expose those variants at the top level;
+- `F.prelu`, `F.rrelu`, `F.glu`, `F.gumbel_softmax`, and
+  `F.adaptive_max_pool1d` add the remaining functional activations and 1-D
+  adaptive max pooling.
 
 ### Tests
 
@@ -33,6 +36,8 @@ All notable changes to luatorch are recorded here. The format follows
   inplace/eval behavior, dtypes, and validation;
 - `tests/test_dropout_aliases.lua` covers the top-level aliases, channel
   consistency, inplace/eval behavior, dtypes, and validation;
+- `tests/test_functional_extra2.lua` covers PReLU/RReLU/GLU/Gumbel softmax,
+  adaptive max pooling with indices, dtypes, and validation;
 
 ## [0.136.1] — 2026-12-07
 
