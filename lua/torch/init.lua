@@ -4908,6 +4908,52 @@ function torch.gammaincc(a, b)
   return torch.special.gammaincc(a, b)
 end
 
+function torch.airy_ai(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.airy_ai expects a tensor", 2)
+  end
+  return torch.special.airy_ai(tensor)
+end
+
+function torch.multigammaln(tensor, dimensions)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.multigammaln expects a tensor", 2)
+  end
+  if type(dimensions) ~= "number" or dimensions < 1 or
+      dimensions % 1 ~= 0 then
+    error("torch.multigammaln dimensions must be a positive integer", 2)
+  end
+  return torch.special.multigammaln(tensor, dimensions)
+end
+
+function torch.modified_bessel_i0(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.modified_bessel_i0 expects a tensor", 2)
+  end
+  return torch.special.modified_bessel_i0(tensor)
+end
+
+function torch.modified_bessel_i1(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.modified_bessel_i1 expects a tensor", 2)
+  end
+  return torch.special.modified_bessel_i1(tensor)
+end
+
+function torch.scaled_modified_bessel_k0(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.scaled_modified_bessel_k0 expects a tensor", 2)
+  end
+  return torch.special.scaled_modified_bessel_k0(tensor)
+end
+
+function torch.scaled_modified_bessel_k1(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.scaled_modified_bessel_k1 expects a tensor", 2)
+  end
+  return torch.special.scaled_modified_bessel_k1(tensor)
+end
+
 function torch.xlogy(a, b)
   if not Tensor.is_tensor(a) then
     error("torch.xlogy expects a tensor as its first argument", 2)

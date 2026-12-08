@@ -151,7 +151,9 @@ test("documented public functions exist", function()
       "pixel_unshuffle", "channel_shuffle", "dropout", "dropout1d",
       "dropout2d", "dropout3d", "alpha_dropout",
       "feature_alpha_dropout", "expit", "zeta", "psi", "gammaln",
-      "gammainc", "gammaincc" }) do
+      "gammainc", "gammaincc", "airy_ai", "multigammaln",
+      "modified_bessel_i0", "modified_bessel_i1",
+      "scaled_modified_bessel_k0", "scaled_modified_bessel_k1" }) do
     assert_true(api:find("torch." .. name, 1, true) ~= nil,
       "docs/api.md does not mention torch." .. name)
     assert_eq(type(torch[name]), "function", "torch." .. name .. " is missing")

@@ -25,7 +25,10 @@ All notable changes to luatorch are recorded here. The format follows
   adaptive max pooling;
 - `torch.expit`, `torch.zeta`, `torch.psi`, `torch.gammaln`,
   `torch.gammainc`, and `torch.gammaincc` expose the remaining special
-  functions at the top level.
+  functions at the top level;
+- `torch.airy_ai`, `torch.multigammaln`, `torch.modified_bessel_i0`,
+  `torch.modified_bessel_i1`, `torch.scaled_modified_bessel_k0`, and
+  `torch.scaled_modified_bessel_k1` complete that top-level surface.
 
 ### Tests
 
@@ -43,6 +46,8 @@ All notable changes to luatorch are recorded here. The format follows
   adaptive max pooling with indices, dtypes, and validation;
 - `tests/test_special_more_aliases.lua` covers expit/zeta/psi/gammaln and the
   incomplete gamma pair, scalar arguments, dtypes, and validation;
+- `tests/test_special_bessel.lua` covers Airy, multigamma, and modified
+  Bessel values, dtypes, and validation;
 
 ## [0.136.1] — 2026-12-07
 
