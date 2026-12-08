@@ -1,0 +1,56 @@
+-- Runtime aliases: initial_seed, empty_strided, get_flush_denormal,
+-- linalg.cholesky_solve, is_set_to.
+
+local torch = require("torch")
+
+test("initial_seed tracks manual_seed", function()
+  torch.manual_seed(1234)
+  assert_eq(torch.initial_seed(), 1234)
+  torch.manual_seed(99)
+  assert_eq(torch.initial_seed(), 99)
+end)
+
+test("empty_strided creates the requested layout", function()
+  local x = torch.empty_strided({2, 3}, {3, 1})
+  assert_shape(x, {2, 3})
+  assert_eq(torch.stride(x, 1), 3)
+  assert_eq(torch.stride(x, 2), 1)
+  local transposed = torch.empty_strided({2, 3}, {1, 2})
+  assert_eq(torch.stride(transposed, 1), 1)
+  assert_eq(torch.stride(transposed, 2), 2)
+end)
+
+test("empty_strided supports dtype options", function()
+  local x = torch.empty_strided({2, 2}, {2, 1}, {dtype = torch.float64})
+  assert_eq(x:dtype(), "float64")
+end)
+
+test("flush-denormal state is tracked", function()
+  assert_eq(torch.set_flush_denormal(false), true)
+  assert_eq(torch.get_flush_denormal(), false)
+  assert_eq(torch.set_flush_denormal(true), true)
+  assert_eq(torch.get_flush_denormal(), true)
+  torch.set_flush_denormal(false)
+end)
+
+test("linalg.cholesky_solve mirrors the top-level function", function()
+  local a = torch.tensor({{4, 0}, {0, 9}}, {dtype = torch.float64})
+  local b = torch.tensor({{4}, {9}}, {dtype = torch.float64})
+  local factor = a:cholesky()
+  local x = torch.linalg.cholesky_solve(b, factor)
+  assert_near(x:get(1, 1), 1, 1e-12)
+  assert_near(x:get(2, 1), 1, 1e-12)
+end)
+
+test("is_set_to is conservative about storage identity", function()
+  local x = torch.zeros(2, 2)
+  assert_eq(torch.is_set_to(x, x), true)
+  assert_eq(torch.is_set_to(x, x:clone()), false)
+  assert_eq(torch.is_set_to(x, x:t()), false)
+end)
+
+test("runtime aliases validate arguments", function()
+  assert_error(function() torch.empty_strided({2}, {1, 2}) end, "matching")
+  assert_error(function() torch.empty_strided({2}, {0}) end, "positive")
+  assert_error(function() torch.is_set_to(1, 2) end, "expects a tensor")
+end)

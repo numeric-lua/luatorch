@@ -9,12 +9,17 @@ All notable changes to luatorch are recorded here. The format follows
 
 - `F.max_unpool1d`, `F.max_unpool2d`, `F.max_unpool3d`,
   `nn.MaxUnpool1d`, `nn.MaxUnpool2d`, and `nn.MaxUnpool3d` scatter pooled
-  values back into their spatial positions using integer indices.
+  values back into their spatial positions using integer indices;
+- `torch.initial_seed`, `torch.empty_strided`, `torch.get_flush_denormal`,
+  `torch.linalg.cholesky_solve`, and `torch.is_set_to` add runtime and
+  layout aliases.
 
 ### Tests
 
 - `tests/test_max_unpool.lua` covers 1-D/2-D/3-D unpooling, rectangular
   output sizes, modules, gradients, dtypes, and validation;
+- `tests/test_runtime_aliases.lua` covers seed tracking, strided allocation,
+  flush-denormal state, Cholesky solve, and storage identity;
 
 ## [0.136.1] — 2026-12-07
 

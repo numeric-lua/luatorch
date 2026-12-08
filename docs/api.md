@@ -237,6 +237,7 @@ Like-constructors:
 torch.zeros_like(t, opts?)
 torch.ones_like(t, opts?)
 torch.empty_like(t, opts?)
+torch.empty_strided(sizes, strides, opts?)
 torch.full_like(t, value, opts?)
 torch.rand_like(t)
 torch.randn_like(t)
@@ -391,7 +392,8 @@ virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 `torch.set_num_interop_threads(n)`/`get_num_interop_threads()` control inter-op
 parallelism (set interop once, before parallel work); `torch.parallel_info()`
 returns the ATen/OpenMP/MKL diagnostic string. `torch.set_flush_denormal(on)`
-toggles FTZ/DAZ and returns whether the mode was applied.
+toggles FTZ/DAZ and returns whether the mode was applied;
+`torch.get_flush_denormal()` reports the tracked state.
 
 ## `torch.distributions`
 
@@ -888,6 +890,7 @@ torch.linalg.det(a)      torch.linalg.slogdet(a)
 torch.linalg.solve(a, b, opts?)  torch.linalg.cholesky(a) torch.linalg.svd(a)
 torch.linalg.cholesky_inverse(a, upper?)  -- inverse from a Cholesky factor
 torch.cholesky_solve(b, factor, upper?)   -- solve from a Cholesky factor
+torch.linalg.cholesky_solve(b, factor, upper?)
 torch.linalg.solve_ex(a, b, opts?)  -- solution plus int32 info
 torch.linalg.cholesky_ex(a, opts?)
 torch.linalg.eigh(a, uplo?)  torch.linalg.eigvalsh(a, uplo?)
@@ -2241,6 +2244,7 @@ a:equal(b)              -- same shape and exactly equal values
 a:isclose(b, rtol?, atol?, equal_nan?)   -- elementwise bool tensor
 a:allclose(b, rtol?, atol?, equal_nan?)  -- one bool for the whole tensor
 torch.equal(a, b)
+torch.is_set_to(a, b)  -- conservative: true for the same Tensor wrapper
 torch.greater(a, b) / torch.less(a, b)
 torch.greater_equal(a, b) / torch.less_equal(a, b) / torch.not_equal(a, b)
 torch.gt(a, b) / torch.lt(a, b) / torch.ge(a, b) / torch.le(a, b) / torch.ne(a, b)
@@ -2444,7 +2448,7 @@ torch.meshgrid(t1, t2, ..., indexing?)
 torch.cosine_similarity(x1, x2, dim?, eps?)
 torch.pairwise_distance(x1, x2, p?, eps?, keepdim?)
 torch.pdist(x, p?) / torch.cdist(x1, x2, p?)
-torch.manual_seed(seed) / torch.seed()
+torch.manual_seed(seed) / torch.seed() / torch.initial_seed()
 torch.get_rng_state() / torch.set_rng_state(state)
 torch.set_default_dtype(dtype)
 torch.get_default_dtype()

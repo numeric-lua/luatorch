@@ -4266,6 +4266,31 @@ function torch.requires_grad_(tensor, flag)
   return tensor:requires_grad_(flag)
 end
 
+function torch.empty_strided(sizes, strides, opts)
+  if type(sizes) ~= "table" or type(strides) ~= "table" or
+      #sizes ~= #strides then
+    error("torch.empty_strided expects matching size and stride tables", 2)
+  end
+  local storage = 1
+  for i = 1, #sizes do
+    if type(sizes[i]) ~= "number" or sizes[i] < 0 or
+        type(strides[i]) ~= "number" or strides[i] < 1 then
+      error("torch.empty_strided expects non-negative sizes and positive strides",
+        2)
+    end
+    storage = storage + (sizes[i] - 1) * strides[i]
+  end
+  local storage_tensor = torch.empty(storage, opts)
+  return storage_tensor:as_strided(sizes, strides, 0)
+end
+
+function torch.is_set_to(first, second)
+  if not Tensor.is_tensor(first) then
+    error("torch.is_set_to expects a tensor", 2)
+  end
+  return first == second
+end
+
 function torch.fill_(tensor, value)
   if not Tensor.is_tensor(tensor) then
     error("torch.fill_ expects a tensor", 2)
@@ -5217,6 +5242,9 @@ torch.linalg = {
     end
     return a:lu_factor_ex(opts)
   end,
+  cholesky_solve = function(b, factor, upper)
+    return torch.cholesky_solve(b, factor, upper)
+  end,
   lu_solve = function(lu, pivots, b, opts)
     return lu:lu_solve(pivots, b, opts)
   end,
@@ -6163,12 +6191,19 @@ function torch.set_num_threads(count)
   lib.lt_set_num_threads(count)
 end
 
+local flush_denormal_value = false
+
 function torch.set_flush_denormal(enabled)
   local result = lib.lt_set_flush_denormal(enabled and 1 or 0)
   if result == 0 and (enabled and 1 or 0) ~= 0 then
     return false
   end
+  flush_denormal_value = enabled and true or false
   return result ~= 0
+end
+
+function torch.get_flush_denormal()
+  return flush_denormal_value
 end
 
 function torch.set_num_interop_threads(count)
@@ -6284,9 +6319,16 @@ end
 
 -- utilities ------------------------------------------------------------------
 
+local initial_seed_value = 0
+
 function torch.manual_seed(seed)
   lib.lt_manual_seed(seed)
+  initial_seed_value = seed
   return seed
+end
+
+function torch.initial_seed()
+  return initial_seed_value
 end
 
 function torch.seed()
