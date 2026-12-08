@@ -17,7 +17,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.pixel_shuffle`, `torch.pixel_unshuffle`, and
   `torch.channel_shuffle` expose the channel-layout transforms functionally;
 - `F.dropout1d`, `F.dropout2d`, `F.dropout3d`, `F.alpha_dropout`, and
-  `F.feature_alpha_dropout` add the functional dropout variants.
+  `F.feature_alpha_dropout` add the functional dropout variants;
+- `torch.dropout`, `torch.dropout1d/2d/3d`, `torch.alpha_dropout`, and
+  `torch.feature_alpha_dropout` expose those variants at the top level.
 
 ### Tests
 
@@ -29,6 +31,8 @@ All notable changes to luatorch are recorded here. The format follows
   round-trips, dtypes, gradients, and validation;
 - `tests/test_dropout_functional.lua` covers channel/alpha dropout variants,
   inplace/eval behavior, dtypes, and validation;
+- `tests/test_dropout_aliases.lua` covers the top-level aliases, channel
+  consistency, inplace/eval behavior, dtypes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

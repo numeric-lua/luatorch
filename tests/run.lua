@@ -267,6 +267,7 @@ local files = {
   "test_nn_modules_extra.lua",
   "test_dropout_extra.lua",
   "test_dropout_functional.lua",
+  "test_dropout_aliases.lua",
   "test_pooling_functional.lua",
   "test_pixel_shuffle_ops.lua",
   "test_pool3d_extra.lua",

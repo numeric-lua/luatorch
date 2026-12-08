@@ -2371,6 +2371,9 @@ torch.retain_grad(t) / torch.register_hook(t, fn) / torch.requires_grad_(t, flag
 torch.pad(t, pad, mode?, value?)     -- nn.functional.pad; see docs/nn.md
 torch.interpolate(t, opts)           -- nn.functional.interpolate; see docs/nn.md
 torch.pixel_shuffle(t, r) / torch.pixel_unshuffle(t, r) / torch.channel_shuffle(t, groups)
+torch.dropout(t, p, training, inplace?) / torch.dropout1d(t, p, training, inplace?)
+torch.dropout2d(t, p, training, inplace?) / torch.dropout3d(t, p, training, inplace?)
+torch.alpha_dropout(t, p, training, inplace?) / torch.feature_alpha_dropout(...)
 torch.permute(t, d1, d2, ...) / torch.select(t, dim, index)
 torch.t(t) / torch.msort(t) / torch.isin(a, b, assume_unique?, invert?)
 -- isin sorts the test set once and binary-searches each element (O(n log m))

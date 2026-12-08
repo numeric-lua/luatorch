@@ -4291,6 +4291,50 @@ function torch.is_set_to(first, second)
   return first == second
 end
 
+function torch.dropout(input, p, training, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.dropout expects a tensor", 2)
+  end
+  return require("torch.nn.functional").dropout(input, p, training, inplace)
+end
+
+function torch.dropout1d(input, p, training, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.dropout1d expects a tensor", 2)
+  end
+  return require("torch.nn.functional").dropout1d(input, p, training, inplace)
+end
+
+function torch.dropout2d(input, p, training, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.dropout2d expects a tensor", 2)
+  end
+  return require("torch.nn.functional").dropout2d(input, p, training, inplace)
+end
+
+function torch.dropout3d(input, p, training, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.dropout3d expects a tensor", 2)
+  end
+  return require("torch.nn.functional").dropout3d(input, p, training, inplace)
+end
+
+function torch.alpha_dropout(input, p, training, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.alpha_dropout expects a tensor", 2)
+  end
+  return require("torch.nn.functional").alpha_dropout(input, p, training,
+    inplace)
+end
+
+function torch.feature_alpha_dropout(input, p, training, inplace)
+  if not Tensor.is_tensor(input) then
+    error("torch.feature_alpha_dropout expects a tensor", 2)
+  end
+  return require("torch.nn.functional").feature_alpha_dropout(input, p,
+    training, inplace)
+end
+
 function torch.pixel_shuffle(input, upscale_factor)
   if not Tensor.is_tensor(input) then
     error("torch.pixel_shuffle expects a tensor", 2)
