@@ -1413,4 +1413,97 @@ function F.dropout(input, p, training, inplace)
   return input:mul(scaled_mask)
 end
 
+local function channel_dropout_scale(input, p)
+  local sizes = input:sizes()
+  local shape
+  if #sizes == 2 then
+    shape = { sizes[1], 1 }
+  else
+    shape = { sizes[1], sizes[2] }
+    for i = 3, #sizes do shape[i] = 1 end
+  end
+  return torch.rand(shape, { dtype = input:dtype() }):ge(1 - p)
+    :to(input:dtype()):mul(1 / (1 - p))
+end
+
+local function channel_dropout(input, p, training, inplace, name, min_rank)
+  p = p or 0.5
+  if type(p) ~= "number" or p < 0 or p > 1 or p ~= p then
+    error(name .. " probability has to be between 0 and 1", 3)
+  end
+  if input:dim() < min_rank then
+    error(name .. " received too few dimensions", 3)
+  end
+  if not training or p == 0 then return input end
+  if p == 1 then
+    if inplace then return input:zero_() end
+    return torch.zeros_like(input)
+  end
+  local scale = channel_dropout_scale(input, p)
+  if inplace then
+    input:mul_(scale)
+    return input
+  end
+  return input:mul(scale)
+end
+
+function F.dropout1d(input, p, training, inplace)
+  return channel_dropout(input, p, training, inplace, "dropout1d", 2)
+end
+
+function F.dropout2d(input, p, training, inplace)
+  return channel_dropout(input, p, training, inplace, "dropout2d", 3)
+end
+
+function F.dropout3d(input, p, training, inplace)
+  return channel_dropout(input, p, training, inplace, "dropout3d", 4)
+end
+
+local function alpha_dropout(input, p, training, inplace, channelwise, name)
+  p = p or 0.5
+  if type(p) ~= "number" or p < 0 or p > 1 or p ~= p then
+    error(name .. " probability has to be between 0 and 1", 3)
+  end
+  if not training or p == 0 then return input end
+  local alpha_prime = -1.7580993408473766
+  local scale = 1.0507009873554805
+  if p == 1 then
+    local output = torch.full_like(input, alpha_prime * scale)
+    if inplace then input:copy_(output); return input end
+    return output
+  end
+  local mask
+  if channelwise then
+    local sizes = input:sizes()
+    local shape
+    if #sizes == 2 then
+      shape = { sizes[1], 1 }
+    else
+      shape = { sizes[1], sizes[2] }
+      for i = 3, #sizes do shape[i] = 1 end
+    end
+    mask = torch.rand(shape, { dtype = input:dtype() }):ge(1 - p)
+      :to(input:dtype())
+  else
+    mask = torch.rand(input:sizes(), { dtype = input:dtype() }):ge(1 - p)
+      :to(input:dtype())
+  end
+  local output = input:mul(mask):add(mask:neg():add(1):mul(alpha_prime))
+    :mul(scale)
+  if inplace then
+    input:copy_(output)
+    return input
+  end
+  return output
+end
+
+function F.alpha_dropout(input, p, training, inplace)
+  return alpha_dropout(input, p, training, inplace, false, "alpha_dropout")
+end
+
+function F.feature_alpha_dropout(input, p, training, inplace)
+  return alpha_dropout(input, p, training, inplace, true,
+    "feature_alpha_dropout")
+end
+
 return F

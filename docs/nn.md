@@ -472,6 +472,8 @@ F.unfold(x, kernel, dilation?, padding?, stride?)
 F.pixel_shuffle(x, r) / F.pixel_unshuffle(x, r) / F.channel_shuffle(x, groups)
 F.max_unpool1d/2d/3d(x, indices, output_size, kernel?, stride?, padding?)
 F.dropout(x, p, training, inplace)
+F.dropout1d/2d/3d(x, p, training, inplace)
+F.alpha_dropout(x, p, training, inplace) / F.feature_alpha_dropout(...)
 F.pad(x, pad, mode?, value?)   -- pad order: last dim first; opts table also
 F.interpolate(x, opts)         -- nearest/linear/bilinear/bicubic/trilinear
 F.scaled_dot_product_attention(q, k, v, opts?)  -- see below

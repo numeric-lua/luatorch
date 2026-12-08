@@ -15,7 +15,9 @@ All notable changes to luatorch are recorded here. The format follows
   layout aliases;
 - `F.pixel_shuffle`, `F.pixel_unshuffle`, `F.channel_shuffle`,
   `torch.pixel_shuffle`, `torch.pixel_unshuffle`, and
-  `torch.channel_shuffle` expose the channel-layout transforms functionally.
+  `torch.channel_shuffle` expose the channel-layout transforms functionally;
+- `F.dropout1d`, `F.dropout2d`, `F.dropout3d`, `F.alpha_dropout`, and
+  `F.feature_alpha_dropout` add the functional dropout variants.
 
 ### Tests
 
@@ -25,6 +27,8 @@ All notable changes to luatorch are recorded here. The format follows
   flush-denormal state, Cholesky solve, and storage identity;
 - `tests/test_pixel_shuffle_ops.lua` covers pixel/channel shuffles, inverse
   round-trips, dtypes, gradients, and validation;
+- `tests/test_dropout_functional.lua` covers channel/alpha dropout variants,
+  inplace/eval behavior, dtypes, and validation;
 
 ## [0.136.1] — 2026-12-07
 
