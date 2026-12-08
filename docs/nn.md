@@ -270,7 +270,11 @@ model:add(nn.Dropout(0.2))     -- append a module
 ```
 
 `nn.ModuleList({m1, m2})` stores modules for manual iteration
-(`list:get(1)`, `#list:parameters()`).
+(`list:get(1)`, `#list:parameters()`); `nn.ModuleDict({name = module, ...})`
+does the same by string key (`dict:get("name")`, `dict:set("name", module)`).
+
+`nn.Parameter(tensor, requires_grad?)` clones a tensor and enables gradients,
+providing a PyTorch-style entry point for bare parameters.
 
 `nn.ParameterList({p1, p2})` and `nn.ParameterDict({name = p, ...})` register
 bare tensors as parameters without defining a `forward`; use them inside a
@@ -1039,6 +1043,10 @@ last.
 ## Module utilities
 
 `model:apply(fn)` visits every child module before the parent;
+`nn.utils.clip_grad_norm_(parameters, max_norm, norm_type?)` scales gradients
+by their global norm and `nn.utils.clip_grad_value_(parameters, clip_value)`
+clamps each gradient; `nn.utils.clip_grad_norm` is the non-underscore alias.
+
 `nn.utils.parameters_to_vector(model:parameters())` flattens parameters into a
 detached 1-D vector (useful for optimizers that operate on a single vector), and
 `nn.utils.vector_to_parameters(vector, parameters)` copies the values back while

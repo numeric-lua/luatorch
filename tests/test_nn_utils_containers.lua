@@ -1,0 +1,72 @@
+-- nn.utils gradient clipping, ModuleDict, and Parameter.
+
+local torch = require("torch")
+local nn = require("torch.nn")
+
+test("clip_grad_norm_ scales gradients to the maximum norm", function()
+  local parameter = torch.tensor({3, 4}, {dtype = torch.float64,
+    requires_grad = true})
+  parameter:mul(parameter):sum():backward()
+  local total = nn.utils.clip_grad_norm_({parameter}, 1)
+  assert_near(total:item(), 10, 1e-12)
+  assert_near(parameter:grad():get(1), 0.6, 1e-4)
+  assert_near(parameter:grad():get(2), 0.8, 1e-4)
+end)
+
+test("clip_grad_value_ clamps every gradient entry", function()
+  local parameter = torch.tensor({3, -4}, {dtype = torch.float64,
+    requires_grad = true})
+  parameter:mul(parameter):sum():backward()
+  nn.utils.clip_grad_value_({parameter}, 1)
+  assert_eq(parameter:grad():totable(), {1, -1})
+end)
+
+test("clip_grad_norm is the non-underscore alias", function()
+  local parameter = torch.tensor({6}, {dtype = torch.float64,
+    requires_grad = true})
+  parameter:mul(parameter):sum():backward()
+  local total = nn.utils.clip_grad_norm({parameter}, 1)
+  assert_near(total:item(), 12, 1e-12)
+  assert_true(parameter:grad():get(1) <= 1)
+end)
+
+test("ModuleDict stores modules by key", function()
+  local first = nn.Linear(2, 3)
+  local second = nn.ReLU()
+  local dict = nn.ModuleDict({ first = first, activation = second })
+  assert_true(dict:get("first") == first)
+  assert_true(dict:get("activation") == second)
+  assert_eq(#dict:keys(), 2)
+  dict:set("third", nn.Linear(3, 1))
+  assert_eq(#dict:keys(), 3)
+end)
+
+test("ModuleDict exposes child parameters", function()
+  local dict = nn.ModuleDict({ layer = nn.Linear(2, 3) })
+  local parameters = dict:parameters()
+  assert_eq(#parameters, 2)
+end)
+
+test("Parameter clones data and enables gradients", function()
+  local source = torch.tensor({1, 2}, {dtype = torch.float64})
+  local parameter = nn.Parameter(source)
+  assert_true(parameter ~= source)
+  assert_true(parameter:requires_grad())
+  local frozen = nn.Parameter(source, false)
+  assert_true(not frozen:requires_grad())
+end)
+
+test("new utilities validate their inputs", function()
+  assert_error(function() nn.utils.clip_grad_norm_("bad", 1) end,
+    "list of tensors")
+  assert_error(function()
+    nn.utils.clip_grad_value_({torch.zeros(2)}, -1)
+  end, "non-negative")
+  assert_error(function()
+    nn.ModuleDict({ bad = torch.zeros(2) })
+  end, "modules")
+  assert_error(function()
+    local dict = nn.ModuleDict()
+    dict:set(1, nn.ReLU())
+  end, "strings")
+end)

@@ -278,4 +278,65 @@ function M.vector_to_parameters(vector, parameters)
   return parameters
 end
 
+local function collect_grads(parameters, name)
+  if type(parameters) ~= "table" then
+    error(name .. " expects a list of tensors", 3)
+  end
+  local grads = {}
+  for index = 1, #parameters do
+    local parameter = parameters[index]
+    if not torch.is_tensor(parameter) then
+      error(name .. " entry " .. index .. " is not a Tensor", 3)
+    end
+    local grad = parameter:grad()
+    if grad ~= nil then grads[#grads + 1] = grad end
+  end
+  return grads
+end
+
+function M.clip_grad_norm_(parameters, max_norm, norm_type)
+  max_norm = max_norm or 1
+  norm_type = norm_type or 2
+  if max_norm < 0 then error("clip_grad_norm_ max_norm must be >= 0", 3) end
+  local grads = collect_grads(parameters, "clip_grad_norm_")
+  local total
+  if norm_type == math.huge then
+    total = torch.tensor(0, { dtype = torch.float64 })
+    for _, grad in ipairs(grads) do
+      total = torch.maximum(total, grad:abs():max())
+    end
+  else
+    local sum = torch.tensor(0, { dtype = torch.float64 })
+    for _, grad in ipairs(grads) do
+      sum = sum:add(grad:abs():pow(norm_type):sum())
+    end
+    total = sum:pow(1 / norm_type)
+  end
+  local value = total:item()
+  if value > max_norm and value > 0 then
+    local scale = max_norm / (value + 1e-6)
+    torch.no_grad(function()
+      for _, grad in ipairs(grads) do grad:mul_(scale) end
+    end)
+  end
+  return total
+end
+
+function M.clip_grad_norm(parameters, max_norm, norm_type)
+  return M.clip_grad_norm_(parameters, max_norm, norm_type)
+end
+
+function M.clip_grad_value_(parameters, clip_value)
+  if type(clip_value) ~= "number" or clip_value < 0 then
+    error("clip_grad_value_ clip_value must be non-negative", 3)
+  end
+  local grads = collect_grads(parameters, "clip_grad_value_")
+  torch.no_grad(function()
+    for _, grad in ipairs(grads) do
+      grad:clamp_(-clip_value, clip_value)
+    end
+  end)
+  return parameters
+end
+
 return M

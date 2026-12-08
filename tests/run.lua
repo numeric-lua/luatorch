@@ -266,6 +266,7 @@ local files = {
   "test_interpolate.lua",
   "test_nn_pooling_extra.lua",
   "test_nn_modules_extra.lua",
+  "test_nn_utils_containers.lua",
   "test_dropout_extra.lua",
   "test_dropout_functional.lua",
   "test_dropout_aliases.lua",

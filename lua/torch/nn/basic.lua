@@ -1155,6 +1155,73 @@ function ModuleList:forward(input)
   error("ModuleList is a container, not a network; iterate over it", 2)
 end
 
+local Parameter = {}
+
+function Parameter.new(data, requires_grad)
+  local value
+  if torch.is_tensor(data) then
+    value = data:clone()
+  else
+    value = torch.tensor(data)
+  end
+  if requires_grad ~= false then
+    value:requires_grad_(true)
+  end
+  return value
+end
+
+setmetatable(Parameter, {
+  __call = function(_, data, requires_grad)
+    return Parameter.new(data, requires_grad)
+  end,
+})
+
+local ModuleDict = class("ModuleDict")
+
+function ModuleDict.new(modules)
+  local self = setmetatable(Module.new(), ModuleDict)
+  self:add(modules)
+  return self
+end
+
+function ModuleDict:add(modules)
+  if modules == nil then return self end
+  if type(modules) ~= "table" then
+    error("ModuleDict expects a table of modules", 3)
+  end
+  for key, module in pairs(modules) do
+    self:set(key, module)
+  end
+  return self
+end
+
+function ModuleDict:set(key, module)
+  if type(key) ~= "string" then
+    error("ModuleDict keys must be strings", 3)
+  end
+  if torch.is_tensor(module) or type(module) ~= "table" or
+      module.forward == nil then
+    error("ModuleDict values must be modules", 3)
+  end
+  if self._modules[key] == nil then
+    self._module_order[#self._module_order + 1] = key
+  end
+  self._modules[key] = module
+  return self
+end
+
+function ModuleDict:get(key)
+  return self._modules[key]
+end
+
+function ModuleDict:keys()
+  return self._module_order
+end
+
+function ModuleDict:forward(input)
+  error("ModuleDict is a container, not a network; iterate over it", 2)
+end
+
 -- Parameter containers -------------------------------------------------------
 --
 -- ParameterList and ParameterDict register bare tensors under synthetic child
@@ -1377,6 +1444,8 @@ return {
   ReplicationPad3d = ReplicationPad3d,
   Sequential = Sequential,
   ModuleList = ModuleList,
+  ModuleDict = ModuleDict,
+  Parameter = Parameter,
   ParameterList = ParameterList,
   ParameterDict = ParameterDict,
 }

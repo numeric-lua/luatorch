@@ -28,7 +28,10 @@ All notable changes to luatorch are recorded here. The format follows
   functions at the top level;
 - `torch.airy_ai`, `torch.multigammaln`, `torch.modified_bessel_i0`,
   `torch.modified_bessel_i1`, `torch.scaled_modified_bessel_k0`, and
-  `torch.scaled_modified_bessel_k1` complete that top-level surface.
+  `torch.scaled_modified_bessel_k1` complete that top-level surface;
+- `nn.utils.clip_grad_norm_`, `nn.utils.clip_grad_norm`, and
+  `nn.utils.clip_grad_value_` add gradient clipping; `nn.ModuleDict` and
+  `nn.Parameter` add the missing container and parameter constructors.
 
 ### Tests
 
@@ -48,6 +51,8 @@ All notable changes to luatorch are recorded here. The format follows
   incomplete gamma pair, scalar arguments, dtypes, and validation;
 - `tests/test_special_bessel.lua` covers Airy, multigamma, and modified
   Bessel values, dtypes, and validation;
+- `tests/test_nn_utils_containers.lua` covers gradient clipping,
+  ModuleDict registration, Parameter cloning, and validation;
 
 ## [0.136.1] — 2026-12-07
 
