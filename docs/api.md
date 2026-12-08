@@ -2488,6 +2488,8 @@ torch.nanquantile(t, q, dim?, keepdim?)
 torch.logcumsumexp(t, dim?)       -- cumulative log-sum-exp
 torch.cummax(t, dim?) / torch.cummin(t, dim?)
 torch.entr(t) / torch.xlogy(a, b) / torch.xlog1py(a, b)
+torch.expit(t) / torch.zeta(t, q) / torch.psi(t) / torch.gammaln(t)
+torch.gammainc(a, b) / torch.gammaincc(a, b)
 torch.count_nonzero(t, dim?)     -- non-zero count (int64; dim int or table)
 torch.nansum(t, dim?, keepdim?) / torch.nanmean(t, dim?, keepdim?)
 torch.nanvar(t, dim?, unbiased?, keepdim?) / torch.nanstd(...)

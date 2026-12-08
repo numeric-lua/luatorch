@@ -4857,6 +4857,57 @@ function torch.entr(tensor)
   return tensor:entr()
 end
 
+function torch.expit(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.expit expects a tensor", 2)
+  end
+  return torch.special.expit(tensor)
+end
+
+function torch.zeta(tensor, q)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.zeta expects a tensor", 2)
+  end
+  if type(q) == "number" then
+    q = torch.tensor(q, { dtype = tensor:dtype() })
+  end
+  return torch.special.zeta(tensor, q)
+end
+
+function torch.psi(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.psi expects a tensor", 2)
+  end
+  return torch.special.psi(tensor)
+end
+
+function torch.gammaln(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.gammaln expects a tensor", 2)
+  end
+  return torch.special.gammaln(tensor)
+end
+
+function torch.gammainc(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.gammainc expects a tensor", 2)
+  end
+  if type(b) == "number" then
+    b = torch.tensor(b, { dtype = a:dtype() })
+  end
+  return torch.special.gammainc(a, b)
+end
+
+function torch.gammaincc(a, b)
+  if not Tensor.is_tensor(a) then
+    error("torch.gammaincc expects a tensor", 2)
+  end
+  if type(b) == "number" then
+    b = torch.tensor(b, { dtype = a:dtype() })
+  end
+  return torch.special.gammaincc(a, b)
+end
+
 function torch.xlogy(a, b)
   if not Tensor.is_tensor(a) then
     error("torch.xlogy expects a tensor as its first argument", 2)

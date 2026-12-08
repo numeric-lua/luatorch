@@ -22,7 +22,10 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.feature_alpha_dropout` expose those variants at the top level;
 - `F.prelu`, `F.rrelu`, `F.glu`, `F.gumbel_softmax`, and
   `F.adaptive_max_pool1d` add the remaining functional activations and 1-D
-  adaptive max pooling.
+  adaptive max pooling;
+- `torch.expit`, `torch.zeta`, `torch.psi`, `torch.gammaln`,
+  `torch.gammainc`, and `torch.gammaincc` expose the remaining special
+  functions at the top level.
 
 ### Tests
 
@@ -38,6 +41,8 @@ All notable changes to luatorch are recorded here. The format follows
   consistency, inplace/eval behavior, dtypes, and validation;
 - `tests/test_functional_extra2.lua` covers PReLU/RReLU/GLU/Gumbel softmax,
   adaptive max pooling with indices, dtypes, and validation;
+- `tests/test_special_more_aliases.lua` covers expit/zeta/psi/gammaln and the
+  incomplete gamma pair, scalar arguments, dtypes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

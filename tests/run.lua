@@ -357,6 +357,7 @@ local files = {
   "test_unary_wrappers.lua",
   "test_functional_ops.lua",
   "test_special_aliases.lua",
+  "test_special_more_aliases.lua",
   "test_tensor_parity_slice.lua",
   "test_transformer.lua",
 }
