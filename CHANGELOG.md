@@ -53,7 +53,9 @@ All notable changes to luatorch are recorded here. The format follows
   `LowRankMultivariateNormal`, and `Wishart` add circular and multivariate
   families; `kl_divergence` also covers MultivariateNormal pairs;
 - `kl_divergence` adds LogNormal, HalfNormal, Chi2, Geometric, and
-  LowRankMultivariateNormal closed forms.
+  LowRankMultivariateNormal closed forms;
+- `kl_divergence` also covers Dirichlet, Wishart, Weibull, Pareto, and
+  Rademacher pairs.
 
 ### Tests
 
@@ -94,6 +96,8 @@ All notable changes to luatorch are recorded here. The format follows
   normal variants, Wishart, MVN KL, dtypes, and validation;
 - `tests/test_kl_divergence_extra.lua` covers the additional KL families,
   non-negativity, dtypes, and mixed-family rejection;
+- `tests/test_kl_divergence_extra2.lua` covers Dirichlet/Wishart/Weibull/
+  Pareto/Rademacher KL values and validation;
 
 ## [0.136.1] — 2026-12-07
 

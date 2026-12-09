@@ -312,6 +312,50 @@ local function kl_divergence(p, q)
         :mul(pprob:neg():add(1):div(qprob:neg():add(1)):log()))
   elseif name == "LowRankMultivariateNormal" then
     return kl_divergence(p.base, q.base)
+  elseif name == "Dirichlet" then
+    local torch = get_torch()
+    local ap, aq = p.concentration, q.concentration
+    local total_p, total_q = ap:sum(), aq:sum()
+    local log_beta = function(alpha, total)
+      return torch.lgamma(total):sub(torch.lgamma(alpha):sum())
+    end
+    return log_beta(aq, total_q):sub(log_beta(ap, total_p))
+      :add(ap:sub(aq):mul(torch.special.psi(ap)
+        :sub(torch.special.psi(total_p))):sum())
+  elseif name == "Wishart" then
+    local torch = get_torch()
+    local p_dim = p.scale_matrix:size(1)
+    local dfp, dfq = p.df:item(), q.df:item()
+    local log_det_p = p.scale_tril:diagonal():log():sum()
+    local log_det_q = q.scale_tril:diagonal():log():sum()
+    local solved = torch.linalg.solve(q.scale_matrix, p.scale_matrix)
+    local trace = solved:mul(torch.eye(p_dim, p_dim,
+      { dtype = p.scale_matrix:dtype() })):sum()
+    local digamma = 0
+    for i = 1, p_dim do
+      digamma = digamma + torch.special.psi(torch.tensor(
+        (dfp + 1 - i) / 2, { dtype = p.scale_matrix:dtype() })):item()
+    end
+    return log_det_p:sub(log_det_q):mul(dfq)
+      :add(trace:mul(dfp)):sub(dfp * p_dim)
+      :sub((dfp - dfq) * digamma):mul(0.5)
+  elseif name == "Weibull" then
+    local torch = get_torch()
+    local euler = 0.5772156649015329
+    local kp, lp = p.concentration, p.scale
+    local kq, lq = q.concentration, q.scale
+    local gamma = torch.lgamma(kq:div(kp):add(1)):exp()
+    return kp:div(kq):log():add(lq:div(lp):log())
+      :add(lp:div(lq):pow(kq):mul(gamma))
+      :add(kp:sub(kq):mul(lp:log():sub(euler / kp))):sub(1)
+  elseif name == "Pareto" then
+    local ap, mp = p.alpha, p.scale
+    local aq, mq = q.alpha, q.scale
+    return ap:div(aq):log():sub(aq:mul(mq:log()))
+      :add(aq:mul(mp:log())):sub(1):add(aq:div(ap))
+  elseif name == "Rademacher" then
+    local torch = get_torch()
+    return torch.tensor(0, { dtype = torch.float64 })
   end
   error("kl_divergence does not support " .. tostring(name), 3)
 end

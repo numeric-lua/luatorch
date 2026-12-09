@@ -410,7 +410,7 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 probability tables with 1-based labels). `kl_divergence` supports Normal,
 Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta,
 MultivariateNormal, LowRankMultivariateNormal, LogNormal, HalfNormal, Chi2,
-and Geometric pairs.
+Geometric, Dirichlet, Wishart, Weibull, Pareto, and Rademacher pairs.
 
 ```lua
 local normal = torch.distributions.Normal(0, 1)
