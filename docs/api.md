@@ -2191,6 +2191,9 @@ result; it is a numerical approximation, not a forward-mode AD engine.
 local J = torch.autograd.functional.jacobian(fn, { x })[1]
 local H = torch.autograd.functional.hessian(fn, { x })
 local blocks = torch.autograd.functional.hessian(fn, { x, y })
+local output, Hv = torch.autograd.functional.hvp(fn, { x }, { v })
+local output2, vH = torch.autograd.functional.vhp(fn, { x }, { v })
+local variable = torch.autograd.Variable(data, true)
 ```
 
 `jacobian` returns one `output_numel x input_numel` matrix per input, built by

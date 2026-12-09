@@ -1104,6 +1104,13 @@ div_factor?, final_div_factor?, anneal_strategy?})` warms up from
 to `max_lr/(div_factor*final_div_factor)` with a cosine (default) or linear
 schedule.
 
+### SequentialLR and ChainedScheduler
+
+`optim.lr_scheduler.SequentialLR(optimizer, schedulers, milestones)` activates
+one scheduler at a time, switching when the global step reaches each milestone.
+`optim.lr_scheduler.ChainedScheduler(optimizer, schedulers)` applies every
+scheduler on each step, in order.
+
 ### Adamax and Adadelta
 
 `optim.Adamax` and `optim.Adadelta` follow the PyTorch update rules and accept

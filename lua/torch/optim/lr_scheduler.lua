@@ -616,6 +616,65 @@ function PolynomialLR:step()
   end)
 end
 
+local SequentialLR = class("SequentialLR")
+
+function SequentialLR.new(optimizer, schedulers, milestones)
+  if type(schedulers) ~= "table" or #schedulers == 0 then
+    error("SequentialLR: schedulers must be a non-empty table", 3)
+  end
+  if type(milestones) ~= "table" or #milestones ~= #schedulers - 1 then
+    error("SequentialLR: milestones must have one fewer entry than schedulers",
+      3)
+  end
+  for i = 2, #milestones do
+    if milestones[i] <= milestones[i - 1] then
+      error("SequentialLR: milestones must be strictly increasing", 3)
+    end
+  end
+  local self = setmetatable(Scheduler.new(optimizer), SequentialLR)
+  self.schedulers = schedulers
+  self.milestones = milestones
+  self.current = 1
+  return self
+end
+
+function SequentialLR:step()
+  Scheduler.step(self)
+  while self.current < #self.schedulers and
+      self.last_epoch >= self.milestones[self.current] do
+    self.current = self.current + 1
+  end
+  return self.schedulers[self.current]:step()
+end
+
+function SequentialLR:get_last_lr()
+  return self.schedulers[self.current]:get_last_lr()
+end
+
+local ChainedScheduler = class("ChainedScheduler")
+
+function ChainedScheduler.new(optimizer, schedulers)
+  if type(schedulers) ~= "table" or #schedulers == 0 then
+    error("ChainedScheduler: schedulers must be a non-empty table", 3)
+  end
+  local self = setmetatable(Scheduler.new(optimizer), ChainedScheduler)
+  self.schedulers = schedulers
+  return self
+end
+
+function ChainedScheduler:step()
+  Scheduler.step(self)
+  local result
+  for _, scheduler in ipairs(self.schedulers) do
+    result = scheduler:step()
+  end
+  return result
+end
+
+function ChainedScheduler:get_last_lr()
+  return self.schedulers[#self.schedulers]:get_last_lr()
+end
+
 return {
   Scheduler = Scheduler,
   StepLR = StepLR,
@@ -631,4 +690,6 @@ return {
   CyclicLR = CyclicLR,
   OneCycleLR = OneCycleLR,
   PolynomialLR = PolynomialLR,
+  SequentialLR = SequentialLR,
+  ChainedScheduler = ChainedScheduler,
 }

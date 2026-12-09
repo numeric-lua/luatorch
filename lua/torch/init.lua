@@ -1534,6 +1534,7 @@ function torch.autograd_backward(outputs, grad_outputs)
   outputs:backward(grad_outputs)
 end
 
+
 torch.autograd = torch.autograd or {}
 torch.autograd.functional = torch.autograd.functional or {}
 
@@ -1708,16 +1709,72 @@ function torch.autograd.functional.hessian(func, inputs, opts)
   return blocks
 end
 
+function torch.autograd.functional.hvp(func, inputs, v, opts)
+  opts = opts or {}
+  if type(func) ~= "function" then error("hvp expects a function", 3) end
+  autograd_functional_inputs(inputs, "hvp")
+  if type(v) ~= "table" or #v ~= #inputs then
+    error("hvp: v must be a table with one vector per input", 3)
+  end
+  local clones = clone_requires_grad(inputs)
+  local output = func(unpack(clones))
+  if not torch.is_tensor(output) or output:numel() ~= 1 then
+    error("hvp: function must return a tensor with one element", 3)
+  end
+  local grads = torch.autograd.grad(output, clones, nil,
+    { create_graph = true, retain_graph = true })
+  local dot = nil
+  for index, grad in ipairs(grads) do
+    local vector = vector_like(inputs[index], v[index], "hvp")
+    local term = grad:reshape(-1):mul(vector:reshape(-1)):sum()
+    dot = dot == nil and term or dot:add(term)
+  end
+  local second = torch.autograd.grad(dot, clones, nil, opts)
+  return output, second
+end
+
+function torch.autograd.functional.vhp(func, inputs, v, opts)
+  opts = opts or {}
+  if type(func) ~= "function" then error("vhp expects a function", 3) end
+  autograd_functional_inputs(inputs, "vhp")
+  if type(v) ~= "table" or #v ~= #inputs then
+    error("vhp: v must be a table with one vector per input", 3)
+  end
+  local clones = clone_requires_grad(inputs)
+  local output = func(unpack(clones))
+  if not torch.is_tensor(output) or output:numel() ~= 1 then
+    error("vhp: function must return a tensor with one element", 3)
+  end
+  local grads = torch.autograd.grad(output, clones, nil,
+    { create_graph = true, retain_graph = true })
+  local dot = nil
+  for index, grad in ipairs(grads) do
+    local vector = vector_like(inputs[index], v[index], "vhp")
+    local term = grad:reshape(-1):mul(vector:reshape(-1)):sum()
+    dot = dot == nil and term or dot:add(term)
+  end
+  local product = torch.autograd.grad(dot, clones, nil, opts)
+  return output, product
+end
+
 torch.autograd = torch.autograd or {}
 torch.autograd.functional = torch.autograd.functional or {}
 torch.autograd.functional.vjp = torch.autograd.functional.vjp
 torch.autograd.functional.jvp = torch.autograd.functional.jvp
 torch.autograd.functional.jacobian = torch.autograd.functional.jacobian
 torch.autograd.functional.hessian = torch.autograd.functional.hessian
+torch.autograd.functional.hvp = torch.autograd.functional.hvp
+torch.autograd.functional.vhp = torch.autograd.functional.vhp
 torch.autograd.gradcheck = torch.autograd_gradcheck
 torch.gradcheck = torch.autograd_gradcheck
 torch.autograd.grad = torch.autograd_grad
 torch.autograd.backward = torch.autograd_backward
+
+function torch.autograd.Variable(data, requires_grad)
+  if not Tensor.is_tensor(data) then data = torch.tensor(data) end
+  if requires_grad then data:requires_grad_(true) end
+  return data
+end
 
 function torch.autograd_gradgradcheck(fn, inputs, opts)
   opts = opts or {}

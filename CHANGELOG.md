@@ -43,7 +43,10 @@ All notable changes to luatorch are recorded here. The format follows
   `OneHotCategorical`, and `ContinuousBernoulli` add the remaining discrete
   and simplex families;
 - `torch.distributions.Kumaraswamy`, `HalfCauchy`, `Multinomial`,
-  `RelaxedBernoulli`, and `Rademacher` complete the distribution set.
+  `RelaxedBernoulli`, and `Rademacher` complete the distribution set;
+- `torch.autograd.functional.hvp`/`vhp`, `torch.autograd.Variable`,
+  `optim.lr_scheduler.SequentialLR`, and `optim.lr_scheduler.ChainedScheduler`
+  add Hessian products and scheduler composition.
 
 ### Tests
 
@@ -76,6 +79,8 @@ All notable changes to luatorch are recorded here. The format follows
   validation;
 - `tests/test_distributions_extra2.lua` covers Kumaraswamy/HalfCauchy/
   Multinomial/RelaxedBernoulli/Rademacher values, sampling, and validation;
+- `tests/test_autograd_schedulers.lua` covers HVP/VHP, Variable conversion,
+  scheduler switching/chaining, and validation;
 
 ## [0.136.1] — 2026-12-07
 
