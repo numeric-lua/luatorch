@@ -35,7 +35,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.distributions.Exponential`, `Poisson`, `Laplace`, `Cauchy`, and
   `Geometric` add sampling, log-probability, moments, and CDFs where defined;
 - `torch.distributions.LogNormal`, `HalfNormal`, `Weibull`, `Gumbel`, and
-  `Pareto` add the corresponding positive/heavy-tail families.
+  `Pareto` add the corresponding positive/heavy-tail families;
+- `torch.distributions.Gamma`, `Beta`, `Chi2`, `StudentT`, and
+  `FisherSnedecor` add gamma-based continuous families with sampling,
+  log-probability, CDFs where defined, and moments.
 
 ### Tests
 
@@ -61,6 +64,8 @@ All notable changes to luatorch are recorded here. The format follows
   log-probabilities, moments, sampling, shapes, and validation;
 - `tests/test_distributions_more.lua` covers LogNormal/HalfNormal/Weibull/
   Gumbel/Pareto values, CDFs, moments, shapes, and validation;
+- `tests/test_distributions_continuous.lua` covers Gamma/Beta/Chi2/StudentT/
+  FisherSnedecor values, moments, sampling, shapes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

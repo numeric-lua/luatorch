@@ -788,11 +788,305 @@ function Pareto:entropy()
     :add(self.alpha:reciprocal())
 end
 
+local function sample_gamma(concentration, rate)
+  local torch = get_torch()
+  local alpha = concentration
+  local boosted = alpha:lt(1)
+  local shape = torch.where(boosted, alpha:add(1), alpha)
+  local d = shape:sub(1 / 3)
+  local c = d:mul(9):sqrt():reciprocal()
+  local sample = torch.zeros_like(shape)
+  local active = torch.ones_like(shape, { dtype = torch.bool })
+  for _ = 1, 1000 do
+    local normal = torch.randn_like(shape)
+    local v = normal:mul(c):add(1):pow(3)
+    local uniform = torch.rand_like(shape):clamp_min(1e-20)
+    local log_accept = normal:pow(2):mul(0.5):add(d)
+      :sub(d:mul(v)):add(d:mul(v:clamp_min(1e-20):log()))
+    local accept = v:gt(0):logical_and(uniform:log():lt(log_accept))
+    local first = active:logical_and(accept)
+    sample = torch.where(first, d:mul(v), sample)
+    active = active:logical_and(torch.logical_not(accept))
+    if not active:any():item() then break end
+  end
+  local boost = torch.ones_like(shape)
+  local small = torch.where(boosted, torch.rand_like(shape):clamp_min(1e-20)
+    :pow(alpha:reciprocal()), boost)
+  sample = sample:mul(small)
+  return sample:div(rate)
+end
+
+local Gamma = {}
+Gamma.__index = Gamma
+Gamma.__name = "Gamma"
+
+function Gamma.new(concentration, rate)
+  local torch = get_torch()
+  concentration = as_tensor(concentration, "Gamma concentration")
+  rate = as_tensor(rate, "Gamma rate")
+  if concentration:min():item() <= 0 or rate:min():item() <= 0 then
+    error("Gamma concentration and rate must be positive", 3)
+  end
+  return setmetatable({ concentration = concentration, rate = rate }, Gamma)
+end
+
+function Gamma:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.concentration:sizes())
+  local concentration = self.concentration
+  local rate = self.rate
+  if #target ~= #self.concentration:sizes() then
+    local sizes = self.concentration:sizes()
+    local dimensions = {}
+    for i = 1, #target do dimensions[i] = 1 end
+    for i = 1, #sizes do dimensions[#dimensions + 1] = sizes[i] end
+    concentration = concentration:reshape(dimensions)
+    rate = rate:reshape(dimensions)
+    concentration = concentration:expand(unpack(target))
+    rate = rate:expand(unpack(target))
+  end
+  return sample_gamma(concentration, rate)
+end
+
+function Gamma:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Gamma value")
+  return self.concentration:mul(self.rate:log())
+    :sub(torch.lgamma(self.concentration))
+    :add(self.concentration:sub(1):mul(value:log()))
+    :sub(self.rate:mul(value))
+end
+
+function Gamma:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Gamma value")
+  return torch.special.gammainc(self.concentration, self.rate:mul(value))
+end
+
+function Gamma:mean() return self.concentration:div(self.rate) end
+function Gamma:variance() return self.concentration:div(self.rate:pow(2)) end
+function Gamma:entropy()
+  local torch = get_torch()
+  return self.concentration:sub(self.rate:log())
+    :add(torch.lgamma(self.concentration))
+    :add(self.concentration:neg():add(1):mul(torch.special.psi(
+      self.concentration)))
+end
+
+local Beta = {}
+Beta.__index = Beta
+Beta.__name = "Beta"
+
+function Beta.new(concentration1, concentration0)
+  local torch = get_torch()
+  concentration1 = as_tensor(concentration1, "Beta concentration1")
+  concentration0 = as_tensor(concentration0, "Beta concentration0")
+  if concentration1:min():item() <= 0 or
+      concentration0:min():item() <= 0 then
+    error("Beta concentrations must be positive", 3)
+  end
+  return setmetatable({
+    concentration1 = concentration1,
+    concentration0 = concentration0,
+  }, Beta)
+end
+
+function Beta:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.concentration1:sizes())
+  local first = Gamma.new(self.concentration1:expand(unpack(target)),
+    torch.ones_like(self.concentration1):expand(unpack(target))):sample()
+  local second = Gamma.new(self.concentration0:expand(unpack(target)),
+    torch.ones_like(self.concentration0):expand(unpack(target))):sample()
+  return first:div(first:add(second))
+end
+
+function Beta:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Beta value")
+  local log_beta = torch.lgamma(self.concentration1)
+    :add(torch.lgamma(self.concentration0))
+    :sub(torch.lgamma(self.concentration1:add(self.concentration0)))
+  return self.concentration1:sub(1):mul(value:log())
+    :add(self.concentration0:sub(1):mul(value:neg():add(1):log()))
+    :sub(log_beta)
+end
+
+function Beta:mean()
+  return self.concentration1:div(self.concentration1:add(self.concentration0))
+end
+
+function Beta:variance()
+  local total = self.concentration1:add(self.concentration0)
+  return self.concentration1:mul(self.concentration0)
+    :div(total:pow(2):mul(total:add(1)))
+end
+
+function Beta:entropy()
+  local torch = get_torch()
+  local total = self.concentration1:add(self.concentration0)
+  local log_beta = torch.lgamma(self.concentration1)
+    :add(torch.lgamma(self.concentration0)):sub(torch.lgamma(total))
+  return log_beta
+    :sub(self.concentration1:sub(1):mul(torch.special.psi(
+      self.concentration1)))
+    :sub(self.concentration0:sub(1):mul(torch.special.psi(
+      self.concentration0)))
+    :add(total:sub(2):mul(torch.special.psi(total)))
+end
+
+local Chi2 = {}
+Chi2.__index = Chi2
+Chi2.__name = "Chi2"
+
+function Chi2.new(df)
+  local torch = get_torch()
+  df = as_tensor(df, "Chi2 df")
+  if df:min():item() <= 0 then
+    error("Chi2 df must be positive", 3)
+  end
+  return setmetatable({ df = df }, Chi2)
+end
+
+function Chi2:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.df:sizes())
+  return sample_gamma(self.df:div(2):expand(unpack(target)),
+    torch.full_like(self.df:expand(unpack(target)), 0.5))
+end
+
+function Chi2:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Chi2 value")
+  local half = self.df:div(2)
+  return half:sub(1):mul(value:log()):sub(value:div(2))
+    :sub(torch.lgamma(half)):sub(half:mul(math.log(2)))
+end
+
+function Chi2:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Chi2 value")
+  return torch.special.gammainc(self.df:div(2), value:div(2))
+end
+
+function Chi2:mean() return self.df end
+function Chi2:variance() return self.df:mul(2) end
+function Chi2:entropy()
+  local torch = get_torch()
+  local half = self.df:div(2)
+  return half:add(math.log(2)):add(torch.lgamma(half))
+    :add(half:neg():add(1):mul(torch.special.psi(half)))
+end
+
+local StudentT = {}
+StudentT.__index = StudentT
+StudentT.__name = "StudentT"
+
+function StudentT.new(df)
+  local torch = get_torch()
+  df = as_tensor(df, "StudentT df")
+  if df:min():item() <= 0 then
+    error("StudentT df must be positive", 3)
+  end
+  return setmetatable({ df = df }, StudentT)
+end
+
+function StudentT:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.df:sizes())
+  local df = self.df:expand(unpack(target))
+  local normal = torch.randn(unpack(target), { dtype = self.df:dtype() })
+  local chi2 = sample_gamma(df:div(2), torch.full_like(df, 0.5))
+  return normal:div(chi2:div(df):sqrt())
+end
+
+function StudentT:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "StudentT value")
+  local df = self.df
+  return torch.lgamma(df:add(1):div(2)):sub(torch.lgamma(df:div(2)))
+    :sub(df:mul(math.pi):log():mul(0.5))
+    :sub(df:add(1):div(2):mul(value:pow(2):div(df):add(1):log()))
+end
+
+function StudentT:mean()
+  local torch = get_torch()
+  return torch.where(self.df:gt(1), torch.zeros_like(self.df),
+    self.df:mul(0 / 0))
+end
+
+function StudentT:variance()
+  local torch = get_torch()
+  local normal = self.df:div(self.df:sub(2))
+  local tail = torch.where(self.df:gt(2), normal,
+    torch.full_like(self.df, math.huge))
+  return torch.where(self.df:gt(1), tail, self.df:mul(0 / 0))
+end
+
+local FisherSnedecor = {}
+FisherSnedecor.__index = FisherSnedecor
+FisherSnedecor.__name = "FisherSnedecor"
+
+function FisherSnedecor.new(df1, df2)
+  local torch = get_torch()
+  df1 = as_tensor(df1, "FisherSnedecor df1")
+  df2 = as_tensor(df2, "FisherSnedecor df2")
+  if df1:min():item() <= 0 or df2:min():item() <= 0 then
+    error("FisherSnedecor degrees of freedom must be positive", 3)
+  end
+  return setmetatable({ df1 = df1, df2 = df2 }, FisherSnedecor)
+end
+
+function FisherSnedecor:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.df1:sizes())
+  local first = sample_gamma(self.df1:div(2):expand(unpack(target)),
+    torch.full_like(self.df1:expand(unpack(target)), 0.5))
+    :div(self.df1:expand(unpack(target)):div(2))
+  local second = sample_gamma(self.df2:div(2):expand(unpack(target)),
+    torch.full_like(self.df2:expand(unpack(target)), 0.5))
+    :div(self.df2:expand(unpack(target)):div(2))
+  return first:div(second)
+end
+
+function FisherSnedecor:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "FisherSnedecor value")
+  local d1, d2 = self.df1, self.df2
+  local log_beta = torch.lgamma(d1:div(2)):add(torch.lgamma(d2:div(2)))
+    :sub(torch.lgamma(d1:add(d2):div(2)))
+  return d1:mul(d1:mul(value):log()):mul(0.5)
+    :add(d2:mul(d2:log()):mul(0.5))
+    :sub(d1:add(d2):div(2):mul(d1:mul(value):add(d2):log()))
+    :sub(value:log()):sub(log_beta)
+end
+
+function FisherSnedecor:mean()
+  local torch = get_torch()
+  return torch.where(self.df2:gt(2), self.df2:div(self.df2:sub(2)),
+    self.df2:mul(0 / 0))
+end
+
+function FisherSnedecor:variance()
+  local torch = get_torch()
+  local d1, d2 = self.df1, self.df2
+  local value = d2:pow(2):mul(d1:add(d2):sub(2):mul(2))
+    :div(d1:mul(d2:sub(2):pow(2)):mul(d2:sub(4)))
+  return torch.where(d2:gt(4), value, torch.full_like(d2, math.huge))
+end
+
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
 M.Bernoulli = function(probs) return Bernoulli.new(probs) end
 M.Uniform = function(low, high) return Uniform.new(low, high) end
 M.Categorical = function(probs) return Categorical.new(probs) end
 M.Independent = function(base, n) return Independent.new(base, n) end
+M.Gamma = function(concentration, rate) return Gamma.new(concentration, rate) end
+M.Beta = function(concentration1, concentration0)
+  return Beta.new(concentration1, concentration0)
+end
+M.Chi2 = function(df) return Chi2.new(df) end
+M.StudentT = function(df) return StudentT.new(df) end
+M.FisherSnedecor = function(df1, df2) return FisherSnedecor.new(df1, df2) end
 M.LogNormal = function(loc, scale) return LogNormal.new(loc, scale) end
 M.HalfNormal = function(scale) return HalfNormal.new(scale) end
 M.Weibull = function(scale, concentration)
