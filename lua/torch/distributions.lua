@@ -289,6 +289,29 @@ local function kl_divergence(p, q)
       :add(a1:sub(b1):mul(torch.special.psi(a1)))
       :add(a0:sub(b0):mul(torch.special.psi(a0)))
       :add(b1:sub(a1):add(b0:sub(a0)):mul(torch.special.psi(a1:add(a0))))
+  elseif name == "LogNormal" then
+    local variance_ratio = p.scale:pow(2):div(q.scale:pow(2):mul(2))
+    local mean_term = q.loc:sub(p.loc):pow(2):div(q.scale:pow(2):mul(2))
+    return variance_ratio:add(mean_term):sub(0.5)
+      :add(q.scale:log():sub(p.scale:log()))
+  elseif name == "HalfNormal" then
+    return q.scale:div(p.scale):log()
+      :add(p.scale:pow(2):sub(q.scale:pow(2))
+        :div(q.scale:pow(2):mul(2)))
+  elseif name == "Chi2" then
+    local torch = get_torch()
+    local ap, bp = p.df:div(2), 0.5
+    local aq, bq = q.df:div(2), 0.5
+    return ap:sub(aq):mul(torch.special.psi(ap))
+      :sub(torch.lgamma(ap)):add(torch.lgamma(aq))
+      :add(ap:mul(bq / bp - 1))
+  elseif name == "Geometric" then
+    local pprob, qprob = p.probs, q.probs
+    return pprob:div(qprob):log()
+      :add(pprob:neg():add(1):div(pprob)
+        :mul(pprob:neg():add(1):div(qprob:neg():add(1)):log()))
+  elseif name == "LowRankMultivariateNormal" then
+    return kl_divergence(p.base, q.base)
   end
   error("kl_divergence does not support " .. tostring(name), 3)
 end

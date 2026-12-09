@@ -51,7 +51,9 @@ All notable changes to luatorch are recorded here. The format follows
   Poisson, Gamma, and Beta pairs;
 - `torch.distributions.VonMises`, `MultivariateNormal`,
   `LowRankMultivariateNormal`, and `Wishart` add circular and multivariate
-  families; `kl_divergence` also covers MultivariateNormal pairs.
+  families; `kl_divergence` also covers MultivariateNormal pairs;
+- `kl_divergence` adds LogNormal, HalfNormal, Chi2, Geometric, and
+  LowRankMultivariateNormal closed forms.
 
 ### Tests
 
@@ -90,6 +92,8 @@ All notable changes to luatorch are recorded here. The format follows
   non-negativity, dtypes, and family validation;
 - `tests/test_distributions_multivariate.lua` covers VonMises, multivariate
   normal variants, Wishart, MVN KL, dtypes, and validation;
+- `tests/test_kl_divergence_extra.lua` covers the additional KL families,
+  non-negativity, dtypes, and mixed-family rejection;
 
 ## [0.136.1] — 2026-12-07
 

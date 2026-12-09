@@ -408,8 +408,9 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 `variance`/`stddev` where defined) and `cdf` where applicable over tensors
 (Normal/Uniform accept numeric parameters; Categorical supports 1-D and 2-D
 probability tables with 1-based labels). `kl_divergence` supports Normal,
-Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta, and
-MultivariateNormal pairs.
+Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta,
+MultivariateNormal, LowRankMultivariateNormal, LogNormal, HalfNormal, Chi2,
+and Geometric pairs.
 
 ```lua
 local normal = torch.distributions.Normal(0, 1)
