@@ -265,6 +265,19 @@ local function kl_divergence(p, q)
       :sub(torch.lgamma(ap)):add(torch.lgamma(aq))
       :add(aq:mul(bp:log():sub(bq:log())))
       :add(ap:mul(bq:div(bp):sub(1)))
+  elseif name == "MultivariateNormal" then
+    local torch = get_torch()
+    local k = p.loc:numel()
+    local diff = q.loc:sub(p.loc)
+    local solved = torch.linalg.solve(q.covariance_matrix, diff)
+    local trace_matrix = torch.linalg.solve(q.covariance_matrix,
+      p.covariance_matrix)
+    local trace = trace_matrix:mul(torch.eye(k, k,
+      { dtype = p.loc:dtype() })):sum()
+    local log_det_q = q.scale_tril:diagonal():log():sum():mul(2)
+    local log_det_p = p.scale_tril:diagonal():log():sum():mul(2)
+    return trace:add(diff:dot(solved)):sub(k)
+      :add(log_det_q):sub(log_det_p):mul(0.5)
   elseif name == "Beta" then
     local torch = get_torch()
     local a1, a0 = p.concentration1, p.concentration0
@@ -1589,11 +1602,280 @@ function Rademacher:variance()
   return torch.ones(1)
 end
 
+local VonMises = {}
+VonMises.__index = VonMises
+VonMises.__name = "VonMises"
+
+function VonMises.new(loc, concentration)
+  local torch = get_torch()
+  loc = as_tensor(loc, "VonMises loc")
+  concentration = as_tensor(concentration, "VonMises concentration")
+  if concentration:min():item() <= 0 then
+    error("VonMises concentration must be positive", 3)
+  end
+  return setmetatable({ loc = loc, concentration = concentration }, VonMises)
+end
+
+function VonMises:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.loc:sizes())
+  local loc = self.loc:expand(unpack(target))
+  local kappa = self.concentration:expand(unpack(target))
+  local samples = torch.zeros(unpack(target), { dtype = self.loc:dtype() })
+  local active = torch.ones(unpack(target), { dtype = torch.bool })
+  for _ = 1, 1000 do
+    local u1 = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+    local u2 = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+    local u3 = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+    local z = u2:mul(math.pi):cos()
+    local f = kappa:mul(z):add(1):div(kappa:add(z))
+    local c = kappa:mul(kappa:add(f))
+    local first = u3:lt(c:mul(c:neg():add(2)))
+    local second = u3:le(c:mul(c:neg():add(1):exp()))
+    local accept = first:logical_or(second)
+    local sign = torch.where(u1:lt(0.5), torch.full_like(u1, -1),
+      torch.ones_like(u1))
+    local candidate = sign:mul(f:clamp(-1, 1):acos()):add(loc)
+    local fresh = active:logical_and(accept)
+    samples = torch.where(fresh, candidate, samples)
+    active = active:logical_and(torch.logical_not(accept))
+    if not active:any():item() then break end
+  end
+  return samples
+end
+
+function VonMises:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "VonMises value")
+  local i0 = torch.special.modified_bessel_i0(self.concentration)
+  return self.concentration:mul(value:sub(self.loc):cos())
+    :sub(i0:log()):sub(math.log(2 * math.pi))
+end
+
+function VonMises:mean() return self.loc end
+function VonMises:variance()
+  local torch = get_torch()
+  local i0 = torch.special.modified_bessel_i0(self.concentration)
+  local i1 = torch.special.modified_bessel_i1(self.concentration)
+  local ratio = i1:div(i0)
+  return ratio:neg():add(1):sub(ratio:pow(2))
+end
+
+local MultivariateNormal = {}
+MultivariateNormal.__index = MultivariateNormal
+MultivariateNormal.__name = "MultivariateNormal"
+
+function MultivariateNormal.new(loc, covariance_matrix)
+  local torch = get_torch()
+  loc = as_tensor(loc, "MultivariateNormal loc")
+  covariance_matrix = as_tensor(covariance_matrix,
+    "MultivariateNormal covariance_matrix")
+  if loc:dim() ~= 1 then
+    error("MultivariateNormal loc must be 1-D", 3)
+  end
+  if covariance_matrix:dim() ~= 2 or
+      covariance_matrix:size(1) ~= covariance_matrix:size(2) or
+      covariance_matrix:size(1) ~= loc:numel() then
+    error("MultivariateNormal covariance_matrix must be square and match loc",
+      3)
+  end
+  local cholesky = torch.linalg.cholesky(covariance_matrix)
+  return setmetatable({
+    loc = loc,
+    covariance_matrix = covariance_matrix,
+    scale_tril = cholesky,
+  }, MultivariateNormal)
+end
+
+function MultivariateNormal:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("MultivariateNormal sample shape is not supported", 3)
+  end
+  local noise = torch.randn(self.loc:numel(), { dtype = self.loc:dtype() })
+  return self.scale_tril:mv(noise):add(self.loc)
+end
+
+function MultivariateNormal:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "MultivariateNormal value")
+  local diff = value:sub(self.loc)
+  local solved = torch.linalg.solve(self.covariance_matrix, diff)
+  local quadratic = diff:dot(solved):item()
+  local log_det = self.scale_tril:diagonal():log():sum():mul(2)
+  return log_det:add(self.loc:numel() * math.log(2 * math.pi))
+    :add(quadratic):mul(-0.5)
+end
+
+function MultivariateNormal:mean() return self.loc end
+function MultivariateNormal:variance()
+  return self.covariance_matrix:diagonal()
+end
+
+function MultivariateNormal:entropy()
+  local k = self.loc:numel()
+  local log_det = self.scale_tril:diagonal():log():sum():mul(2)
+  return log_det:add(k * (1 + math.log(2 * math.pi))):mul(0.5)
+end
+
+local LowRankMultivariateNormal = {}
+LowRankMultivariateNormal.__index = LowRankMultivariateNormal
+LowRankMultivariateNormal.__name = "LowRankMultivariateNormal"
+
+function LowRankMultivariateNormal.new(loc, cov_factor, cov_diag)
+  local torch = get_torch()
+  loc = as_tensor(loc, "LowRankMultivariateNormal loc")
+  cov_factor = as_tensor(cov_factor, "LowRankMultivariateNormal cov_factor")
+  cov_diag = as_tensor(cov_diag, "LowRankMultivariateNormal cov_diag")
+  if loc:dim() ~= 1 or cov_factor:dim() ~= 2 or
+      cov_factor:size(1) ~= loc:numel() or
+      cov_diag:numel() ~= loc:numel() then
+    error("LowRankMultivariateNormal expects matching loc/cov_factor/cov_diag",
+      3)
+  end
+  if cov_diag:min():item() <= 0 then
+    error("LowRankMultivariateNormal cov_diag must be positive", 3)
+  end
+  local covariance = cov_factor:mm(cov_factor:t())
+    :add(torch.diag(cov_diag))
+  return setmetatable({
+    loc = loc,
+    cov_factor = cov_factor,
+    cov_diag = cov_diag,
+    base = MultivariateNormal.new(loc, covariance),
+  }, LowRankMultivariateNormal)
+end
+
+function LowRankMultivariateNormal:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("LowRankMultivariateNormal sample shape is not supported", 3)
+  end
+  local rank_noise = torch.randn(self.cov_factor:size(2),
+    { dtype = self.loc:dtype() })
+  local diagonal_noise = torch.randn(self.loc:numel(),
+    { dtype = self.loc:dtype() })
+  return self.cov_factor:mv(rank_noise)
+    :add(diagonal_noise:mul(self.cov_diag:sqrt())):add(self.loc)
+end
+
+function LowRankMultivariateNormal:log_prob(value)
+  return self.base:log_prob(value)
+end
+
+function LowRankMultivariateNormal:mean() return self.loc end
+function LowRankMultivariateNormal:variance()
+  local diagonal = self.cov_factor:pow(2):sum(2)
+  return diagonal:add(self.cov_diag)
+end
+
+function LowRankMultivariateNormal:entropy()
+  return self.base:entropy()
+end
+
+local Wishart = {}
+Wishart.__index = Wishart
+Wishart.__name = "Wishart"
+
+function Wishart.new(df, scale_matrix)
+  local torch = get_torch()
+  df = as_tensor(df, "Wishart df")
+  scale_matrix = as_tensor(scale_matrix, "Wishart scale_matrix")
+  if df:numel() ~= 1 or df:item() <= 0 then
+    error("Wishart df must be positive", 3)
+  end
+  if scale_matrix:dim() ~= 2 or
+      scale_matrix:size(1) ~= scale_matrix:size(2) then
+    error("Wishart scale_matrix must be square", 3)
+  end
+  if df:item() <= scale_matrix:size(1) - 1 then
+    error("Wishart df must exceed the dimension minus one", 3)
+  end
+  local cholesky = torch.linalg.cholesky(scale_matrix)
+  return setmetatable({
+    df = df,
+    scale_matrix = scale_matrix,
+    scale_tril = cholesky,
+  }, Wishart)
+end
+
+function Wishart:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("Wishart sample shape is not supported", 3)
+  end
+  local p = self.scale_matrix:size(1)
+  local a = torch.zeros(p, p, { dtype = self.scale_matrix:dtype() })
+  for i = 1, p do
+    local chi = Chi2.new(torch.tensor(self.df:item() - i + 1,
+      { dtype = self.scale_matrix:dtype() })):sample()
+    a:set(i, i, chi:sqrt():item())
+    for j = 1, i - 1 do
+      a:set(i, j, torch.randn(1):item())
+    end
+  end
+  local x = self.scale_tril:mm(a)
+  return x:mm(x:t())
+end
+
+function Wishart:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Wishart value")
+  local p = self.scale_matrix:size(1)
+  local df = self.df:item()
+  local cholesky = torch.linalg.cholesky(value)
+  local log_det = cholesky:diagonal():log():sum()
+  local solved = torch.linalg.solve(self.scale_matrix, value)
+  local trace = solved:mul(torch.eye(p, p,
+    { dtype = value:dtype() })):sum()
+  local log_multi_gamma = 0
+  for j = 1, p do
+    log_multi_gamma = log_multi_gamma +
+      torch.lgamma(torch.tensor(df / 2 + (1 - j) / 2,
+        { dtype = value:dtype() })):item()
+  end
+  log_multi_gamma = log_multi_gamma + p * (p - 1) / 4 * math.log(math.pi)
+  local log_det_scale = self.scale_tril:diagonal():log():sum()
+  return log_det:mul((df - p - 1) / 2)
+    :sub(trace:mul(0.5))
+    :sub(df * p / 2 * math.log(2))
+    :sub(log_det_scale:mul(df / 2))
+    :sub(log_multi_gamma)
+end
+
+function Wishart:mean() return self.scale_matrix:mul(self.df:item()) end
+function Wishart:variance()
+  local torch = get_torch()
+  local p = self.scale_matrix:size(1)
+  local result = torch.zeros(p, p, { dtype = self.scale_matrix:dtype() })
+  for i = 1, p do
+    for j = 1, p do
+      local entry = self.scale_matrix:get(i, j)
+      local value = entry * entry
+        + self.scale_matrix:get(i, i) * self.scale_matrix:get(j, j)
+      result:set(i, j, self.df:item() * value)
+    end
+  end
+  return result
+end
+
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
 M.Bernoulli = function(probs) return Bernoulli.new(probs) end
 M.Uniform = function(low, high) return Uniform.new(low, high) end
 M.Categorical = function(probs) return Categorical.new(probs) end
 M.Independent = function(base, n) return Independent.new(base, n) end
+M.VonMises = function(loc, concentration)
+  return VonMises.new(loc, concentration)
+end
+M.MultivariateNormal = function(loc, covariance_matrix)
+  return MultivariateNormal.new(loc, covariance_matrix)
+end
+M.LowRankMultivariateNormal = function(loc, cov_factor, cov_diag)
+  return LowRankMultivariateNormal.new(loc, cov_factor, cov_diag)
+end
+M.Wishart = function(df, scale_matrix)
+  return Wishart.new(df, scale_matrix)
+end
 M.Kumaraswamy = function(concentration1, concentration0)
   return Kumaraswamy.new(concentration1, concentration0)
 end

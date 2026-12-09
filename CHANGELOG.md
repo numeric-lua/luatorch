@@ -48,7 +48,10 @@ All notable changes to luatorch are recorded here. The format follows
   `optim.lr_scheduler.SequentialLR`, and `optim.lr_scheduler.ChainedScheduler`
   add Hessian products and scheduler composition;
 - `torch.distributions.kl_divergence` now covers Exponential, Laplace,
-  Poisson, Gamma, and Beta pairs.
+  Poisson, Gamma, and Beta pairs;
+- `torch.distributions.VonMises`, `MultivariateNormal`,
+  `LowRankMultivariateNormal`, and `Wishart` add circular and multivariate
+  families; `kl_divergence` also covers MultivariateNormal pairs.
 
 ### Tests
 
@@ -85,6 +88,8 @@ All notable changes to luatorch are recorded here. The format follows
   scheduler switching/chaining, and validation;
 - `tests/test_kl_divergence_more.lua` covers the new closed-form KL pairs,
   non-negativity, dtypes, and family validation;
+- `tests/test_distributions_multivariate.lua` covers VonMises, multivariate
+  normal variants, Wishart, MVN KL, dtypes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

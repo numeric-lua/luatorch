@@ -402,12 +402,14 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 `Gumbel`, `Pareto`, `Gamma`, `Beta`, `Chi2`, `StudentT`, `FisherSnedecor`,
 `Binomial`, `NegativeBinomial`, `Dirichlet`, `OneHotCategorical`,
 `ContinuousBernoulli`, `Kumaraswamy`, `HalfCauchy`, `Multinomial`,
-`RelaxedBernoulli`, `Rademacher` and `Independent` expose `sample(shape?)`,
+`RelaxedBernoulli`, `Rademacher`, `VonMises`, `MultivariateNormal`,
+`LowRankMultivariateNormal`, `Wishart` and `Independent` expose `sample(shape?)`,
 `log_prob(value)`, `entropy()`, `kl_divergence(p, q)`, moments (`mean`,
 `variance`/`stddev` where defined) and `cdf` where applicable over tensors
 (Normal/Uniform accept numeric parameters; Categorical supports 1-D and 2-D
 probability tables with 1-based labels). `kl_divergence` supports Normal,
-Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, and Beta pairs.
+Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta, and
+MultivariateNormal pairs.
 
 ```lua
 local normal = torch.distributions.Normal(0, 1)
