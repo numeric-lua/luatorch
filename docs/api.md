@@ -397,10 +397,12 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 
 ## `torch.distributions`
 
-`Normal`, `Bernoulli`, `Uniform`, `Categorical` and `Independent` expose `sample(shape?)`,
-`log_prob(value)`, `entropy()`, `kl_divergence(p, q)` and (for Normal)
-`cdf`/`rsample` over tensors (Normal/Uniform accept numeric parameters;
-Categorical supports 1-D and 2-D probability tables with 1-based labels).
+`Normal`, `Bernoulli`, `Uniform`, `Categorical`, `Exponential`, `Poisson`,
+`Laplace`, `Cauchy`, `Geometric` and `Independent` expose `sample(shape?)`,
+`log_prob(value)`, `entropy()`, `kl_divergence(p, q)`, moments (`mean`,
+`variance`/`stddev` where defined) and `cdf` where applicable over tensors
+(Normal/Uniform accept numeric parameters; Categorical supports 1-D and 2-D
+probability tables with 1-based labels).
 
 ```lua
 local normal = torch.distributions.Normal(0, 1)

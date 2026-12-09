@@ -31,7 +31,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.scaled_modified_bessel_k1` complete that top-level surface;
 - `nn.utils.clip_grad_norm_`, `nn.utils.clip_grad_norm`, and
   `nn.utils.clip_grad_value_` add gradient clipping; `nn.ModuleDict` and
-  `nn.Parameter` add the missing container and parameter constructors.
+  `nn.Parameter` add the missing container and parameter constructors;
+- `torch.distributions.Exponential`, `Poisson`, `Laplace`, `Cauchy`, and
+  `Geometric` add sampling, log-probability, moments, and CDFs where defined.
 
 ### Tests
 
@@ -53,6 +55,8 @@ All notable changes to luatorch are recorded here. The format follows
   Bessel values, dtypes, and validation;
 - `tests/test_nn_utils_containers.lua` covers gradient clipping,
   ModuleDict registration, Parameter cloning, and validation;
+- `tests/test_distributions_extra.lua` covers the new distributions,
+  log-probabilities, moments, sampling, shapes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

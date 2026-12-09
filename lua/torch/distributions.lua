@@ -292,11 +292,256 @@ function Independent:stddev()
   return self.base.stddev and self.base:stddev() or nil
 end
 
+local Exponential = {}
+Exponential.__index = Exponential
+Exponential.__name = "Exponential"
+
+function Exponential.new(rate)
+  local torch = get_torch()
+  rate = as_tensor(rate, "Exponential rate")
+  if rate:min():item() <= 0 then
+    error("Exponential rate must be positive", 3)
+  end
+  return setmetatable({ rate = rate }, Exponential)
+end
+
+function Exponential:sample(shape)
+  local torch = get_torch()
+  local base = torch.rand_like(self.rate):clamp_min(1e-20)
+    :log():neg():div(self.rate)
+  if shape == nil then return base end
+  local target = shape
+  if type(target) == "number" then target = { target } end
+  for _, dimension in ipairs(self.rate:sizes()) do
+    target[#target + 1] = dimension
+  end
+  return torch.rand(unpack(target), { dtype = self.rate:dtype() })
+    :clamp_min(1e-20):log():neg():div(self.rate)
+end
+
+function Exponential:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Exponential value")
+  return self.rate:log():sub(self.rate:mul(value))
+end
+
+function Exponential:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Exponential value")
+  return self.rate:mul(value):neg():exp():neg():add(1)
+end
+
+function Exponential:mean() return self.rate:reciprocal() end
+function Exponential:variance() return self.rate:pow(2):reciprocal() end
+function Exponential:stddev() return self.rate:reciprocal():sqrt() end
+function Exponential:entropy() return self.rate:log():neg():add(1) end
+
+local Poisson = {}
+Poisson.__index = Poisson
+Poisson.__name = "Poisson"
+
+function Poisson.new(rate)
+  local torch = get_torch()
+  rate = as_tensor(rate, "Poisson rate")
+  if rate:min():item() < 0 then
+    error("Poisson rate must be non-negative", 3)
+  end
+  return setmetatable({ rate = rate }, Poisson)
+end
+
+function Poisson:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("Poisson sample shape is not supported", 3)
+  end
+  local flat = self.rate:flatten()
+  local values = {}
+  for i = 1, flat:numel() do
+    local limit = math.exp(-flat:get(i))
+    local product = 1
+    local k = 0
+    repeat
+      k = k + 1
+      product = product * torch.rand(1):item()
+    until product <= limit
+    values[i] = k - 1
+  end
+  return torch.tensor(values, { dtype = self.rate:dtype() })
+    :reshape(self.rate:sizes())
+end
+
+function Poisson:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Poisson value")
+  return value:mul(self.rate:log()):sub(self.rate)
+    :sub(torch.lgamma(value:add(1)))
+end
+
+function Poisson:mean() return self.rate end
+function Poisson:variance() return self.rate end
+function Poisson:stddev() return self.rate:sqrt() end
+function Poisson:entropy()
+  local torch = get_torch()
+  return self.rate:mul(1 - self.rate:log())
+    :add(torch.lgamma(self.rate:add(1)))
+end
+
+local Laplace = {}
+Laplace.__index = Laplace
+Laplace.__name = "Laplace"
+
+function Laplace.new(loc, scale)
+  local torch = get_torch()
+  loc = as_tensor(loc, "Laplace loc")
+  scale = as_tensor(scale, "Laplace scale")
+  if scale:min():item() <= 0 then
+    error("Laplace scale must be positive", 3)
+  end
+  return setmetatable({ loc = loc, scale = scale }, Laplace)
+end
+
+function Laplace:sample(shape)
+  local torch = get_torch()
+  local base_shape = self.loc:sizes()
+  local target = {}
+  if shape ~= nil then
+    if type(shape) == "number" then shape = { shape } end
+    for i = 1, #shape do target[i] = shape[i] end
+  end
+  for i = 1, #base_shape do target[#target + 1] = base_shape[i] end
+  local first = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+    :clamp_min(1e-20)
+  local second = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+    :clamp_min(1e-20)
+  return self.loc:add(self.scale:mul(first:log():neg()
+    :sub(second:log():neg())))
+end
+
+function Laplace:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Laplace value")
+  return value:sub(self.loc):abs():div(self.scale):neg()
+    :sub(self.scale:mul(2):log())
+end
+
+function Laplace:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Laplace value")
+  local z = value:sub(self.loc):div(self.scale)
+  local lower = z:lt(0):to(z:dtype())
+  local positive = z:neg():exp():mul(0.5)
+  local upper = z:neg():exp():mul(-0.5):add(1)
+  return torch.where(lower:gt(0), positive, upper)
+end
+
+function Laplace:mean() return self.loc end
+function Laplace:variance() return self.scale:pow(2):mul(2) end
+function Laplace:stddev() return self.scale:mul(math.sqrt(2)) end
+function Laplace:entropy() return self.scale:log():add(1 + math.log(2)) end
+
+local Cauchy = {}
+Cauchy.__index = Cauchy
+Cauchy.__name = "Cauchy"
+
+function Cauchy.new(loc, scale)
+  local torch = get_torch()
+  loc = as_tensor(loc, "Cauchy loc")
+  scale = as_tensor(scale, "Cauchy scale")
+  if scale:min():item() <= 0 then
+    error("Cauchy scale must be positive", 3)
+  end
+  return setmetatable({ loc = loc, scale = scale }, Cauchy)
+end
+
+function Cauchy:sample(shape)
+  local torch = get_torch()
+  local base_shape = self.loc:sizes()
+  local target = {}
+  if shape ~= nil then
+    if type(shape) == "number" then shape = { shape } end
+    for i = 1, #shape do target[i] = shape[i] end
+  end
+  for i = 1, #base_shape do target[#target + 1] = base_shape[i] end
+  local uniform = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+    :sub(0.5):mul(math.pi)
+  return self.loc:add(self.scale:mul(uniform:tan()))
+end
+
+function Cauchy:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Cauchy value")
+  local z = value:sub(self.loc):div(self.scale)
+  return z:pow(2):add(1):log():neg()
+    :sub(self.scale:mul(math.pi):log())
+end
+
+function Cauchy:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Cauchy value")
+  local z = value:sub(self.loc):div(self.scale)
+  return z:atan():div(math.pi):add(0.5)
+end
+
+function Cauchy:mean() return self.loc:mul(0 / 0) end
+function Cauchy:variance() return self.scale:mul(0 / 0) end
+
+local Geometric = {}
+Geometric.__index = Geometric
+Geometric.__name = "Geometric"
+
+function Geometric.new(probs)
+  local torch = get_torch()
+  probs = as_tensor(probs, "Geometric probs")
+  if probs:min():item() <= 0 or probs:max():item() >= 1 then
+    error("Geometric probs must be in (0, 1)", 3)
+  end
+  return setmetatable({ probs = probs }, Geometric)
+end
+
+function Geometric:sample(shape)
+  local torch = get_torch()
+  local base_shape = self.probs:sizes()
+  local target = {}
+  if shape ~= nil then
+    if type(shape) == "number" then shape = { shape } end
+    for i = 1, #shape do target[i] = shape[i] end
+  end
+  for i = 1, #base_shape do target[#target + 1] = base_shape[i] end
+  local uniform = torch.rand(unpack(target), { dtype = self.probs:dtype() })
+    :clamp_min(1e-20)
+  local one_minus = self.probs:neg():add(1)
+  return uniform:log():div(one_minus:log()):floor()
+end
+
+function Geometric:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Geometric value")
+  local one_minus = self.probs:neg():add(1)
+  return value:mul(one_minus:log()):add(self.probs:log())
+end
+
+function Geometric:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Geometric value")
+  local one_minus = self.probs:neg():add(1)
+  return one_minus:pow(value:add(1)):neg():add(1)
+end
+
+function Geometric:mean() return self.probs:neg():add(1):div(self.probs) end
+function Geometric:variance()
+  return self.probs:neg():add(1):div(self.probs:pow(2))
+end
+
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
 M.Bernoulli = function(probs) return Bernoulli.new(probs) end
 M.Uniform = function(low, high) return Uniform.new(low, high) end
 M.Categorical = function(probs) return Categorical.new(probs) end
 M.Independent = function(base, n) return Independent.new(base, n) end
+M.Exponential = function(rate) return Exponential.new(rate) end
+M.Poisson = function(rate) return Poisson.new(rate) end
+M.Laplace = function(loc, scale) return Laplace.new(loc, scale) end
+M.Cauchy = function(loc, scale) return Cauchy.new(loc, scale) end
+M.Geometric = function(probs) return Geometric.new(probs) end
 M.kl_divergence = kl_divergence
 
 return M
