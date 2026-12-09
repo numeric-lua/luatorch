@@ -46,7 +46,9 @@ All notable changes to luatorch are recorded here. The format follows
   `RelaxedBernoulli`, and `Rademacher` complete the distribution set;
 - `torch.autograd.functional.hvp`/`vhp`, `torch.autograd.Variable`,
   `optim.lr_scheduler.SequentialLR`, and `optim.lr_scheduler.ChainedScheduler`
-  add Hessian products and scheduler composition.
+  add Hessian products and scheduler composition;
+- `torch.distributions.kl_divergence` now covers Exponential, Laplace,
+  Poisson, Gamma, and Beta pairs.
 
 ### Tests
 
@@ -81,6 +83,8 @@ All notable changes to luatorch are recorded here. The format follows
   Multinomial/RelaxedBernoulli/Rademacher values, sampling, and validation;
 - `tests/test_autograd_schedulers.lua` covers HVP/VHP, Variable conversion,
   scheduler switching/chaining, and validation;
+- `tests/test_kl_divergence_more.lua` covers the new closed-form KL pairs,
+  non-negativity, dtypes, and family validation;
 
 ## [0.136.1] — 2026-12-07
 

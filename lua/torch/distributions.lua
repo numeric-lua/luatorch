@@ -247,6 +247,35 @@ local function kl_divergence(p, q)
     local qprob = q.probs:div(q.probs:sum(q.probs:dim(), true))
     local terms = pprob:mul(pprob:clamp_min(eps):div(qprob:clamp_min(eps)):log())
     return terms:sum(p.probs:dim())
+  elseif name == "Exponential" then
+    return p.rate:div(q.rate):log():add(q.rate:div(p.rate):sub(1))
+  elseif name == "Laplace" then
+    local delta = p.loc:sub(q.loc):abs()
+    return q.scale:div(p.scale):log():add(delta:div(q.scale))
+      :add(p.scale:div(q.scale):mul(delta:div(q.scale):neg():exp()))
+      :sub(1)
+  elseif name == "Poisson" then
+    local torch = get_torch()
+    return q.rate:sub(p.rate):add(p.rate:mul(p.rate:log():sub(q.rate:log())))
+  elseif name == "Gamma" then
+    local torch = get_torch()
+    local ap, bp = p.concentration, p.rate
+    local aq, bq = q.concentration, q.rate
+    return ap:sub(aq):mul(torch.special.psi(ap))
+      :sub(torch.lgamma(ap)):add(torch.lgamma(aq))
+      :add(aq:mul(bp:log():sub(bq:log())))
+      :add(ap:mul(bq:div(bp):sub(1)))
+  elseif name == "Beta" then
+    local torch = get_torch()
+    local a1, a0 = p.concentration1, p.concentration0
+    local b1, b0 = q.concentration1, q.concentration0
+    local log_beta = function(x, y)
+      return torch.lgamma(x):add(torch.lgamma(y)):sub(torch.lgamma(x:add(y)))
+    end
+    return log_beta(b1, b0):sub(log_beta(a1, a0))
+      :add(a1:sub(b1):mul(torch.special.psi(a1)))
+      :add(a0:sub(b0):mul(torch.special.psi(a0)))
+      :add(b1:sub(a1):add(b0:sub(a0)):mul(torch.special.psi(a1:add(a0))))
   end
   error("kl_divergence does not support " .. tostring(name), 3)
 end
