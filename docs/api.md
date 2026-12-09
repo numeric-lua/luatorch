@@ -401,7 +401,8 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 `Laplace`, `Cauchy`, `Geometric`, `LogNormal`, `HalfNormal`, `Weibull`,
 `Gumbel`, `Pareto`, `Gamma`, `Beta`, `Chi2`, `StudentT`, `FisherSnedecor`,
 `Binomial`, `NegativeBinomial`, `Dirichlet`, `OneHotCategorical`,
-`ContinuousBernoulli` and `Independent` expose `sample(shape?)`,
+`ContinuousBernoulli`, `Kumaraswamy`, `HalfCauchy`, `Multinomial`,
+`RelaxedBernoulli`, `Rademacher` and `Independent` expose `sample(shape?)`,
 `log_prob(value)`, `entropy()`, `kl_divergence(p, q)`, moments (`mean`,
 `variance`/`stddev` where defined) and `cdf` where applicable over tensors
 (Normal/Uniform accept numeric parameters; Categorical supports 1-D and 2-D

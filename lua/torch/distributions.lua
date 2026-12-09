@@ -1318,11 +1318,264 @@ function ContinuousBernoulli:variance()
   return self.probs:mul(self.probs:neg():add(1))
 end
 
+local Kumaraswamy = {}
+Kumaraswamy.__index = Kumaraswamy
+Kumaraswamy.__name = "Kumaraswamy"
+
+function Kumaraswamy.new(concentration1, concentration0)
+  local torch = get_torch()
+  concentration1 = as_tensor(concentration1, "Kumaraswamy concentration1")
+  concentration0 = as_tensor(concentration0, "Kumaraswamy concentration0")
+  if concentration1:min():item() <= 0 or
+      concentration0:min():item() <= 0 then
+    error("Kumaraswamy concentrations must be positive", 3)
+  end
+  return setmetatable({
+    concentration1 = concentration1,
+    concentration0 = concentration0,
+  }, Kumaraswamy)
+end
+
+function Kumaraswamy:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.concentration1:sizes())
+  local uniform = torch.rand(unpack(target), {
+    dtype = self.concentration1:dtype(),
+  }):clamp_min(1e-20)
+  local inner = uniform:neg():add(1)
+    :pow(self.concentration0:reciprocal()):neg():add(1)
+  return inner:pow(self.concentration1:reciprocal())
+end
+
+function Kumaraswamy:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Kumaraswamy value")
+  local a, b = self.concentration1, self.concentration0
+  return a:log():add(b:log()):add(a:sub(1):mul(value:log()))
+    :add(b:sub(1):mul(value:pow(a):neg():add(1):log()))
+end
+
+function Kumaraswamy:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Kumaraswamy value")
+  return value:pow(self.concentration1):neg():add(1)
+    :pow(self.concentration0):neg():add(1)
+end
+
+function Kumaraswamy:mean()
+  local torch = get_torch()
+  local a, b = self.concentration1, self.concentration0
+  local log_beta = torch.lgamma(a:reciprocal():add(1))
+    :add(torch.lgamma(b)):sub(torch.lgamma(a:reciprocal():add(1):add(b)))
+  return b:mul(log_beta:exp())
+end
+
+function Kumaraswamy:variance()
+  local torch = get_torch()
+  local a, b = self.concentration1, self.concentration0
+  local log_second = torch.lgamma(a:reciprocal():mul(2):add(1))
+    :add(torch.lgamma(b))
+    :sub(torch.lgamma(a:reciprocal():mul(2):add(1):add(b)))
+  local second = b:mul(log_second:exp())
+  return second:sub(self:mean():pow(2))
+end
+
+function Kumaraswamy:entropy()
+  local torch = get_torch()
+  local a, b = self.concentration1, self.concentration0
+  local euler = 0.5772156649015329
+  local harmonic = torch.special.psi(b:add(1)):add(euler)
+  return b:reciprocal():neg():add(1)
+    :add(a:reciprocal():neg():add(1):mul(harmonic))
+    :sub(a:mul(b):log())
+end
+
+local HalfCauchy = {}
+HalfCauchy.__index = HalfCauchy
+HalfCauchy.__name = "HalfCauchy"
+
+function HalfCauchy.new(scale)
+  local torch = get_torch()
+  scale = as_tensor(scale, "HalfCauchy scale")
+  if scale:min():item() <= 0 then
+    error("HalfCauchy scale must be positive", 3)
+  end
+  return setmetatable({ scale = scale }, HalfCauchy)
+end
+
+function HalfCauchy:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.scale:sizes())
+  local uniform = torch.rand(unpack(target), { dtype = self.scale:dtype() })
+    :sub(0.5):mul(math.pi)
+  return self.scale:mul(uniform:tan()):abs()
+end
+
+function HalfCauchy:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "HalfCauchy value")
+  local z = value:div(self.scale)
+  return z:pow(2):add(1):log():neg():add(math.log(2))
+    :sub(self.scale:mul(math.pi):log())
+end
+
+function HalfCauchy:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "HalfCauchy value")
+  return value:div(self.scale):atan():mul(2 / math.pi)
+end
+
+function HalfCauchy:mean()
+  return self.scale:mul(math.huge)
+end
+function HalfCauchy:variance()
+  return self.scale:mul(math.huge)
+end
+function HalfCauchy:entropy()
+  return self.scale:mul(2 * math.pi):log():sub(1)
+end
+
+local Multinomial = {}
+Multinomial.__index = Multinomial
+Multinomial.__name = "Multinomial"
+
+function Multinomial.new(total_count, probs)
+  local torch = get_torch()
+  total_count = as_tensor(total_count, "Multinomial total_count")
+  probs = as_tensor(probs, "Multinomial probs")
+  if total_count:min():item() < 0 or total_count:min():item() % 1 ~= 0 then
+    error("Multinomial total_count must be a non-negative integer", 3)
+  end
+  if probs:min():item() < 0 then
+    error("Multinomial probs must be non-negative", 3)
+  end
+  return setmetatable({ total_count = total_count, probs = probs },
+    Multinomial)
+end
+
+function Multinomial:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("Multinomial sample shape is not supported", 3)
+  end
+  local probs = self.probs
+  if probs:dim() == 1 then
+    probs = probs:reshape(1, probs:numel())
+  end
+  local rows = {}
+  for row = 1, probs:size(1) do
+    local counts = torch.zeros(probs:size(2), { dtype = probs:dtype() })
+    local categorical = Categorical.new(probs:select(1, row))
+    for _ = 1, self.total_count:flatten():get(row) do
+      local index = categorical:sample():item()
+      counts:set(index, counts:get(index) + 1)
+    end
+    rows[row] = counts:reshape(1, probs:size(2))
+  end
+  return torch.cat(rows, 1)
+end
+
+function Multinomial:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Multinomial value")
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  local coefficient = torch.lgamma(self.total_count:add(1))
+    :sub(torch.lgamma(value:add(1)):sum(value:dim()))
+  return coefficient:add(value:mul(probs:log()):sum(value:dim()))
+end
+
+function Multinomial:mean() return self.probs:mul(self.total_count) end
+function Multinomial:variance()
+  return self.probs:mul(self.probs:neg():add(1))
+    :mul(self.total_count)
+end
+
+local RelaxedBernoulli = {}
+RelaxedBernoulli.__index = RelaxedBernoulli
+RelaxedBernoulli.__name = "RelaxedBernoulli"
+
+function RelaxedBernoulli.new(temperature, probs)
+  local torch = get_torch()
+  temperature = as_tensor(temperature, "RelaxedBernoulli temperature")
+  probs = as_tensor(probs, "RelaxedBernoulli probs")
+  if temperature:min():item() <= 0 then
+    error("RelaxedBernoulli temperature must be positive", 3)
+  end
+  if probs:min():item() <= 0 or probs:max():item() >= 1 then
+    error("RelaxedBernoulli probs must be in (0, 1)", 3)
+  end
+  return setmetatable({ temperature = temperature, probs = probs },
+    RelaxedBernoulli)
+end
+
+function RelaxedBernoulli:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.probs:sizes())
+  local uniform = torch.rand(unpack(target), { dtype = self.probs:dtype() })
+    :clamp_min(1e-20)
+  local logistic = uniform:log():neg():log():neg()
+  local logits = self.probs:log():sub(self.probs:neg():add(1):log())
+  return logistic:add(logits):div(self.temperature):sigmoid()
+end
+
+function RelaxedBernoulli:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "RelaxedBernoulli value")
+  local logits = self.probs:log():sub(self.probs:neg():add(1):log())
+  local z = value:div(value:neg():add(1)):log():mul(self.temperature)
+    :sub(logits)
+  local softplus = z:abs():neg():exp():log1p():add(z:clamp_min(0))
+  return self.temperature:log():sub(value:log())
+    :sub(value:neg():add(1):log()):sub(z):sub(softplus:mul(2))
+end
+
+local Rademacher = {}
+Rademacher.__index = Rademacher
+Rademacher.__name = "Rademacher"
+
+function Rademacher.new() return setmetatable({}, Rademacher) end
+
+function Rademacher:sample(shape)
+  local torch = get_torch()
+  local target = shape or { 1 }
+  if type(target) == "number" then target = { target } end
+  local uniform = torch.rand(unpack(target))
+  return torch.where(uniform:lt(0.5), torch.full_like(uniform, -1),
+    torch.ones_like(uniform))
+end
+
+function Rademacher:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Rademacher value")
+  return torch.full_like(value, -math.log(2))
+end
+
+function Rademacher:mean()
+  local torch = get_torch()
+  return torch.zeros(1)
+end
+
+function Rademacher:variance()
+  local torch = get_torch()
+  return torch.ones(1)
+end
+
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
 M.Bernoulli = function(probs) return Bernoulli.new(probs) end
 M.Uniform = function(low, high) return Uniform.new(low, high) end
 M.Categorical = function(probs) return Categorical.new(probs) end
 M.Independent = function(base, n) return Independent.new(base, n) end
+M.Kumaraswamy = function(concentration1, concentration0)
+  return Kumaraswamy.new(concentration1, concentration0)
+end
+M.HalfCauchy = function(scale) return HalfCauchy.new(scale) end
+M.Multinomial = function(total_count, probs)
+  return Multinomial.new(total_count, probs)
+end
+M.RelaxedBernoulli = function(temperature, probs)
+  return RelaxedBernoulli.new(temperature, probs)
+end
+M.Rademacher = function() return Rademacher.new() end
 M.Binomial = function(total_count, probs)
   return Binomial.new(total_count, probs)
 end

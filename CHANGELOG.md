@@ -41,7 +41,9 @@ All notable changes to luatorch are recorded here. The format follows
   log-probability, CDFs where defined, and moments;
 - `torch.distributions.Binomial`, `NegativeBinomial`, `Dirichlet`,
   `OneHotCategorical`, and `ContinuousBernoulli` add the remaining discrete
-  and simplex families.
+  and simplex families;
+- `torch.distributions.Kumaraswamy`, `HalfCauchy`, `Multinomial`,
+  `RelaxedBernoulli`, and `Rademacher` complete the distribution set.
 
 ### Tests
 
@@ -72,6 +74,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distributions_discrete.lua` covers Binomial/NegativeBinomial/
   Dirichlet/OneHotCategorical/ContinuousBernoulli values, moments, and
   validation;
+- `tests/test_distributions_extra2.lua` covers Kumaraswamy/HalfCauchy/
+  Multinomial/RelaxedBernoulli/Rademacher values, sampling, and validation;
 
 ## [0.136.1] — 2026-12-07
 
