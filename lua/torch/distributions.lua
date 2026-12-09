@@ -1075,11 +1075,265 @@ function FisherSnedecor:variance()
   return torch.where(d2:gt(4), value, torch.full_like(d2, math.huge))
 end
 
+local Binomial = {}
+Binomial.__index = Binomial
+Binomial.__name = "Binomial"
+
+function Binomial.new(total_count, probs)
+  local torch = get_torch()
+  total_count = as_tensor(total_count, "Binomial total_count")
+  probs = as_tensor(probs, "Binomial probs")
+  if total_count:min():item() < 0 or total_count:min():item() % 1 ~= 0 then
+    error("Binomial total_count must be a non-negative integer", 3)
+  end
+  if probs:min():item() < 0 or probs:max():item() > 1 then
+    error("Binomial probs must be in [0, 1]", 3)
+  end
+  return setmetatable({ total_count = total_count, probs = probs }, Binomial)
+end
+
+function Binomial:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("Binomial sample shape is not supported", 3)
+  end
+  local counts = torch.zeros_like(self.probs)
+  local trials = self.total_count:max():item()
+  for i = 1, trials do
+    local active = self.total_count:ge(i)
+    local draws = torch.rand_like(self.probs):lt(self.probs)
+      :to(self.probs:dtype())
+    counts = counts:add(torch.where(active, draws,
+      torch.zeros_like(draws)))
+  end
+  return counts
+end
+
+function Binomial:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Binomial value")
+  local n = self.total_count
+  local p = self.probs
+  local combinations = torch.lgamma(n:add(1)):sub(torch.lgamma(value:add(1)))
+    :sub(torch.lgamma(n:sub(value):add(1)))
+  local logs = value:mul(p:log())
+    :add(n:sub(value):mul(p:neg():add(1):log()))
+  return combinations:add(logs)
+end
+
+function Binomial:mean() return self.total_count:mul(self.probs) end
+function Binomial:variance()
+  return self.total_count:mul(self.probs)
+    :mul(self.probs:neg():add(1))
+end
+
+local NegativeBinomial = {}
+NegativeBinomial.__index = NegativeBinomial
+NegativeBinomial.__name = "NegativeBinomial"
+
+function NegativeBinomial.new(total_count, probs)
+  local torch = get_torch()
+  total_count = as_tensor(total_count, "NegativeBinomial total_count")
+  probs = as_tensor(probs, "NegativeBinomial probs")
+  if total_count:min():item() <= 0 then
+    error("NegativeBinomial total_count must be positive", 3)
+  end
+  if probs:min():item() <= 0 or probs:max():item() >= 1 then
+    error("NegativeBinomial probs must be in (0, 1)", 3)
+  end
+  return setmetatable({ total_count = total_count, probs = probs },
+    NegativeBinomial)
+end
+
+function NegativeBinomial:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("NegativeBinomial sample shape is not supported", 3)
+  end
+  local rate = self.probs:div(self.probs:neg():add(1))
+  local gamma = sample_gamma(self.total_count, rate)
+  return Poisson.new(gamma):sample()
+end
+
+function NegativeBinomial:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "NegativeBinomial value")
+  local n = self.total_count
+  local p = self.probs
+  local coefficient = torch.lgamma(value:add(n)):sub(torch.lgamma(value:add(1)))
+    :sub(torch.lgamma(n))
+  return coefficient:add(value:mul(p:neg():add(1):log()))
+    :add(n:mul(p:log()))
+end
+
+function NegativeBinomial:mean()
+  return self.total_count:mul(self.probs:neg():add(1))
+    :div(self.probs)
+end
+
+function NegativeBinomial:variance()
+  return self.total_count:mul(self.probs:neg():add(1))
+    :div(self.probs:pow(2))
+end
+
+local Dirichlet = {}
+Dirichlet.__index = Dirichlet
+Dirichlet.__name = "Dirichlet"
+
+function Dirichlet.new(concentration)
+  local torch = get_torch()
+  concentration = as_tensor(concentration, "Dirichlet concentration")
+  if concentration:dim() ~= 1 then
+    error("Dirichlet concentration must be 1-D", 3)
+  end
+  if concentration:min():item() <= 0 then
+    error("Dirichlet concentration must be positive", 3)
+  end
+  return setmetatable({ concentration = concentration }, Dirichlet)
+end
+
+function Dirichlet:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("Dirichlet sample shape is not supported", 3)
+  end
+  local gamma = sample_gamma(self.concentration,
+    torch.ones_like(self.concentration))
+  return gamma:div(gamma:sum())
+end
+
+function Dirichlet:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Dirichlet value")
+  local alpha = self.concentration
+  local total = alpha:sum()
+  local log_beta = torch.lgamma(total):sub(torch.lgamma(alpha):sum())
+  return log_beta:add(alpha:sub(1):mul(value:log()):sum())
+end
+
+function Dirichlet:mean() return self.concentration:div(self.concentration:sum()) end
+
+function Dirichlet:variance()
+  local alpha = self.concentration
+  local total = alpha:sum()
+  return alpha:mul(total:sub(alpha))
+    :div(total:pow(2):mul(total:add(1)))
+end
+
+function Dirichlet:entropy()
+  local torch = get_torch()
+  local alpha = self.concentration
+  local total = alpha:sum()
+  local log_beta = torch.lgamma(total):sub(torch.lgamma(alpha):sum())
+  return log_beta:add(total:sub(alpha:numel()):mul(torch.special.psi(total)))
+    :sub(alpha:sub(1):mul(torch.special.psi(alpha)):sum())
+end
+
+local OneHotCategorical = {}
+OneHotCategorical.__index = OneHotCategorical
+OneHotCategorical.__name = "OneHotCategorical"
+
+function OneHotCategorical.new(probs)
+  local categorical = Categorical.new(probs)
+  return setmetatable({ categorical = categorical, probs = categorical.probs },
+    OneHotCategorical)
+end
+
+function OneHotCategorical:sample(shape)
+  local torch = get_torch()
+  local index = self.categorical:sample(shape)
+  if self.probs:dim() == 1 then
+    local one_hot = torch.zeros_like(self.probs)
+    one_hot:scatter_(1, index, torch.ones(1, { dtype = self.probs:dtype() }))
+    return one_hot
+  end
+  local rows = {}
+  for row = 1, self.probs:size(1) do
+    local one_hot = torch.zeros(self.probs:size(2),
+      { dtype = self.probs:dtype() })
+    one_hot:scatter_(1, index:select(1, row),
+      torch.ones(1, { dtype = self.probs:dtype() }))
+    rows[row] = one_hot:reshape(1, self.probs:size(2))
+  end
+  return torch.cat(rows, 1)
+end
+
+function OneHotCategorical:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "OneHotCategorical value")
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  return value:mul(probs:log()):sum(self.probs:dim())
+end
+
+function OneHotCategorical:mean()
+  return self.probs:div(self.probs:sum(self.probs:dim(), true))
+end
+
+function OneHotCategorical:variance()
+  local mean = self:mean()
+  return mean:mul(mean:neg():add(1))
+end
+
+local ContinuousBernoulli = {}
+ContinuousBernoulli.__index = ContinuousBernoulli
+ContinuousBernoulli.__name = "ContinuousBernoulli"
+
+function ContinuousBernoulli.new(probs)
+  local torch = get_torch()
+  probs = as_tensor(probs, "ContinuousBernoulli probs")
+  if probs:min():item() <= 0 or probs:max():item() >= 1 then
+    error("ContinuousBernoulli probs must be in (0, 1)", 3)
+  end
+  return setmetatable({ probs = probs }, ContinuousBernoulli)
+end
+
+function ContinuousBernoulli:_log_norm()
+  local torch = get_torch()
+  local shifted = self.probs:mul(2):neg():add(1)
+  local ratio = shifted:add(1):div(shifted:neg():add(1))
+  local atanh = ratio:log():mul(0.5)
+  local limit = atanh:mul(2):div(shifted:clamp_min(1e-12)):log()
+  return torch.where(shifted:abs():lt(1e-6),
+    torch.full_like(self.probs, math.log(2)), limit)
+end
+
+function ContinuousBernoulli:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("ContinuousBernoulli sample shape is not supported", 3)
+  end
+  return torch.rand_like(self.probs)
+end
+
+function ContinuousBernoulli:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "ContinuousBernoulli value")
+  local logs = value:mul(self.probs:log())
+    :add(value:neg():add(1):mul(self.probs:neg():add(1):log()))
+  return logs:add(self:_log_norm())
+end
+
+function ContinuousBernoulli:mean() return self.probs end
+function ContinuousBernoulli:variance()
+  return self.probs:mul(self.probs:neg():add(1))
+end
+
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
 M.Bernoulli = function(probs) return Bernoulli.new(probs) end
 M.Uniform = function(low, high) return Uniform.new(low, high) end
 M.Categorical = function(probs) return Categorical.new(probs) end
 M.Independent = function(base, n) return Independent.new(base, n) end
+M.Binomial = function(total_count, probs)
+  return Binomial.new(total_count, probs)
+end
+M.NegativeBinomial = function(total_count, probs)
+  return NegativeBinomial.new(total_count, probs)
+end
+M.Dirichlet = function(concentration) return Dirichlet.new(concentration) end
+M.OneHotCategorical = function(probs) return OneHotCategorical.new(probs) end
+M.ContinuousBernoulli = function(probs)
+  return ContinuousBernoulli.new(probs)
+end
 M.Gamma = function(concentration, rate) return Gamma.new(concentration, rate) end
 M.Beta = function(concentration1, concentration0)
   return Beta.new(concentration1, concentration0)

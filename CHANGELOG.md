@@ -38,7 +38,10 @@ All notable changes to luatorch are recorded here. The format follows
   `Pareto` add the corresponding positive/heavy-tail families;
 - `torch.distributions.Gamma`, `Beta`, `Chi2`, `StudentT`, and
   `FisherSnedecor` add gamma-based continuous families with sampling,
-  log-probability, CDFs where defined, and moments.
+  log-probability, CDFs where defined, and moments;
+- `torch.distributions.Binomial`, `NegativeBinomial`, `Dirichlet`,
+  `OneHotCategorical`, and `ContinuousBernoulli` add the remaining discrete
+  and simplex families.
 
 ### Tests
 
@@ -66,6 +69,9 @@ All notable changes to luatorch are recorded here. The format follows
   Gumbel/Pareto values, CDFs, moments, shapes, and validation;
 - `tests/test_distributions_continuous.lua` covers Gamma/Beta/Chi2/StudentT/
   FisherSnedecor values, moments, sampling, shapes, and validation;
+- `tests/test_distributions_discrete.lua` covers Binomial/NegativeBinomial/
+  Dirichlet/OneHotCategorical/ContinuousBernoulli values, moments, and
+  validation;
 
 ## [0.136.1] — 2026-12-07
 
