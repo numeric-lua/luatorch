@@ -245,6 +245,7 @@ local files = {
   "test_distributions.lua",
   "test_distributions_api.lua",
   "test_distributions_extra.lua",
+  "test_distributions_more.lua",
   "test_random_extra.lua",
   "test_random.lua",
   "test_autograd.lua",

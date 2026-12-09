@@ -532,11 +532,274 @@ function Geometric:variance()
   return self.probs:neg():add(1):div(self.probs:pow(2))
 end
 
+local function distribution_sample_shape(shape, base_sizes)
+  local target = {}
+  if shape ~= nil then
+    if type(shape) == "number" then shape = { shape } end
+    for i = 1, #shape do target[i] = shape[i] end
+  end
+  for i = 1, #base_sizes do target[#target + 1] = base_sizes[i] end
+  return target
+end
+
+local LogNormal = {}
+LogNormal.__index = LogNormal
+LogNormal.__name = "LogNormal"
+
+function LogNormal.new(loc, scale)
+  local torch = get_torch()
+  loc = as_tensor(loc, "LogNormal loc")
+  scale = as_tensor(scale, "LogNormal scale")
+  if scale:min():item() <= 0 then
+    error("LogNormal scale must be positive", 3)
+  end
+  return setmetatable({ loc = loc, scale = scale }, LogNormal)
+end
+
+function LogNormal:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.loc:sizes())
+  return torch.randn(unpack(target), { dtype = self.loc:dtype() })
+    :mul(self.scale):add(self.loc):exp()
+end
+
+function LogNormal:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "LogNormal value")
+  local z = value:log():sub(self.loc):div(self.scale)
+  return z:mul(z):mul(-0.5):sub(self.scale:log())
+    :sub(value:log()):sub(0.5 * math.log(2 * math.pi))
+end
+
+function LogNormal:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "LogNormal value")
+  local z = value:log():sub(self.loc):div(self.scale:mul(math.sqrt(2)))
+  return torch.special.erf(z):add(1):mul(0.5)
+end
+
+function LogNormal:mean()
+  return self.loc:add(self.scale:pow(2):mul(0.5)):exp()
+end
+function LogNormal:variance()
+  local variance = self.scale:pow(2):exp():sub(1)
+  return variance:mul(self.loc:mul(2):add(self.scale:pow(2)):exp())
+end
+
+function LogNormal:entropy()
+  return self.loc:add(0.5):add(self.scale:mul(math.sqrt(2 * math.pi)):log())
+end
+
+local HalfNormal = {}
+HalfNormal.__index = HalfNormal
+HalfNormal.__name = "HalfNormal"
+
+function HalfNormal.new(scale)
+  local torch = get_torch()
+  scale = as_tensor(scale, "HalfNormal scale")
+  if scale:min():item() <= 0 then
+    error("HalfNormal scale must be positive", 3)
+  end
+  return setmetatable({ scale = scale }, HalfNormal)
+end
+
+function HalfNormal:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.scale:sizes())
+  return torch.randn(unpack(target), { dtype = self.scale:dtype() })
+    :abs():mul(self.scale)
+end
+
+function HalfNormal:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "HalfNormal value")
+  local z = value:div(self.scale)
+  return z:pow(2):mul(-0.5):sub(self.scale:log())
+    :sub(0.5 * math.log(math.pi / 2))
+end
+
+function HalfNormal:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "HalfNormal value")
+  return torch.special.erf(value:div(self.scale:mul(math.sqrt(2))))
+end
+
+function HalfNormal:mean() return self.scale:mul(math.sqrt(2 / math.pi)) end
+function HalfNormal:variance()
+  return self.scale:pow(2):mul(1 - 2 / math.pi)
+end
+
+function HalfNormal:entropy()
+  return self.scale:mul(math.sqrt(math.pi / 2)):log():add(0.5)
+end
+
+local Weibull = {}
+Weibull.__index = Weibull
+Weibull.__name = "Weibull"
+
+function Weibull.new(scale, concentration)
+  local torch = get_torch()
+  scale = as_tensor(scale, "Weibull scale")
+  concentration = as_tensor(concentration, "Weibull concentration")
+  if scale:min():item() <= 0 or concentration:min():item() <= 0 then
+    error("Weibull scale and concentration must be positive", 3)
+  end
+  return setmetatable({ scale = scale, concentration = concentration },
+    Weibull)
+end
+
+function Weibull:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.scale:sizes())
+  local uniform = torch.rand(unpack(target), { dtype = self.scale:dtype() })
+    :clamp_min(1e-20)
+  return uniform:log():neg():pow(self.concentration:reciprocal())
+    :mul(self.scale)
+end
+
+function Weibull:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Weibull value")
+  local z = value:div(self.scale)
+  return self.concentration:log():sub(self.scale:log())
+    :add(self.concentration:sub(1):mul(z:log()))
+    :sub(z:pow(self.concentration))
+end
+
+function Weibull:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Weibull value")
+  local z = value:div(self.scale):pow(self.concentration)
+  return z:neg():exp():neg():add(1)
+end
+
+function Weibull:mean()
+  local torch = get_torch()
+  return self.scale:mul(torch.lgamma(
+    self.concentration:reciprocal():add(1)):exp())
+end
+
+function Weibull:variance()
+  local torch = get_torch()
+  local k = self.concentration
+  local second = torch.lgamma(k:reciprocal():mul(2):add(1)):exp()
+  local first = torch.lgamma(k:reciprocal():add(1)):exp():pow(2)
+  return self.scale:pow(2):mul(second:sub(first))
+end
+
+function Weibull:entropy()
+  local euler = 0.5772156649015329
+  return self.scale:div(self.concentration):log()
+    :add(self.concentration:reciprocal():neg():add(1):mul(euler):add(1))
+end
+
+local Gumbel = {}
+Gumbel.__index = Gumbel
+Gumbel.__name = "Gumbel"
+
+function Gumbel.new(loc, scale)
+  local torch = get_torch()
+  loc = as_tensor(loc, "Gumbel loc")
+  scale = as_tensor(scale, "Gumbel scale")
+  if scale:min():item() <= 0 then
+    error("Gumbel scale must be positive", 3)
+  end
+  return setmetatable({ loc = loc, scale = scale }, Gumbel)
+end
+
+function Gumbel:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.loc:sizes())
+  local uniform = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+    :clamp_min(1e-20)
+  return uniform:log():neg():log():neg():mul(self.scale):add(self.loc)
+end
+
+function Gumbel:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Gumbel value")
+  local z = value:sub(self.loc):div(self.scale)
+  return z:add(z:neg():exp()):neg():sub(self.scale:log())
+end
+
+function Gumbel:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Gumbel value")
+  local z = value:sub(self.loc):div(self.scale)
+  return z:neg():exp():neg():exp()
+end
+
+function Gumbel:mean()
+  return self.loc:add(self.scale:mul(0.5772156649015329))
+end
+
+function Gumbel:variance()
+  return self.scale:pow(2):mul(math.pi * math.pi / 6)
+end
+
+function Gumbel:entropy()
+  return self.scale:log():add(0.5772156649015329 + 1)
+end
+
+local Pareto = {}
+Pareto.__index = Pareto
+Pareto.__name = "Pareto"
+
+function Pareto.new(scale, alpha)
+  local torch = get_torch()
+  scale = as_tensor(scale, "Pareto scale")
+  alpha = as_tensor(alpha, "Pareto alpha")
+  if scale:min():item() <= 0 or alpha:min():item() <= 0 then
+    error("Pareto scale and alpha must be positive", 3)
+  end
+  return setmetatable({ scale = scale, alpha = alpha }, Pareto)
+end
+
+function Pareto:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.scale:sizes())
+  local uniform = torch.rand(unpack(target), { dtype = self.scale:dtype() })
+    :clamp_min(1e-20)
+  return self.scale:div(uniform:pow(self.alpha:reciprocal()))
+end
+
+function Pareto:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Pareto value")
+  return self.alpha:log():add(self.alpha:mul(self.scale:log()))
+    :sub(self.alpha:add(1):mul(value:log()))
+end
+
+function Pareto:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Pareto value")
+  return self.scale:div(value):pow(self.alpha):neg():add(1)
+end
+
+function Pareto:mean() return self.alpha:mul(self.scale)
+  :div(self.alpha:sub(1)) end
+function Pareto:variance()
+  local denominator = self.alpha:sub(1):pow(2):mul(self.alpha:sub(2))
+  return self.scale:pow(2):mul(self.alpha):div(denominator)
+end
+
+function Pareto:entropy()
+  return self.scale:div(self.alpha):log():add(1)
+    :add(self.alpha:reciprocal())
+end
+
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
 M.Bernoulli = function(probs) return Bernoulli.new(probs) end
 M.Uniform = function(low, high) return Uniform.new(low, high) end
 M.Categorical = function(probs) return Categorical.new(probs) end
 M.Independent = function(base, n) return Independent.new(base, n) end
+M.LogNormal = function(loc, scale) return LogNormal.new(loc, scale) end
+M.HalfNormal = function(scale) return HalfNormal.new(scale) end
+M.Weibull = function(scale, concentration)
+  return Weibull.new(scale, concentration)
+end
+M.Gumbel = function(loc, scale) return Gumbel.new(loc, scale) end
+M.Pareto = function(scale, alpha) return Pareto.new(scale, alpha) end
 M.Exponential = function(rate) return Exponential.new(rate) end
 M.Poisson = function(rate) return Poisson.new(rate) end
 M.Laplace = function(loc, scale) return Laplace.new(loc, scale) end

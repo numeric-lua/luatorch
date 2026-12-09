@@ -33,7 +33,9 @@ All notable changes to luatorch are recorded here. The format follows
   `nn.utils.clip_grad_value_` add gradient clipping; `nn.ModuleDict` and
   `nn.Parameter` add the missing container and parameter constructors;
 - `torch.distributions.Exponential`, `Poisson`, `Laplace`, `Cauchy`, and
-  `Geometric` add sampling, log-probability, moments, and CDFs where defined.
+  `Geometric` add sampling, log-probability, moments, and CDFs where defined;
+- `torch.distributions.LogNormal`, `HalfNormal`, `Weibull`, `Gumbel`, and
+  `Pareto` add the corresponding positive/heavy-tail families.
 
 ### Tests
 
@@ -57,6 +59,8 @@ All notable changes to luatorch are recorded here. The format follows
   ModuleDict registration, Parameter cloning, and validation;
 - `tests/test_distributions_extra.lua` covers the new distributions,
   log-probabilities, moments, sampling, shapes, and validation;
+- `tests/test_distributions_more.lua` covers LogNormal/HalfNormal/Weibull/
+  Gumbel/Pareto values, CDFs, moments, shapes, and validation;
 
 ## [0.136.1] — 2026-12-07
 
