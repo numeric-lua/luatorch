@@ -407,8 +407,8 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 `log_prob(value)`, `entropy()`, `kl_divergence(p, q)`, moments (`mean`,
 `variance`/`stddev` where defined) and `cdf` where applicable over tensors
 (Normal/Uniform accept numeric parameters; Categorical supports 1-D and 2-D
-probability tables with 1-based labels). `Beta`, `StudentT`, and `FisherSnedecor` also expose `cdf` (and the first
-two expose `icdf`). `kl_divergence` supports Normal,
+probability tables with 1-based labels). `Beta`, `StudentT`, `FisherSnedecor`, `Uniform`, `Exponential`, `Laplace`,
+`Gamma`, and `Chi2` expose `cdf`/`icdf` where mathematically defined. `kl_divergence` supports Normal,
 Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta,
 MultivariateNormal, LowRankMultivariateNormal, LogNormal, HalfNormal, Chi2,
 Geometric, Dirichlet, Wishart, Weibull, Pareto, and Rademacher pairs.

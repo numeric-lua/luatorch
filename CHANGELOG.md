@@ -72,7 +72,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.autograd` gains grad-mode and multithreading state aliases, and
   `forward_ad` gains enter/exit/query dual-level helpers;
 - `Beta`/`StudentT` gain `cdf` and `icdf`, and `FisherSnedecor` gains `cdf`,
-  backed by a regularized incomplete-beta implementation.
+  backed by a regularized incomplete-beta implementation;
+- `Uniform` gains `cdf`, `icdf`, mean, and variance; `Exponential`, `Laplace`,
+  `Gamma`, and `Chi2` gain quantile functions.
 
 ### Tests
 
@@ -131,6 +133,8 @@ All notable changes to luatorch are recorded here. The format follows
   levels, forward AD, and validation;
 - `tests/test_distributions_cdf.lua` covers Beta/StudentT/Fisher CDFs,
   quantiles, tails, shapes, and dtypes;
+- `tests/test_distributions_icdf.lua` covers Uniform/Exponential/Laplace/
+  Gamma/Chi2 quantiles, round-trips, shapes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

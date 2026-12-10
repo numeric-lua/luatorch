@@ -74,6 +74,22 @@ local function invert_cdf(cdf, q, low, high)
   return (lo + hi) / 2
 end
 
+local function regularized_gamma(a, x)
+  local torch = get_torch()
+  return torch.special.gammainc(torch.tensor(a, { dtype = torch.float64 }),
+    torch.tensor(x, { dtype = torch.float64 })):item()
+end
+
+local function invert_positive_cdf(cdf, q)
+  if q <= 0 then return 0 end
+  local high = 1
+  for _ = 1, 60 do
+    if cdf(high) >= q then break end
+    high = high * 2
+  end
+  return invert_cdf(cdf, q, 0, high)
+end
+
 local function scalar_map(tensor, fn)
   local torch = get_torch()
   local values = {}
@@ -216,6 +232,29 @@ function Uniform:log_prob(value)
   local torch = get_torch()
   value = as_tensor(value, "Uniform value")
   return self.high:sub(self.low):log():mul(-1):expand(value:sizes())
+end
+
+function Uniform:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Uniform value")
+  return value:sub(self.low):div(self.high:sub(self.low))
+end
+
+function Uniform:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Uniform quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Uniform icdf expects quantiles in [0, 1]", 3)
+  end
+  return value:mul(self.high:sub(self.low)):add(self.low)
+end
+
+function Uniform:mean()
+  return self.low:add(self.high):div(2)
+end
+
+function Uniform:variance()
+  return self.high:sub(self.low):pow(2):div(12)
 end
 
 function Uniform:entropy()
@@ -509,6 +548,15 @@ function Exponential:cdf(value)
   return self.rate:mul(value):neg():exp():neg():add(1)
 end
 
+function Exponential:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Exponential quantile")
+  if value:lt(0):any():item() or value:ge(1):any():item() then
+    error("Exponential icdf expects quantiles in [0, 1)", 3)
+  end
+  return value:neg():add(1):log():neg():div(self.rate)
+end
+
 function Exponential:mean() return self.rate:reciprocal() end
 function Exponential:variance() return self.rate:pow(2):reciprocal() end
 function Exponential:stddev() return self.rate:reciprocal():sqrt() end
@@ -610,6 +658,18 @@ function Laplace:cdf(value)
   local positive = z:neg():exp():mul(0.5)
   local upper = z:neg():exp():mul(-0.5):add(1)
   return torch.where(lower:gt(0), positive, upper)
+end
+
+function Laplace:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Laplace quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Laplace icdf expects quantiles in [0, 1]", 3)
+  end
+  local lower = self.loc:add(self.scale:mul(value:mul(2):log()))
+  local upper = self.loc:sub(self.scale:mul(value:neg():add(1)
+    :mul(2):log()))
+  return torch.where(value:lt(0.5), lower, upper)
 end
 
 function Laplace:mean() return self.loc end
@@ -1041,6 +1101,20 @@ function Gamma:cdf(value)
   return torch.special.gammainc(self.concentration, self.rate:mul(value))
 end
 
+function Gamma:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Gamma quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Gamma icdf expects quantiles in [0, 1]", 3)
+  end
+  local a, rate = self.concentration:item(), self.rate:item()
+  return scalar_map(value, function(q)
+    return invert_positive_cdf(function(x)
+      return regularized_gamma(a, rate * x)
+    end, q)
+  end)
+end
+
 function Gamma:mean() return self.concentration:div(self.rate) end
 function Gamma:variance() return self.concentration:div(self.rate:pow(2)) end
 function Gamma:entropy()
@@ -1162,6 +1236,17 @@ function Chi2:cdf(value)
   local torch = get_torch()
   value = as_tensor(value, "Chi2 value")
   return torch.special.gammainc(self.df:div(2), value:div(2))
+end
+
+function Chi2:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Chi2 quantile")
+  local df = self.df:item()
+  return scalar_map(value, function(q)
+    return invert_positive_cdf(function(x)
+      return regularized_gamma(df / 2, x / 2)
+    end, q)
+  end)
 end
 
 function Chi2:mean() return self.df end
