@@ -597,6 +597,37 @@ function Module:apply(fn)
   return self
 end
 
+function Module:_apply(fn)
+  if type(fn) ~= "function" then
+    error("Module:_apply expects a function", 2)
+  end
+  for _, name in ipairs(self._module_order) do
+    self._modules[name]:_apply(fn)
+  end
+  fn(self)
+  return self
+end
+
+function Module:register_module(name, module)
+  return self:add_module(name, module)
+end
+
+function Module:get_extra_state()
+  return self._extra_state
+end
+
+function Module:set_extra_state(state)
+  self._extra_state = state
+  return self
+end
+
+function Module:to_empty(device)
+  if device ~= nil and device ~= "cpu" then
+    error("to_empty: only the CPU device is supported", 3)
+  end
+  return self
+end
+
 function Module:state_dict()
   local result = {}
   -- Detached clones: mutating the model afterwards must not silently

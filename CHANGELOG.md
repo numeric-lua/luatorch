@@ -66,7 +66,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.adaptive_max_pool2d/3d` accept `return_indices`, and `nn.MaxPool1d/2d/3d`
   expose the same option;
 - `nn.Module` gains `double`, `half`, `float`, `type`, and CPU `cpu()`
-  conversion helpers.
+  conversion helpers;
+- `nn.Module` also gains `register_module`, `_apply`, extra-state accessors,
+  and a CPU `to_empty` no-op.
 
 ### Tests
 
@@ -119,6 +121,8 @@ All notable changes to luatorch are recorded here. The format follows
   returns, options tables, and default value-only behavior;
 - `tests/test_module_dtypes.lua` covers recursive dtype conversion, buffer
   conversion, CPU no-op, and dtype validation;
+- `tests/test_module_extra.lua` covers registration aliasing, `_apply` order,
+  extra-state storage, `to_empty`, and validation;
 
 ## [0.136.1] — 2026-12-07
 
