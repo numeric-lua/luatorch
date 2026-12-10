@@ -64,7 +64,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.max_pool1d/2d/3d` accept `return_indices`, and the corresponding
   `_with_indices` helpers return flat 1-based spatial indices;
 - `F.adaptive_max_pool2d/3d` accept `return_indices`, and `nn.MaxPool1d/2d/3d`
-  expose the same option.
+  expose the same option;
+- `nn.Module` gains `double`, `half`, `float`, `type`, and CPU `cpu()`
+  conversion helpers.
 
 ### Tests
 
@@ -115,6 +117,8 @@ All notable changes to luatorch are recorded here. The format follows
   stride/dilation, return_indices, and validation;
 - `tests/test_maxpool_modules_indices.lua` covers module/adaptive index
   returns, options tables, and default value-only behavior;
+- `tests/test_module_dtypes.lua` covers recursive dtype conversion, buffer
+  conversion, CPU no-op, and dtype validation;
 
 ## [0.136.1] — 2026-12-07
 

@@ -560,6 +560,26 @@ function Module:to(dtype)
   return self
 end
 
+function Module:float()
+  return self:to("float32")
+end
+
+function Module:double()
+  return self:to("float64")
+end
+
+function Module:half()
+  return self:to("float16")
+end
+
+function Module:type(dtype)
+  return self:to(dtype)
+end
+
+function Module:cpu()
+  return self
+end
+
 -- Subclasses that expose `self.weight` / `self.bias` conveniences override this
 -- to refresh them after dtype conversion replaces parameter objects.
 function Module:_refresh_aliases() end

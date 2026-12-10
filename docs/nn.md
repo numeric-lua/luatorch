@@ -275,6 +275,8 @@ walks a dotted path, and `children()`, `modules()`, and `named_modules(prefix?)`
 enumerate the tree (root included in `modules()`/`named_modules()`).
 `get_parameter("a.weight")`/`get_buffer("a.running")` resolve dotted leaves;
 `named_children()` and `buffers()` expose the corresponding collections.
+`module:double()`, `half()`, `float()`, `type(dtype)`, and the CPU-only
+`cpu()` no-op convert parameters and buffers recursively.
 
 `nn.ModuleList({m1, m2})` stores modules for manual iteration
 (`list:get(1)`, `#list:parameters()`); `nn.ModuleDict({name = module, ...})`
