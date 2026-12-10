@@ -68,7 +68,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.Module` gains `double`, `half`, `float`, `type`, and CPU `cpu()`
   conversion helpers;
 - `nn.Module` also gains `register_module`, `_apply`, extra-state accessors,
-  and a CPU `to_empty` no-op.
+  and a CPU `to_empty` no-op;
+- `torch.autograd` gains grad-mode and multithreading state aliases, and
+  `forward_ad` gains enter/exit/query dual-level helpers.
 
 ### Tests
 
@@ -123,6 +125,8 @@ All notable changes to luatorch are recorded here. The format follows
   conversion, CPU no-op, and dtype validation;
 - `tests/test_module_extra.lua` covers registration aliasing, `_apply` order,
   extra-state storage, `to_empty`, and validation;
+- `tests/test_autograd_state.lua` covers grad mode, multithreading state, dual
+  levels, forward AD, and validation;
 
 ## [0.136.1] — 2026-12-07
 

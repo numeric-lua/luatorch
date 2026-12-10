@@ -154,6 +154,7 @@ local files = {
   "test_autograd_functional.lua",
   "test_autograd_hessian.lua",
   "test_autograd_schedulers.lua",
+  "test_autograd_state.lua",
   "test_repl_fuzz.lua",
   "test_math.lua",
   "test_shape.lua",

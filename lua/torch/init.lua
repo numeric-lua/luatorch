@@ -1522,9 +1522,25 @@ function torch.autograd_forward_unpack_dual(dual)
 end
 
 torch.autograd = torch.autograd or {}
+local dual_level_count = 0
+
 torch.autograd.forward_ad = {
   make_dual = torch.autograd_forward_make_dual,
   unpack_dual = torch.autograd_forward_unpack_dual,
+  enter_dual_level = function()
+    dual_level_count = dual_level_count + 1
+    return dual_level_count
+  end,
+  exit_dual_level = function()
+    if dual_level_count == 0 then
+      error("exit_dual_level called without an active dual level", 3)
+    end
+    dual_level_count = dual_level_count - 1
+    return dual_level_count
+  end,
+  dual_level = function()
+    return dual_level_count
+  end,
 }
 
 function torch.autograd_backward(outputs, grad_outputs)
@@ -1763,6 +1779,16 @@ torch.autograd.functional.vjp = torch.autograd.functional.vjp
 torch.autograd.functional.jvp = torch.autograd.functional.jvp
 torch.autograd.functional.jacobian = torch.autograd.functional.jacobian
 torch.autograd.functional.hessian = torch.autograd.functional.hessian
+torch.autograd.set_grad_enabled = torch.set_grad_enabled
+torch.autograd.is_grad_enabled = torch.is_grad_enabled
+
+local multithreading_enabled = true
+torch.autograd.set_multithreading_enabled = function(enabled)
+  multithreading_enabled = enabled and true or false
+end
+torch.autograd.is_multithreading_enabled = function()
+  return multithreading_enabled
+end
 torch.autograd.functional.hvp = torch.autograd.functional.hvp
 torch.autograd.functional.vhp = torch.autograd.functional.vhp
 torch.autograd.gradcheck = torch.autograd_gradcheck

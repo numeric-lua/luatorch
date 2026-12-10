@@ -2198,6 +2198,11 @@ local blocks = torch.autograd.functional.hessian(fn, { x, y })
 local output, Hv = torch.autograd.functional.hvp(fn, { x }, { v })
 local output2, vH = torch.autograd.functional.vhp(fn, { x }, { v })
 local variable = torch.autograd.Variable(data, true)
+torch.autograd.set_grad_enabled(false)
+local enabled = torch.autograd.is_grad_enabled()
+torch.autograd.set_multithreading_enabled(true)
+local level = torch.autograd.forward_ad.enter_dual_level()
+torch.autograd.forward_ad.exit_dual_level()
 ```
 
 `jacobian` returns one `output_numel x input_numel` matrix per input, built by
