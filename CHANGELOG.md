@@ -70,7 +70,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.Module` also gains `register_module`, `_apply`, extra-state accessors,
   and a CPU `to_empty` no-op;
 - `torch.autograd` gains grad-mode and multithreading state aliases, and
-  `forward_ad` gains enter/exit/query dual-level helpers.
+  `forward_ad` gains enter/exit/query dual-level helpers;
+- `Beta`/`StudentT` gain `cdf` and `icdf`, and `FisherSnedecor` gains `cdf`,
+  backed by a regularized incomplete-beta implementation.
 
 ### Tests
 
@@ -127,6 +129,8 @@ All notable changes to luatorch are recorded here. The format follows
   extra-state storage, `to_empty`, and validation;
 - `tests/test_autograd_state.lua` covers grad mode, multithreading state, dual
   levels, forward AD, and validation;
+- `tests/test_distributions_cdf.lua` covers Beta/StudentT/Fisher CDFs,
+  quantiles, tails, shapes, and dtypes;
 
 ## [0.136.1] — 2026-12-07
 

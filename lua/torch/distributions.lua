@@ -15,6 +15,75 @@ local function as_tensor(value, name)
   error(name .. " must be a Tensor or a number", 3)
 end
 
+local function scalar_lgamma(x)
+  local torch = get_torch()
+  return torch.lgamma(torch.tensor(x, { dtype = torch.float64 })):item()
+end
+
+local function betacf(a, b, x)
+  local max_iterations, eps, tiny = 200, 3e-14, 1e-300
+  local qab, qap, qam = a + b, a + 1, a - 1
+  local c = 1
+  local d = 1 - qab * x / qap
+  if math.abs(d) < tiny then d = tiny end
+  d = 1 / d
+  local h = d
+  for m = 1, max_iterations do
+    local m2 = 2 * m
+    local aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+    d = 1 + aa * d
+    if math.abs(d) < tiny then d = tiny end
+    c = 1 + aa / c
+    if math.abs(c) < tiny then c = tiny end
+    d = 1 / d
+    h = h * d * c
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+    d = 1 + aa * d
+    if math.abs(d) < tiny then d = tiny end
+    c = 1 + aa / c
+    if math.abs(c) < tiny then c = tiny end
+    d = 1 / d
+    local delta = d * c
+    h = h * delta
+    if math.abs(delta - 1) < eps then break end
+  end
+  return h
+end
+
+local function regularized_beta(x, a, b)
+  if x <= 0 then return 0 end
+  if x >= 1 then return 1 end
+  local log_front = scalar_lgamma(a + b) - scalar_lgamma(a) -
+    scalar_lgamma(b) + a * math.log(x) + b * math.log(1 - x)
+  local front = math.exp(log_front)
+  if x < (a + 1) / (a + b + 2) then
+    return front * betacf(a, b, x) / a
+  end
+  return 1 - front * betacf(b, a, 1 - x) / b
+end
+
+local function invert_cdf(cdf, q, low, high)
+  if q <= 0 then return low end
+  if q >= 1 then return high end
+  local lo, hi = low, high
+  for _ = 1, 120 do
+    local mid = (lo + hi) / 2
+    if cdf(mid) < q then lo = mid else hi = mid end
+    if hi - lo < 1e-12 then break end
+  end
+  return (lo + hi) / 2
+end
+
+local function scalar_map(tensor, fn)
+  local torch = get_torch()
+  local values = {}
+  for index = 1, tensor:numel() do
+    values[index] = fn(tensor:flatten():get(index))
+  end
+  return torch.tensor(values, { dtype = tensor:dtype() })
+    :reshape(tensor:sizes())
+end
+
 local function sample_shape_tensor(value, shape)
   local torch = get_torch()
   if shape == nil then return value end
@@ -1021,6 +1090,23 @@ function Beta:log_prob(value)
     :sub(log_beta)
 end
 
+function Beta:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Beta value")
+  local a, b = self.concentration1:item(), self.concentration0:item()
+  return scalar_map(value, function(x) return regularized_beta(x, a, b) end)
+end
+
+function Beta:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Beta quantile")
+  local a, b = self.concentration1:item(), self.concentration0:item()
+  return scalar_map(value, function(q)
+    return invert_cdf(function(x) return regularized_beta(x, a, b) end,
+      q, 0, 1)
+  end)
+end
+
 function Beta:mean()
   return self.concentration1:div(self.concentration1:add(self.concentration0))
 end
@@ -1118,6 +1204,32 @@ function StudentT:log_prob(value)
     :sub(df:add(1):div(2):mul(value:pow(2):div(df):add(1):log()))
 end
 
+function StudentT:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "StudentT value")
+  local df = self.df:item()
+  return scalar_map(value, function(x)
+    if x == 0 then return 0.5 end
+    local ratio = df / (df + x * x)
+    local tail = 0.5 * regularized_beta(ratio, df / 2, 0.5)
+    return x > 0 and 1 - tail or tail
+  end)
+end
+
+function StudentT:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "StudentT quantile")
+  local df = self.df:item()
+  return scalar_map(value, function(q)
+    return invert_cdf(function(x)
+      if x == 0 then return 0.5 end
+      local ratio = df / (df + x * x)
+      local tail = 0.5 * regularized_beta(ratio, df / 2, 0.5)
+      return x > 0 and 1 - tail or tail
+    end, q, -100, 100)
+  end)
+end
+
 function StudentT:mean()
   local torch = get_torch()
   return torch.where(self.df:gt(1), torch.zeros_like(self.df),
@@ -1168,6 +1280,17 @@ function FisherSnedecor:log_prob(value)
     :add(d2:mul(d2:log()):mul(0.5))
     :sub(d1:add(d2):div(2):mul(d1:mul(value):add(d2):log()))
     :sub(value:log()):sub(log_beta)
+end
+
+function FisherSnedecor:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "FisherSnedecor value")
+  local d1, d2 = self.df1:item(), self.df2:item()
+  return scalar_map(value, function(x)
+    if x <= 0 then return 0 end
+    local ratio = d1 * x / (d1 * x + d2)
+    return regularized_beta(ratio, d1 / 2, d2 / 2)
+  end)
 end
 
 function FisherSnedecor:mean()

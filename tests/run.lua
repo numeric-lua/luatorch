@@ -253,6 +253,7 @@ local files = {
   "test_distributions_extra2.lua",
   "test_kl_divergence_more.lua",
   "test_distributions_multivariate.lua",
+  "test_distributions_cdf.lua",
   "test_kl_divergence_extra.lua",
   "test_kl_divergence_extra2.lua",
   "test_random_extra.lua",
