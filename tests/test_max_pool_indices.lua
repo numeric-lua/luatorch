@@ -1,0 +1,67 @@
+-- Max pooling with indices: 1-D, 2-D, 3-D, and return_indices flags.
+
+local torch = require("torch")
+local F = require("torch.nn.functional")
+
+test("max_pool2d_with_indices reports flat positions", function()
+  local input = torch.arange(16, {dtype = torch.float64})
+    :reshape(1, 1, 4, 4)
+  local values, indices = F.max_pool2d_with_indices(input, 2)
+  assert_eq(values:totable(), {{{{5, 7}, {13, 15}}}})
+  assert_eq(indices:totable(), {{{{6, 8}, {14, 16}}}})
+end)
+
+test("max_pool1d_with_indices reports positions", function()
+  local input = torch.arange(1, 9, {dtype = torch.float64})
+    :reshape(1, 1, 8)
+  local values, indices = F.max_pool1d_with_indices(input, 2)
+  assert_eq(values:totable(), {{{2, 4, 6, 8}}})
+  assert_eq(indices:totable(), {{{2, 4, 6, 8}}})
+end)
+
+test("max_pool3d_with_indices reports flattened volume positions", function()
+  local input = torch.arange(27, {dtype = torch.float64})
+    :reshape(1, 1, 3, 3, 3)
+  local values, indices = F.max_pool3d_with_indices(input, 2)
+  assert_eq(values:get(1, 1, 1, 1, 1), 13)
+  assert_eq(indices:get(1, 1, 1, 1, 1), 14)
+end)
+
+test("max_pool1d and max_pool2d honor return_indices", function()
+  local two = torch.arange(16, {dtype = torch.float64})
+    :reshape(1, 1, 4, 4)
+  local values, indices = F.max_pool2d(two, 2, nil, nil, nil, nil, true)
+  assert_eq(indices:get(1, 1, 1, 1), 6)
+  local one = torch.arange(1, 9, {dtype = torch.float64})
+    :reshape(1, 1, 8)
+  local pooled, positions = F.max_pool1d(one, 2, nil, nil, nil, nil, true)
+  assert_eq(pooled:get(1, 1, 1), 2)
+  assert_eq(positions:get(1, 1, 1), 2)
+end)
+
+test("max_pool3d honors return_indices", function()
+  local input = torch.arange(27, {dtype = torch.float64})
+    :reshape(1, 1, 3, 3, 3)
+  local values, indices = F.max_pool3d(input, 2, nil, nil, nil, nil, true)
+  assert_eq(values:get(1, 1, 1, 1, 1), 13)
+  assert_eq(indices:get(1, 1, 1, 1, 1), 14)
+end)
+
+test("indices follow stride and dilation", function()
+  local input = torch.arange(16, {dtype = torch.float64})
+    :reshape(1, 1, 4, 4)
+  local values, indices = F.max_pool2d_with_indices(input, 2, 2)
+  assert_eq(values:totable(), {{{{5, 7}, {13, 15}}}})
+  assert_eq(indices:totable(), {{{{6, 8}, {14, 16}}}})
+  local dilated_values, dilated_indices = F.max_pool2d_with_indices(input,
+    {2, 2}, {1, 1}, 0, {2, 2})
+  assert_eq(dilated_values:get(1, 1, 2, 2), 15)
+  assert_eq(dilated_indices:get(1, 1, 2, 2), 16)
+end)
+
+test("indexed pooling validates dimensions", function()
+  assert_error(function() F.max_pool1d_with_indices(torch.zeros(2, 2), 2) end,
+    "NCL")
+  assert_error(function() F.max_pool3d_with_indices(torch.zeros(2, 2), 2) end,
+    "NCDHW")
+end)

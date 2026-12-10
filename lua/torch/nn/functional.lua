@@ -344,8 +344,14 @@ function F.conv_transpose2d(input, weight, bias, stride, padding,
     output_padding, groups, dilation)
 end
 
-function F.max_pool2d(input, kernel_size, stride, padding, dilation, ceil_mode)
-  return torch.max_pool2d(input, kernel_size, stride, padding, dilation, ceil_mode)
+function F.max_pool2d(input, kernel_size, stride, padding, dilation, ceil_mode,
+    return_indices)
+  if return_indices then
+    return F.max_pool2d_with_indices(input, kernel_size, stride, padding,
+      dilation, ceil_mode)
+  end
+  return torch.max_pool2d(input, kernel_size, stride, padding, dilation,
+    ceil_mode)
 end
 
 function F.adaptive_avg_pool2d(input, output_size)
@@ -364,7 +370,11 @@ function F.adaptive_avg_pool2d(input, output_size)
 end
 
 function F.max_pool1d(input, kernel_size, stride, padding, dilation,
-    ceil_mode)
+    ceil_mode, return_indices)
+  if return_indices then
+    return F.max_pool1d_with_indices(input, kernel_size, stride, padding,
+      dilation, ceil_mode)
+  end
   if input:dim() ~= 3 then
     error("max_pool1d expects an NCL tensor", 3)
   end
@@ -372,6 +382,143 @@ function F.max_pool1d(input, kernel_size, stride, padding, dilation,
     { 1, kernel_size }, { 1, stride or kernel_size }, { 0, padding or 0 },
     { 1, dilation or 1 }, ceil_mode)
   return output:squeeze(3)
+end
+
+local function pool_pair(value, default)
+  if value == nil then return default, default end
+  if type(value) == "table" then return value[1], value[2] end
+  return value, value
+end
+
+local function pool_triple(value, default)
+  if value == nil then return default, default, default end
+  if type(value) == "table" then return value[1], value[2], value[3] end
+  return value, value, value
+end
+
+function F.max_pool1d_with_indices(input, kernel_size, stride, padding,
+    dilation, ceil_mode)
+  if input:dim() ~= 3 then
+    error("max_pool1d_with_indices expects an NCL tensor", 3)
+  end
+  local output = F.max_pool1d(input, kernel_size, stride, padding, dilation,
+    ceil_mode, false)
+  local k = kernel_size
+  local st = stride or kernel_size
+  local pad = padding or 0
+  local dil = dilation or 1
+  local length = input:size(3)
+  local indices = torch.zeros(input:size(1), input:size(2), output:size(3),
+    { dtype = torch.int64 })
+  for n = 1, input:size(1) do
+    for c = 1, input:size(2) do
+      for o = 1, output:size(3) do
+        local start = (o - 1) * st - pad + 1
+        local best, best_index = -math.huge, 0
+        for r = 1, k do
+          local position = start + (r - 1) * dil
+          if position >= 1 and position <= length then
+            local value = input:get(n, c, position)
+            if value > best then
+              best, best_index = value, position
+            end
+          end
+        end
+        indices:set(n, c, o, best_index)
+      end
+    end
+  end
+  return output, indices
+end
+
+function F.max_pool2d_with_indices(input, kernel_size, stride, padding,
+    dilation, ceil_mode)
+  local output = F.max_pool2d(input, kernel_size, stride, padding, dilation,
+    ceil_mode, false)
+  local kh, kw = pool_pair(kernel_size, 1)
+  local sh, sw = pool_pair(stride, kernel_size)
+  local ph, pw = pool_pair(padding, 0)
+  local dh, dw = pool_pair(dilation, 1)
+  local height, width = input:size(3), input:size(4)
+  local indices = torch.zeros(input:size(1), input:size(2), output:size(3),
+    output:size(4), { dtype = torch.int64 })
+  for n = 1, input:size(1) do
+    for c = 1, input:size(2) do
+      for oh = 1, output:size(3) do
+        for ow = 1, output:size(4) do
+          local start_h = (oh - 1) * sh - ph + 1
+          local start_w = (ow - 1) * sw - pw + 1
+          local best, best_index = -math.huge, 0
+          for r = 1, kh do
+            local ih = start_h + (r - 1) * dh
+            for s = 1, kw do
+              local iw = start_w + (s - 1) * dw
+              if ih >= 1 and ih <= height and iw >= 1 and iw <= width then
+                local value = input:get(n, c, ih, iw)
+                if value > best then
+                  best = value
+                  best_index = (ih - 1) * width + iw
+                end
+              end
+            end
+          end
+          indices:set(n, c, oh, ow, best_index)
+        end
+      end
+    end
+  end
+  return output, indices
+end
+
+function F.max_pool3d_with_indices(input, kernel_size, stride, padding,
+    dilation, ceil_mode)
+  local output = F.max_pool3d(input, kernel_size, stride, padding, dilation,
+    ceil_mode, false)
+  local kd, kh, kw = 1, 1, 1
+  if type(kernel_size) == "table" then
+    kd, kh, kw = kernel_size[1], kernel_size[2], kernel_size[3]
+  else
+    kd, kh, kw = kernel_size, kernel_size, kernel_size
+  end
+  local sd, sh, sw = pool_triple(stride, kernel_size)
+  local pd, ph, pw = pool_triple(padding, 0)
+  local dd, dh, dw = pool_triple(dilation, 1)
+  local depth, height, width = input:size(3), input:size(4), input:size(5)
+  local indices = torch.zeros(input:size(1), input:size(2), output:size(3),
+    output:size(4), output:size(5), { dtype = torch.int64 })
+  for n = 1, input:size(1) do
+    for c = 1, input:size(2) do
+      for od = 1, output:size(3) do
+        for oh = 1, output:size(4) do
+          for ow = 1, output:size(5) do
+            local start_d = (od - 1) * sd - pd + 1
+            local start_h = (oh - 1) * sh - ph + 1
+            local start_w = (ow - 1) * sw - pw + 1
+            local best, best_index = -math.huge, 0
+            for r = 1, kd do
+              local id = start_d + (r - 1) * dd
+              for q = 1, kh do
+                local ih = start_h + (q - 1) * dh
+                for t = 1, kw do
+                  local iw = start_w + (t - 1) * dw
+                  if id >= 1 and id <= depth and ih >= 1 and ih <= height and
+                      iw >= 1 and iw <= width then
+                    local value = input:get(n, c, id, ih, iw)
+                    if value > best then
+                      best = value
+                      best_index = ((id - 1) * height + ih - 1) * width + iw
+                    end
+                  end
+                end
+              end
+            end
+            indices:set(n, c, od, oh, ow, best_index)
+          end
+        end
+      end
+    end
+  end
+  return output, indices
 end
 
 function F.avg_pool1d(input, kernel_size, stride, padding, ceil_mode,
@@ -630,7 +777,11 @@ local function pool3d(input, kernel_size, stride, padding, dilation,
 end
 
 function F.max_pool3d(input, kernel_size, stride, padding, dilation,
-    ceil_mode)
+    ceil_mode, return_indices)
+  if return_indices then
+    return F.max_pool3d_with_indices(input, kernel_size, stride, padding,
+      dilation, ceil_mode)
+  end
   if input:dim() ~= 5 then
     error("max_pool3d expects an NCDHW tensor", 3)
   end

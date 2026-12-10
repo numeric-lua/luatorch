@@ -60,7 +60,9 @@ All notable changes to luatorch are recorded here. The format follows
   `named_modules` tree traversal helpers;
 - `nn.Module` also gains `named_children`, `buffers`, `get_parameter`, and
   `get_buffer`; `nn.utils.get_total_norm` and `clip_grads_with_norm_` expose
-  gradient-norm scaling.
+  gradient-norm scaling;
+- `F.max_pool1d/2d/3d` accept `return_indices`, and the corresponding
+  `_with_indices` helpers return flat 1-based spatial indices.
 
 ### Tests
 
@@ -107,6 +109,8 @@ All notable changes to luatorch are recorded here. The format follows
   child/module enumeration, parameter order, and validation;
 - `tests/test_module_accessors.lua` covers named children, parameter/buffer
   lookup, buffer collection, gradient norms, and validation;
+- `tests/test_max_pool_indices.lua` covers 1-D/2-D/3-D max-pool indices,
+  stride/dilation, return_indices, and validation;
 
 ## [0.136.1] — 2026-12-07
 
