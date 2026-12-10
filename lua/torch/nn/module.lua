@@ -373,6 +373,14 @@ function Module:add_module(name, module)
   return self
 end
 
+function Module:named_children()
+  local result = {}
+  for _, name in ipairs(self._module_order) do
+    result[name] = self._modules[name]
+  end
+  return result
+end
+
 function Module:get_submodule(target)
   if type(target) ~= "string" or target == "" then
     error("get_submodule expects a non-empty dotted path", 3)
@@ -438,6 +446,52 @@ function Module:named_parameters(prefix)
     end
   end
   return result
+end
+
+function Module:buffers()
+  local result = {}
+  for _, name in ipairs(self._buffer_order) do
+    result[#result + 1] = self._buffers[name]
+  end
+  for _, name in ipairs(self._module_order) do
+    for _, buffer in ipairs(self._modules[name]:buffers()) do
+      result[#result + 1] = buffer
+    end
+  end
+  return result
+end
+
+local function split_target(target, name)
+  if type(target) ~= "string" or target == "" then
+    error(name .. " expects a non-empty dotted path", 3)
+  end
+  local parts = {}
+  for part in target:gmatch("[^.]+") do parts[#parts + 1] = part end
+  return parts
+end
+
+function Module:get_parameter(target)
+  local parts = split_target(target, "get_parameter")
+  local field = table.remove(parts)
+  local module = #parts > 0 and self:get_submodule(table.concat(parts, "."))
+    or self
+  local parameter = module._parameters[field]
+  if parameter == nil then
+    error("get_parameter: no parameter named '" .. target .. "'", 3)
+  end
+  return parameter
+end
+
+function Module:get_buffer(target)
+  local parts = split_target(target, "get_buffer")
+  local field = table.remove(parts)
+  local module = #parts > 0 and self:get_submodule(table.concat(parts, "."))
+    or self
+  local buffer = module._buffers[field]
+  if buffer == nil then
+    error("get_buffer: no buffer named '" .. target .. "'", 3)
+  end
+  return buffer
 end
 
 function Module:named_buffers(prefix)

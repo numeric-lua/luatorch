@@ -57,7 +57,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `kl_divergence` also covers Dirichlet, Wishart, Weibull, Pareto, and
   Rademacher pairs;
 - `nn.Module` gains `add_module`, `get_submodule`, `children`, `modules`, and
-  `named_modules` tree traversal helpers.
+  `named_modules` tree traversal helpers;
+- `nn.Module` also gains `named_children`, `buffers`, `get_parameter`, and
+  `get_buffer`; `nn.utils.get_total_norm` and `clip_grads_with_norm_` expose
+  gradient-norm scaling.
 
 ### Tests
 
@@ -102,6 +105,8 @@ All notable changes to luatorch are recorded here. The format follows
   Pareto/Rademacher KL values and validation;
 - `tests/test_module_tree.lua` covers module registration, dotted lookup,
   child/module enumeration, parameter order, and validation;
+- `tests/test_module_accessors.lua` covers named children, parameter/buffer
+  lookup, buffer collection, gradient norms, and validation;
 
 ## [0.136.1] — 2026-12-07
 

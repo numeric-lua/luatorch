@@ -278,6 +278,7 @@ local files = {
   "test_nn_modules_extra.lua",
   "test_nn_utils_containers.lua",
   "test_module_tree.lua",
+  "test_module_accessors.lua",
   "test_dropout_extra.lua",
   "test_dropout_functional.lua",
   "test_dropout_aliases.lua",

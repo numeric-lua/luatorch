@@ -294,6 +294,58 @@ local function collect_grads(parameters, name)
   return grads
 end
 
+function M.get_total_norm(tensors, norm_type, error_if_nonfinite)
+  norm_type = norm_type or 2
+  if type(tensors) ~= "table" then
+    error("get_total_norm expects a list of tensors", 3)
+  end
+  local values = {}
+  for index = 1, #tensors do
+    local tensor = tensors[index]
+    if not torch.is_tensor(tensor) then
+      error("get_total_norm entry " .. index .. " is not a Tensor", 3)
+    end
+    values[#values + 1] = tensor
+  end
+  local total
+  if norm_type == math.huge then
+    total = torch.tensor(0, { dtype = torch.float64 })
+    for _, tensor in ipairs(values) do
+      total = torch.maximum(total, tensor:abs():max())
+    end
+  else
+    local sum = torch.tensor(0, { dtype = torch.float64 })
+    for _, tensor in ipairs(values) do
+      sum = sum:add(tensor:abs():pow(norm_type):sum())
+    end
+    total = sum:pow(1 / norm_type)
+  end
+  if error_if_nonfinite and not total:isfinite():item() then
+    error("get_total_norm: total norm is non-finite", 3)
+  end
+  return total
+end
+
+function M.clip_grads_with_norm_(parameters, max_norm, total_norm)
+  if type(max_norm) ~= "number" or max_norm < 0 then
+    error("clip_grads_with_norm_ max_norm must be non-negative", 3)
+  end
+  local grads = collect_grads(parameters, "clip_grads_with_norm_")
+  local norm = total_norm
+  if norm == nil then norm = M.get_total_norm(grads) end
+  if not torch.is_tensor(norm) then
+    norm = torch.tensor(norm, { dtype = torch.float64 })
+  end
+  local value = norm:item()
+  if value > max_norm and value > 0 then
+    local scale = max_norm / (value + 1e-6)
+    torch.no_grad(function()
+      for _, grad in ipairs(grads) do grad:mul_(scale) end
+    end)
+  end
+  return parameters
+end
+
 function M.clip_grad_norm_(parameters, max_norm, norm_type)
   max_norm = max_norm or 1
   norm_type = norm_type or 2

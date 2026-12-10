@@ -272,6 +272,8 @@ model:add(nn.Dropout(0.2))     -- append a module
 `module:add_module(name, child)` registers a child, `module:get_submodule("a.b")`
 walks a dotted path, and `children()`, `modules()`, and `named_modules(prefix?)`
 enumerate the tree (root included in `modules()`/`named_modules()`).
+`get_parameter("a.weight")`/`get_buffer("a.running")` resolve dotted leaves;
+`named_children()` and `buffers()` expose the corresponding collections.
 
 `nn.ModuleList({m1, m2})` stores modules for manual iteration
 (`list:get(1)`, `#list:parameters()`); `nn.ModuleDict({name = module, ...})`
@@ -1047,6 +1049,10 @@ last.
 ## Module utilities
 
 `model:apply(fn)` visits every child module before the parent;
+`nn.utils.get_total_norm(tensors, norm_type?, error_if_nonfinite?)` computes
+the global norm and `nn.utils.clip_grads_with_norm_(parameters, max_norm,
+total_norm?)` rescales gradients using it.
+
 `nn.utils.clip_grad_norm_(parameters, max_norm, norm_type?)` scales gradients
 by their global norm and `nn.utils.clip_grad_value_(parameters, clip_value)`
 clamps each gradient; `nn.utils.clip_grad_norm` is the non-underscore alias.
