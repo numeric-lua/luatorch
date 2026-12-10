@@ -269,6 +269,10 @@ local model = nn.Sequential(
 model:add(nn.Dropout(0.2))     -- append a module
 ```
 
+`module:add_module(name, child)` registers a child, `module:get_submodule("a.b")`
+walks a dotted path, and `children()`, `modules()`, and `named_modules(prefix?)`
+enumerate the tree (root included in `modules()`/`named_modules()`).
+
 `nn.ModuleList({m1, m2})` stores modules for manual iteration
 (`list:get(1)`, `#list:parameters()`); `nn.ModuleDict({name = module, ...})`
 does the same by string key (`dict:get("name")`, `dict:set("name", module)`).

@@ -359,6 +359,68 @@ function Module:_collect_parameters(out)
   return out
 end
 
+function Module:add_module(name, module)
+  if type(name) ~= "string" or name == "" or name:find("%.") then
+    error("add_module expects a non-empty name without dots", 3)
+  end
+  if type(module) ~= "table" or module.forward == nil then
+    error("add_module expects a Module", 3)
+  end
+  if self._modules[name] == nil then
+    self._module_order[#self._module_order + 1] = name
+  end
+  self._modules[name] = module
+  return self
+end
+
+function Module:get_submodule(target)
+  if type(target) ~= "string" or target == "" then
+    error("get_submodule expects a non-empty dotted path", 3)
+  end
+  local current = self
+  for part in target:gmatch("[^.]+") do
+    local child = current._modules and current._modules[part]
+    if child == nil then
+      error("get_submodule: no module named '" .. target .. "'", 3)
+    end
+    current = child
+  end
+  return current
+end
+
+function Module:children()
+  local result = {}
+  for _, name in ipairs(self._module_order) do
+    result[#result + 1] = self._modules[name]
+  end
+  return result
+end
+
+function Module:modules()
+  local result = { self }
+  for _, child in ipairs(self:children()) do
+    for _, module in ipairs(child:modules()) do
+      result[#result + 1] = module
+    end
+  end
+  return result
+end
+
+function Module:named_modules(prefix)
+  prefix = prefix or ""
+  local result = {}
+  if prefix == "" then result[""] = self end
+  for _, name in ipairs(self._module_order) do
+    local key = prefix == "" and name or (prefix .. "." .. name)
+    local child = self._modules[name]
+    result[key] = child
+    for child_key, module in pairs(child:named_modules(key)) do
+      result[child_key] = module
+    end
+  end
+  return result
+end
+
 function Module:parameters()
   return self:_collect_parameters({})
 end

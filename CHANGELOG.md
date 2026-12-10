@@ -55,7 +55,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `kl_divergence` adds LogNormal, HalfNormal, Chi2, Geometric, and
   LowRankMultivariateNormal closed forms;
 - `kl_divergence` also covers Dirichlet, Wishart, Weibull, Pareto, and
-  Rademacher pairs.
+  Rademacher pairs;
+- `nn.Module` gains `add_module`, `get_submodule`, `children`, `modules`, and
+  `named_modules` tree traversal helpers.
 
 ### Tests
 
@@ -98,6 +100,8 @@ All notable changes to luatorch are recorded here. The format follows
   non-negativity, dtypes, and mixed-family rejection;
 - `tests/test_kl_divergence_extra2.lua` covers Dirichlet/Wishart/Weibull/
   Pareto/Rademacher KL values and validation;
+- `tests/test_module_tree.lua` covers module registration, dotted lookup,
+  child/module enumeration, parameter order, and validation;
 
 ## [0.136.1] — 2026-12-07
 
