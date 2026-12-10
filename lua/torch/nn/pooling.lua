@@ -20,14 +20,17 @@ local function pair(value, default, name)
   error(name .. " must be a number or a {height, width} table", 3)
 end
 
-function MaxPool2d.new(kernel_size, stride, padding, dilation, ceil_mode)
+function MaxPool2d.new(kernel_size, stride, padding, dilation, ceil_mode,
+    return_indices)
   if type(stride) == "table" and
-    (stride.stride or stride.padding or stride.dilation or stride.ceil_mode ~= nil) then
+    (stride.stride or stride.padding or stride.dilation or stride.ceil_mode ~= nil
+      or stride.return_indices ~= nil) then
     local options = stride
     stride = options.stride
     padding = options.padding
     dilation = options.dilation
     ceil_mode = options.ceil_mode
+    return_indices = options.return_indices
   end
 
   local kernel_h, kernel_w = pair(kernel_size, nil, "kernel_size")
@@ -44,13 +47,13 @@ function MaxPool2d.new(kernel_size, stride, padding, dilation, ceil_mode)
   self.padding = { pad_h, pad_w }
   self.dilation = { dilation_h, dilation_w }
   self.ceil_mode = ceil_mode and true or false
+  self.return_indices = return_indices and true or false
   return self
 end
 
 function MaxPool2d:forward(input)
-  return torch.max_pool2d(
-    input, self.kernel_size, self.stride,
-    self.padding, self.dilation, self.ceil_mode)
+  return F.max_pool2d(input, self.kernel_size, self.stride,
+    self.padding, self.dilation, self.ceil_mode, self.return_indices)
 end
 
 function MaxPool2d:format()
@@ -118,24 +121,21 @@ end
 
 local MaxPool1d = Module.class("MaxPool1d")
 
-function MaxPool1d.new(kernel_size, stride, padding, dilation, ceil_mode)
+function MaxPool1d.new(kernel_size, stride, padding, dilation, ceil_mode,
+    return_indices)
   local self = setmetatable(Module.new(), MaxPool1d)
   self.kernel_size = kernel_size
   self.stride = stride or kernel_size
   self.padding = padding or 0
   self.dilation = dilation or 1
   self.ceil_mode = ceil_mode and true or false
+  self.return_indices = return_indices and true or false
   return self
 end
 
 function MaxPool1d:forward(input)
-  if input:dim() ~= 3 then
-    error("MaxPool1d expects an NCL tensor", 3)
-  end
-  local output = torch.max_pool2d(input:unsqueeze(3),
-    { 1, self.kernel_size }, { 1, self.stride }, { 0, self.padding },
-    { 1, self.dilation }, self.ceil_mode)
-  return output:squeeze(3)
+  return F.max_pool1d(input, self.kernel_size, self.stride, self.padding,
+    self.dilation, self.ceil_mode, self.return_indices)
 end
 
 local AvgPool1d = Module.class("AvgPool1d")
@@ -308,19 +308,21 @@ end
 
 local MaxPool3d = Module.class("MaxPool3d")
 
-function MaxPool3d.new(kernel_size, stride, padding, dilation, ceil_mode)
+function MaxPool3d.new(kernel_size, stride, padding, dilation, ceil_mode,
+    return_indices)
   local self = setmetatable(Module.new(), MaxPool3d)
   self.kernel_size = kernel_size
   self.stride = stride or kernel_size
   self.padding = padding or 0
   self.dilation = dilation or 1
   self.ceil_mode = ceil_mode and true or false
+  self.return_indices = return_indices and true or false
   return self
 end
 
 function MaxPool3d:forward(input)
   return F.max_pool3d(input, self.kernel_size, self.stride, self.padding,
-    self.dilation, self.ceil_mode)
+    self.dilation, self.ceil_mode, self.return_indices)
 end
 
 local AvgPool3d = Module.class("AvgPool3d")

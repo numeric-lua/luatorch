@@ -549,7 +549,7 @@ function F.adaptive_avg_pool1d(input, output_size)
   return torch.cat(parts, dim)
 end
 
-function F.adaptive_max_pool2d(input, output_size)
+function F.adaptive_max_pool2d(input, output_size, return_indices)
   if input:dim() ~= 4 then
     error("adaptive_max_pool2d expects an NCHW tensor", 3)
   end
@@ -577,7 +577,34 @@ function F.adaptive_max_pool2d(input, output_size)
     end
     rows[i] = torch.cat(columns, 4)
   end
-  return torch.cat(rows, 3)
+  local pooled = torch.cat(rows, 3)
+  if not return_indices then return pooled end
+  local indices = torch.zeros(input:size(1), input:size(2), out_h, out_w,
+    { dtype = torch.int64 })
+  for n = 1, input:size(1) do
+    for c = 1, input:size(2) do
+      for i = 1, out_h do
+        local start_h = math.floor((i - 1) * height / out_h) + 1
+        local stop_h = math.ceil(i * height / out_h)
+        for j = 1, out_w do
+          local start_w = math.floor((j - 1) * width / out_w) + 1
+          local stop_w = math.ceil(j * width / out_w)
+          local best, best_index = -math.huge, 0
+          for ih = start_h, stop_h do
+            for iw = start_w, stop_w do
+              local value = input:get(n, c, ih, iw)
+              if value > best then
+                best = value
+                best_index = (ih - 1) * width + iw
+              end
+            end
+          end
+          indices:set(n, c, i, j, best_index)
+        end
+      end
+    end
+  end
+  return pooled, indices
 end
 
 function F.lp_pool2d(input, norm_type, kernel_size, stride, padding,
@@ -661,10 +688,45 @@ function F.adaptive_avg_pool3d(input, output_size)
   end, "adaptive_avg_pool3d")
 end
 
-function F.adaptive_max_pool3d(input, output_size)
-  return adaptive_pool3d(input, output_size, function(block)
+function F.adaptive_max_pool3d(input, output_size, return_indices)
+  local pooled = adaptive_pool3d(input, output_size, function(block)
     return block:max(5, true):max(4, true):max(3, true)
   end, "adaptive_max_pool3d")
+  if not return_indices then return pooled end
+  local out_d, out_h, out_w = pooled:size(3), pooled:size(4), pooled:size(5)
+  local depth, height, width = input:size(3), input:size(4), input:size(5)
+  local indices = torch.zeros(input:size(1), input:size(2), out_d, out_h,
+    out_w, { dtype = torch.int64 })
+  for n = 1, input:size(1) do
+    for c = 1, input:size(2) do
+      for od = 1, out_d do
+        local start_d = math.floor((od - 1) * depth / out_d) + 1
+        local stop_d = math.ceil(od * depth / out_d)
+        for oh = 1, out_h do
+          local start_h = math.floor((oh - 1) * height / out_h) + 1
+          local stop_h = math.ceil(oh * height / out_h)
+          for ow = 1, out_w do
+            local start_w = math.floor((ow - 1) * width / out_w) + 1
+            local stop_w = math.ceil(ow * width / out_w)
+            local best, best_index = -math.huge, 0
+            for id = start_d, stop_d do
+              for ih = start_h, stop_h do
+                for iw = start_w, stop_w do
+                  local value = input:get(n, c, id, ih, iw)
+                  if value > best then
+                    best = value
+                    best_index = ((id - 1) * height + ih - 1) * width + iw
+                  end
+                end
+              end
+            end
+            indices:set(n, c, od, oh, ow, best_index)
+          end
+        end
+      end
+    end
+  end
+  return pooled, indices
 end
 
 local function pool3d_triple(value, default, name)

@@ -62,7 +62,9 @@ All notable changes to luatorch are recorded here. The format follows
   `get_buffer`; `nn.utils.get_total_norm` and `clip_grads_with_norm_` expose
   gradient-norm scaling;
 - `F.max_pool1d/2d/3d` accept `return_indices`, and the corresponding
-  `_with_indices` helpers return flat 1-based spatial indices.
+  `_with_indices` helpers return flat 1-based spatial indices;
+- `F.adaptive_max_pool2d/3d` accept `return_indices`, and `nn.MaxPool1d/2d/3d`
+  expose the same option.
 
 ### Tests
 
@@ -111,6 +113,8 @@ All notable changes to luatorch are recorded here. The format follows
   lookup, buffer collection, gradient norms, and validation;
 - `tests/test_max_pool_indices.lua` covers 1-D/2-D/3-D max-pool indices,
   stride/dilation, return_indices, and validation;
+- `tests/test_maxpool_modules_indices.lua` covers module/adaptive index
+  returns, options tables, and default value-only behavior;
 
 ## [0.136.1] — 2026-12-07
 

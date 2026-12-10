@@ -181,6 +181,7 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.Unfold(kernel, dilation?, padding?, stride?)` | sliding NCHW blocks |
 | `nn.Fold(output_size, kernel, dilation?, padding?, stride?)` | inverse of unfold |
 | `nn.MaxUnpool1d/2d/3d(kernel, stride?, padding?)` | scatter pooled values by indices |
+| `nn.MaxPool1d/2d/3d(..., return_indices?)` | return values and flat indices |
 | `nn.BatchNorm2d(features, opts?)` | `eps`, `momentum`, `affine`, `track_running_stats` |
 | `nn.BatchNorm1d(features, opts?)` | NC/NCL batch normalization |
 | `nn.BatchNorm3d(features, opts?)` | NCDHW batch normalization |
@@ -483,6 +484,7 @@ F.triplet_margin_with_distance_loss(a, p, n, margin?, distance?, swap?, reductio
 F.unfold(x, kernel, dilation?, padding?, stride?)
 F.pixel_shuffle(x, r) / F.pixel_unshuffle(x, r) / F.channel_shuffle(x, groups)
 F.max_pool1d/2d/3d(..., return_indices?) / F.max_pool1d/2d/3d_with_indices(...)
+F.adaptive_max_pool2d/3d(x, output_size, return_indices?)
 F.max_unpool1d/2d/3d(x, indices, output_size, kernel?, stride?, padding?)
 F.dropout(x, p, training, inplace)
 F.dropout1d/2d/3d(x, p, training, inplace)
