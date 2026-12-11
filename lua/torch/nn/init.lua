@@ -48,6 +48,13 @@ for _, group in ipairs(groups) do
   end
 end
 
+for name, value in pairs(require("torch.nn.lazy")) do
+  if nn[name] ~= nil then
+    error("duplicate nn export: " .. name)
+  end
+  nn[name] = value
+end
+
 -- Weight initialisation helpers ---------------------------------------------
 
 nn.save = serialization.save

@@ -90,7 +90,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.fft.hfft`/`ihfft`, `hfft2`/`ihfft2`, and `hfftn`/`ihfftn` add the
   Hermitian real-spectrum transforms;
 - `Cauchy`/`Rademacher` gain `entropy`, and `Binomial`/`NegativeBinomial`/
-  `Geometric` gain `stddev`.
+  `Geometric` gain `stddev`;
+- `nn.LazyLinear`, `nn.LazyConv2d`, and `nn.LazyBatchNorm1d/2d/3d` infer
+  feature/channel counts on first use.
 
 ### Tests
 
@@ -167,6 +169,8 @@ All notable changes to luatorch are recorded here. The format follows
   conjugation, dtypes, norms, and validation;
 - `tests/test_distributions_moments.lua` covers entropy/stddev values,
   variance consistency, shapes, and dtypes;
+- `tests/test_lazy_modules.lua` covers lazy initialization, parameter
+  registration, dtype conversion, and validation;
 
 ## [0.136.1] — 2026-12-07
 

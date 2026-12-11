@@ -281,6 +281,10 @@ aliases `add_module`; `_apply(fn)` traverses children before the parent;
 `get_extra_state`/`set_extra_state` store auxiliary state; `to_empty(device?)`
 is a CPU-only no-op.
 
+`nn.LazyLinear(out_features, bias?)`, `nn.LazyConv2d(out_channels, ...)`,
+and `nn.LazyBatchNorm1d/2d/3d(options?)` infer input features/channels on the
+first forward and then behave like their concrete counterparts.
+
 `nn.ModuleList({m1, m2})` stores modules for manual iteration
 (`list:get(1)`, `#list:parameters()`); `nn.ModuleDict({name = module, ...})`
 does the same by string key (`dict:get("name")`, `dict:set("name", module)`).
