@@ -78,7 +78,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Cauchy`, `LogNormal`, `Weibull`, `Gumbel`, and `Pareto` gain closed-form
   quantile functions;
 - `Poisson` gains `cdf`/`icdf`; `Geometric`, `HalfNormal`, `HalfCauchy`, and
-  `Kumaraswamy` gain quantile functions.
+  `Kumaraswamy` gain quantile functions;
+- `Binomial`/`NegativeBinomial` gain `cdf`/`icdf`, and `Multinomial` gains
+  `covariance`.
 
 ### Tests
 
@@ -143,6 +145,8 @@ All notable changes to luatorch are recorded here. The format follows
   Pareto quantiles, round-trips, shapes, and validation;
 - `tests/test_distributions_icdf3.lua` covers Poisson/Geometric/HalfNormal/
   HalfCauchy/Kumaraswamy quantiles, round-trips, shapes, and validation;
+- `tests/test_distributions_discrete_cdf.lua` covers Binomial/
+  NegativeBinomial CDFs/quantiles, Multinomial covariance, and validation;
 
 ## [0.136.1] — 2026-12-07
 

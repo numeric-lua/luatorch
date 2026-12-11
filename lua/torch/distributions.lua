@@ -1547,6 +1547,33 @@ function Binomial:log_prob(value)
   return combinations:add(logs)
 end
 
+function Binomial:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Binomial value")
+  local n, p = self.total_count:item(), self.probs:item()
+  return scalar_map(value, function(k)
+    if k < 0 then return 0 end
+    if k >= n then return 1 end
+    return regularized_beta(1 - p, n - k, k + 1)
+  end)
+end
+
+function Binomial:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Binomial quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Binomial icdf expects quantiles in [0, 1]", 3)
+  end
+  local n, p = self.total_count:item(), self.probs:item()
+  return scalar_map(value, function(q)
+    return invert_integer_cdf(function(k)
+      if k < 0 then return 0 end
+      if k >= n then return 1 end
+      return regularized_beta(1 - p, n - k, k + 1)
+    end, q)
+  end)
+end
+
 function Binomial:mean() return self.total_count:mul(self.probs) end
 function Binomial:variance()
   return self.total_count:mul(self.probs)
@@ -1590,6 +1617,31 @@ function NegativeBinomial:log_prob(value)
     :sub(torch.lgamma(n))
   return coefficient:add(value:mul(p:neg():add(1):log()))
     :add(n:mul(p:log()))
+end
+
+function NegativeBinomial:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "NegativeBinomial value")
+  local n, p = self.total_count:item(), self.probs:item()
+  return scalar_map(value, function(k)
+    if k < 0 then return 0 end
+    return regularized_beta(p, n, k + 1)
+  end)
+end
+
+function NegativeBinomial:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "NegativeBinomial quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("NegativeBinomial icdf expects quantiles in [0, 1]", 3)
+  end
+  local n, p = self.total_count:item(), self.probs:item()
+  return scalar_map(value, function(q)
+    return invert_integer_cdf(function(k)
+      if k < 0 then return 0 end
+      return regularized_beta(p, n, k + 1)
+    end, q)
+  end)
 end
 
 function NegativeBinomial:mean()
@@ -1931,6 +1983,24 @@ function Multinomial:log_prob(value)
 end
 
 function Multinomial:mean() return self.probs:mul(self.total_count) end
+
+function Multinomial:covariance()
+  local torch = get_torch()
+  if self.probs:dim() ~= 1 then
+    error("Multinomial covariance expects 1-D probabilities", 3)
+  end
+  local count = self.probs:numel()
+  local total = self.total_count:item()
+  local result = torch.zeros(count, count, { dtype = self.probs:dtype() })
+  for i = 1, count do
+    for j = 1, count do
+      local value = -self.probs:get(i) * self.probs:get(j)
+      if i == j then value = value + self.probs:get(i) end
+      result:set(i, j, total * value)
+    end
+  end
+  return result
+end
 function Multinomial:variance()
   return self.probs:mul(self.probs:neg():add(1))
     :mul(self.total_count)
