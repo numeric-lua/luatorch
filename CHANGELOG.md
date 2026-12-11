@@ -82,7 +82,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Binomial`/`NegativeBinomial` gain `cdf`/`icdf`, and `Multinomial` gains
   `covariance`;
 - `F.layer_norm`, `F.group_norm`, `F.instance_norm`, `F.batch_norm`, and
-  `F.local_response_norm` add the functional normalization surface.
+  `F.local_response_norm` add the functional normalization surface;
+- `F.softmax2d`, `F.normalize`, `F.one_hot`, `F.embedding`, and
+  `F.embedding_bag` add the remaining lookup/channel helpers.
 
 ### Tests
 
@@ -151,6 +153,8 @@ All notable changes to luatorch are recorded here. The format follows
   NegativeBinomial CDFs/quantiles, Multinomial covariance, and validation;
 - `tests/test_functional_norm.lua` covers layer/group/instance/batch/LRN
   normalization, running statistics, and validation;
+- `tests/test_functional_extra3.lua` covers softmax2d, normalize, one_hot,
+  embedding, embedding_bag, and validation;
 
 ## [0.136.1] — 2026-12-07
 

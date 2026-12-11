@@ -292,6 +292,7 @@ local files = {
   "test_dropout_aliases.lua",
   "test_pooling_functional.lua",
   "test_functional_norm.lua",
+  "test_functional_extra3.lua",
   "test_max_pool_indices.lua",
   "test_maxpool_modules_indices.lua",
   "test_pixel_shuffle_ops.lua",

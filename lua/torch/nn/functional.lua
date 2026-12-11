@@ -1967,4 +1967,112 @@ function F.local_response_norm(input, size, alpha, beta, k)
   return input:div(denominator)
 end
 
+function F.softmax2d(input, dim)
+  if input:dim() ~= 3 and input:dim() ~= 4 then
+    error("softmax2d expects a 3-D or 4-D tensor", 3)
+  end
+  dim = dim or (input:dim() == 4 and 2 or 1)
+  return input:softmax(dim)
+end
+
+function F.normalize(input, p, dim, eps)
+  p = p or 2
+  dim = dim or 1
+  eps = eps or 1e-12
+  local norm = input:norm(p, dim, true):clamp_min(eps)
+  return input:div(norm)
+end
+
+function F.one_hot(input, num_classes)
+  if not torch.is_tensor(input) then
+    error("one_hot expects a tensor of labels", 3)
+  end
+  if num_classes == nil or num_classes == -1 then
+    num_classes = input:max():item() + 1
+  end
+  local shape = input:sizes()
+  local result_shape = {}
+  for i = 1, #shape do result_shape[i] = shape[i] end
+  result_shape[#result_shape + 1] = num_classes
+  local result = torch.zeros(result_shape, { dtype = torch.int64 })
+  local flat = result:reshape(-1, num_classes)
+  local labels = input:flatten()
+  for i = 1, labels:numel() do
+    local label = labels:get(i)
+    if label < 1 or label > num_classes then
+      error("one_hot label out of range", 3)
+    end
+    flat:set(i, label, 1)
+  end
+  return result
+end
+
+function F.embedding(input, weight, padding_idx, max_norm, norm_type,
+    scale_grad_by_freq, sparse)
+  if input:dim() ~= 1 and input:dim() ~= 2 then
+    error("embedding expects a 1-D or 2-D index tensor", 3)
+  end
+  if weight:dim() ~= 2 then
+    error("embedding expects a 2-D weight matrix", 3)
+  end
+  local flat = input:reshape(-1)
+  if flat:min():item() < 1 or flat:max():item() > weight:size(1) then
+    error("embedding index out of range", 3)
+  end
+  local rows = weight:index_select(1, flat)
+  if max_norm ~= nil then
+    local norm = rows:norm(norm_type or 2, 2, true)
+    local scale = norm:clamp_min(max_norm):div(max_norm):reciprocal()
+    rows = rows:mul(scale)
+  end
+  if padding_idx ~= nil then
+    for i = 1, flat:numel() do
+      if flat:get(i) == padding_idx then
+        rows:select(1, i):zero_()
+      end
+    end
+  end
+  local shape = {}
+  for i = 1, input:dim() do shape[i] = input:size(i) end
+  shape[#shape + 1] = weight:size(2)
+  return rows:reshape(shape)
+end
+
+function F.embedding_bag(input, weight, offsets, max_norm, norm_type,
+    scale_grad_by_freq, mode, sparse, per_sample_weights, include_last_offset,
+    padding_idx)
+  if input:dim() ~= 1 then
+    error("embedding_bag expects a 1-D index tensor", 3)
+  end
+  mode = mode or "mean"
+  if mode ~= "sum" and mode ~= "mean" and mode ~= "max" then
+    error("embedding_bag mode must be sum, mean, or max", 3)
+  end
+  local starts = offsets
+  if starts == nil then
+    starts = torch.tensor({ 1 }, { dtype = torch.int64 })
+  end
+  if torch.is_tensor(starts) then starts = starts:totable() end
+  local bags = {}
+  for bag = 1, #starts do
+    local first = starts[bag]
+    local last = (starts[bag + 1] or (input:numel() + 1)) - 1
+    if first > last then
+      bags[bag] = torch.zeros(weight:size(2), { dtype = weight:dtype() })
+    else
+      local indices = input:narrow(1, first, last - first + 1)
+      local rows = F.embedding(indices, weight, padding_idx, max_norm,
+        norm_type)
+      if mode == "sum" then
+        bags[bag] = rows:sum(1)
+      elseif mode == "mean" then
+        bags[bag] = rows:mean(1)
+      else
+        bags[bag] = rows:max(1)
+      end
+    end
+  end
+  return torch.stack(bags, 1)
+end
+
 return F
