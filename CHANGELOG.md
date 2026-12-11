@@ -80,7 +80,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Poisson` gains `cdf`/`icdf`; `Geometric`, `HalfNormal`, `HalfCauchy`, and
   `Kumaraswamy` gain quantile functions;
 - `Binomial`/`NegativeBinomial` gain `cdf`/`icdf`, and `Multinomial` gains
-  `covariance`.
+  `covariance`;
+- `F.layer_norm`, `F.group_norm`, `F.instance_norm`, `F.batch_norm`, and
+  `F.local_response_norm` add the functional normalization surface.
 
 ### Tests
 
@@ -147,6 +149,8 @@ All notable changes to luatorch are recorded here. The format follows
   HalfCauchy/Kumaraswamy quantiles, round-trips, shapes, and validation;
 - `tests/test_distributions_discrete_cdf.lua` covers Binomial/
   NegativeBinomial CDFs/quantiles, Multinomial covariance, and validation;
+- `tests/test_functional_norm.lua` covers layer/group/instance/batch/LRN
+  normalization, running statistics, and validation;
 
 ## [0.136.1] — 2026-12-07
 

@@ -1819,4 +1819,152 @@ function F.adaptive_max_pool1d(input, output_size, return_indices)
   return pooled
 end
 
+local function affine_shape(weight, dims, channel_dim)
+  local shape = {}
+  for i = 1, dims do shape[i] = 1 end
+  if channel_dim ~= nil then
+    shape[channel_dim] = weight:numel()
+  else
+    shape[dims] = weight:numel()
+  end
+  return weight:reshape(shape)
+end
+
+local function moments_over(input, first_dim)
+  local mean = input
+  for dim = input:dim(), first_dim, -1 do
+    mean = mean:mean(dim, true)
+  end
+  local centered = input:sub(mean)
+  local variance = centered
+  for dim = input:dim(), first_dim, -1 do
+    variance = variance:pow(2):mean(dim, true)
+  end
+  return mean, variance
+end
+
+function F.layer_norm(input, normalized_shape, weight, bias, eps)
+  eps = eps or 1e-5
+  local shape = normalized_shape
+  if type(shape) == "number" then shape = { shape } end
+  local first = input:dim() - #shape + 1
+  if first < 1 then
+    error("layer_norm normalized_shape size exceeds the input rank", 3)
+  end
+  for index = 1, #shape do
+    if input:size(first + index - 1) ~= shape[index] then
+      error("layer_norm normalized_shape size mismatch", 3)
+    end
+  end
+  local mean, variance = moments_over(input, first)
+  local output = input:sub(mean):div(variance:add(eps):sqrt())
+  if weight ~= nil then output = output:mul(weight) end
+  if bias ~= nil then output = output:add(bias) end
+  return output
+end
+
+function F.group_norm(input, num_groups, weight, bias, eps)
+  eps = eps or 1e-5
+  if input:dim() < 2 then error("group_norm expects at least 2 dimensions", 3) end
+  local batch, channels = input:size(1), input:size(2)
+  if num_groups < 1 or channels % num_groups ~= 0 then
+    error("group_norm expects channels divisible by num_groups", 3)
+  end
+  local shape = { batch, num_groups, channels / num_groups }
+  for i = 3, input:dim() do shape[#shape + 1] = input:size(i) end
+  local grouped = input:reshape(shape)
+  local mean, variance = moments_over(grouped, 2)
+  local output = grouped:sub(mean):div(variance:add(eps):sqrt())
+  output = output:reshape(input:sizes())
+  if weight ~= nil then output = output:mul(affine_shape(weight, input:dim(), 2)) end
+  if bias ~= nil then output = output:add(affine_shape(bias, input:dim(), 2)) end
+  return output
+end
+
+function F.instance_norm(input, running_mean, running_var, weight, bias,
+    use_input_stats, momentum, eps)
+  eps = eps or 1e-5
+  if input:dim() < 3 then error("instance_norm expects at least 3 dimensions", 3) end
+  local mean, variance = moments_over(input, 3)
+  local output = input:sub(mean):div(variance:add(eps):sqrt())
+  if weight ~= nil then output = output:mul(affine_shape(weight, input:dim(), 2)) end
+  if bias ~= nil then output = output:add(affine_shape(bias, input:dim(), 2)) end
+  return output
+end
+
+function F.batch_norm(input, running_mean, running_var, weight, bias,
+    training, momentum, eps)
+  eps = eps or 1e-5
+  momentum = momentum or 0.1
+  if input:dim() < 2 then error("batch_norm expects at least 2 dimensions", 3) end
+  training = training ~= false
+  local output
+  if training or running_mean == nil or running_var == nil then
+    local mean = input
+    for dim = input:dim(), 3, -1 do mean = mean:mean(dim, true) end
+    mean = mean:mean(1, true)
+    local centered = input:sub(mean)
+    local variance = centered
+    for dim = input:dim(), 3, -1 do
+      variance = variance:pow(2):mean(dim, true)
+    end
+    variance = variance:mean(1, true)
+    output = centered:div(variance:add(eps):sqrt())
+    if running_mean ~= nil then
+      local count = input:numel() / input:size(2)
+      torch.no_grad(function()
+        running_mean:mul_(1 - momentum):add_(mean:reshape(-1):mul(momentum))
+        running_var:mul_(1 - momentum):add_(
+          variance:reshape(-1):mul(count / math.max(count - 1, 1))
+            :mul(momentum))
+      end)
+    end
+  else
+    local shape = { 1, input:size(2) }
+    for i = 3, input:dim() do shape[i] = 1 end
+    local mean = running_mean:reshape(shape)
+    local variance = running_var:reshape(shape)
+    output = input:sub(mean):div(variance:add(eps):sqrt())
+  end
+  if weight ~= nil then output = output:mul(affine_shape(weight, input:dim(), 2)) end
+  if bias ~= nil then output = output:add(affine_shape(bias, input:dim(), 2)) end
+  return output
+end
+
+function F.local_response_norm(input, size, alpha, beta, k)
+  alpha = alpha or 0.0001
+  beta = beta or 0.75
+  k = k or 1
+  if input:dim() ~= 4 then
+    error("local_response_norm expects an NCHW tensor", 3)
+  end
+  local channels = input:size(2)
+  local half = math.floor(size / 2)
+  local squared = input:pow(2)
+  local accumulated = torch.zeros_like(squared)
+  for offset = -half, half do
+    local source_start = math.max(1, 1 - offset)
+    local source_stop = math.min(channels, channels - offset)
+    if source_start <= source_stop then
+      local length = source_stop - source_start + 1
+      local parts = {}
+      local destination_start = source_start + offset
+      if destination_start > 1 then
+        local shape = input:sizes()
+        shape[2] = destination_start - 1
+        parts[#parts + 1] = torch.zeros(shape, { dtype = input:dtype() })
+      end
+      parts[#parts + 1] = squared:narrow(2, source_start, length)
+      if destination_start + length - 1 < channels then
+        local shape = input:sizes()
+        shape[2] = channels - (destination_start + length - 1)
+        parts[#parts + 1] = torch.zeros(shape, { dtype = input:dtype() })
+      end
+      accumulated = accumulated:add(torch.cat(parts, 2))
+    end
+  end
+  local denominator = accumulated:div(size):mul(alpha):add(k):pow(beta)
+  return input:div(denominator)
+end
+
 return F
