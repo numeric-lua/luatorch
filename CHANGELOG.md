@@ -74,7 +74,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Beta`/`StudentT` gain `cdf` and `icdf`, and `FisherSnedecor` gains `cdf`,
   backed by a regularized incomplete-beta implementation;
 - `Uniform` gains `cdf`, `icdf`, mean, and variance; `Exponential`, `Laplace`,
-  `Gamma`, and `Chi2` gain quantile functions.
+  `Gamma`, and `Chi2` gain quantile functions;
+- `Cauchy`, `LogNormal`, `Weibull`, `Gumbel`, and `Pareto` gain closed-form
+  quantile functions.
 
 ### Tests
 
@@ -135,6 +137,8 @@ All notable changes to luatorch are recorded here. The format follows
   quantiles, tails, shapes, and dtypes;
 - `tests/test_distributions_icdf.lua` covers Uniform/Exponential/Laplace/
   Gamma/Chi2 quantiles, round-trips, shapes, and validation;
+- `tests/test_distributions_icdf2.lua` covers Cauchy/LogNormal/Weibull/Gumbel/
+  Pareto quantiles, round-trips, shapes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

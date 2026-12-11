@@ -720,6 +720,15 @@ function Cauchy:cdf(value)
   return z:atan():div(math.pi):add(0.5)
 end
 
+function Cauchy:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Cauchy quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Cauchy icdf expects quantiles in [0, 1]", 3)
+  end
+  return value:sub(0.5):mul(math.pi):tan():mul(self.scale):add(self.loc)
+end
+
 function Cauchy:mean() return self.loc:mul(0 / 0) end
 function Cauchy:variance() return self.scale:mul(0 / 0) end
 
@@ -814,6 +823,17 @@ function LogNormal:cdf(value)
   value = as_tensor(value, "LogNormal value")
   local z = value:log():sub(self.loc):div(self.scale:mul(math.sqrt(2)))
   return torch.special.erf(z):add(1):mul(0.5)
+end
+
+function LogNormal:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "LogNormal quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("LogNormal icdf expects quantiles in [0, 1]", 3)
+  end
+  local z = torch.special.erfinv(value:mul(2):sub(1))
+    :mul(self.scale:mul(math.sqrt(2)))
+  return z:add(self.loc):exp()
 end
 
 function LogNormal:mean()
@@ -911,6 +931,16 @@ function Weibull:cdf(value)
   return z:neg():exp():neg():add(1)
 end
 
+function Weibull:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Weibull quantile")
+  if value:lt(0):any():item() or value:ge(1):any():item() then
+    error("Weibull icdf expects quantiles in [0, 1)", 3)
+  end
+  return value:neg():add(1):log():neg()
+    :pow(self.concentration:reciprocal()):mul(self.scale)
+end
+
 function Weibull:mean()
   local torch = get_torch()
   return self.scale:mul(torch.lgamma(
@@ -967,6 +997,15 @@ function Gumbel:cdf(value)
   return z:neg():exp():neg():exp()
 end
 
+function Gumbel:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Gumbel quantile")
+  if value:le(0):any():item() or value:ge(1):any():item() then
+    error("Gumbel icdf expects quantiles in (0, 1)", 3)
+  end
+  return value:log():neg():log():neg():mul(self.scale):add(self.loc)
+end
+
 function Gumbel:mean()
   return self.loc:add(self.scale:mul(0.5772156649015329))
 end
@@ -1012,6 +1051,16 @@ function Pareto:cdf(value)
   local torch = get_torch()
   value = as_tensor(value, "Pareto value")
   return self.scale:div(value):pow(self.alpha):neg():add(1)
+end
+
+function Pareto:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Pareto quantile")
+  if value:lt(0):any():item() or value:ge(1):any():item() then
+    error("Pareto icdf expects quantiles in [0, 1)", 3)
+  end
+  return self.scale:div(value:neg():add(1)
+    :pow(self.alpha:reciprocal()))
 end
 
 function Pareto:mean() return self.alpha:mul(self.scale)
