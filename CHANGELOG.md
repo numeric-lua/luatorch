@@ -84,7 +84,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.layer_norm`, `F.group_norm`, `F.instance_norm`, `F.batch_norm`, and
   `F.local_response_norm` add the functional normalization surface;
 - `F.softmax2d`, `F.normalize`, `F.one_hot`, `F.embedding`, and
-  `F.embedding_bag` add the remaining lookup/channel helpers.
+  `F.embedding_bag` add the remaining lookup/channel helpers;
+- `F.upsample`, `F.affine_grid`, and `F.grid_sample` add upsampling and
+  spatial sampling with zeros/border/reflection padding.
 
 ### Tests
 
@@ -155,6 +157,8 @@ All notable changes to luatorch are recorded here. The format follows
   normalization, running statistics, and validation;
 - `tests/test_functional_extra3.lua` covers softmax2d, normalize, one_hot,
   embedding, embedding_bag, and validation;
+- `tests/test_functional_grid.lua` covers upsampling, affine grids, grid
+  sampling modes/padding, and validation;
 
 ## [0.136.1] — 2026-12-07
 

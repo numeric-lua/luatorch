@@ -2075,4 +2075,127 @@ function F.embedding_bag(input, weight, offsets, max_norm, norm_type,
   return torch.stack(bags, 1)
 end
 
+function F.upsample(input, size, scale_factor, mode, align_corners)
+  return F.interpolate(input, {
+    size = size,
+    scale_factor = scale_factor,
+    mode = mode or "nearest",
+    align_corners = align_corners,
+  })
+end
+
+function F.affine_grid(theta, size, align_corners)
+  if theta:dim() ~= 3 or theta:size(2) ~= 2 or theta:size(3) ~= 3 then
+    error("affine_grid expects an N x 2 x 3 theta", 3)
+  end
+  if type(size) ~= "table" or #size ~= 4 then
+    error("affine_grid expects a 4-D size table", 3)
+  end
+  local batch, height, width = size[1], size[3], size[4]
+  if theta:size(1) ~= batch then
+    error("affine_grid theta batch does not match size", 3)
+  end
+  local torch = require("torch")
+  local grid = torch.zeros(batch, height, width, 2,
+    { dtype = theta:dtype() })
+  for n = 1, batch do
+    for h = 1, height do
+      local y
+      if align_corners then
+        y = height > 1 and (2 * (h - 1) / (height - 1) - 1) or 0
+      else
+        y = (2 * h - 1) / height - 1
+      end
+      for w = 1, width do
+        local x
+        if align_corners then
+          x = width > 1 and (2 * (w - 1) / (width - 1) - 1) or 0
+        else
+          x = (2 * w - 1) / width - 1
+        end
+        local gx = theta:get(n, 1, 1) * x + theta:get(n, 1, 2) * y +
+          theta:get(n, 1, 3)
+        local gy = theta:get(n, 2, 1) * x + theta:get(n, 2, 2) * y +
+          theta:get(n, 2, 3)
+        grid:set(n, h, w, 1, gx)
+        grid:set(n, h, w, 2, gy)
+      end
+    end
+  end
+  return grid
+end
+
+local function reflect_coordinate(value, size)
+  if size <= 1 then return 0 end
+  local span = size - 1
+  local doubled = span * 2
+  value = math.abs(value) % doubled
+  if value > span then value = doubled - value end
+  return value
+end
+
+function F.grid_sample(input, grid, mode, padding_mode, align_corners)
+  if input:dim() ~= 4 or grid:dim() ~= 4 or grid:size(4) ~= 2 then
+    error("grid_sample expects NCHW input and N x H x W x 2 grid", 3)
+  end
+  mode = mode or "bilinear"
+  padding_mode = padding_mode or "zeros"
+  if mode ~= "bilinear" and mode ~= "nearest" then
+    error("grid_sample mode must be bilinear or nearest", 3)
+  end
+  if padding_mode ~= "zeros" and padding_mode ~= "border" and
+      padding_mode ~= "reflection" then
+    error("grid_sample padding_mode must be zeros, border, or reflection", 3)
+  end
+  local sizes = input:sizes()
+  local batch, channels, height, width = sizes[1], sizes[2], sizes[3], sizes[4]
+  local out_h, out_w = grid:size(2), grid:size(3)
+  local torch = require("torch")
+  local output = torch.zeros(batch, channels, out_h, out_w,
+    { dtype = input:dtype() })
+  local function coordinate(value, size)
+    if align_corners then
+      return (value + 1) / 2 * (size - 1)
+    end
+    return ((value + 1) * size - 1) / 2
+  end
+  local function sample(n, c, iy, ix)
+    if padding_mode == "border" then
+      iy = math.max(0, math.min(height - 1, iy))
+      ix = math.max(0, math.min(width - 1, ix))
+    elseif padding_mode == "reflection" then
+      iy = reflect_coordinate(iy, height)
+      ix = reflect_coordinate(ix, width)
+    elseif iy < 0 or iy > height - 1 or ix < 0 or ix > width - 1 then
+      return 0
+    end
+    return input:get(n, c, math.floor(iy) + 1, math.floor(ix) + 1)
+  end
+  for n = 1, batch do
+    for h = 1, out_h do
+      for w = 1, out_w do
+        local gx = coordinate(grid:get(n, h, w, 1), width)
+        local gy = coordinate(grid:get(n, h, w, 2), height)
+        for c = 1, channels do
+          local value
+          if mode == "nearest" then
+            value = sample(n, c, math.floor(gy + 0.5), math.floor(gx + 0.5))
+          else
+            local x0, y0 = math.floor(gx), math.floor(gy)
+            local x1, y1 = x0 + 1, y0 + 1
+            local wx, wy = gx - x0, gy - y0
+            local top = sample(n, c, y0, x0) * (1 - wx) +
+              sample(n, c, y0, x1) * wx
+            local bottom = sample(n, c, y1, x0) * (1 - wx) +
+              sample(n, c, y1, x1) * wx
+            value = top * (1 - wy) + bottom * wy
+          end
+          output:set(n, c, h, w, value)
+        end
+      end
+    end
+  end
+  return output
+end
+
 return F
