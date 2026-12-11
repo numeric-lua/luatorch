@@ -2185,6 +2185,42 @@ function torch.fft.rfftfreq(n, d)
     :to(torch.get_default_dtype()) / (n * d)
 end
 
+local function fft_conjugate(input)
+  if input:is_complex() then
+    return input:conj()
+  end
+  if input:dim() == 0 or input:size(input:dim()) ~= 2 then
+    error("Hermitian FFT expects a complex tensor or a real/imag pair", 3)
+  end
+  local result = input:clone()
+  result:select(input:dim(), 2):mul_(-1)
+  return result
+end
+
+function torch.fft.hfft(input, n, dim, norm)
+  return torch.fft.irfft(fft_conjugate(input), n, dim, norm)
+end
+
+function torch.fft.ihfft(input, n, dim, norm)
+  return fft_conjugate(torch.fft.rfft(input, n, dim, norm))
+end
+
+function torch.fft.hfft2(input, s, dim, norm)
+  return torch.fft.irfft2(fft_conjugate(input), s, dim, norm)
+end
+
+function torch.fft.ihfft2(input, s, dim, norm)
+  return fft_conjugate(torch.fft.rfft2(input, s, dim, norm))
+end
+
+function torch.fft.hfftn(input, s, dim, norm)
+  return torch.fft.irfftn(fft_conjugate(input), s, dim, norm)
+end
+
+function torch.fft.ihfftn(input, s, dim, norm)
+  return fft_conjugate(torch.fft.rfftn(input, s, dim, norm))
+end
+
 -- free-function aliases ------------------------------------------------------
 
 torch.add = function(a, b) return a:add(b) end

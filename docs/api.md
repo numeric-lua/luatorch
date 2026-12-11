@@ -1989,6 +1989,13 @@ first inverse-transforming the other dimensions, rebuilding the Hermitian last
 axis, then running the last 1-D inverse.  The optional `s` table supplies output
 sizes (needed for odd original lengths).
 
+### Hermitian FFTs
+
+`torch.fft.hfft`/`ihfft` convert between Hermitian half-spectra and real
+signals; `hfft2`/`ihfft2` and `hfftn`/`ihfftn` extend this to 2-D and N-D.
+`hfft` returns the time-reversed real signal (matching PyTorch), while `ihfft`
+conjugates the half-spectrum produced by `rfft`.
+
 ### FFT shifts
 
 `torch.fft.fftshift(input, dims?)` moves the zero-frequency component to the

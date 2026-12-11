@@ -86,7 +86,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.softmax2d`, `F.normalize`, `F.one_hot`, `F.embedding`, and
   `F.embedding_bag` add the remaining lookup/channel helpers;
 - `F.upsample`, `F.affine_grid`, and `F.grid_sample` add upsampling and
-  spatial sampling with zeros/border/reflection padding.
+  spatial sampling with zeros/border/reflection padding;
+- `torch.fft.hfft`/`ihfft`, `hfft2`/`ihfft2`, and `hfftn`/`ihfftn` add the
+  Hermitian real-spectrum transforms.
 
 ### Tests
 
@@ -159,6 +161,8 @@ All notable changes to luatorch are recorded here. The format follows
   embedding, embedding_bag, and validation;
 - `tests/test_functional_grid.lua` covers upsampling, affine grids, grid
   sampling modes/padding, and validation;
+- `tests/test_fft_hermitian.lua` covers hfft/ihfft, 2-D/N-D variants,
+  conjugation, dtypes, norms, and validation;
 
 ## [0.136.1] — 2026-12-07
 
