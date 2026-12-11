@@ -60,7 +60,9 @@ test("batch_norm updates running statistics", function()
   assert_shape(output, {1, 4, 1, 2})
   assert_near(mean:get(1), 0.05, 1e-12)
   assert_near(mean:get(4), 0.65, 1e-12)
-  assert_true(variance:get(1) != 1)
+  -- Ubuntu's LuaJIT 2.1 has no `!=` operator and rejects the file at compile
+  -- time; `~=` is the portable spelling accepted by every target.
+  assert_true(variance:get(1) ~= 1)
 end)
 
 test("batch_norm in eval mode uses running statistics", function()
