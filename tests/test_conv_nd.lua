@@ -1,0 +1,72 @@
+-- 1-D and 3-D convolutions and transposed 1-D convolution.
+
+local torch = require("torch")
+local nn = require("torch.nn")
+local F = require("torch.nn.functional")
+
+test("conv1d slides over NCL input", function()
+  local input = torch.tensor({{1, 2, 3, 4, 5}}, {dtype = torch.float64})
+    :reshape(1, 1, 5)
+  local weight = torch.ones(1, 1, 2, {dtype = torch.float64})
+  local output = F.conv1d(input, weight)
+  assert_eq(output:totable(), {{{3, 5, 7, 9}}})
+end)
+
+test("conv3d sums 3-D windows", function()
+  local input = torch.arange(1, 28, {dtype = torch.float64})
+    :reshape(1, 1, 3, 3, 3)
+  local weight = torch.ones(1, 1, 2, 2, 2, {dtype = torch.float64})
+  local output = F.conv3d(input, weight)
+  assert_shape(output, {1, 1, 2, 2, 2})
+  assert_eq(output:get(1, 1, 1, 1, 1), 60)
+  assert_eq(output:get(1, 1, 2, 2, 2), 164)
+end)
+
+test("Conv1d infers output shape and registers parameters", function()
+  local module = nn.Conv1d(2, 3, 3)
+  local output = module(torch.zeros(2, 2, 8))
+  assert_shape(output, {2, 3, 6})
+  assert_eq(#module:parameters(), 2)
+  assert_eq(module.weight:sizes(), {3, 2, 3})
+end)
+
+test("Conv3d infers output shape and registers parameters", function()
+  local module = nn.Conv3d(1, 2, 2)
+  local output = module(torch.zeros(1, 1, 4, 4, 4))
+  assert_shape(output, {1, 2, 3, 3, 3})
+  assert_eq(#module:parameters(), 2)
+  assert_eq(module.weight:sizes(), {2, 1, 2, 2, 2})
+end)
+
+test("ConvTranspose1d upsamples", function()
+  local module = nn.ConvTranspose1d(1, 2, 2, 2)
+  local output = module(torch.zeros(1, 1, 4))
+  assert_shape(output, {1, 2, 8})
+  assert_eq(#module:parameters(), 2)
+end)
+
+test("conv modules preserve gradients and dtypes", function()
+  local module = nn.Conv1d(1, 1, 2):double()
+  local input = torch.zeros(1, 1, 4, {dtype = torch.float64,
+    requires_grad = true})
+  local output = module(input)
+  output:sum():backward()
+  assert_shape(input:grad(), {1, 1, 4})
+  assert_eq(output:dtype(), "float64")
+  local conv3 = nn.Conv3d(1, 1, 2):double()
+  assert_eq(conv3(torch.zeros(1, 1, 2, 2, 2,
+    {dtype = torch.float64})):dtype(), "float64")
+end)
+
+test("conv helpers validate dimensions and groups", function()
+  assert_error(function()
+    F.conv1d(torch.zeros(2, 2), torch.zeros(1, 1, 2))
+  end, "NCL")
+  assert_error(function()
+    F.conv3d(torch.zeros(2, 2), torch.zeros(1, 1, 2, 2, 2))
+  end, "NCDHW")
+  assert_error(function() nn.Conv1d(2, 3, 2, 1, 0, 1, 2) end,
+    "divisible")
+  assert_error(function() nn.Conv3d(2, 3, 2, 1, 0, 1, 2) end,
+    "divisible")
+end)

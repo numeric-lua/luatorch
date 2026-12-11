@@ -92,7 +92,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Cauchy`/`Rademacher` gain `entropy`, and `Binomial`/`NegativeBinomial`/
   `Geometric` gain `stddev`;
 - `nn.LazyLinear`, `nn.LazyConv2d`, and `nn.LazyBatchNorm1d/2d/3d` infer
-  feature/channel counts on first use.
+  feature/channel counts on first use;
+- `F.conv1d`, `F.conv3d`, `F.conv_transpose1d`, `nn.Conv1d`, `nn.Conv3d`, and
+  `nn.ConvTranspose1d` add 1-D and 3-D convolution support.
 
 ### Tests
 
@@ -171,6 +173,8 @@ All notable changes to luatorch are recorded here. The format follows
   variance consistency, shapes, and dtypes;
 - `tests/test_lazy_modules.lua` covers lazy initialization, parameter
   registration, dtype conversion, and validation;
+- `tests/test_conv_nd.lua` covers 1-D/3-D convolution, transposed 1-D,
+  gradients, dtypes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

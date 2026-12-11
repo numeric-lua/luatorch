@@ -163,6 +163,9 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | --- | --- |
 | `nn.Linear(in, out, bias?)` | affine transform over the last dimension |
 | `nn.Conv2d(in, out, kernel, opts?)` | 2-D convolution, NCHW, groups supported |
+| `nn.Conv1d(in, out, kernel, opts?)` | 1-D convolution, NCL |
+| `nn.Conv3d(in, out, kernel, opts?)` | 3-D convolution, NCDHW |
+| `nn.ConvTranspose1d(in, out, kernel, opts?)` | 1-D transposed convolution |
 | `nn.MaxPool2d(kernel, stride?, padding?, dilation?, ceil_mode?)` | max pooling |
 | `nn.AvgPool2d(kernel, stride?, padding?, ceil_mode?, count_include_pad?)` | average pooling |
 | `nn.AdaptiveAvgPool2d(1)` | global average pooling |
@@ -468,6 +471,9 @@ F.cosine_similarity(x1, x2, dim?, eps?)  F.pairwise_distance(x1, x2, p?, eps?, k
 F.pdist(x, p?)  F.cdist(x1, x2, p?)
 F.softmax(x, dim)   F.log_softmax(x, dim)
 F.conv2d(x, weight, bias, stride, padding, dilation, groups)
+F.conv1d(x, weight, bias?, stride?, padding?, dilation?, groups?)
+F.conv3d(x, weight, bias?, stride?, padding?, dilation?, groups?)
+F.conv_transpose1d(x, weight, bias?, stride?, padding?, output_padding?, groups?, dilation?)
 F.max_pool2d(x, kernel, stride, padding, dilation, ceil_mode)
 F.max_pool1d(x, kernel, stride?, padding?, dilation?, ceil_mode?)
 F.avg_pool1d(x, kernel, stride?, padding?, ceil_mode?, count_include_pad?)

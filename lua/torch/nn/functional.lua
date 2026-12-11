@@ -338,6 +338,61 @@ function F.conv2d(input, weight, bias, stride, padding, dilation, groups)
   return torch.conv2d(input, weight, bias, stride, padding, dilation, groups)
 end
 
+function F.conv1d(input, weight, bias, stride, padding, dilation, groups)
+  if input:dim() ~= 3 or weight:dim() ~= 3 then
+    error("conv1d expects NCL input and OIK weight", 3)
+  end
+  local output = F.conv2d(input:unsqueeze(3), weight:unsqueeze(3), bias,
+    { 1, stride or 1 }, { 0, padding or 0 }, { 1, dilation or 1 }, groups)
+  return output:squeeze(3)
+end
+
+function F.conv3d(input, weight, bias, stride, padding, dilation, groups)
+  if input:dim() ~= 5 or weight:dim() ~= 5 then
+    error("conv3d expects NCDHW input and OIDHW weight", 3)
+  end
+  local sd, sh, sw = 1, 1, 1
+  if type(stride) == "table" then sd, sh, sw = stride[1], stride[2], stride[3]
+  elseif stride ~= nil then sd, sh, sw = stride, stride, stride end
+  local pd, ph, pw = 0, 0, 0
+  if type(padding) == "table" then pd, ph, pw = padding[1], padding[2], padding[3]
+  elseif padding ~= nil then pd, ph, pw = padding, padding, padding end
+  local dd, dh, dw = 1, 1, 1
+  if type(dilation) == "table" then dd, dh, dw = dilation[1], dilation[2], dilation[3]
+  elseif dilation ~= nil then dd, dh, dw = dilation, dilation, dilation end
+  local padded = F.pad(input, { pw, pw, ph, ph, pd, pd }, "constant", 0)
+  local depth, height, width = padded:size(3), padded:size(4), padded:size(5)
+  local kd = weight:size(3)
+  local out_d = math.floor((depth - dd * (kd - 1) - 1) / sd) + 1
+  if out_d < 1 then error("conv3d kernel is larger than the input", 3) end
+  local total = nil
+  for k = 1, kd do
+    local depths = {}
+    for od = 1, out_d do depths[od] = (od - 1) * sd + (k - 1) * dd + 1 end
+    local selected = padded:index_select(3,
+      torch.tensor(depths, { dtype = torch.int64 }))
+    local batch = input:size(1)
+    local flat = selected:reshape(batch * out_d, input:size(2), height, width)
+    local partial = F.conv2d(flat, weight:select(3, k), nil, { sh, sw },
+      { 0, 0 }, { dh, dw }, groups)
+    partial = partial:reshape(batch, out_d, partial:size(2), partial:size(3),
+      partial:size(4)):transpose(2, 3)
+    total = total == nil and partial or total:add(partial)
+  end
+  if bias ~= nil then
+    total = total:add(bias:reshape(1, bias:numel(), 1, 1, 1))
+  end
+  return total
+end
+
+function F.conv_transpose1d(input, weight, bias, stride, padding,
+    output_padding, groups, dilation)
+  local output = F.conv_transpose2d(input:unsqueeze(3), weight:unsqueeze(3),
+    bias, { 1, stride or 1 }, { 0, padding or 0 },
+    { 0, output_padding or 0 }, groups, { 1, dilation or 1 })
+  return output:squeeze(3)
+end
+
 function F.conv_transpose2d(input, weight, bias, stride, padding,
     output_padding, groups, dilation)
   return torch.conv_transpose2d(input, weight, bias, stride, padding,
