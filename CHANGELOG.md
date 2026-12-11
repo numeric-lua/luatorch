@@ -88,7 +88,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.upsample`, `F.affine_grid`, and `F.grid_sample` add upsampling and
   spatial sampling with zeros/border/reflection padding;
 - `torch.fft.hfft`/`ihfft`, `hfft2`/`ihfft2`, and `hfftn`/`ihfftn` add the
-  Hermitian real-spectrum transforms.
+  Hermitian real-spectrum transforms;
+- `Cauchy`/`Rademacher` gain `entropy`, and `Binomial`/`NegativeBinomial`/
+  `Geometric` gain `stddev`.
 
 ### Tests
 
@@ -163,6 +165,8 @@ All notable changes to luatorch are recorded here. The format follows
   sampling modes/padding, and validation;
 - `tests/test_fft_hermitian.lua` covers hfft/ihfft, 2-D/N-D variants,
   conjugation, dtypes, norms, and validation;
+- `tests/test_distributions_moments.lua` covers entropy/stddev values,
+  variance consistency, shapes, and dtypes;
 
 ## [0.136.1] — 2026-12-07
 

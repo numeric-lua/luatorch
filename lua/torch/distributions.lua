@@ -769,6 +769,10 @@ function Cauchy:icdf(value)
   return value:sub(0.5):mul(math.pi):tan():mul(self.scale):add(self.loc)
 end
 
+function Cauchy:entropy()
+  return self.scale:mul(4 * math.pi):log()
+end
+
 function Cauchy:mean() return self.loc:mul(0 / 0) end
 function Cauchy:variance() return self.scale:mul(0 / 0) end
 
@@ -828,6 +832,10 @@ end
 function Geometric:mean() return self.probs:neg():add(1):div(self.probs) end
 function Geometric:variance()
   return self.probs:neg():add(1):div(self.probs:pow(2))
+end
+
+function Geometric:stddev()
+  return self:variance():sqrt()
 end
 
 local function distribution_sample_shape(shape, base_sizes)
@@ -1580,6 +1588,10 @@ function Binomial:variance()
     :mul(self.probs:neg():add(1))
 end
 
+function Binomial:stddev()
+  return self:variance():sqrt()
+end
+
 local NegativeBinomial = {}
 NegativeBinomial.__index = NegativeBinomial
 NegativeBinomial.__name = "NegativeBinomial"
@@ -1652,6 +1664,10 @@ end
 function NegativeBinomial:variance()
   return self.total_count:mul(self.probs:neg():add(1))
     :div(self.probs:pow(2))
+end
+
+function NegativeBinomial:stddev()
+  return self:variance():sqrt()
 end
 
 local Dirichlet = {}
@@ -2064,6 +2080,11 @@ function Rademacher:log_prob(value)
   local torch = get_torch()
   value = as_tensor(value, "Rademacher value")
   return torch.full_like(value, -math.log(2))
+end
+
+function Rademacher:entropy()
+  local torch = get_torch()
+  return torch.tensor(math.log(2), { dtype = torch.float32 })
 end
 
 function Rademacher:mean()

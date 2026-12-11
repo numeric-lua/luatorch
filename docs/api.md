@@ -407,7 +407,9 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 `log_prob(value)`, `entropy()`, `kl_divergence(p, q)`, moments (`mean`,
 `variance`/`stddev` where defined) and `cdf` where applicable over tensors
 (Normal/Uniform accept numeric parameters; Categorical supports 1-D and 2-D
-probability tables with 1-based labels). `Beta`, `StudentT`, `FisherSnedecor`, `Uniform`, `Exponential`, `Laplace`,
+probability tables with 1-based labels). `Cauchy` and `Rademacher` expose `entropy`; `Binomial`, `NegativeBinomial`,
+and `Geometric` expose `stddev`. `Beta`, `StudentT`, `FisherSnedecor`,
+`Uniform`, `Exponential`, `Laplace`,
 `Gamma`, `Chi2`, `Cauchy`, `LogNormal`, `Weibull`, `Gumbel`, `Pareto`,
 `Poisson`, `Geometric`, `HalfNormal`, `HalfCauchy`, `Kumaraswamy`,
 `Binomial`, and `NegativeBinomial` expose `cdf`/`icdf` where mathematically
