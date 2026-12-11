@@ -90,6 +90,21 @@ local function invert_positive_cdf(cdf, q)
   return invert_cdf(cdf, q, 0, high)
 end
 
+local function invert_integer_cdf(cdf, q)
+  if q <= 0 then return 0 end
+  local high = 1
+  for _ = 1, 60 do
+    if cdf(high) >= q then break end
+    high = high * 2
+  end
+  local low = 0
+  while low < high do
+    local mid = math.floor((low + high) / 2)
+    if cdf(mid) >= q then high = mid else low = mid + 1 end
+  end
+  return low
+end
+
 local function scalar_map(tensor, fn)
   local torch = get_torch()
   local values = {}
@@ -603,6 +618,31 @@ function Poisson:log_prob(value)
     :sub(torch.lgamma(value:add(1)))
 end
 
+function Poisson:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Poisson value")
+  local k = value:floor():clamp_min(0):add(1)
+  local upper = torch.special.gammaincc(k, self.rate)
+  return torch.where(value:lt(0), torch.zeros_like(upper), upper)
+end
+
+function Poisson:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Poisson quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Poisson icdf expects quantiles in [0, 1]", 3)
+  end
+  local rate = self.rate:item()
+  return scalar_map(value, function(q)
+    return invert_integer_cdf(function(k)
+      local torch2 = get_torch()
+      return torch2.special.gammaincc(
+        torch2.tensor(k + 1, { dtype = torch2.float64 }),
+        torch2.tensor(rate, { dtype = torch2.float64 })):item()
+    end, q)
+  end)
+end
+
 function Poisson:mean() return self.rate end
 function Poisson:variance() return self.rate end
 function Poisson:stddev() return self.rate:sqrt() end
@@ -774,6 +814,17 @@ function Geometric:cdf(value)
   return one_minus:pow(value:add(1)):neg():add(1)
 end
 
+function Geometric:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Geometric quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Geometric icdf expects quantiles in [0, 1]", 3)
+  end
+  local one_minus = self.probs:neg():add(1)
+  local ratio = value:neg():add(1):log():div(one_minus:log())
+  return ratio:ceil():clamp_min(0)
+end
+
 function Geometric:mean() return self.probs:neg():add(1):div(self.probs) end
 function Geometric:variance()
   return self.probs:neg():add(1):div(self.probs:pow(2))
@@ -880,6 +931,15 @@ function HalfNormal:cdf(value)
   local torch = get_torch()
   value = as_tensor(value, "HalfNormal value")
   return torch.special.erf(value:div(self.scale:mul(math.sqrt(2))))
+end
+
+function HalfNormal:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "HalfNormal quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("HalfNormal icdf expects quantiles in [0, 1]", 3)
+  end
+  return torch.special.erfinv(value):mul(self.scale:mul(math.sqrt(2)))
 end
 
 function HalfNormal:mean() return self.scale:mul(math.sqrt(2 / math.pi)) end
@@ -1728,6 +1788,17 @@ function Kumaraswamy:cdf(value)
     :pow(self.concentration0):neg():add(1)
 end
 
+function Kumaraswamy:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Kumaraswamy quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Kumaraswamy icdf expects quantiles in [0, 1]", 3)
+  end
+  local inner = value:neg():add(1)
+    :pow(self.concentration0:reciprocal()):neg():add(1)
+  return inner:pow(self.concentration1:reciprocal())
+end
+
 function Kumaraswamy:mean()
   local torch = get_torch()
   local a, b = self.concentration1, self.concentration0
@@ -1789,6 +1860,15 @@ function HalfCauchy:cdf(value)
   local torch = get_torch()
   value = as_tensor(value, "HalfCauchy value")
   return value:div(self.scale):atan():mul(2 / math.pi)
+end
+
+function HalfCauchy:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "HalfCauchy quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("HalfCauchy icdf expects quantiles in [0, 1]", 3)
+  end
+  return value:mul(math.pi / 2):tan():mul(self.scale)
 end
 
 function HalfCauchy:mean()

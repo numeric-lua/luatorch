@@ -76,7 +76,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Uniform` gains `cdf`, `icdf`, mean, and variance; `Exponential`, `Laplace`,
   `Gamma`, and `Chi2` gain quantile functions;
 - `Cauchy`, `LogNormal`, `Weibull`, `Gumbel`, and `Pareto` gain closed-form
-  quantile functions.
+  quantile functions;
+- `Poisson` gains `cdf`/`icdf`; `Geometric`, `HalfNormal`, `HalfCauchy`, and
+  `Kumaraswamy` gain quantile functions.
 
 ### Tests
 
@@ -139,6 +141,8 @@ All notable changes to luatorch are recorded here. The format follows
   Gamma/Chi2 quantiles, round-trips, shapes, and validation;
 - `tests/test_distributions_icdf2.lua` covers Cauchy/LogNormal/Weibull/Gumbel/
   Pareto quantiles, round-trips, shapes, and validation;
+- `tests/test_distributions_icdf3.lua` covers Poisson/Geometric/HalfNormal/
+  HalfCauchy/Kumaraswamy quantiles, round-trips, shapes, and validation;
 
 ## [0.136.1] — 2026-12-07
 
