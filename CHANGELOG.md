@@ -98,7 +98,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.conv_transpose3d`/`nn.ConvTranspose3d` complete transposed 3-D support;
   `nn.LazyConv1d/3d` and `nn.LazyConvTranspose1d/2d/3d` add lazy variants;
 - `Gamma`/`Chi2`/`Beta` gain `stddev`, `Dirichlet` gains `covariance`, and
-  `Wishart` gains `entropy`.
+  `Wishart` gains `entropy`;
+- `torch.backends.cudnn`/`cuda.matmul` gain the standard TF32, benchmark,
+  deterministic, and fp16-reduction configuration flags.
 
 ### Tests
 
@@ -183,6 +185,8 @@ All notable changes to luatorch are recorded here. The format follows
   lazy convolutions/transposes, parameter registration, and validation;
 - `tests/test_distributions_moments2.lua` covers gamma/beta stddev,
   Dirichlet covariance, Wishart entropy, shapes, and validation;
+- `tests/test_backends_flags.lua` covers backend defaults, toggling, and flag
+  independence;
 
 ## [0.136.1] — 2026-12-07
 

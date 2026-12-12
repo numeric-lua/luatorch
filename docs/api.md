@@ -388,6 +388,11 @@ fragmentation ratio; `empty_cache()` forces Lua GC and returns freed bytes;
 errors. `torch.cpu.memory_info()` reads `/proc/self/status` and returns resident,
 virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 
+`torch.backends.cudnn` exposes `enabled`, `benchmark`, `deterministic`, and
+`allow_tf32`; `torch.backends.cuda.matmul` exposes `allow_tf32` and
+`allow_fp16_reduced_precision_reduction`. These flags are stored for API
+compatibility and do not change the CPU backend.
+
 `torch.set_num_threads(n)`/`get_num_threads()` control intra-op parallelism;
 `torch.set_num_interop_threads(n)`/`get_num_interop_threads()` control inter-op
 parallelism (set interop once, before parallel work); `torch.parallel_info()`

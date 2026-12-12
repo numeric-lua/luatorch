@@ -2734,11 +2734,19 @@ torch.backends = {
   cuda = {
     is_available = function() return false end,
     is_built = function() return false end,
+    matmul = {
+      allow_tf32 = true,
+      allow_fp16_reduced_precision_reduction = true,
+    },
   },
   cudnn = {
     is_available = function() return false end,
     is_built = function() return false end,
     version = function() return nil end,
+    enabled = false,
+    benchmark = false,
+    deterministic = false,
+    allow_tf32 = true,
   },
   mkl = { is_available = function() return true end },
   mkldnn = { is_available = function() return true end, enabled = true },
