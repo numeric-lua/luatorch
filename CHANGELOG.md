@@ -106,7 +106,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.backends.cuda` gains the flash/memory-efficient/math SDP query and
   enable flags;
 - `F.ctc_loss` and `nn.CTCLoss` add the CTC forward algorithm with
-  configurable blank, reduction, and `zero_infinity`.
+  configurable blank, reduction, and `zero_infinity`;
+- `nn.Module` gains state-dict pre/post hooks, and
+  `nn.utils.stateless.functional_call` evaluates modules with temporary
+  parameters/buffers.
 
 ### Tests
 
@@ -199,6 +202,8 @@ All notable changes to luatorch are recorded here. The format follows
   and truthiness coercion;
 - `tests/test_ctc_loss.lua` covers forced alignments, repeated labels,
   reductions, empty targets, zero_infinity, and validation;
+- `tests/test_state_hooks_stateless.lua` covers state-dict hooks, handle
+  removal, temporary parameter swaps, dotted paths, and validation;
 
 ## [0.136.1] — 2026-12-07
 

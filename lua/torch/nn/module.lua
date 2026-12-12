@@ -628,7 +628,44 @@ function Module:to_empty(device)
   return self
 end
 
+local function make_state_hook(list, fn)
+  if type(fn) ~= "function" then error("hook must be a function", 3) end
+  list[#list + 1] = fn
+  local handle = { _removed = false }
+  function handle:remove()
+    if self._removed then return end
+    self._removed = true
+    for index = #list, 1, -1 do
+      if list[index] == fn then table.remove(list, index) end
+    end
+  end
+  return handle
+end
+
+function Module:register_state_dict_pre_hook(fn)
+  self._state_dict_pre_hooks = self._state_dict_pre_hooks or {}
+  return make_state_hook(self._state_dict_pre_hooks, fn)
+end
+
+function Module:register_state_dict_post_hook(fn)
+  self._state_dict_post_hooks = self._state_dict_post_hooks or {}
+  return make_state_hook(self._state_dict_post_hooks, fn)
+end
+
+function Module:register_load_state_dict_pre_hook(fn)
+  self._load_state_dict_pre_hooks = self._load_state_dict_pre_hooks or {}
+  return make_state_hook(self._load_state_dict_pre_hooks, fn)
+end
+
+function Module:register_load_state_dict_post_hook(fn)
+  self._load_state_dict_post_hooks = self._load_state_dict_post_hooks or {}
+  return make_state_hook(self._load_state_dict_post_hooks, fn)
+end
+
 function Module:state_dict()
+  if self._state_dict_pre_hooks ~= nil then
+    for _, hook in ipairs(self._state_dict_pre_hooks) do hook(self) end
+  end
   local result = {}
   -- Detached clones: mutating the model afterwards must not silently
   -- change a snapshot the caller intends to save or reload.
@@ -643,6 +680,9 @@ function Module:state_dict()
     for key, value in pairs(child) do
       result[name .. "." .. key] = value
     end
+  end
+  if self._state_dict_post_hooks ~= nil then
+    for _, hook in ipairs(self._state_dict_post_hooks) do hook(self, result) end
   end
   return result
 end
@@ -710,6 +750,11 @@ function Module:load_state_dict(source, strict)
   if strict == nil then
     strict = true
   end
+  if self._load_state_dict_pre_hooks ~= nil then
+    for _, hook in ipairs(self._load_state_dict_pre_hooks) do
+      hook(self, source)
+    end
+  end
   local expected = self:named_parameters()
   for key, value in pairs(self:named_buffers()) do
     expected[key] = value
@@ -749,6 +794,9 @@ function Module:load_state_dict(source, strict)
         error("unexpected key in state_dict: " .. name, 3)
       end
     end
+  end
+  if self._load_state_dict_post_hooks ~= nil then
+    for _, hook in ipairs(self._load_state_dict_post_hooks) do hook(self) end
   end
   return self
 end

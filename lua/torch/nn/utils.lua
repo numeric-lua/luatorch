@@ -294,6 +294,47 @@ local function collect_grads(parameters, name)
   return grads
 end
 
+local stateless = {}
+
+local function split_path(path)
+  local parts = {}
+  for part in path:gmatch("[^.]+") do parts[#parts + 1] = part end
+  return parts
+end
+
+function stateless.functional_call(module, parameters, buffers, ...)
+  if module == nil or type(module) ~= "table" then
+    error("functional_call expects a module", 3)
+  end
+  parameters = parameters or {}
+  buffers = buffers or {}
+  local saved = {}
+  local function install(store, values)
+    for name, value in pairs(values) do
+      local parts = split_path(name)
+      local field = table.remove(parts)
+      local owner = #parts > 0 and module:get_submodule(table.concat(parts, "."))
+        or module
+      saved[#saved + 1] = { owner = owner, store = store, field = field,
+        value = owner[store][field], alias = owner[field] }
+      owner[store][field] = value
+      if owner[field] ~= nil then owner[field] = value end
+    end
+  end
+  install("_parameters", parameters)
+  install("_buffers", buffers)
+  local ok, result = pcall(function(...) return module(...) end, ...)
+  for index = #saved, 1, -1 do
+    local entry = saved[index]
+    entry.owner[entry.store][entry.field] = entry.value
+    if entry.alias ~= nil then entry.owner[entry.field] = entry.alias end
+  end
+  if not ok then error(result, 2) end
+  return result
+end
+
+M.stateless = stateless
+
 function M.get_total_norm(tensors, norm_type, error_if_nonfinite)
   norm_type = norm_type or 2
   if type(tensors) ~= "table" then

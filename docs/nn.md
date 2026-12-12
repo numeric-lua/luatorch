@@ -279,6 +279,10 @@ walks a dotted path, and `children()`, `modules()`, and `named_modules(prefix?)`
 enumerate the tree (root included in `modules()`/`named_modules()`).
 `get_parameter("a.weight")`/`get_buffer("a.running")` resolve dotted leaves;
 `named_children()` and `buffers()` expose the corresponding collections.
+`register_state_dict_pre_hook`, `register_state_dict_post_hook`,
+`register_load_state_dict_pre_hook`, and `register_load_state_dict_post_hook`
+attach removable state-dict hooks; `nn.utils.stateless.functional_call(module,
+parameters, buffers, ...)` evaluates a module with temporary tensors.
 `module:double()`, `half()`, `float()`, `type(dtype)`, and the CPU-only
 `cpu()` no-op convert parameters and buffers recursively. `register_module`
 aliases `add_module`; `_apply(fn)` traverses children before the parent;
