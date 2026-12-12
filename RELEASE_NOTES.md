@@ -1,3 +1,40 @@
+# luatorch 0.137.0
+
+- functional parity: `F.max_unpool1d/2d/3d`, `F.pixel_shuffle`,
+  `F.pixel_unshuffle`, `F.channel_shuffle`, `F.dropout1d/2d/3d`,
+  `F.alpha_dropout`, `F.feature_alpha_dropout`, `F.prelu`, `F.rrelu`,
+  `F.glu`, `F.gumbel_softmax`, `F.adaptive_max_pool1d`, `F.softmax2d`,
+  `F.normalize`, `F.one_hot`, and `F.embedding`;
+- normalization and resampling: `F.layer_norm`, `F.group_norm`,
+  `F.instance_norm`, `F.batch_norm`, `F.upsample`, `F.affine_grid`, and
+  `F.grid_sample`;
+- `nn` modules: `nn.MaxUnpool1d/2d/3d`, `nn.LazyLinear`, `nn.LazyConv2d`,
+  `nn.LazyBatchNorm1d/2d/3d`, `nn.Conv1d`, `nn.Conv3d`, `nn.ConvTranspose1d`,
+  `nn.ModuleDict`, and `nn.Parameter`;
+- `nn.Module` tree and dtype APIs: `add_module`, `get_submodule`,
+  `children`, `modules`, `named_children`, `buffers`, `get_parameter`,
+  `register_module`, `_apply`, `double`, `half`, `float`, `type`, and `cpu`;
+- pooling indices: `F.max_pool1d/2d/3d`, `F.adaptive_max_pool2d/3d` and the
+  `nn.MaxPool1d/2d/3d` modules accept `return_indices`;
+- special functions: `torch.expit`, `torch.zeta`, `torch.psi`, `torch.gammaln`,
+  `torch.gammainc`, `torch.gammaincc`, `torch.airy_ai`, `torch.multigammaln`,
+  and the modified Bessel family;
+- runtime and layout aliases: `torch.initial_seed`, `torch.empty_strided`,
+  `torch.get_flush_denormal`, `torch.linalg.cholesky_solve`, `torch.is_set_to`,
+  plus the top-level `torch.dropout` family;
+- FFT: `torch.fft.hfft`/`ihfft`, `hfft2`/`ihfft2`, and `hfftn`/`ihfftn`;
+- autograd: `torch.autograd.functional.hvp`/`vhp`, `torch.autograd.Variable`,
+  grad-mode and multithreading state aliases, and gradient clipping through
+  `nn.utils.clip_grad_norm_`, `clip_grad_norm`, and `clip_grad_value_`;
+- distributions: `Exponential`, `Poisson`, `Laplace`, `Cauchy`, `Geometric`,
+  `LogNormal`, `HalfNormal`, `Weibull`, `Gumbel`, `Pareto`, `Gamma`, `Beta`,
+  `Chi2`, `StudentT`, `FisherSnedecor`, `Binomial`, `NegativeBinomial`,
+  `Dirichlet`, `Kumaraswamy`, `HalfCauchy`, `Multinomial`, `VonMises`, and
+  `MultivariateNormal`, with `cdf`/`icdf` and moments where defined;
+  `kl_divergence` covers the new families;
+- 38 new test files cover the additions above; CI runs the suite on the
+  pinned runner.
+
 # luatorch 0.136.1
 
 - fix the sanitizer CI abort by preloading libstdc++ with libasan;
