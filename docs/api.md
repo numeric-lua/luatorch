@@ -408,7 +408,8 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 `variance`/`stddev` where defined) and `cdf` where applicable over tensors
 (Normal/Uniform accept numeric parameters; Categorical supports 1-D and 2-D
 probability tables with 1-based labels). `Cauchy` and `Rademacher` expose `entropy`; `Binomial`, `NegativeBinomial`,
-and `Geometric` expose `stddev`. `Beta`, `StudentT`, `FisherSnedecor`,
+`Geometric`, `Gamma`, `Chi2`, and `Beta` expose `stddev`; `Dirichlet` exposes
+`covariance`; `Wishart` exposes `entropy`. `Beta`, `StudentT`, `FisherSnedecor`,
 `Uniform`, `Exponential`, `Laplace`,
 `Gamma`, `Chi2`, `Cauchy`, `LogNormal`, `Weibull`, `Gumbel`, `Pareto`,
 `Poisson`, `Geometric`, `HalfNormal`, `HalfCauchy`, `Kumaraswamy`,

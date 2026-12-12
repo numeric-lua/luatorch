@@ -96,7 +96,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.conv1d`, `F.conv3d`, `F.conv_transpose1d`, `nn.Conv1d`, `nn.Conv3d`, and
   `nn.ConvTranspose1d` add 1-D and 3-D convolution support;
 - `F.conv_transpose3d`/`nn.ConvTranspose3d` complete transposed 3-D support;
-  `nn.LazyConv1d/3d` and `nn.LazyConvTranspose1d/2d/3d` add lazy variants.
+  `nn.LazyConv1d/3d` and `nn.LazyConvTranspose1d/2d/3d` add lazy variants;
+- `Gamma`/`Chi2`/`Beta` gain `stddev`, `Dirichlet` gains `covariance`, and
+  `Wishart` gains `entropy`.
 
 ### Tests
 
@@ -179,6 +181,8 @@ All notable changes to luatorch are recorded here. The format follows
   gradients, dtypes, and validation;
 - `tests/test_conv_transpose3d_lazy.lua` covers transposed 3-D values,
   lazy convolutions/transposes, parameter registration, and validation;
+- `tests/test_distributions_moments2.lua` covers gamma/beta stddev,
+  Dirichlet covariance, Wishart entropy, shapes, and validation;
 
 ## [0.136.1] — 2026-12-07
 

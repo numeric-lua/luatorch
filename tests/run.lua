@@ -259,6 +259,7 @@ local files = {
   "test_distributions_icdf3.lua",
   "test_distributions_discrete_cdf.lua",
   "test_distributions_moments.lua",
+  "test_distributions_moments2.lua",
   "test_kl_divergence_extra.lua",
   "test_kl_divergence_extra2.lua",
   "test_random_extra.lua",

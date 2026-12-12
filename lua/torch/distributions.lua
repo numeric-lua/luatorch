@@ -1234,6 +1234,10 @@ end
 
 function Gamma:mean() return self.concentration:div(self.rate) end
 function Gamma:variance() return self.concentration:div(self.rate:pow(2)) end
+function Gamma:stddev()
+  return self:variance():sqrt()
+end
+
 function Gamma:entropy()
   local torch = get_torch()
   return self.concentration:sub(self.rate:log())
@@ -1308,6 +1312,10 @@ function Beta:variance()
     :div(total:pow(2):mul(total:add(1)))
 end
 
+function Beta:stddev()
+  return self:variance():sqrt()
+end
+
 function Beta:entropy()
   local torch = get_torch()
   local total = self.concentration1:add(self.concentration0)
@@ -1368,6 +1376,10 @@ end
 
 function Chi2:mean() return self.df end
 function Chi2:variance() return self.df:mul(2) end
+function Chi2:stddev()
+  return self:variance():sqrt()
+end
+
 function Chi2:entropy()
   local torch = get_torch()
   local half = self.df:div(2)
@@ -1712,6 +1724,23 @@ function Dirichlet:variance()
   local total = alpha:sum()
   return alpha:mul(total:sub(alpha))
     :div(total:pow(2):mul(total:add(1)))
+end
+
+function Dirichlet:covariance()
+  local torch = get_torch()
+  local alpha = self.concentration
+  local count = alpha:numel()
+  local total = alpha:sum()
+  local result = torch.zeros(count, count, { dtype = alpha:dtype() })
+  local denominator = total:pow(2):mul(total:add(1))
+  for i = 1, count do
+    for j = 1, count do
+      local value = -alpha:get(i) * alpha:get(j)
+      if i == j then value = value + alpha:get(i) * total:item() end
+      result:set(i, j, value / denominator:item())
+    end
+  end
+  return result
 end
 
 function Dirichlet:entropy()
@@ -2352,6 +2381,30 @@ function Wishart:variance()
     end
   end
   return result
+end
+
+function Wishart:entropy()
+  local torch = get_torch()
+  local p = self.scale_matrix:size(1)
+  local df = self.df:item()
+  local digamma = 0
+  for i = 1, p do
+    digamma = digamma + torch.special.psi(torch.tensor(
+      (df + 1 - i) / 2, { dtype = self.scale_matrix:dtype() })):item()
+  end
+  local log_det = self.scale_tril:diagonal():log():sum()
+  local log_multi_gamma = p * (p - 1) / 4 * math.log(math.pi)
+  for j = 1, p do
+    log_multi_gamma = log_multi_gamma + torch.lgamma(torch.tensor(
+      df / 2 + (1 - j) / 2,
+      { dtype = self.scale_matrix:dtype() })):item()
+  end
+  local expected_log_det = p * digamma + p * math.log(2) + log_det
+  return expected_log_det:mul(-(df - p - 1) / 2)
+    :add(df * p / 2)
+    :add(df * p / 2 * math.log(2))
+    :add(log_det:mul(df / 2))
+    :add(log_multi_gamma)
 end
 
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
