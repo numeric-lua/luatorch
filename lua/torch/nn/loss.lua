@@ -335,6 +335,21 @@ function TripletMarginWithDistanceLoss:forward(anchor, positive, negative)
     self.margin, self.distance, self.swap, self.reduction)
 end
 
+local CTCLoss = class("CTCLoss")
+
+function CTCLoss.new(blank, reduction, zero_infinity)
+  local self = setmetatable(Module.new(), CTCLoss)
+  self.blank = blank or 0
+  self.reduction = F.normalize_reduction(reduction)
+  self.zero_infinity = zero_infinity and true or false
+  return self
+end
+
+function CTCLoss:forward(log_probs, targets, input_lengths, target_lengths)
+  return F.ctc_loss(log_probs, targets, input_lengths, target_lengths,
+    self.blank, self.reduction, self.zero_infinity)
+end
+
 return {
   MSELoss = MSELoss,
   L1Loss = L1Loss,
@@ -352,6 +367,7 @@ return {
   HingeEmbeddingLoss = HingeEmbeddingLoss,
   SoftMarginLoss = SoftMarginLoss,
   MultiLabelSoftMarginLoss = MultiLabelSoftMarginLoss,
+  CTCLoss = CTCLoss,
   MultiMarginLoss = MultiMarginLoss,
   MultiLabelMarginLoss = MultiLabelMarginLoss,
   GaussianNLLLoss = GaussianNLLLoss,

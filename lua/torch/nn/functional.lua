@@ -1448,6 +1448,110 @@ function F.max_unpool3d(input, indices, output_size, kernel_size, stride,
   return max_unpool(input, indices, output_size, 3, "max_unpool3d")
 end
 
+local function logsumexp_values(...)
+  local values = { ... }
+  local best = -math.huge
+  for _, value in ipairs(values) do
+    if value > best then best = value end
+  end
+  if best == -math.huge then return -math.huge end
+  local sum = 0
+  for _, value in ipairs(values) do sum = sum + math.exp(value - best) end
+  return best + math.log(sum)
+end
+
+local function length_at(value, index)
+  if torch.is_tensor(value) then return value:get(index) end
+  return value[index]
+end
+
+function F.ctc_loss(log_probs, targets, input_lengths, target_lengths, blank,
+    reduction, zero_infinity)
+  reduction = normalize_reduction(reduction)
+  blank = blank or 0
+  if log_probs:dim() ~= 3 then
+    error("ctc_loss expects T x N x C log-probabilities", 3)
+  end
+  local sizes = log_probs:sizes()
+  local time, batch, classes = sizes[1], sizes[2], sizes[3]
+  if blank < 0 or blank >= classes then
+    error("ctc_loss blank must be a valid class index", 3)
+  end
+  if targets:dim() ~= 2 then
+    error("ctc_loss expects a 2-D padded target", 3)
+  end
+  local losses = {}
+  for n = 1, batch do
+    local input_length = length_at(input_lengths, n)
+    local target_length = length_at(target_lengths, n)
+    if input_length < 1 or input_length > time then
+      error("ctc_loss input length is out of range", 3)
+    end
+    if target_length < 0 or target_length > targets:size(2) then
+      error("ctc_loss target length is out of range", 3)
+    end
+    local labels = {}
+    for s = 1, target_length do
+      labels[s] = targets:get(n, s)
+      if labels[s] < 0 or labels[s] >= classes then
+        error("ctc_loss target label is out of range", 3)
+      end
+    end
+    local states = 2 * target_length + 1
+    local alpha = {}
+    for s = 1, states do alpha[s] = -math.huge end
+    alpha[1] = log_probs:get(1, n, blank + 1)
+    if target_length > 0 then
+      alpha[2] = log_probs:get(1, n, labels[1] + 1)
+    end
+    for t = 2, input_length do
+      local next_alpha = {}
+      for s = 1, states do
+        local label
+        if s % 2 == 1 then
+          label = blank
+        else
+          label = labels[math.floor(s / 2)]
+        end
+        local candidates = { alpha[s] }
+        if s > 1 then candidates[#candidates + 1] = alpha[s - 1] end
+        if s > 2 then
+          local previous
+          if (s - 2) % 2 == 1 then previous = blank else
+            previous = labels[math.floor((s - 2) / 2)]
+          end
+          if label ~= blank and label ~= previous then
+            candidates[#candidates + 1] = alpha[s - 2]
+          end
+        end
+        next_alpha[s] = log_probs:get(t, n, label + 1) +
+          logsumexp_values(unpack(candidates))
+      end
+      alpha = next_alpha
+    end
+    local loss
+    if target_length == 0 then
+      loss = -alpha[1]
+    else
+      loss = -logsumexp_values(alpha[states], alpha[states - 1])
+    end
+    if zero_infinity and (loss == math.huge or loss ~= loss) then
+      loss = 0
+    end
+    losses[n] = loss
+  end
+  if reduction == "none" then
+    return torch.tensor(losses, { dtype = log_probs:dtype() })
+  elseif reduction == "sum" then
+    local sum = 0
+    for _, loss in ipairs(losses) do sum = sum + loss end
+    return torch.tensor(sum, { dtype = log_probs:dtype() })
+  end
+  local sum = 0
+  for _, loss in ipairs(losses) do sum = sum + loss end
+  return torch.tensor(sum / #losses, { dtype = log_probs:dtype() })
+end
+
 function F.mse_loss(input, target, reduction)
   reduction = normalize_reduction(reduction)
   local squared = input:sub(target):pow(2)

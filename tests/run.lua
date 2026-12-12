@@ -263,6 +263,7 @@ local files = {
   "test_backends_flags.lua",
   "test_swa_utils.lua",
   "test_backends_sdp.lua",
+  "test_ctc_loss.lua",
   "test_kl_divergence_extra.lua",
   "test_kl_divergence_extra2.lua",
   "test_random_extra.lua",

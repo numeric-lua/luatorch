@@ -404,6 +404,7 @@ the message.
 | `nn.MultiLabelMarginLoss(reduction?)` | multi-label margin loss |
 | `nn.GaussianNLLLoss(reduction?, full?, eps?)` | Gaussian negative log-likelihood |
 | `nn.TripletMarginWithDistanceLoss(margin?, distance?, swap?, reduction?)` | triplet loss with a distance callback |
+| `nn.CTCLoss(blank?, reduction?, zero_infinity?)` | CTC connectionist temporal classification loss |
 
 `reduction` is `"mean"` (default), `"sum"` or `"none"`. The classification
 losses accept `weight` (one value per class), `ignore_index` (a 1-based label to
@@ -499,6 +500,7 @@ F.multi_margin_loss(x, target, p?, margin?, reduction?)
 F.multilabel_margin_loss(x, target, reduction?)
 F.gaussian_nll_loss(x, target, variance, reduction?, full?, eps?)
 F.triplet_margin_with_distance_loss(a, p, n, margin?, distance?, swap?, reduction?)
+F.ctc_loss(log_probs, targets, input_lengths, target_lengths, blank?, reduction?, zero_infinity?)
 F.unfold(x, kernel, dilation?, padding?, stride?)
 F.pixel_shuffle(x, r) / F.pixel_unshuffle(x, r) / F.channel_shuffle(x, groups)
 F.max_pool1d/2d/3d(..., return_indices?) / F.max_pool1d/2d/3d_with_indices(...)
