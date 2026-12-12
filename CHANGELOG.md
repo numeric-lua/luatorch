@@ -102,7 +102,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.backends.cudnn`/`cuda.matmul` gain the standard TF32, benchmark,
   deterministic, and fp16-reduction configuration flags;
 - `optim.swa_utils.AveragedModel`, `update_bn`, and the SWA/EMA averaging
-  callbacks add stochastic weight averaging.
+  callbacks add stochastic weight averaging;
+- `torch.backends.cuda` gains the flash/memory-efficient/math SDP query and
+  enable flags.
 
 ### Tests
 
@@ -191,6 +193,8 @@ All notable changes to luatorch are recorded here. The format follows
   independence;
 - `tests/test_swa_utils.lua` covers SWA/EMA averaging, AveragedModel forward
   swaps, update_bn iteration, and helper callables;
+- `tests/test_backends_sdp.lua` covers SDP defaults, toggling, independence,
+  and truthiness coercion;
 
 ## [0.136.1] — 2026-12-07
 

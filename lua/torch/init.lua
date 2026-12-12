@@ -2730,10 +2730,26 @@ function torch.get_default_device()
   return default_device
 end
 
+local flash_sdp_state = false
+local mem_efficient_sdp_state = false
+local math_sdp_state = true
+
 torch.backends = {
   cuda = {
     is_available = function() return false end,
     is_built = function() return false end,
+    flash_sdp_enabled = function() return flash_sdp_state end,
+    mem_efficient_sdp_enabled = function() return mem_efficient_sdp_state end,
+    math_sdp_enabled = function() return math_sdp_state end,
+    enable_flash_sdp = function(enabled)
+      flash_sdp_state = enabled and true or false
+    end,
+    enable_mem_efficient_sdp = function(enabled)
+      mem_efficient_sdp_state = enabled and true or false
+    end,
+    enable_math_sdp = function(enabled)
+      math_sdp_state = enabled and true or false
+    end,
     matmul = {
       allow_tf32 = true,
       allow_fp16_reduced_precision_reduction = true,

@@ -390,8 +390,10 @@ virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 
 `torch.backends.cudnn` exposes `enabled`, `benchmark`, `deterministic`, and
 `allow_tf32`; `torch.backends.cuda.matmul` exposes `allow_tf32` and
-`allow_fp16_reduced_precision_reduction`. These flags are stored for API
-compatibility and do not change the CPU backend.
+`allow_fp16_reduced_precision_reduction`. `torch.backends.cuda` also exposes
+the SDP flags `flash_sdp_enabled()`, `mem_efficient_sdp_enabled()`,
+`math_sdp_enabled()` and their `enable_*` setters. These flags are stored for
+API compatibility and do not change the CPU backend.
 
 `torch.set_num_threads(n)`/`get_num_threads()` control intra-op parallelism;
 `torch.set_num_interop_threads(n)`/`get_num_interop_threads()` control inter-op
