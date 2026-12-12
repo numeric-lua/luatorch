@@ -94,7 +94,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.LazyLinear`, `nn.LazyConv2d`, and `nn.LazyBatchNorm1d/2d/3d` infer
   feature/channel counts on first use;
 - `F.conv1d`, `F.conv3d`, `F.conv_transpose1d`, `nn.Conv1d`, `nn.Conv3d`, and
-  `nn.ConvTranspose1d` add 1-D and 3-D convolution support.
+  `nn.ConvTranspose1d` add 1-D and 3-D convolution support;
+- `F.conv_transpose3d`/`nn.ConvTranspose3d` complete transposed 3-D support;
+  `nn.LazyConv1d/3d` and `nn.LazyConvTranspose1d/2d/3d` add lazy variants.
 
 ### Tests
 
@@ -175,6 +177,8 @@ All notable changes to luatorch are recorded here. The format follows
   registration, dtype conversion, and validation;
 - `tests/test_conv_nd.lua` covers 1-D/3-D convolution, transposed 1-D,
   gradients, dtypes, and validation;
+- `tests/test_conv_transpose3d_lazy.lua` covers transposed 3-D values,
+  lazy convolutions/transposes, parameter registration, and validation;
 
 ## [0.136.1] — 2026-12-07
 

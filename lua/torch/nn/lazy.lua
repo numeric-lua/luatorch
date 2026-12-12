@@ -73,6 +73,87 @@ local function make_batch_norm(name, concrete)
   return cls
 end
 
+local LazyConv1d = Module.class("LazyConv1d")
+
+function LazyConv1d.new(out_channels, kernel_size, stride, padding, dilation,
+    groups, bias)
+  local self = setmetatable(Module.new(), LazyConv1d)
+  self.out_channels = out_channels
+  self.kernel_size = kernel_size
+  self.stride = stride
+  self.padding = padding
+  self.dilation = dilation
+  self.groups = groups
+  self.bias = bias
+  return self
+end
+
+function LazyConv1d:_build(input)
+  return conv.Conv1d.new(input:size(2), self.out_channels, self.kernel_size,
+    self.stride, self.padding, self.dilation, self.groups, self.bias)
+end
+
+function LazyConv1d:forward(input)
+  return build_forward(self, input)
+end
+
+local LazyConv3d = Module.class("LazyConv3d")
+
+function LazyConv3d.new(out_channels, kernel_size, stride, padding, dilation,
+    groups, bias)
+  local self = setmetatable(Module.new(), LazyConv3d)
+  self.out_channels = out_channels
+  self.kernel_size = kernel_size
+  self.stride = stride
+  self.padding = padding
+  self.dilation = dilation
+  self.groups = groups
+  self.bias = bias
+  return self
+end
+
+function LazyConv3d:_build(input)
+  return conv.Conv3d.new(input:size(2), self.out_channels, self.kernel_size,
+    self.stride, self.padding, self.dilation, self.groups, self.bias)
+end
+
+function LazyConv3d:forward(input)
+  return build_forward(self, input)
+end
+
+local function make_lazy_transpose(name, concrete)
+  local cls = Module.class(name)
+  function cls.new(out_channels, kernel_size, stride, padding, output_padding,
+      groups, bias, dilation)
+    local self = setmetatable(Module.new(), cls)
+    self.out_channels = out_channels
+    self.kernel_size = kernel_size
+    self.stride = stride
+    self.padding = padding
+    self.output_padding = output_padding
+    self.groups = groups
+    self.bias = bias
+    self.dilation = dilation
+    return self
+  end
+  function cls:_build(input)
+    return concrete.new(input:size(2), self.out_channels, self.kernel_size,
+      self.stride, self.padding, self.output_padding, self.groups, self.bias,
+      self.dilation)
+  end
+  function cls:forward(input)
+    return build_forward(self, input)
+  end
+  return cls
+end
+
+local LazyConvTranspose1d = make_lazy_transpose("LazyConvTranspose1d",
+  conv.ConvTranspose1d)
+local LazyConvTranspose2d = make_lazy_transpose("LazyConvTranspose2d",
+  conv.ConvTranspose2d)
+local LazyConvTranspose3d = make_lazy_transpose("LazyConvTranspose3d",
+  conv.ConvTranspose3d)
+
 local LazyBatchNorm1d = make_batch_norm("LazyBatchNorm1d",
   normalization.BatchNorm1d)
 local LazyBatchNorm2d = make_batch_norm("LazyBatchNorm2d",
@@ -83,6 +164,11 @@ local LazyBatchNorm3d = make_batch_norm("LazyBatchNorm3d",
 return {
   LazyLinear = LazyLinear,
   LazyConv2d = LazyConv2d,
+  LazyConv1d = LazyConv1d,
+  LazyConv3d = LazyConv3d,
+  LazyConvTranspose1d = LazyConvTranspose1d,
+  LazyConvTranspose2d = LazyConvTranspose2d,
+  LazyConvTranspose3d = LazyConvTranspose3d,
   LazyBatchNorm1d = LazyBatchNorm1d,
   LazyBatchNorm2d = LazyBatchNorm2d,
   LazyBatchNorm3d = LazyBatchNorm3d,

@@ -343,10 +343,60 @@ function Conv3d:format()
     self.kernel_size[2], self.kernel_size[3])
 end
 
+local ConvTranspose3d = Module.class("ConvTranspose3d")
+
+function ConvTranspose3d.new(in_channels, out_channels, kernel_size, stride,
+    padding, output_padding, groups, bias, dilation)
+  if bias == nil then bias = true end
+  if groups == nil then groups = 1 end
+  if groups ~= 1 then
+    error("ConvTranspose3d currently supports groups=1", 3)
+  end
+  local kd, kh, kw = triple(kernel_size, nil, "kernel_size")
+  local sd, sh, sw = triple(stride, 1, "stride")
+  local pd, ph, pw = triple(padding, 0, "padding")
+  local opd, oph, opw = triple(output_padding, 0, "output_padding")
+  local dd, dh, dw = triple(dilation, 1, "dilation")
+  local self = setmetatable(Module.new(), ConvTranspose3d)
+  self.in_channels = in_channels
+  self.out_channels = out_channels
+  self.kernel_size = { kd, kh, kw }
+  self.stride = { sd, sh, sw }
+  self.padding = { pd, ph, pw }
+  self.output_padding = { opd, oph, opw }
+  self.dilation = { dd, dh, dw }
+  self.groups = groups
+  local fan_in = in_channels * kd * kh * kw
+  local bound = 1 / math.sqrt(fan_in)
+  local weight = torch.rand(in_channels, out_channels, kd, kh, kw)
+  weight:mul_(2 * bound):sub_(bound)
+  self:register_parameter("weight", weight)
+  self["weight"] = self._parameters["weight"]
+  if bias then
+    local bias_tensor = torch.rand(out_channels):mul_(2 * bound):sub_(bound)
+    self:register_parameter("bias", bias_tensor)
+    self["bias"] = self._parameters["bias"]
+  else
+    self["bias"] = nil
+  end
+  return self
+end
+
+function ConvTranspose3d:forward(input)
+  return F.conv_transpose3d(input, self.weight, self.bias, self.stride,
+    self.padding, self.output_padding, self.groups, self.dilation)
+end
+
+function ConvTranspose3d:_refresh_aliases()
+  self["weight"] = self._parameters["weight"]
+  self["bias"] = self._parameters["bias"]
+end
+
 return {
   Conv2d = Conv2d,
   ConvTranspose2d = ConvTranspose2d,
   Conv1d = Conv1d,
   ConvTranspose1d = ConvTranspose1d,
   Conv3d = Conv3d,
+  ConvTranspose3d = ConvTranspose3d,
 }

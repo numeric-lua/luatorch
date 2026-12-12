@@ -399,6 +399,78 @@ function F.conv_transpose2d(input, weight, bias, stride, padding,
     output_padding, groups, dilation)
 end
 
+local function conv_triple(value, default)
+  if value == nil then return default, default, default end
+  if type(value) == "number" then return value, value, value end
+  if type(value) == "table" then return value[1], value[2], value[3] end
+  error("expected a number or a table of three values", 3)
+end
+
+function F.conv_transpose3d(input, weight, bias, stride, padding,
+    output_padding, groups, dilation)
+  if groups ~= nil and groups ~= 1 then
+    error("conv_transpose3d currently supports groups=1", 3)
+  end
+  local sd, sh, sw = conv_triple(stride, 1)
+  local pd, ph, pw = conv_triple(padding, 0)
+  local opd, oph, opw = conv_triple(output_padding, 0)
+  local dd, dh, dw = conv_triple(dilation, 1)
+  local batch, in_channels, depth, height, width = input:size(1),
+    input:size(2), input:size(3), input:size(4), input:size(5)
+  local out_channels = weight:size(2)
+  local kd, kh, kw = weight:size(3), weight:size(4), weight:size(5)
+  local out_d = (depth - 1) * sd - 2 * pd + dd * (kd - 1) + opd + 1
+  local out_h = (height - 1) * sh - 2 * ph + dh * (kh - 1) + oph + 1
+  local out_w = (width - 1) * sw - 2 * pw + dw * (kw - 1) + opw + 1
+  local torch = require("torch")
+  local output = torch.zeros(batch, out_channels, out_d, out_h, out_w,
+    { dtype = input:dtype() })
+  if bias ~= nil then
+    for n = 1, batch do
+      for c = 1, out_channels do
+        for od = 1, out_d do
+          for oh = 1, out_h do
+            for ow = 1, out_w do output:set(n, c, od, oh, ow, bias:get(c)) end
+          end
+        end
+      end
+    end
+  end
+  for n = 1, batch do
+    for cin = 1, in_channels do
+      for d = 1, depth do
+        for h = 1, height do
+          for w = 1, width do
+            local value = input:get(n, cin, d, h, w)
+            for cout = 1, out_channels do
+              for r = 1, kd do
+                local od = (d - 1) * sd - pd + (r - 1) * dd + 1
+                if od >= 1 and od <= out_d then
+                  for q = 1, kh do
+                    local oh = (h - 1) * sh - ph + (q - 1) * dh + 1
+                    if oh >= 1 and oh <= out_h then
+                      for t = 1, kw do
+                        local ow = (w - 1) * sw - pw + (t - 1) * dw + 1
+                        if ow >= 1 and ow <= out_w then
+                          local contribution = value *
+                            weight:get(cin, cout, r, q, t)
+                          output:set(n, cout, od, oh, ow,
+                            output:get(n, cout, od, oh, ow) + contribution)
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  return output
+end
+
 function F.max_pool2d(input, kernel_size, stride, padding, dilation, ceil_mode,
     return_indices)
   if return_indices then

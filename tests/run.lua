@@ -290,6 +290,7 @@ local files = {
   "test_module_extra.lua",
   "test_lazy_modules.lua",
   "test_conv_nd.lua",
+  "test_conv_transpose3d_lazy.lua",
   "test_dropout_extra.lua",
   "test_dropout_functional.lua",
   "test_dropout_aliases.lua",

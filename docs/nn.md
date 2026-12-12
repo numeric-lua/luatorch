@@ -166,6 +166,7 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.Conv1d(in, out, kernel, opts?)` | 1-D convolution, NCL |
 | `nn.Conv3d(in, out, kernel, opts?)` | 3-D convolution, NCDHW |
 | `nn.ConvTranspose1d(in, out, kernel, opts?)` | 1-D transposed convolution |
+| `nn.ConvTranspose3d(in, out, kernel, opts?)` | 3-D transposed convolution |
 | `nn.MaxPool2d(kernel, stride?, padding?, dilation?, ceil_mode?)` | max pooling |
 | `nn.AvgPool2d(kernel, stride?, padding?, ceil_mode?, count_include_pad?)` | average pooling |
 | `nn.AdaptiveAvgPool2d(1)` | global average pooling |
@@ -284,9 +285,10 @@ aliases `add_module`; `_apply(fn)` traverses children before the parent;
 `get_extra_state`/`set_extra_state` store auxiliary state; `to_empty(device?)`
 is a CPU-only no-op.
 
-`nn.LazyLinear(out_features, bias?)`, `nn.LazyConv2d(out_channels, ...)`,
-and `nn.LazyBatchNorm1d/2d/3d(options?)` infer input features/channels on the
-first forward and then behave like their concrete counterparts.
+`nn.LazyLinear(out_features, bias?)`, `nn.LazyConv1d/2d/3d(out_channels, ...)`,
+`nn.LazyConvTranspose1d/2d/3d(...)`, and `nn.LazyBatchNorm1d/2d/3d(options?)`
+infer input features/channels on the first forward and then behave like their
+concrete counterparts.
 
 `nn.ModuleList({m1, m2})` stores modules for manual iteration
 (`list:get(1)`, `#list:parameters()`); `nn.ModuleDict({name = module, ...})`
@@ -474,6 +476,7 @@ F.conv2d(x, weight, bias, stride, padding, dilation, groups)
 F.conv1d(x, weight, bias?, stride?, padding?, dilation?, groups?)
 F.conv3d(x, weight, bias?, stride?, padding?, dilation?, groups?)
 F.conv_transpose1d(x, weight, bias?, stride?, padding?, output_padding?, groups?, dilation?)
+F.conv_transpose3d(x, weight, bias?, stride?, padding?, output_padding?, groups=1, dilation?)
 F.max_pool2d(x, kernel, stride, padding, dilation, ceil_mode)
 F.max_pool1d(x, kernel, stride?, padding?, dilation?, ceil_mode?)
 F.avg_pool1d(x, kernel, stride?, padding?, ceil_mode?, count_include_pad?)
