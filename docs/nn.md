@@ -1152,6 +1152,15 @@ one scheduler at a time, switching when the global step reaches each milestone.
 `optim.lr_scheduler.ChainedScheduler(optimizer, schedulers)` applies every
 scheduler on each step, in order.
 
+### SWA utilities
+
+`optim.swa_utils.AveragedModel(model, avg_fn?)` keeps a moving average of the
+model parameters and uses it during `forward`, restoring the original values
+afterwards. `update_bn(loader, model)` runs batches through the model to refresh
+batch-norm statistics. The averaging callbacks are
+`get_swa_avg_fn`, `get_ema_avg_fn(decay?)`, `get_swa_multi_avg_fn`, and
+`get_ema_multi_avg_fn(decay?)`.
+
 ### Adamax and Adadelta
 
 `optim.Adamax` and `optim.Adadelta` follow the PyTorch update rules and accept

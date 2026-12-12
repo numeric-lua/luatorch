@@ -100,7 +100,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Gamma`/`Chi2`/`Beta` gain `stddev`, `Dirichlet` gains `covariance`, and
   `Wishart` gains `entropy`;
 - `torch.backends.cudnn`/`cuda.matmul` gain the standard TF32, benchmark,
-  deterministic, and fp16-reduction configuration flags.
+  deterministic, and fp16-reduction configuration flags;
+- `optim.swa_utils.AveragedModel`, `update_bn`, and the SWA/EMA averaging
+  callbacks add stochastic weight averaging.
 
 ### Tests
 
@@ -187,6 +189,8 @@ All notable changes to luatorch are recorded here. The format follows
   Dirichlet covariance, Wishart entropy, shapes, and validation;
 - `tests/test_backends_flags.lua` covers backend defaults, toggling, and flag
   independence;
+- `tests/test_swa_utils.lua` covers SWA/EMA averaging, AveragedModel forward
+  swaps, update_bn iteration, and helper callables;
 
 ## [0.136.1] — 2026-12-07
 
