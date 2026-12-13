@@ -388,6 +388,13 @@ fragmentation ratio; `empty_cache()` forces Lua GC and returns freed bytes;
 errors. `torch.cpu.memory_info()` reads `/proc/self/status` and returns resident,
 virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 
+`torch.set_float32_matmul_precision("highest"|"high"|"medium")` and
+`torch.get_float32_matmul_precision()` configure matmul precision;
+`torch.use_deterministic_algorithms`, `torch.are_deterministic_algorithms_enabled`,
+`torch.is_deterministic_algorithms_warn_only_enabled`, and
+`torch.set_deterministic_debug_mode`/`get_deterministic_debug_mode` track
+determinism state.
+
 `torch.backends.cudnn` exposes `enabled`, `benchmark`, `deterministic`, and
 `allow_tf32`; `torch.backends.cuda.matmul` exposes `allow_tf32` and
 `allow_fp16_reduced_precision_reduction`. `torch.backends.cuda` also exposes

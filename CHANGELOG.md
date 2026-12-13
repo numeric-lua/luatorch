@@ -109,7 +109,9 @@ All notable changes to luatorch are recorded here. The format follows
   configurable blank, reduction, and `zero_infinity`;
 - `nn.Module` gains state-dict pre/post hooks, and
   `nn.utils.stateless.functional_call` evaluates modules with temporary
-  parameters/buffers.
+  parameters/buffers;
+- `torch.set_float32_matmul_precision`/`get_float32_matmul_precision` and the
+  deterministic-algorithms/debug-mode flags add global execution controls.
 
 ### Tests
 
@@ -204,6 +206,8 @@ All notable changes to luatorch are recorded here. The format follows
   reductions, empty targets, zero_infinity, and validation;
 - `tests/test_state_hooks_stateless.lua` covers state-dict hooks, handle
   removal, temporary parameter swaps, dotted paths, and validation;
+- `tests/test_global_flags.lua` covers matmul precision, determinism flags,
+  debug-mode mapping, and validation;
 
 ## [0.136.1] — 2026-12-07
 

@@ -2769,6 +2769,57 @@ torch.backends = {
   openmp = { is_available = function() return true end },
 }
 
+local float32_matmul_precision = "highest"
+local deterministic_algorithms = false
+local deterministic_warn_only = false
+
+function torch.set_float32_matmul_precision(precision)
+  if precision ~= "highest" and precision ~= "high" and
+      precision ~= "medium" then
+    error("float32 matmul precision must be highest, high, or medium", 2)
+  end
+  float32_matmul_precision = precision
+end
+
+function torch.get_float32_matmul_precision()
+  return float32_matmul_precision
+end
+
+function torch.use_deterministic_algorithms(enabled, warn_only)
+  deterministic_algorithms = enabled and true or false
+  deterministic_warn_only = warn_only and true or false
+end
+
+function torch.are_deterministic_algorithms_enabled()
+  return deterministic_algorithms
+end
+
+function torch.is_deterministic_algorithms_warn_only_enabled()
+  return deterministic_warn_only
+end
+
+function torch.set_deterministic_debug_mode(mode)
+  if mode == 0 or mode == "default" then
+    deterministic_algorithms = false
+    deterministic_warn_only = false
+  elseif mode == 1 or mode == "warn" then
+    deterministic_algorithms = true
+    deterministic_warn_only = true
+  elseif mode == 2 or mode == "error" then
+    deterministic_algorithms = true
+    deterministic_warn_only = false
+  else
+    error("deterministic debug mode must be 0, 1, 2, default, warn, or error",
+      2)
+  end
+end
+
+function torch.get_deterministic_debug_mode()
+  if not deterministic_algorithms then return 0 end
+  if deterministic_warn_only then return 1 end
+  return 2
+end
+
 torch.cuda = {
   is_available = function() return false end,
   is_initialized = function() return false end,
