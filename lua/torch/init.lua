@@ -2274,6 +2274,27 @@ function torch.cholesky(input, upper)
   return input:cholesky(upper and true or false)
 end
 
+function torch.potrf(input, upper)
+  return input:cholesky(upper and true or false)
+end
+
+function torch.matrix_rank(input, tol, hermitian)
+  return torch.linalg.matrix_rank(input, tol, hermitian)
+end
+
+function torch.pinverse(input, rcond)
+  if rcond == nil then return input:pinv() end
+  return input:pinv({ rcond = rcond })
+end
+
+function torch.eig(input, eigenvectors)
+  return torch.linalg.eig(input)
+end
+
+function torch.symeig(input, eigenvectors, upper)
+  return torch.linalg.eigh(input, upper and "U" or "L")
+end
+
 function torch.block_diag(...)
   local blocks = { ... }
   if #blocks == 1 and type(blocks[1]) == "table" and
