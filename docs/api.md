@@ -427,11 +427,12 @@ toggles FTZ/DAZ and returns whether the mode was applied;
 probability tables with 1-based labels). `Cauchy` and `Rademacher` expose `entropy`; `Binomial`, `NegativeBinomial`,
 `Geometric`, `Gamma`, `Chi2`, and `Beta` expose `stddev`; `Dirichlet` exposes
 `covariance`; `Wishart` exposes `entropy`. `Beta`, `StudentT`, `FisherSnedecor`,
-`Uniform`, `Exponential`, `Laplace`,
+`ContinuousBernoulli`, `Uniform`, `Exponential`, `Laplace`,
 `Gamma`, `Chi2`, `Cauchy`, `LogNormal`, `Weibull`, `Gumbel`, `Pareto`,
 `Poisson`, `Geometric`, `HalfNormal`, `HalfCauchy`, `Kumaraswamy`,
 `Binomial`, and `NegativeBinomial` expose `cdf`/`icdf` where mathematically
-defined; `Multinomial:covariance()` exposes the covariance matrix. `kl_divergence` supports Normal,
+defined; `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed
+simplex sampling and log-probabilities; `Multinomial:covariance()` exposes the covariance matrix. `kl_divergence` supports Normal,
 Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta,
 MultivariateNormal, LowRankMultivariateNormal, LogNormal, HalfNormal, Chi2,
 Geometric, Dirichlet, Wishart, Weibull, Pareto, and Rademacher pairs.

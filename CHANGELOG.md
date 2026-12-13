@@ -124,7 +124,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.hardshrink`, `F.softshrink`, `F.tanhshrink`, `F.unflatten`, and the
   `F.upsample_*` wrappers complete the functional surface;
 - `F.bilinear`, `nn.Hardshrink`/`Softshrink`/`Tanhshrink`, and
-  `parametrize.reparametrize` add the corresponding functional/module hooks.
+  `parametrize.reparametrize` add the corresponding functional/module hooks;
+- `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed simplex
+  distributions, and `ContinuousBernoulli` gains `cdf`/`icdf`/`entropy`.
 
 ### Tests
 
@@ -233,6 +235,10 @@ All notable changes to luatorch are recorded here. The format follows
   inference, upsample wrappers, dtypes, gradients, and validation;
 - `tests/test_bilinear_shrink.lua` covers bilinear evaluation, shrink modules,
   reparametrization, dtypes, and validation;
+- `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
+  log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
+- `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
+  log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 
 ## [0.136.1] — 2026-12-07
 

@@ -270,6 +270,7 @@ local files = {
   "test_sync_lazy_instance.lua",
   "test_functional_extra4.lua",
   "test_bilinear_shrink.lua",
+  "test_relaxed_distributions.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

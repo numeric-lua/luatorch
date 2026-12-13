@@ -1836,6 +1836,57 @@ function ContinuousBernoulli:log_prob(value)
   return logs:add(self:_log_norm())
 end
 
+local function continuous_bernoulli_cdf_scalar(prob, x)
+  if x <= 0 then return 0 end
+  if x >= 1 then return 1 end
+  local shifted = 1 - 2 * prob
+  local constant
+  if math.abs(shifted) < 1e-6 then
+    constant = 2
+  else
+    constant = 2 * (0.5 * math.log((1 + shifted) / (1 - shifted))) / shifted
+  end
+  return constant * (prob ^ x - 1) / math.log(prob)
+end
+
+function ContinuousBernoulli:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "ContinuousBernoulli value")
+  local prob = self.probs:item()
+  return scalar_map(value, function(x)
+    return continuous_bernoulli_cdf_scalar(prob, x)
+  end)
+end
+
+function ContinuousBernoulli:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "ContinuousBernoulli quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("ContinuousBernoulli icdf expects quantiles in [0, 1]", 3)
+  end
+  local prob = self.probs:item()
+  return scalar_map(value, function(q)
+    return invert_cdf(function(x)
+      return continuous_bernoulli_cdf_scalar(prob, x)
+    end, q, 0, 1)
+  end)
+end
+
+function ContinuousBernoulli:entropy()
+  local torch = get_torch()
+  return scalar_map(self.probs, function(prob)
+    local shifted = 1 - 2 * prob
+    local log_constant
+    if math.abs(shifted) < 1e-6 then
+      log_constant = math.log(2)
+    else
+      local constant = math.log((1 + shifted) / (1 - shifted)) / shifted
+      log_constant = math.log(constant)
+    end
+    return -log_constant - math.log(prob) * prob
+  end)
+end
+
 function ContinuousBernoulli:mean() return self.probs end
 function ContinuousBernoulli:variance()
   return self.probs:mul(self.probs:neg():add(1))
@@ -2405,6 +2456,80 @@ function Wishart:entropy()
     :add(df * p / 2 * math.log(2))
     :add(log_det:mul(df / 2))
     :add(log_multi_gamma)
+end
+
+local ExpRelaxedCategorical = {}
+ExpRelaxedCategorical.__index = ExpRelaxedCategorical
+ExpRelaxedCategorical.__name = "ExpRelaxedCategorical"
+
+function ExpRelaxedCategorical.new(temperature, probs)
+  local torch = get_torch()
+  temperature = as_tensor(temperature, "ExpRelaxedCategorical temperature")
+  probs = as_tensor(probs, "ExpRelaxedCategorical probs")
+  if temperature:min():item() <= 0 then
+    error("ExpRelaxedCategorical temperature must be positive", 3)
+  end
+  if probs:min():item() < 0 then
+    error("ExpRelaxedCategorical probs must be non-negative", 3)
+  end
+  local logits = probs:div(probs:sum(probs:dim(), true)):clamp_min(1e-20)
+    :log()
+  return setmetatable({ temperature = temperature, probs = probs,
+    logits = logits }, ExpRelaxedCategorical)
+end
+
+function ExpRelaxedCategorical:sample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.logits:sizes())
+  local uniform = torch.rand(unpack(target), { dtype = self.logits:dtype() })
+    :clamp_min(1e-20)
+  local gumbel = uniform:log():neg():log():neg()
+  local scores = self.logits:add(gumbel):div(self.temperature)
+  local maximum = scores:max(scores:dim(), true)
+  return scores:sub(scores:logsumexp(scores:dim(), true))
+end
+
+function ExpRelaxedCategorical:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "ExpRelaxedCategorical value")
+  local K = self.logits:size(self.logits:dim())
+  local log_scale = torch.lgamma(torch.tensor(K,
+    { dtype = self.logits:dtype() }))
+    :add(self.temperature:log():mul(K - 1))
+  local score = self.logits:sub(value:mul(self.temperature))
+  score = score:sub(score:logsumexp(score:dim(), true))
+  return score:sum(score:dim()):add(log_scale)
+end
+
+local RelaxedOneHotCategorical = {}
+RelaxedOneHotCategorical.__index = RelaxedOneHotCategorical
+RelaxedOneHotCategorical.__name = "RelaxedOneHotCategorical"
+
+function RelaxedOneHotCategorical.new(temperature, probs)
+  local base = ExpRelaxedCategorical.new(temperature, probs)
+  return setmetatable({ base = base, temperature = base.temperature,
+    probs = base.probs, logits = base.logits }, RelaxedOneHotCategorical)
+end
+
+function RelaxedOneHotCategorical:sample(shape)
+  return self.base:sample(shape):exp()
+end
+
+function RelaxedOneHotCategorical:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "RelaxedOneHotCategorical value")
+  local logs = value:clamp_min(1e-20):log()
+  return self.base:log_prob(logs):sub(logs:sum(logs:dim()))
+end
+
+M.ContinuousBernoulli = function(probs)
+  return ContinuousBernoulli.new(probs)
+end
+M.RelaxedOneHotCategorical = function(temperature, probs)
+  return RelaxedOneHotCategorical.new(temperature, probs)
+end
+M.ExpRelaxedCategorical = function(temperature, probs)
+  return ExpRelaxedCategorical.new(temperature, probs)
 end
 
 M.Normal = function(loc, scale) return Normal.new(loc, scale) end
