@@ -154,6 +154,13 @@ local LazyConvTranspose2d = make_lazy_transpose("LazyConvTranspose2d",
 local LazyConvTranspose3d = make_lazy_transpose("LazyConvTranspose3d",
   conv.ConvTranspose3d)
 
+local LazyInstanceNorm1d = make_batch_norm("LazyInstanceNorm1d",
+  normalization.InstanceNorm1d)
+local LazyInstanceNorm2d = make_batch_norm("LazyInstanceNorm2d",
+  normalization.InstanceNorm2d)
+local LazyInstanceNorm3d = make_batch_norm("LazyInstanceNorm3d",
+  normalization.InstanceNorm3d)
+
 local LazyBatchNorm1d = make_batch_norm("LazyBatchNorm1d",
   normalization.BatchNorm1d)
 local LazyBatchNorm2d = make_batch_norm("LazyBatchNorm2d",
@@ -169,6 +176,9 @@ return {
   LazyConvTranspose1d = LazyConvTranspose1d,
   LazyConvTranspose2d = LazyConvTranspose2d,
   LazyConvTranspose3d = LazyConvTranspose3d,
+  LazyInstanceNorm1d = LazyInstanceNorm1d,
+  LazyInstanceNorm2d = LazyInstanceNorm2d,
+  LazyInstanceNorm3d = LazyInstanceNorm3d,
   LazyBatchNorm1d = LazyBatchNorm1d,
   LazyBatchNorm2d = LazyBatchNorm2d,
   LazyBatchNorm3d = LazyBatchNorm3d,

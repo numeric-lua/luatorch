@@ -293,6 +293,10 @@ aliases `add_module`; `_apply(fn)` traverses children before the parent;
 `get_extra_state`/`set_extra_state` store auxiliary state; `to_empty(device?)`
 is a CPU-only no-op.
 
+`nn.SyncBatchNorm(features, opts?)` aliases single-process batch normalization
+and provides `SyncBatchNorm.convert_sync_batchnorm(module)`.
+`nn.LazyInstanceNorm1d/2d/3d(options?)` infer channels on first use.
+
 `nn.LazyLinear(out_features, bias?)`, `nn.LazyConv1d/2d/3d(out_channels, ...)`,
 `nn.LazyConvTranspose1d/2d/3d(...)`, and `nn.LazyBatchNorm1d/2d/3d(options?)`
 infer input features/channels on the first forward and then behave like their
