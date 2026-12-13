@@ -1020,6 +1020,83 @@ function CircularPad1d:forward(input)
     "CircularPad1d")
 end
 
+local ZeroPad1d = class("ZeroPad1d")
+
+function ZeroPad1d.new(padding)
+  local left, right = pad_pair(padding, "ZeroPad1d")
+  local self = setmetatable(Module.new(), ZeroPad1d)
+  self.left, self.right = left, right
+  return self
+end
+
+function ZeroPad1d:forward(input)
+  if input:dim() < 2 then
+    error("ZeroPad1d expects a tensor with at least two dimensions", 3)
+  end
+  return F.pad(input, { self.left, self.right }, "constant", 0)
+end
+
+local ZeroPad3d = class("ZeroPad3d")
+
+function ZeroPad3d.new(padding)
+  local left, right, top, bottom, front, back = pad_6(padding, "ZeroPad3d")
+  local self = setmetatable(Module.new(), ZeroPad3d)
+  self.padding = { left, right, top, bottom, front, back }
+  return self
+end
+
+function ZeroPad3d:forward(input)
+  if input:dim() < 3 then
+    error("ZeroPad3d expects a tensor with at least three dimensions", 3)
+  end
+  return F.pad(input, self.padding, "constant", 0)
+end
+
+local ReflectionPad3d = class("ReflectionPad3d")
+
+function ReflectionPad3d.new(padding)
+  local left, right, top, bottom, front, back = pad_6(padding,
+    "ReflectionPad3d")
+  local self = setmetatable(Module.new(), ReflectionPad3d)
+  self.padding = { left, right, top, bottom, front, back }
+  return self
+end
+
+function ReflectionPad3d:forward(input)
+  if input:dim() < 3 then
+    error("ReflectionPad3d expects a tensor with at least three dimensions", 3)
+  end
+  local output = reflect_pad_dim(input, input:dim(), self.padding[1],
+    self.padding[2], "ReflectionPad3d")
+  output = reflect_pad_dim(output, output:dim() - 1, self.padding[3],
+    self.padding[4], "ReflectionPad3d")
+  return reflect_pad_dim(output, output:dim() - 2, self.padding[5],
+    self.padding[6], "ReflectionPad3d")
+end
+
+local CircularPad3d = class("CircularPad3d")
+
+function CircularPad3d.new(padding)
+  local left, right, top, bottom, front, back = pad_6(padding,
+    "CircularPad3d")
+  local self = setmetatable(Module.new(), CircularPad3d)
+  self.padding = { left, right, top, bottom, front, back }
+  return self
+end
+
+function CircularPad3d:forward(input)
+  if input:dim() < 3 then
+    error("CircularPad3d expects a tensor with at least three dimensions", 3)
+  end
+  local output = circular_pad_dim(input, input:dim(), self.padding[1],
+    self.padding[2], "CircularPad3d")
+  output = circular_pad_dim(output, output:dim() - 1, self.padding[3],
+    self.padding[4], "CircularPad3d")
+  return circular_pad_dim(output, output:dim() - 2, self.padding[5],
+    self.padding[6], "CircularPad3d")
+end
+
+
 local CircularPad2d = class("CircularPad2d")
 
 function CircularPad2d.new(padding)
@@ -1476,6 +1553,10 @@ return {
   ReplicationPad1d = ReplicationPad1d,
   CircularPad1d = CircularPad1d,
   CircularPad2d = CircularPad2d,
+  ZeroPad1d = ZeroPad1d,
+  ZeroPad3d = ZeroPad3d,
+  ReflectionPad3d = ReflectionPad3d,
+  CircularPad3d = CircularPad3d,
   ConstantPad3d = ConstantPad3d,
   ReplicationPad3d = ReplicationPad3d,
   Sequential = Sequential,

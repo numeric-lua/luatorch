@@ -241,11 +241,15 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.PixelUnshuffle(downscale_factor)` | inverse of PixelShuffle |
 | `nn.ChannelShuffle(groups)` | interleaves channel groups in NCHW |
 | `nn.Upsample(opts?)` | resizes 3-D–5-D inputs; see `F.interpolate` below |
+| `nn.ZeroPad1d(padding)` | zero padding on the last dimension |
 | `nn.ZeroPad2d(padding)` | zero padding with a number or four values |
+| `nn.ZeroPad3d(padding)` | zero padding on the last three dimensions |
 | `nn.ConstantPad1d(padding, value?)` | pads the last dimension |
 | `nn.ConstantPad2d(padding, value?)` | pads the last two dimensions |
 | `nn.ReflectionPad1d(padding)` | reflects the last dimension without repeating the edge |
 | `nn.ReflectionPad2d(padding)` | reflects the last two dimensions |
+| `nn.ReflectionPad3d(padding)` | reflects the last three dimensions |
+| `nn.CircularPad3d(padding)` | circular padding on the last three dimensions |
 | `nn.ReplicationPad2d(padding)` | repeats border values on the last two dimensions |
 | `nn.ReplicationPad1d(padding)` | repeats border values on the last dimension |
 | `nn.CircularPad1d(padding)` | wraps the last dimension |

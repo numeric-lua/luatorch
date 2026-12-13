@@ -116,7 +116,9 @@ All notable changes to luatorch are recorded here. The format follows
   `cuda.cufft_plan_cache`, and preferred linalg/blas library state;
 - `optim.NAdam` adds Nesterov-accelerated Adam; `nn.utils.parametrize` and
   `nn.UninitializedParameter`/`UninitializedBuffer` add parametrizations and
-  uninitialized placeholders.
+  uninitialized placeholders;
+- `nn.ZeroPad1d`, `nn.ZeroPad3d`, `nn.ReflectionPad3d`, and
+  `nn.CircularPad3d` complete the padding module set.
 
 ### Tests
 
@@ -217,6 +219,8 @@ All notable changes to luatorch are recorded here. The format follows
   cuFFT cache state, and preferred library selection;
 - `tests/test_nadam_parametrize.lua` covers NAdam convergence/weight decay,
   parametrization replacement/removal, and uninitialized materialization;
+- `tests/test_padding_extra3d.lua` covers 1-D/3-D zero, reflection, and
+  circular padding, asymmetric padding, and validation;
 
 ## [0.136.1] — 2026-12-07
 
