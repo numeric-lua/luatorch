@@ -2245,6 +2245,35 @@ function torch.svd(input, some, compute_uv)
   return torch.linalg.svd(input, some, compute_uv)
 end
 
+function torch.chain_matmul(...)
+  local matrices = { ... }
+  if #matrices == 1 and type(matrices[1]) == "table" and
+      not Tensor.is_tensor(matrices[1]) then
+    matrices = matrices[1]
+  end
+  return torch.linalg.multi_dot(matrices)
+end
+
+function torch.triangular_solve(b, A, upper, transpose, unitriangular)
+  if transpose then A = A:t() end
+  return torch.linalg.solve_triangular(A, b, {
+    upper = upper and true or false,
+    unitriangular = unitriangular and true or false,
+  })
+end
+
+function torch.lstsq(input, A, opts)
+  return torch.linalg.lstsq(A, input, opts)
+end
+
+function torch.solve(input, A)
+  return torch.linalg.solve(A, input), torch.linalg.lu_factor(A)
+end
+
+function torch.cholesky(input, upper)
+  return input:cholesky(upper and true or false)
+end
+
 function torch.block_diag(...)
   local blocks = { ... }
   if #blocks == 1 and type(blocks[1]) == "table" and

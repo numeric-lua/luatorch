@@ -128,7 +128,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed simplex
   distributions, and `ContinuousBernoulli` gains `cdf`/`icdf`/`entropy`;
 - `torch.lu`, `torch.lu_solve`, `torch.qr`, `torch.svd`, and
-  `torch.block_diag` add the legacy top-level linear-algebra aliases.
+  `torch.block_diag` add the legacy top-level linear-algebra aliases;
+- `torch.chain_matmul`, `torch.triangular_solve`, `torch.lstsq`,
+  `torch.solve`, and `torch.cholesky` complete the legacy aliases.
 
 ### Tests
 
@@ -241,6 +243,8 @@ All notable changes to luatorch are recorded here. The format follows
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 - `tests/test_linalg_aliases_blockdiag.lua` covers legacy LU/QR/SVD aliases,
   LU solve, block_diag assembly, and validation;
+- `tests/test_legacy_linalg2.lua` covers chain_matmul, triangular solve,
+  least-squares, solve, Cholesky, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 

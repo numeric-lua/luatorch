@@ -941,6 +941,8 @@ torch.linalg.ldl_factor_ex(a, opts?)  -- factor plus int32 info
 torch.linalg.ldl_solve(ld, pivots, b, opts?)  -- solve from an LDL factor
 torch.lu(a, pivot?, check_errors?) / torch.lu_solve(b, LU, pivots, left?, adjoint?)
 torch.qr(a, some?) / torch.svd(a, some?, compute_uv?) / torch.block_diag(blocks...)
+torch.chain_matmul(a, b, ...) / torch.triangular_solve(b, A, upper?, transpose?, unitriangular?)
+torch.lstsq(b, A, opts?) / torch.solve(b, A) / torch.cholesky(A, upper?)
 torch.lu_unpack(lu, pivots, opts?)
 torch.linalg.lu_unpack(lu, pivots, opts?)  -- alias of torch.lu_unpack
 torch.diagonal(a, offset?, dim1?, dim2?)
