@@ -2228,6 +2228,49 @@ torch.sub = function(a, b) return a:sub(b) end
 torch.mul = function(a, b) return a:mul(b) end
 torch.div = function(a, b) return a:div(b) end
 torch.pow = function(a, b) return a:pow(b) end
+function torch.lu(input, pivot, check_errors)
+  return torch.linalg.lu_factor(input, pivot, check_errors)
+end
+
+function torch.lu_solve(b, LU, pivots, left, adjoint)
+  if pivots:dtype() ~= "int32" then pivots = pivots:to("int32") end
+  return LU:lu_solve(pivots, b, { left = left, adjoint = adjoint })
+end
+
+function torch.qr(input, some)
+  return torch.linalg.qr(input, some)
+end
+
+function torch.svd(input, some, compute_uv)
+  return torch.linalg.svd(input, some, compute_uv)
+end
+
+function torch.block_diag(...)
+  local blocks = { ... }
+  if #blocks == 1 and type(blocks[1]) == "table" and
+      not Tensor.is_tensor(blocks[1]) then
+    blocks = blocks[1]
+  end
+  if #blocks == 0 then error("block_diag expects at least one tensor", 2) end
+  local rows, columns = 0, 0
+  for i, block in ipairs(blocks) do
+    if not Tensor.is_tensor(block) or block:dim() ~= 2 then
+      error("block_diag expects 2-D tensors", 2)
+    end
+    rows = rows + block:size(1)
+    columns = columns + block:size(2)
+  end
+  local result = torch.zeros(rows, columns, { dtype = blocks[1]:dtype() })
+  local row, column = 0, 0
+  for _, block in ipairs(blocks) do
+    result:narrow(1, row + 1, block:size(1))
+      :narrow(2, column + 1, block:size(2)):copy_(block)
+    row = row + block:size(1)
+    column = column + block:size(2)
+  end
+  return result
+end
+
 function torch.fmod(a, b)
   if not Tensor.is_tensor(a) then
     error("torch.fmod expects a tensor as its first argument", 2)

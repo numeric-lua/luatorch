@@ -126,7 +126,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.bilinear`, `nn.Hardshrink`/`Softshrink`/`Tanhshrink`, and
   `parametrize.reparametrize` add the corresponding functional/module hooks;
 - `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed simplex
-  distributions, and `ContinuousBernoulli` gains `cdf`/`icdf`/`entropy`.
+  distributions, and `ContinuousBernoulli` gains `cdf`/`icdf`/`entropy`;
+- `torch.lu`, `torch.lu_solve`, `torch.qr`, `torch.svd`, and
+  `torch.block_diag` add the legacy top-level linear-algebra aliases.
 
 ### Tests
 
@@ -237,6 +239,8 @@ All notable changes to luatorch are recorded here. The format follows
   reparametrization, dtypes, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
+- `tests/test_linalg_aliases_blockdiag.lua` covers legacy LU/QR/SVD aliases,
+  LU solve, block_diag assembly, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 

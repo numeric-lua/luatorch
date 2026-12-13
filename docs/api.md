@@ -939,6 +939,8 @@ torch.linalg.lu_solve(lu, pivots, b, opts?)  torch.linalg.matrix_power(a, n)
 torch.linalg.ldl_factor(a, opts?)  -- compact LDL^T factor
 torch.linalg.ldl_factor_ex(a, opts?)  -- factor plus int32 info
 torch.linalg.ldl_solve(ld, pivots, b, opts?)  -- solve from an LDL factor
+torch.lu(a, pivot?, check_errors?) / torch.lu_solve(b, LU, pivots, left?, adjoint?)
+torch.qr(a, some?) / torch.svd(a, some?, compute_uv?) / torch.block_diag(blocks...)
 torch.lu_unpack(lu, pivots, opts?)
 torch.linalg.lu_unpack(lu, pivots, opts?)  -- alias of torch.lu_unpack
 torch.diagonal(a, offset?, dim1?, dim2?)

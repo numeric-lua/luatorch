@@ -271,6 +271,7 @@ local files = {
   "test_functional_extra4.lua",
   "test_bilinear_shrink.lua",
   "test_relaxed_distributions.lua",
+  "test_linalg_aliases_blockdiag.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
