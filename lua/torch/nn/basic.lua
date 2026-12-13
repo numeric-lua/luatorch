@@ -1020,6 +1020,40 @@ function CircularPad1d:forward(input)
     "CircularPad1d")
 end
 
+local Hardshrink = class("Hardshrink")
+
+function Hardshrink.new(lambd)
+  local self = setmetatable(Module.new(), Hardshrink)
+  self.lambd = lambd or 0.5
+  return self
+end
+
+function Hardshrink:forward(input)
+  return F.hardshrink(input, self.lambd)
+end
+
+local Softshrink = class("Softshrink")
+
+function Softshrink.new(lambd)
+  local self = setmetatable(Module.new(), Softshrink)
+  self.lambd = lambd or 0.5
+  return self
+end
+
+function Softshrink:forward(input)
+  return F.softshrink(input, self.lambd)
+end
+
+local Tanhshrink = class("Tanhshrink")
+
+function Tanhshrink.new()
+  return setmetatable(Module.new(), Tanhshrink)
+end
+
+function Tanhshrink:forward(input)
+  return F.tanhshrink(input)
+end
+
 local ZeroPad1d = class("ZeroPad1d")
 
 function ZeroPad1d.new(padding)
@@ -1552,6 +1586,9 @@ return {
   ReplicationPad2d = ReplicationPad2d,
   ReplicationPad1d = ReplicationPad1d,
   CircularPad1d = CircularPad1d,
+  Hardshrink = Hardshrink,
+  Softshrink = Softshrink,
+  Tanhshrink = Tanhshrink,
   CircularPad2d = CircularPad2d,
   ZeroPad1d = ZeroPad1d,
   ZeroPad3d = ZeroPad3d,

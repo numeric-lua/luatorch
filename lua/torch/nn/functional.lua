@@ -235,6 +235,10 @@ end
 
 -- Linear / convolution / pooling --------------------------------------------
 
+function F.bilinear(input1, input2, weight, bias)
+  return torch.bilinear(input1, input2, weight, bias)
+end
+
 function F.linear(input, weight, bias)
   local output = input:matmul(weight:t())
   if bias ~= nil then

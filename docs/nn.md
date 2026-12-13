@@ -283,7 +283,8 @@ walks a dotted path, and `children()`, `modules()`, and `named_modules(prefix?)`
 enumerate the tree (root included in `modules()`/`named_modules()`).
 `get_parameter("a.weight")`/`get_buffer("a.running")` resolve dotted leaves;
 `named_children()` and `buffers()` expose the corresponding collections.
-`register_state_dict_pre_hook`, `register_state_dict_post_hook`,
+`parametrize.reparametrize(module)` recomputes all parametrized tensors on
+demand. `register_state_dict_pre_hook`, `register_state_dict_post_hook`,
 `register_load_state_dict_pre_hook`, and `register_load_state_dict_post_hook`
 attach removable state-dict hooks; `nn.utils.stateless.functional_call(module,
 parameters, buffers, ...)` evaluates a module with temporary tensors.
@@ -292,6 +293,9 @@ parameters, buffers, ...)` evaluates a module with temporary tensors.
 aliases `add_module`; `_apply(fn)` traverses children before the parent;
 `get_extra_state`/`set_extra_state` store auxiliary state; `to_empty(device?)`
 is a CPU-only no-op.
+
+`nn.Hardshrink(lambd?)`, `nn.Softshrink(lambd?)`, and `nn.Tanhshrink()` wrap
+the corresponding functional shrink operators.
 
 `nn.SyncBatchNorm(features, opts?)` aliases single-process batch normalization
 and provides `SyncBatchNorm.convert_sync_batchnorm(module)`.
@@ -529,6 +533,7 @@ F.embedding_bag(indices, weight, offsets?, ..., mode?)
 F.upsample(x, size?, scale_factor?, mode?, align_corners?)
 F.upsample_nearest(x, size?, scale_factor?) / F.upsample_bilinear(...) / F.upsample_bicubic(...)
 F.hardshrink(x, lambd?) / F.softshrink(x, lambd?) / F.tanhshrink(x)
+F.bilinear(x1, x2, weight, bias?)
 F.unflatten(x, dim, sizes)
 F.affine_grid(theta, size, align_corners?) / F.grid_sample(x, grid, mode?, padding_mode?, align_corners?)
 F.dropout(x, p, training, inplace)

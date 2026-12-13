@@ -368,6 +368,24 @@ function parametrize.register_parametrization(module, name, parametrization)
   return module
 end
 
+function parametrize.reparametrize(module)
+  if module._parametrizations == nil then return module end
+  for name, entry in pairs(module._parametrizations) do
+    local value
+    if type(entry.parametrization) == "function" then
+      value = entry.parametrization(entry.original)
+    else
+      value = entry.parametrization(entry.original)
+    end
+    if torch.is_tensor(value) then
+      value:requires_grad_(true)
+      module._parameters[name] = value
+      if module[name] ~= nil then module[name] = value end
+    end
+  end
+  return module
+end
+
 function parametrize.is_parametrized(module, name)
   if module._parametrizations == nil then return false end
   if name == nil then
