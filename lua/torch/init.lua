@@ -2734,6 +2734,11 @@ local flash_sdp_state = false
 local mem_efficient_sdp_state = false
 local math_sdp_state = true
 
+local preferred_linalg_library_state = "default"
+local preferred_blas_library_state = "default"
+local cufft_plan_cache = { size = 0, max_size = 4096 }
+function cufft_plan_cache.clear() cufft_plan_cache.size = 0 end
+
 torch.backends = {
   cuda = {
     is_available = function() return false end,
@@ -2754,6 +2759,15 @@ torch.backends = {
       allow_tf32 = true,
       allow_fp16_reduced_precision_reduction = true,
     },
+    preferred_linalg_library = function(value)
+      if value ~= nil then preferred_linalg_library_state = value end
+      return preferred_linalg_library_state
+    end,
+    preferred_blas_library = function(value)
+      if value ~= nil then preferred_blas_library_state = value end
+      return preferred_blas_library_state
+    end,
+    cufft_plan_cache = cufft_plan_cache,
   },
   cudnn = {
     is_available = function() return false end,
@@ -2762,10 +2776,15 @@ torch.backends = {
     enabled = false,
     benchmark = false,
     deterministic = false,
+    benchmark_limit = 0,
     allow_tf32 = true,
   },
   mkl = { is_available = function() return true end },
-  mkldnn = { is_available = function() return true end, enabled = true },
+  mkldnn = {
+    is_available = function() return true end,
+    enabled = true,
+    deterministic = false,
+  },
   openmp = { is_available = function() return true end },
 }
 

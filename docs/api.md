@@ -395,8 +395,11 @@ virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 `torch.set_deterministic_debug_mode`/`get_deterministic_debug_mode` track
 determinism state.
 
-`torch.backends.cudnn` exposes `enabled`, `benchmark`, `deterministic`, and
-`allow_tf32`; `torch.backends.cuda.matmul` exposes `allow_tf32` and
+`torch.backends.cudnn` exposes `enabled`, `benchmark`, `benchmark_limit`,
+`deterministic`, and `allow_tf32`; `torch.backends.mkldnn` exposes `enabled`
+and `deterministic`; `torch.backends.cuda` exposes `cufft_plan_cache`
+(`size`, `max_size`, `clear()`), `preferred_linalg_library`, and
+`preferred_blas_library`; `torch.backends.cuda.matmul` exposes `allow_tf32` and
 `allow_fp16_reduced_precision_reduction`. `torch.backends.cuda` also exposes
 the SDP flags `flash_sdp_enabled()`, `mem_efficient_sdp_enabled()`,
 `math_sdp_enabled()` and their `enable_*` setters. These flags are stored for

@@ -111,7 +111,9 @@ All notable changes to luatorch are recorded here. The format follows
   `nn.utils.stateless.functional_call` evaluates modules with temporary
   parameters/buffers;
 - `torch.set_float32_matmul_precision`/`get_float32_matmul_precision` and the
-  deterministic-algorithms/debug-mode flags add global execution controls.
+  deterministic-algorithms/debug-mode flags add global execution controls;
+- `torch.backends` gains `cudnn.benchmark_limit`, `mkldnn.deterministic`,
+  `cuda.cufft_plan_cache`, and preferred linalg/blas library state.
 
 ### Tests
 
@@ -208,6 +210,8 @@ All notable changes to luatorch are recorded here. The format follows
   removal, temporary parameter swaps, dotted paths, and validation;
 - `tests/test_global_flags.lua` covers matmul precision, determinism flags,
   debug-mode mapping, and validation;
+- `tests/test_backends_extra.lua` covers benchmark limits, mkldnn determinism,
+  cuFFT cache state, and preferred library selection;
 
 ## [0.136.1] — 2026-12-07
 

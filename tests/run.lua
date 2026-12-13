@@ -266,6 +266,7 @@ local files = {
   "test_ctc_loss.lua",
   "test_state_hooks_stateless.lua",
   "test_global_flags.lua",
+  "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
   "test_kl_divergence_extra2.lua",
   "test_random_extra.lua",
