@@ -1176,6 +1176,42 @@ setmetatable(Parameter, {
   end,
 })
 
+local UninitializedParameter = {}
+
+function UninitializedParameter.new()
+  return setmetatable({ uninitialized = true }, {
+    __index = UninitializedParameter,
+    __call = function(_, ...) return UninitializedParameter.new(...) end,
+  })
+end
+setmetatable(UninitializedParameter, {
+  __call = function(_, ...) return UninitializedParameter.new(...) end,
+})
+
+function UninitializedParameter:materialize(shape, opts)
+  local torch = require("torch")
+  local value = torch.empty(shape, opts)
+  value:requires_grad_(true)
+  return value
+end
+
+local UninitializedBuffer = {}
+
+function UninitializedBuffer.new()
+  return setmetatable({ uninitialized = true }, {
+    __index = UninitializedBuffer,
+    __call = function(_, ...) return UninitializedBuffer.new(...) end,
+  })
+end
+setmetatable(UninitializedBuffer, {
+  __call = function(_, ...) return UninitializedBuffer.new(...) end,
+})
+
+function UninitializedBuffer:materialize(shape, opts)
+  local torch = require("torch")
+  return torch.empty(shape, opts)
+end
+
 local ModuleDict = class("ModuleDict")
 
 function ModuleDict.new(modules)
@@ -1445,6 +1481,8 @@ return {
   Sequential = Sequential,
   ModuleList = ModuleList,
   ModuleDict = ModuleDict,
+  UninitializedParameter = UninitializedParameter,
+  UninitializedBuffer = UninitializedBuffer,
   Parameter = Parameter,
   ParameterList = ParameterList,
   ParameterDict = ParameterDict,

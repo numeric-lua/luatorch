@@ -113,7 +113,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.set_float32_matmul_precision`/`get_float32_matmul_precision` and the
   deterministic-algorithms/debug-mode flags add global execution controls;
 - `torch.backends` gains `cudnn.benchmark_limit`, `mkldnn.deterministic`,
-  `cuda.cufft_plan_cache`, and preferred linalg/blas library state.
+  `cuda.cufft_plan_cache`, and preferred linalg/blas library state;
+- `optim.NAdam` adds Nesterov-accelerated Adam; `nn.utils.parametrize` and
+  `nn.UninitializedParameter`/`UninitializedBuffer` add parametrizations and
+  uninitialized placeholders.
 
 ### Tests
 
@@ -212,6 +215,8 @@ All notable changes to luatorch are recorded here. The format follows
   debug-mode mapping, and validation;
 - `tests/test_backends_extra.lua` covers benchmark limits, mkldnn determinism,
   cuFFT cache state, and preferred library selection;
+- `tests/test_nadam_parametrize.lua` covers NAdam convergence/weight decay,
+  parametrization replacement/removal, and uninitialized materialization;
 
 ## [0.136.1] — 2026-12-07
 

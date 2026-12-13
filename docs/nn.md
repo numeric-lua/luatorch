@@ -1158,6 +1158,18 @@ one scheduler at a time, switching when the global step reaches each milestone.
 `optim.lr_scheduler.ChainedScheduler(optimizer, schedulers)` applies every
 scheduler on each step, in order.
 
+### NAdam
+
+`optim.NAdam(parameters, {lr?, betas?, eps?, weight_decay?,
+momentum_decay?})` implements Nesterov-accelerated Adam.
+
+### Parametrizations and uninitialized placeholders
+
+`nn.utils.parametrize.register_parametrization(module, name, fn)` replaces a
+parameter with `fn(parameter)`; `is_parametrized` and
+`remove_parametrizations` inspect/undo it. `nn.UninitializedParameter()` and
+`nn.UninitializedBuffer()` are placeholders with `materialize(shape, opts?)`.
+
 ### SWA utilities
 
 `optim.swa_utils.AveragedModel(model, avg_fn?)` keeps a moving average of the

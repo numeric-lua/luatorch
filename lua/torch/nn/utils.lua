@@ -335,6 +335,61 @@ end
 
 M.stateless = stateless
 
+local parametrize = {}
+
+function parametrize.register_parametrization(module, name, parametrization)
+  if type(module) ~= "table" or module._parameters == nil then
+    error("register_parametrization expects a module", 3)
+  end
+  local original = module._parameters[name]
+  if original == nil then
+    error("register_parametrization: no parameter named '" .. tostring(name) ..
+      "'", 3)
+  end
+  local value
+  if type(parametrization) == "function" then
+    value = parametrization(original)
+  elseif type(parametrization) == "table" then
+    value = parametrization(original)
+  else
+    error("parametrization must be a function or a module", 3)
+  end
+  if not torch.is_tensor(value) then
+    error("parametrization must return a Tensor", 3)
+  end
+  module._parametrizations = module._parametrizations or {}
+  module._parametrizations[name] = {
+    original = original,
+    parametrization = parametrization,
+  }
+  value:requires_grad_(true)
+  module._parameters[name] = value
+  if module[name] ~= nil then module[name] = value end
+  return module
+end
+
+function parametrize.is_parametrized(module, name)
+  if module._parametrizations == nil then return false end
+  if name == nil then
+    for _ in pairs(module._parametrizations) do return true end
+    return false
+  end
+  return module._parametrizations[name] ~= nil
+end
+
+function parametrize.remove_parametrizations(module, name)
+  local entry = module._parametrizations and module._parametrizations[name]
+  if entry == nil then
+    error("remove_parametrizations: parameter is not parametrized", 3)
+  end
+  module._parameters[name] = entry.original
+  if module[name] ~= nil then module[name] = entry.original end
+  module._parametrizations[name] = nil
+  return module
+end
+
+M.parametrize = parametrize
+
 function M.get_total_norm(tensors, norm_type, error_if_nonfinite)
   norm_type = norm_type or 2
   if type(tensors) ~= "table" then
