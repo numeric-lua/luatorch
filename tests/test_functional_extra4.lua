@@ -1,0 +1,55 @@
+-- Functional shrink, unflatten, and upsample wrappers.
+
+local torch = require("torch")
+local F = require("torch.nn.functional")
+
+test("hardshrink zeros small values", function()
+  local input = torch.tensor({-2, -0.2, 0.3, 2}, {dtype = torch.float64})
+  assert_eq(F.hardshrink(input):totable(), {-2, 0, 0, 2})
+  assert_eq(F.hardshrink(input, 0.25):totable(), {-2, 0, 0.3, 2})
+end)
+
+test("softshrink shifts large values", function()
+  local input = torch.tensor({-2, -0.2, 0.3, 2}, {dtype = torch.float64})
+  local output = F.softshrink(input)
+  assert_eq(output:totable(), {-1.5, 0, 0, 1.5})
+end)
+
+test("tanhshrink subtracts tanh", function()
+  local input = torch.tensor({0, 1}, {dtype = torch.float64})
+  local output = F.tanhshrink(input)
+  assert_near(output:get(1), 0, 1e-12)
+  assert_near(output:get(2), 1 - math.tanh(1), 1e-12)
+end)
+
+test("unflatten splits a dimension", function()
+  local input = torch.zeros(2, 6, {dtype = torch.float64})
+  local output = F.unflatten(input, 2, {2, 3})
+  assert_shape(output, {2, 2, 3})
+  local inferred = F.unflatten(input, -1, {3, -1})
+  assert_shape(inferred, {2, 3, 2})
+end)
+
+test("upsample wrappers delegate to interpolate", function()
+  local input = torch.zeros(1, 1, 2, 2)
+  assert_shape(F.upsample_nearest(input, {4, 4}), {1, 1, 4, 4})
+  assert_shape(F.upsample_bilinear(input, {4, 4}), {1, 1, 4, 4})
+  assert_shape(F.upsample_bicubic(input, {4, 4}), {1, 1, 4, 4})
+  assert_shape(F.upsample_nearest(input, nil, 2), {1, 1, 4, 4})
+end)
+
+test("shrink functions preserve dtypes and gradients", function()
+  local input = torch.tensor({2, -2}, {dtype = torch.float64,
+    requires_grad = true})
+  assert_eq(F.hardshrink(input):dtype(), "float64")
+  assert_eq(F.softshrink(input):dtype(), "float64")
+  F.tanhshrink(input):sum():backward()
+  assert_shape(input:grad(), {2})
+end)
+
+test("new functional helpers validate inputs", function()
+  local input = torch.zeros(2, 6)
+  assert_error(function() F.unflatten(input, 2, {4, 2}) end, "do not match")
+  assert_error(function() F.unflatten(input, 3, {2}) end, "out of range")
+  assert_error(function() F.unflatten(input, 2, "bad") end, "table")
+end)

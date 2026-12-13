@@ -120,7 +120,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.ZeroPad1d`, `nn.ZeroPad3d`, `nn.ReflectionPad3d`, and
   `nn.CircularPad3d` complete the padding module set;
 - `nn.SyncBatchNorm`/`convert_sync_batchnorm` add single-process sync-batch-norm
-  compatibility, and `nn.LazyInstanceNorm1d/2d/3d` add lazy instance norm.
+  compatibility, and `nn.LazyInstanceNorm1d/2d/3d` add lazy instance norm;
+- `F.hardshrink`, `F.softshrink`, `F.tanhshrink`, `F.unflatten`, and the
+  `F.upsample_*` wrappers complete the functional surface.
 
 ### Tests
 
@@ -225,6 +227,8 @@ All notable changes to luatorch are recorded here. The format follows
   circular padding, asymmetric padding, and validation;
 - `tests/test_sync_lazy_instance.lua` covers SyncBatchNorm behavior,
   conversion, lazy instance norm channels/options/dtypes, and validation;
+- `tests/test_functional_extra4.lua` covers shrink functions, unflatten
+  inference, upsample wrappers, dtypes, gradients, and validation;
 
 ## [0.136.1] — 2026-12-07
 

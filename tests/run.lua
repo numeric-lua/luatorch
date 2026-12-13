@@ -268,6 +268,7 @@ local files = {
   "test_nadam_parametrize.lua",
   "test_padding_extra3d.lua",
   "test_sync_lazy_instance.lua",
+  "test_functional_extra4.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

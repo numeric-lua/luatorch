@@ -2429,4 +2429,78 @@ function F.grid_sample(input, grid, mode, padding_mode, align_corners)
   return output
 end
 
+function F.hardshrink(input, lambd)
+  lambd = lambd or 0.5
+  return torch.where(input:abs():gt(lambd), input, torch.zeros_like(input))
+end
+
+function F.softshrink(input, lambd)
+  lambd = lambd or 0.5
+  local positive = input:sub(lambd)
+  local negative = input:add(lambd)
+  return torch.where(input:gt(lambd), positive,
+    torch.where(input:lt(-lambd), negative, torch.zeros_like(input)))
+end
+
+function F.tanhshrink(input)
+  return input:sub(input:tanh())
+end
+
+function F.unflatten(input, dim, sizes)
+  if type(sizes) ~= "table" then
+    error("unflatten expects a table of sizes", 3)
+  end
+  if dim < 0 then dim = input:dim() + dim + 1 end
+  if dim < 1 or dim > input:dim() then
+    error("unflatten dimension is out of range", 3)
+  end
+  local shape = {}
+  local product = 1
+  local inferred = nil
+  for i = 1, input:dim() do
+    if i == dim then
+      for j = 1, #sizes do
+        if sizes[j] == -1 then inferred = #shape + 1 end
+        shape[#shape + 1] = sizes[j]
+        if sizes[j] ~= -1 then product = product * sizes[j] end
+      end
+    else
+      shape[#shape + 1] = input:size(i)
+    end
+  end
+  local target = input:size(dim)
+  if inferred ~= nil then
+    shape[inferred] = target / product
+    if shape[inferred] % 1 ~= 0 then
+      error("unflatten cannot infer the size", 3)
+    end
+  end
+  local check = 1
+  for i = 1, #shape do check = check * shape[i] end
+  if check ~= input:numel() then
+    error("unflatten sizes do not match the input", 3)
+  end
+  return input:reshape(shape)
+end
+
+function F.upsample_nearest(input, size, scale_factor)
+  return F.interpolate(input, {
+    size = size, scale_factor = scale_factor, mode = "nearest",
+  })
+end
+
+function F.upsample_bilinear(input, size, scale_factor, align_corners)
+  return F.interpolate(input, {
+    size = size, scale_factor = scale_factor, mode = "bilinear",
+    align_corners = align_corners,
+  })
+end
+
+function F.upsample_bicubic(input, size, scale_factor, align_corners)
+  return F.interpolate(input, {
+    size = size, scale_factor = scale_factor, mode = "bicubic",
+    align_corners = align_corners,
+  })
+end
+
 return F
