@@ -2458,6 +2458,124 @@ function Wishart:entropy()
     :add(log_multi_gamma)
 end
 
+local transforms = {}
+
+function transforms.AffineTransform(loc, scale)
+  local torch = get_torch()
+  loc = loc or 0
+  scale = scale or 1
+  local function tensor(x)
+    if torch.is_tensor(x) then return x end
+    return torch.tensor(x, { dtype = torch.float64 })
+  end
+  return {
+    forward = function(x) return tensor(x):mul(tensor(scale)):add(tensor(loc)) end,
+    inverse = function(y) return tensor(y):sub(tensor(loc)):div(tensor(scale)) end,
+    log_abs_det_jacobian = function(x)
+      local s = tensor(scale)
+      local abs = s:abs()
+      return tensor(x):mul(0):add(abs:log())
+    end,
+  }
+end
+
+function transforms.ExpTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x) return torch.exp(x) end,
+    inverse = function(y) return torch.log(y) end,
+    log_abs_det_jacobian = function(x) return x end,
+  }
+end
+
+function transforms.SigmoidTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x) return torch.sigmoid(x) end,
+    inverse = function(y) return torch.log(y:div(y:neg():add(1))) end,
+    log_abs_det_jacobian = function(x)
+      local s = torch.sigmoid(x)
+      return torch.log(s:mul(s:neg():add(1)))
+    end,
+  }
+end
+
+function transforms.SoftplusTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x) return torch.nn.functional.softplus(x) end,
+    inverse = function(y)
+      return y:add(y:neg():exp():neg():log1p())
+    end,
+    log_abs_det_jacobian = function(x)
+      return torch.nn.functional.softplus(x:neg()):neg()
+    end,
+  }
+end
+
+local TransformedDistribution = {}
+TransformedDistribution.__index = TransformedDistribution
+TransformedDistribution.__name = "TransformedDistribution"
+
+function TransformedDistribution.new(base_distribution, transform_list)
+  if base_distribution == nil then
+    error("TransformedDistribution expects a base distribution", 3)
+  end
+  if type(transform_list) ~= "table" then
+    error("TransformedDistribution expects a table of transforms", 3)
+  end
+  if transform_list.forward ~= nil then transform_list = { transform_list } end
+  return setmetatable({ base_distribution = base_distribution,
+    transforms = transform_list }, TransformedDistribution)
+end
+
+function TransformedDistribution:sample(shape)
+  local torch = get_torch()
+  local value = self.base_distribution:sample(shape)
+  for _, transform in ipairs(self.transforms) do
+    value = transform.forward(value)
+  end
+  return value
+end
+
+function TransformedDistribution:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "TransformedDistribution value")
+  local x = value
+  for i = #self.transforms, 1, -1 do
+    x = self.transforms[i].inverse(x)
+  end
+  local log_det = torch.zeros_like(value)
+  local current = x
+  for _, transform in ipairs(self.transforms) do
+    log_det = log_det:add(transform.log_abs_det_jacobian(current))
+    current = transform.forward(current)
+  end
+  return self.base_distribution:log_prob(x):sub(log_det)
+end
+
+function TransformedDistribution:cdf(value)
+  local inverse = as_tensor(value, "TransformedDistribution value")
+  for i = #self.transforms, 1, -1 do
+    inverse = self.transforms[i].inverse(inverse)
+  end
+  return self.base_distribution:cdf(inverse)
+end
+
+function TransformedDistribution:icdf(value)
+  local transformed = self.base_distribution:icdf(
+    as_tensor(value, "TransformedDistribution quantile"))
+  for _, transform in ipairs(self.transforms) do
+    transformed = transform.forward(transformed)
+  end
+  return transformed
+end
+
+M.transforms = transforms
+M.TransformedDistribution = function(base, transform_list)
+  return TransformedDistribution.new(base, transform_list)
+end
+
 local ExpRelaxedCategorical = {}
 ExpRelaxedCategorical.__index = ExpRelaxedCategorical
 ExpRelaxedCategorical.__name = "ExpRelaxedCategorical"
