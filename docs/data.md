@@ -361,3 +361,7 @@ assert(not epoch_one:equal(epoch_two))
 local replay = data.DataLoader(dataset, { batch_size = 4, shuffle = true, seed = 9 })
 assert(replay:iter()():equal(epoch_one))
 ```
+
+`torch.utils.data` also provides `IterableDataset` and `Sampler` base classes,
+`default_collate(batch)` / `default_convert(data)` helpers, and
+`get_worker_info()` (returns `nil` in single-process mode).

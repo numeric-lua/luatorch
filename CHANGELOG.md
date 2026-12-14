@@ -144,7 +144,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.testing.assert_close`, and `torch.utils.checkpoint` add the remaining
   compatibility namespaces;
 - `torch.gradient` now supports N-D inputs, coordinate spacing, `edge_order=2`,
-  and per-dimension tables.
+  and per-dimension tables;
+- `torch.utils.data` gains `IterableDataset`, `Sampler`, `default_collate`,
+  `default_convert`, and `get_worker_info`.
 
 ### Tests
 
@@ -271,6 +273,8 @@ All notable changes to luatorch are recorded here. The format follows
   namespaces, assert_close, checkpoint pass-through, and validation;
 - `tests/test_gradient_nd.lua` covers N-D gradients, coordinate spacing,
   edge-order boundaries, per-dimension tables, and validation;
+- `tests/test_data_helpers.lua` covers dataset/sampler bases, collation,
+  recursive conversion, worker info, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 

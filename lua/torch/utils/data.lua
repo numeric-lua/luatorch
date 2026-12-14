@@ -1346,8 +1346,94 @@ function DataLoader:__tostring()
     self.num_workers, self.prefetch)
 end
 
+local IterableDataset = {}
+IterableDataset.__index = IterableDataset
+IterableDataset.__typename = "IterableDataset"
+
+function IterableDataset.new()
+  return setmetatable({}, IterableDataset)
+end
+
+function IterableDataset:__iter__()
+  error("IterableDataset:__iter__() is not implemented", 2)
+end
+
+setmetatable(IterableDataset, {
+  __call = function(c, ...) return c.new(...) end,
+})
+
+local Sampler = {}
+Sampler.__index = Sampler
+Sampler.__typename = "Sampler"
+
+function Sampler.new()
+  return setmetatable({}, Sampler)
+end
+
+function Sampler:sample()
+  error("Sampler:sample() is not implemented", 2)
+end
+
+setmetatable(Sampler, {
+  __call = function(c, ...) return c.new(...) end,
+})
+
+local function default_convert(data)
+  if torch.is_tensor(data) then return data end
+  if type(data) == "number" or type(data) == "boolean" then
+    return torch.tensor(data)
+  end
+  if type(data) == "table" then
+    local result = {}
+    for key, value in pairs(data) do result[key] = default_convert(value) end
+    return result
+  end
+  return data
+end
+
+local function default_collate(batch)
+  if type(batch) ~= "table" or #batch == 0 then
+    error("default_collate expects a non-empty table of samples", 3)
+  end
+  local first = batch[1]
+  if torch.is_tensor(first) then
+    local list = {}
+    for i = 1, #batch do list[i] = batch[i] end
+    return torch.stack(list, 1)
+  end
+  if type(first) == "number" or type(first) == "boolean" then
+    local list = {}
+    for i = 1, #batch do list[i] = batch[i] end
+    return torch.tensor(list)
+  end
+  if type(first) == "table" then
+    local result = {}
+    for key, value in pairs(first) do
+      local values = {}
+      for i = 1, #batch do values[i] = batch[i][key] end
+      result[key] = default_collate(values)
+    end
+    return result
+  end
+  if type(first) == "string" then
+    local copy = {}
+    for i = 1, #batch do copy[i] = batch[i] end
+    return copy
+  end
+  error("default_collate does not support sample type " .. type(first), 3)
+end
+
+local function get_worker_info()
+  return nil
+end
+
 return {
   Dataset = Dataset,
+  IterableDataset = IterableDataset,
+  Sampler = Sampler,
+  default_collate = default_collate,
+  default_convert = default_convert,
+  get_worker_info = get_worker_info,
   TensorDataset = TensorDataset,
   Subset = Subset,
   ConcatDataset = ConcatDataset,
