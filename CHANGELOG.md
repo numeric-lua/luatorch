@@ -136,7 +136,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.gesv`, `torch.getri`, `torch.potri`, `torch.syev`, and `torch.syevd`
   add the LAPACK-style solve/inverse/eigensolver aliases;
 - `torch.set_default_tensor_type`/`get_default_tensor_type` and extra
-  matmul/mkl backend flags add legacy configuration compatibility.
+  matmul/mkl backend flags add legacy configuration compatibility;
+- `torch.arcsin`/`arccos`/`arctan`/`arctan2` and
+  `torch.cumulative_trapezoid` add inverse-trig aliases and cumulative
+  integration.
 
 ### Tests
 
@@ -257,6 +260,8 @@ All notable changes to luatorch are recorded here. The format follows
   dtypes, upper flags, and validation;
 - `tests/test_default_type_flags.lua` covers default tensor types/dtypes and
   matmul/mkl backend flags;
+- `tests/test_arc_trapezoid.lua` covers inverse-trig aliases, cumulative
+  trapezoid with x/initial, batch shapes, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 

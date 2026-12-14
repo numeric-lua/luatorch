@@ -951,6 +951,8 @@ torch.lstsq(b, A, opts?) / torch.solve(b, A) / torch.cholesky(A, upper?)
 torch.matrix_rank(A, tol?, hermitian?) / torch.pinverse(A, rcond?)
 torch.eig(A) / torch.symeig(A, eigenvectors?, upper?) / torch.potrf(A, upper?)
 torch.gesv(B, A) / torch.getri(A) / torch.potri(chol, upper?)
+torch.arcsin(t) / torch.arccos(t) / torch.arctan(t) / torch.arctan2(a, b)
+torch.cumulative_trapezoid(y, x?, dim?, initial?)
 torch.syev(A, uplo?) / torch.syevd(A, uplo?)
 torch.lu_unpack(lu, pivots, opts?)
 torch.linalg.lu_unpack(lu, pivots, opts?)  -- alias of torch.lu_unpack

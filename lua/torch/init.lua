@@ -2274,6 +2274,75 @@ function torch.cholesky(input, upper)
   return input:cholesky(upper and true or false)
 end
 
+function torch.arcsin(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.arcsin expects a tensor", 2)
+  end
+  return torch.asin(input)
+end
+
+function torch.arccos(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.arccos expects a tensor", 2)
+  end
+  return torch.acos(input)
+end
+
+function torch.arctan(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.arctan expects a tensor", 2)
+  end
+  return torch.atan(input)
+end
+
+function torch.arctan2(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.arctan2 expects a tensor", 2)
+  end
+  return torch.atan2(input, other)
+end
+
+function torch.cumulative_trapezoid(y, x, dim, initial)
+  if not Tensor.is_tensor(y) then
+    error("torch.cumulative_trapezoid expects a tensor", 2)
+  end
+  dim = dim or -1
+  if dim < 0 then dim = y:dim() + dim + 1 end
+  if dim < 1 or dim > y:dim() then
+    error("cumulative_trapezoid dimension is out of range", 2)
+  end
+  local length = y:size(dim)
+  if length < 2 then
+    error("cumulative_trapezoid expects at least two points", 2)
+  end
+  local left = y:narrow(dim, 1, length - 1)
+  local right = y:narrow(dim, 2, length - 1)
+  local areas = left:add(right):mul(0.5)
+  if x ~= nil then
+    if not Tensor.is_tensor(x) then
+      error("cumulative_trapezoid x must be a tensor", 2)
+    end
+    if x:numel() ~= length then
+      error("cumulative_trapezoid x length mismatch", 2)
+    end
+    local spacing = x:narrow(dim, 2, length - 1)
+      :sub(x:narrow(dim, 1, length - 1))
+    areas = areas:mul(spacing)
+  end
+  local cumulative = areas:cumsum(dim)
+  local shape = {}
+  for i = 1, y:dim() do shape[i] = y:size(i) end
+  shape[dim] = 1
+  local start
+  if initial ~= nil then
+    start = torch.full(shape, initial, { dtype = y:dtype() })
+    cumulative = cumulative:add(initial)
+  else
+    start = torch.zeros(shape, { dtype = y:dtype() })
+  end
+  return torch.cat({ start, cumulative }, dim)
+end
+
 function torch.gesv(B, A)
   return torch.linalg.solve(A, B)
 end
