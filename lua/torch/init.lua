@@ -2871,6 +2871,8 @@ torch.backends = {
     matmul = {
       allow_tf32 = true,
       allow_fp16_reduced_precision_reduction = true,
+      allow_bf16_reduced_precision_reduction = true,
+      allow_fp16_accumulation = false,
     },
     preferred_linalg_library = function(value)
       if value ~= nil then preferred_linalg_library_state = value end
@@ -2892,7 +2894,11 @@ torch.backends = {
     benchmark_limit = 0,
     allow_tf32 = true,
   },
-  mkl = { is_available = function() return true end },
+  mkl = {
+    is_available = function() return true end,
+    verbose = false,
+    deterministic = false,
+  },
   mkldnn = {
     is_available = function() return true end,
     enabled = true,
@@ -2950,6 +2956,30 @@ function torch.get_deterministic_debug_mode()
   if not deterministic_algorithms then return 0 end
   if deterministic_warn_only then return 1 end
   return 2
+end
+
+local default_tensor_type = "torch.FloatTensor"
+
+function torch.set_default_tensor_type(tensor_type)
+  local mapping = {
+    ["torch.FloatTensor"] = "float32",
+    ["torch.DoubleTensor"] = "float64",
+    ["torch.HalfTensor"] = "float16",
+    ["torch.LongTensor"] = "int64",
+    ["torch.IntTensor"] = "int32",
+    ["torch.ByteTensor"] = "uint8",
+    ["torch.BoolTensor"] = "bool",
+  }
+  local dtype = mapping[tensor_type]
+  if dtype == nil then
+    error("unsupported default tensor type: " .. tostring(tensor_type), 2)
+  end
+  default_tensor_type = tensor_type
+  torch.set_default_dtype(dtype)
+end
+
+function torch.get_default_tensor_type()
+  return default_tensor_type
 end
 
 torch.cuda = {

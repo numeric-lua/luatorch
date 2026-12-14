@@ -134,7 +134,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.matrix_rank`, `torch.pinverse`, `torch.eig`, `torch.symeig`, and
   `torch.potrf` add the remaining legacy decomposition aliases;
 - `torch.gesv`, `torch.getri`, `torch.potri`, `torch.syev`, and `torch.syevd`
-  add the LAPACK-style solve/inverse/eigensolver aliases.
+  add the LAPACK-style solve/inverse/eigensolver aliases;
+- `torch.set_default_tensor_type`/`get_default_tensor_type` and extra
+  matmul/mkl backend flags add legacy configuration compatibility.
 
 ### Tests
 
@@ -253,6 +255,8 @@ All notable changes to luatorch are recorded here. The format follows
   eig/symeig, Cholesky aliasing, dtypes, and validation;
 - `tests/test_lapack_aliases.lua` covers gesv/getri/potri/syev/syevd,
   dtypes, upper flags, and validation;
+- `tests/test_default_type_flags.lua` covers default tensor types/dtypes and
+  matmul/mkl backend flags;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 

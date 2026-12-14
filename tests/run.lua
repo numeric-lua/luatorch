@@ -275,6 +275,7 @@ local files = {
   "test_legacy_linalg2.lua",
   "test_legacy_linalg3.lua",
   "test_lapack_aliases.lua",
+  "test_default_type_flags.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
