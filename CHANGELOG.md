@@ -139,7 +139,10 @@ All notable changes to luatorch are recorded here. The format follows
   matmul/mkl backend flags add legacy configuration compatibility;
 - `torch.arcsin`/`arccos`/`arctan`/`arctan2` and
   `torch.cumulative_trapezoid` add inverse-trig aliases and cumulative
-  integration.
+  integration;
+- `torch.gradient`, `torch.lapack`, `torch.serialization`,
+  `torch.testing.assert_close`, and `torch.utils.checkpoint` add the remaining
+  compatibility namespaces.
 
 ### Tests
 
@@ -262,6 +265,8 @@ All notable changes to luatorch are recorded here. The format follows
   matmul/mkl backend flags;
 - `tests/test_arc_trapezoid.lua` covers inverse-trig aliases, cumulative
   trapezoid with x/initial, batch shapes, and validation;
+- `tests/test_gradient_namespaces.lua` covers gradient differences, compatibility
+  namespaces, assert_close, checkpoint pass-through, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 

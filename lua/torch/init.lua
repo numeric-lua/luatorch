@@ -2302,6 +2302,30 @@ function torch.arctan2(input, other)
   return torch.atan2(input, other)
 end
 
+function torch.gradient(input, spacing, dim, edge_order)
+  if not Tensor.is_tensor(input) then
+    error("torch.gradient expects a tensor", 2)
+  end
+  spacing = spacing or 1
+  if type(spacing) ~= "number" then
+    error("torch.gradient supports only a scalar spacing", 2)
+  end
+  if input:dim() ~= 1 then
+    error("torch.gradient supports only 1-D inputs", 2)
+  end
+  local length = input:numel()
+  if length < 2 then
+    error("torch.gradient expects at least two elements", 2)
+  end
+  local result = torch.zeros_like(input)
+  result:set(1, (input:get(2) - input:get(1)) / spacing)
+  for i = 2, length - 1 do
+    result:set(i, (input:get(i + 1) - input:get(i - 1)) / (2 * spacing))
+  end
+  result:set(length, (input:get(length) - input:get(length - 1)) / spacing)
+  return result
+end
+
 function torch.cumulative_trapezoid(y, x, dim, initial)
   if not Tensor.is_tensor(y) then
     error("torch.cumulative_trapezoid expects a tensor", 2)
@@ -2383,6 +2407,33 @@ end
 function torch.symeig(input, eigenvectors, upper)
   return torch.linalg.eigh(input, upper and "U" or "L")
 end
+
+torch.lapack = {
+  gesv = function(...) return torch.gesv(...) end,
+  getri = function(...) return torch.getri(...) end,
+  potri = function(...) return torch.potri(...) end,
+  potrf = function(...) return torch.potrf(...) end,
+  syev = function(...) return torch.syev(...) end,
+  syevd = function(...) return torch.syevd(...) end,
+}
+
+torch.serialization = {
+  save = function(...) return torch.save(...) end,
+  load = function(...) return torch.load(...) end,
+}
+
+torch.testing = {}
+
+function torch.testing.assert_close(actual, expected, rtol, atol)
+  if not Tensor.is_tensor(actual) or not Tensor.is_tensor(expected) then
+    error("assert_close expects two tensors", 2)
+  end
+  if not actual:allclose(expected, rtol or 1e-5, atol or 1e-8) then
+    error("assert_close failed: tensors differ", 2)
+  end
+end
+
+torch.testing.assert_allclose = torch.testing.assert_close
 
 function torch.block_diag(...)
   local blocks = { ... }
