@@ -42,7 +42,8 @@ end)
 
 test("new helpers validate their arguments", function()
   assert_error(function() torch.gradient(torch.ones(1)) end, "two elements")
-  assert_error(function() torch.gradient(torch.ones(2, 2)) end, "1-D")
+  assert_error(function() torch.gradient(torch.ones(2, 2), 1, 3) end,
+    "out of range")
   assert_error(function() torch.gradient(torch.ones(3), "bad") end, "spacing")
   assert_error(function()
     torch.testing.assert_close(1, 2)

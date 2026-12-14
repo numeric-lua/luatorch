@@ -278,6 +278,7 @@ local files = {
   "test_default_type_flags.lua",
   "test_arc_trapezoid.lua",
   "test_gradient_namespaces.lua",
+  "test_gradient_nd.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

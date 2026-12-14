@@ -142,7 +142,9 @@ All notable changes to luatorch are recorded here. The format follows
   integration;
 - `torch.gradient`, `torch.lapack`, `torch.serialization`,
   `torch.testing.assert_close`, and `torch.utils.checkpoint` add the remaining
-  compatibility namespaces.
+  compatibility namespaces;
+- `torch.gradient` now supports N-D inputs, coordinate spacing, `edge_order=2`,
+  and per-dimension tables.
 
 ### Tests
 
@@ -267,6 +269,8 @@ All notable changes to luatorch are recorded here. The format follows
   trapezoid with x/initial, batch shapes, and validation;
 - `tests/test_gradient_namespaces.lua` covers gradient differences, compatibility
   namespaces, assert_close, checkpoint pass-through, and validation;
+- `tests/test_gradient_nd.lua` covers N-D gradients, coordinate spacing,
+  edge-order boundaries, per-dimension tables, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 

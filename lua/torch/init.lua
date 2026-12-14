@@ -2306,24 +2306,113 @@ function torch.gradient(input, spacing, dim, edge_order)
   if not Tensor.is_tensor(input) then
     error("torch.gradient expects a tensor", 2)
   end
-  spacing = spacing or 1
-  if type(spacing) ~= "number" then
-    error("torch.gradient supports only a scalar spacing", 2)
+  if input:dim() == 0 then
+    error("torch.gradient expects at least one dimension", 2)
   end
-  if input:dim() ~= 1 then
-    error("torch.gradient supports only 1-D inputs", 2)
+  edge_order = edge_order or 1
+  if edge_order ~= 1 and edge_order ~= 2 then
+    error("torch.gradient edge_order must be 1 or 2", 2)
   end
-  local length = input:numel()
-  if length < 2 then
-    error("torch.gradient expects at least two elements", 2)
+  local function gradient_along(axis, given_spacing)
+    local n = input:size(axis)
+    if n < 2 then
+      error("torch.gradient expects at least two elements", 2)
+    end
+    if edge_order == 2 and n < 3 then
+      error("torch.gradient edge_order=2 needs at least three elements", 2)
+    end
+    local moved = input
+    if axis ~= input:dim() then
+      moved = input:transpose(axis, input:dim()):contiguous()
+    end
+    local rows = moved:reshape(-1, n)
+    local result = torch.zeros_like(rows)
+    local scalar_spacing = type(given_spacing) ~= "table" and
+      not Tensor.is_tensor(given_spacing)
+    if scalar_spacing and given_spacing ~= nil and
+        type(given_spacing) ~= "number" then
+      error("torch.gradient spacing must be a number or a tensor", 2)
+    end
+    local coordinates = nil
+    if Tensor.is_tensor(given_spacing) then
+      if given_spacing:numel() == 1 then
+        scalar_spacing = true
+        given_spacing = given_spacing:item()
+      else
+        if given_spacing:numel() ~= n then
+          error("torch.gradient spacing length mismatch", 2)
+        end
+        coordinates = {}
+        for i = 1, n do coordinates[i] = given_spacing:flatten():get(i) end
+      end
+    end
+    local dx = scalar_spacing and (given_spacing or 1) or nil
+    for row = 1, rows:size(1) do
+      local values = {}
+      for i = 1, n do values[i] = rows:get(row, i) end
+      local out = {}
+      if edge_order == 1 then
+        if dx then
+          out[1] = (values[2] - values[1]) / dx
+          for i = 2, n - 1 do
+            out[i] = (values[i + 1] - values[i - 1]) / (2 * dx)
+          end
+          out[n] = (values[n] - values[n - 1]) / dx
+        else
+          out[1] = (values[2] - values[1]) /
+            (coordinates[2] - coordinates[1])
+          for i = 2, n - 1 do
+            out[i] = (values[i + 1] - values[i - 1]) /
+              (coordinates[i + 1] - coordinates[i - 1])
+          end
+          out[n] = (values[n] - values[n - 1]) /
+            (coordinates[n] - coordinates[n - 1])
+        end
+      elseif dx then
+        out[1] = (-3 * values[1] + 4 * values[2] - values[3]) / (2 * dx)
+        for i = 2, n - 1 do
+          out[i] = (values[i + 1] - values[i - 1]) / (2 * dx)
+        end
+        out[n] = (3 * values[n] - 4 * values[n - 1] + values[n - 2]) /
+          (2 * dx)
+      else
+        local x = coordinates
+        local x0, x1, x2 = x[1], x[2], x[3]
+        out[1] = values[1] * (2 * x0 - x1 - x2) / ((x0 - x1) * (x0 - x2))
+          + values[2] * (x0 - x2) / ((x1 - x0) * (x1 - x2))
+          + values[3] * (x0 - x1) / ((x2 - x0) * (x2 - x1))
+        for i = 2, n - 1 do
+          out[i] = (values[i + 1] - values[i - 1]) /
+            (x[i + 1] - x[i - 1])
+        end
+        local xa, xb, xc = x[n - 2], x[n - 1], x[n]
+        out[n] = values[n - 2] * (xc - xb) / ((xa - xb) * (xa - xc))
+          + values[n - 1] * (xc - xa) / ((xb - xa) * (xb - xc))
+          + values[n] * (2 * xc - xa - xb) / ((xc - xa) * (xc - xb))
+      end
+      for i = 1, n do result:set(row, i, out[i]) end
+    end
+    local restored = result:reshape(moved:sizes())
+    if axis ~= input:dim() then
+      restored = restored:transpose(axis, input:dim()):contiguous()
+    end
+    return restored
   end
-  local result = torch.zeros_like(input)
-  result:set(1, (input:get(2) - input:get(1)) / spacing)
-  for i = 2, length - 1 do
-    result:set(i, (input:get(i + 1) - input:get(i - 1)) / (2 * spacing))
+  if dim == nil and input:dim() > 1 then
+    local results = {}
+    for axis = 1, input:dim() do
+      local axis_spacing = spacing
+      if type(spacing) == "table" then axis_spacing = spacing[axis] end
+      results[axis] = gradient_along(axis, axis_spacing)
+    end
+    return results
   end
-  result:set(length, (input:get(length) - input:get(length - 1)) / spacing)
-  return result
+  local axis = dim or input:dim()
+  if axis < 0 then axis = input:dim() + axis + 1 end
+  if axis < 1 or axis > input:dim() then
+    error("torch.gradient dimension is out of range", 2)
+  end
+  return gradient_along(axis, spacing)
 end
 
 function torch.cumulative_trapezoid(y, x, dim, initial)
