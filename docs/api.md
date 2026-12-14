@@ -957,6 +957,8 @@ torch.gradient(y, spacing?, dim?, edge_order?)  -- N-D, scalar/coordinate spacin
 torch.lapack.{gesv,getri,potri,potrf,syev,syevd} / torch.serialization.{save,load}
 torch.testing.assert_close(a, b, rtol?, atol?) / torch.testing.assert_allclose
 torch.utils.checkpoint.checkpoint(fn, ...)  -- pass-through in this backend
+torch.betainc(a, b, x) / torch.betaincinv(a, b, p) / torch.betaln(a, b)
+torch.special.betainc / betaincinv / betaln
 torch.syev(A, uplo?) / torch.syevd(A, uplo?)
 torch.lu_unpack(lu, pivots, opts?)
 torch.linalg.lu_unpack(lu, pivots, opts?)  -- alias of torch.lu_unpack

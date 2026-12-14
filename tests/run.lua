@@ -280,6 +280,7 @@ local files = {
   "test_gradient_namespaces.lua",
   "test_gradient_nd.lua",
   "test_data_helpers.lua",
+  "test_beta_functions.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

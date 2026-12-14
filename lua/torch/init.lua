@@ -7413,6 +7413,93 @@ local function special_multigammaln(t, p)
   return Tensor._wrap(lib.lt_multigammaln(t.h, p))
 end
 
+local function special_scalar_lgamma(x)
+  return torch.lgamma(torch.tensor(x, { dtype = torch.float64 })):item()
+end
+
+local function betacf_scalar(a, b, x)
+  local max_iterations, eps, tiny = 200, 3e-14, 1e-300
+  local qab, qap, qam = a + b, a + 1, a - 1
+  local c = 1
+  local d = 1 - qab * x / qap
+  if math.abs(d) < tiny then d = tiny end
+  d = 1 / d
+  local h = d
+  for m = 1, max_iterations do
+    local m2 = 2 * m
+    local aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+    d = 1 + aa * d
+    if math.abs(d) < tiny then d = tiny end
+    c = 1 + aa / c
+    if math.abs(c) < tiny then c = tiny end
+    d = 1 / d
+    h = h * d * c
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+    d = 1 + aa * d
+    if math.abs(d) < tiny then d = tiny end
+    c = 1 + aa / c
+    if math.abs(c) < tiny then c = tiny end
+    d = 1 / d
+    local delta = d * c
+    h = h * delta
+    if math.abs(delta - 1) < eps then break end
+  end
+  return h
+end
+
+local function betainc_scalar(a, b, x)
+  if x <= 0 then return 0 end
+  if x >= 1 then return 1 end
+  local front = math.exp(special_scalar_lgamma(a + b) -
+    special_scalar_lgamma(a) - special_scalar_lgamma(b) +
+    a * math.log(x) + b * math.log(1 - x))
+  if x < (a + 1) / (a + b + 2) then
+    return front * betacf_scalar(a, b, x) / a
+  end
+  return 1 - front * betacf_scalar(b, a, 1 - x) / b
+end
+
+local function betainc_tensor(a, b, x)
+  a, b, x = torch.broadcast_tensors(a, b, x)
+  local result = torch.zeros_like(x)
+  local flat_a, flat_b, flat_x = a:flatten(), b:flatten(), x:flatten()
+  local flat_out = result:flatten()
+  for i = 1, flat_x:numel() do
+    flat_out:set(i, betainc_scalar(flat_a:get(i), flat_b:get(i),
+      flat_x:get(i)))
+  end
+  return result
+end
+
+function torch.betainc(a, b, x)
+  return betainc_tensor(a, b, x)
+end
+
+function torch.betaincinv(a, b, p)
+  a, b, p = torch.broadcast_tensors(a, b, p)
+  local result = torch.zeros_like(p)
+  local flat_a, flat_b, flat_p = a:flatten(), b:flatten(), p:flatten()
+  local flat_out = result:flatten()
+  for i = 1, flat_p:numel() do
+    local av, bv, q = flat_a:get(i), flat_b:get(i), flat_p:get(i)
+    local lo, hi = 0, 1
+    for _ = 1, 120 do
+      local mid = (lo + hi) / 2
+      if betainc_scalar(av, bv, mid) < q then lo = mid else hi = mid end
+      if hi - lo < 1e-12 then break end
+    end
+    flat_out:set(i, (lo + hi) / 2)
+  end
+  return result
+end
+
+function torch.betaln(a, b)
+  a, b = torch.broadcast_tensors(
+    Tensor.is_tensor(a) and a or torch.tensor(a),
+    Tensor.is_tensor(b) and b or torch.tensor(b))
+  return torch.lgamma(a):add(torch.lgamma(b)):sub(torch.lgamma(a:add(b)))
+end
+
 torch.special = {
   erf = torch.erf,
   erfc = torch.erfc,
@@ -7453,6 +7540,9 @@ torch.special = {
     return Tensor._wrap(lib.lt_scaled_modified_bessel_k1(t.h))
   end,
   spherical_bessel_j0 = torch.spherical_bessel_j0,
+  betainc = torch.betainc,
+  betaincinv = torch.betaincinv,
+  betaln = torch.betaln,
   lgamma = torch.lgamma,
   gammaln = torch.lgamma,
   digamma = torch.digamma,

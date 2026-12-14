@@ -146,7 +146,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.gradient` now supports N-D inputs, coordinate spacing, `edge_order=2`,
   and per-dimension tables;
 - `torch.utils.data` gains `IterableDataset`, `Sampler`, `default_collate`,
-  `default_convert`, and `get_worker_info`.
+  `default_convert`, and `get_worker_info`;
+- `torch.betainc`, `torch.betaincinv`, `torch.betaln`, and their
+  `torch.special` aliases add regularized incomplete-beta helpers.
 
 ### Tests
 
@@ -275,6 +277,8 @@ All notable changes to luatorch are recorded here. The format follows
   edge-order boundaries, per-dimension tables, and validation;
 - `tests/test_data_helpers.lua` covers dataset/sampler bases, collation,
   recursive conversion, worker info, and validation;
+- `tests/test_beta_functions.lua` covers regularized beta CDF/inverse,
+  log-beta, special aliases, shapes, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 
