@@ -945,6 +945,8 @@ torch.chain_matmul(a, b, ...) / torch.triangular_solve(b, A, upper?, transpose?,
 torch.lstsq(b, A, opts?) / torch.solve(b, A) / torch.cholesky(A, upper?)
 torch.matrix_rank(A, tol?, hermitian?) / torch.pinverse(A, rcond?)
 torch.eig(A) / torch.symeig(A, eigenvectors?, upper?) / torch.potrf(A, upper?)
+torch.gesv(B, A) / torch.getri(A) / torch.potri(chol, upper?)
+torch.syev(A, uplo?) / torch.syevd(A, uplo?)
 torch.lu_unpack(lu, pivots, opts?)
 torch.linalg.lu_unpack(lu, pivots, opts?)  -- alias of torch.lu_unpack
 torch.diagonal(a, offset?, dim1?, dim2?)

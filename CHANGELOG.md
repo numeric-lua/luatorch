@@ -132,7 +132,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.chain_matmul`, `torch.triangular_solve`, `torch.lstsq`,
   `torch.solve`, and `torch.cholesky` complete the legacy aliases;
 - `torch.matrix_rank`, `torch.pinverse`, `torch.eig`, `torch.symeig`, and
-  `torch.potrf` add the remaining legacy decomposition aliases.
+  `torch.potrf` add the remaining legacy decomposition aliases;
+- `torch.gesv`, `torch.getri`, `torch.potri`, `torch.syev`, and `torch.syevd`
+  add the LAPACK-style solve/inverse/eigensolver aliases.
 
 ### Tests
 
@@ -249,6 +251,8 @@ All notable changes to luatorch are recorded here. The format follows
   least-squares, solve, Cholesky, and validation;
 - `tests/test_legacy_linalg3.lua` covers matrix rank, pseudoinverse,
   eig/symeig, Cholesky aliasing, dtypes, and validation;
+- `tests/test_lapack_aliases.lua` covers gesv/getri/potri/syev/syevd,
+  dtypes, upper flags, and validation;
 - `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
   log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 

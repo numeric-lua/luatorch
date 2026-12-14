@@ -2274,6 +2274,26 @@ function torch.cholesky(input, upper)
   return input:cholesky(upper and true or false)
 end
 
+function torch.gesv(B, A)
+  return torch.linalg.solve(A, B)
+end
+
+function torch.getri(input)
+  return input:inverse()
+end
+
+function torch.potri(input, upper)
+  return input:cholesky_inverse(upper and true or false)
+end
+
+function torch.syev(input, uplo)
+  return torch.linalg.eigh(input, uplo == "U" and "U" or "L")
+end
+
+function torch.syevd(input, uplo)
+  return torch.linalg.eigh(input, uplo == "U" and "U" or "L")
+end
+
 function torch.potrf(input, upper)
   return input:cholesky(upper and true or false)
 end
