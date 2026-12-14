@@ -150,7 +150,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.betainc`, `torch.betaincinv`, `torch.betaln`, and their
   `torch.special` aliases add regularized incomplete-beta helpers;
 - `TransformedDistribution` and the affine/exp/sigmoid/softplus transforms add
-  transformed-distribution support.
+  transformed-distribution support; `Normal:icdf` and the
+  logit/tanh/power/log transforms extend the distribution API.
 
 ### Tests
 
@@ -284,6 +285,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;
+- `tests/test_transforms_more.lua` covers Normal inverse CDF, logit/tanh/power/log
+  transforms, Jacobians, and shapes;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;

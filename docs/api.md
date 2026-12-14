@@ -439,7 +439,8 @@ probability tables with 1-based labels). `Cauchy` and `Rademacher` expose `entro
 defined; `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed
 simplex sampling and log-probabilities; `TransformedDistribution` composes
 base distributions with `transforms.AffineTransform`, `ExpTransform`,
-`SigmoidTransform`, and `SoftplusTransform`; `Multinomial:covariance()` exposes the covariance matrix. `kl_divergence` supports Normal,
+`SigmoidTransform`, `SoftplusTransform`, `LogitTransform`, `TanhTransform`,
+`PowerTransform`, and `LogTransform`; `Multinomial:covariance()` exposes the covariance matrix. `kl_divergence` supports Normal,
 Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta,
 MultivariateNormal, LowRankMultivariateNormal, LogNormal, HalfNormal, Chi2,
 Geometric, Dirichlet, Wishart, Weibull, Pareto, and Rademacher pairs.

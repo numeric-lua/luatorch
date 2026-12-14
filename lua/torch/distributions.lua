@@ -182,6 +182,13 @@ function Normal:cdf(value)
   return torch.special.erf(z):add(1):mul(0.5)
 end
 
+function Normal:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Normal quantile")
+  local z = torch.erfinv(value:mul(2):sub(1)):mul(math.sqrt(2))
+  return self.loc:add(self.scale:mul(z))
+end
+
 -- Bernoulli ------------------------------------------------------------------
 -- Bernoulli ------------------------------------------------------------------
 
@@ -2510,6 +2517,58 @@ function transforms.SoftplusTransform()
     log_abs_det_jacobian = function(x)
       return torch.nn.functional.softplus(x:neg()):neg()
     end,
+  }
+end
+
+function transforms.LogitTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x)
+      local clamped = x:clamp_min(1e-20):clamp_max(1 - 1e-7)
+      return torch.log(clamped:div(clamped:neg():add(1)))
+    end,
+    inverse = function(y) return torch.sigmoid(y) end,
+    log_abs_det_jacobian = function(x)
+      local clamped = x:clamp_min(1e-20):clamp_max(1 - 1e-7)
+      return torch.log(clamped):add(torch.log(clamped:neg():add(1))):neg()
+    end,
+  }
+end
+
+function transforms.TanhTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x) return torch.tanh(x) end,
+    inverse = function(y)
+      local clamped = y:clamp_min(-1 + 1e-7):clamp_max(1 - 1e-7)
+      return torch.log(clamped:add(1):div(clamped:neg():add(1))):mul(0.5)
+    end,
+    log_abs_det_jacobian = function(x)
+      local value = torch.tanh(x)
+      return torch.log(value:mul(value):neg():add(1))
+    end,
+  }
+end
+
+function transforms.PowerTransform(exponent)
+  local torch = get_torch()
+  local power = exponent or 1
+  return {
+    forward = function(x) return torch.pow(x, power) end,
+    inverse = function(y) return torch.pow(y, 1 / power) end,
+    log_abs_det_jacobian = function(x)
+      if power == 1 then return torch.zeros_like(x) end
+      return torch.log(x:abs()):mul(power - 1):add(math.log(math.abs(power)))
+    end,
+  }
+end
+
+function transforms.LogTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x) return torch.log(x) end,
+    inverse = function(y) return torch.exp(y) end,
+    log_abs_det_jacobian = function(x) return torch.log(x):neg() end,
   }
 end
 

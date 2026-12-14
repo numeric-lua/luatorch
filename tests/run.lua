@@ -282,6 +282,7 @@ local files = {
   "test_data_helpers.lua",
   "test_beta_functions.lua",
   "test_transformed_distribution.lua",
+  "test_transforms_more.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
