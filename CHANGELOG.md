@@ -159,7 +159,9 @@ All notable changes to luatorch are recorded here. The format follows
   global module hooks with removable handles;
 - `AbsTransform`, `SoftmaxTransform`, `IdentityTransform`,
   `LowerCholeskyTransform`, and `MixtureSameFamily:cdf` extend transforms and
-  mixtures.
+  mixtures;
+- `torch.asarray`, `torch.scalar_tensor`, `torch.range`, `torch.gcd`, and
+  `torch.lcm` add creation and integer helpers.
 
 ### Tests
 
@@ -305,6 +307,8 @@ All notable changes to luatorch are recorded here. The format follows
   validation;
 - `tests/test_transforms_extra.lua` covers abs/softmax/identity/LowerCholesky
   transforms, mixture CDFs, and domain validation;
+- `tests/test_creation_integer_helpers.lua` covers asarray, scalar_tensor,
+  range with steps, gcd/lcm, and validation;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;

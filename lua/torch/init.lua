@@ -2274,6 +2274,85 @@ function torch.cholesky(input, upper)
   return input:cholesky(upper and true or false)
 end
 
+function torch.asarray(value, dtype)
+  if Tensor.is_tensor(value) then
+    if dtype ~= nil then return value:to(dtype) end
+    return value
+  end
+  return torch.as_tensor(value, dtype ~= nil and { dtype = dtype } or nil)
+end
+
+function torch.scalar_tensor(value, opts)
+  if type(value) ~= "number" and type(value) ~= "boolean" then
+    error("torch.scalar_tensor expects a scalar", 2)
+  end
+  return torch.tensor(value, opts or {})
+end
+
+function torch.range(start, finish, step, opts)
+  if type(start) ~= "number" or type(finish) ~= "number" then
+    error("torch.range expects numeric bounds", 2)
+  end
+  step = step or 1
+  if step == 0 then error("torch.range step cannot be zero", 2) end
+  local values = {}
+  if step > 0 then
+    local count = math.floor((finish - start) / step + 1e-10) + 1
+    for i = 0, count - 1 do values[#values + 1] = start + i * step end
+  else
+    local count = math.floor((start - finish) / (-step) + 1e-10) + 1
+    for i = 0, count - 1 do values[#values + 1] = start - i * (-step) end
+  end
+  if #values == 0 then return torch.empty(0, opts or {}) end
+  return torch.tensor(values, opts or {})
+end
+
+local function integer_pair(a, b)
+  if Tensor.is_tensor(a) or Tensor.is_tensor(b) then
+    local ta = Tensor.is_tensor(a) and a or torch.tensor(a)
+    local tb = Tensor.is_tensor(b) and b or torch.tensor(b)
+    return torch.broadcast_tensors(ta, tb)
+  end
+  return a, b
+end
+
+local function gcd_scalar(a, b)
+  a, b = math.abs(math.floor(a)), math.abs(math.floor(b))
+  while b ~= 0 do a, b = b, a % b end
+  return a
+end
+
+function torch.gcd(a, b)
+  local ta, tb = integer_pair(a, b)
+  if not Tensor.is_tensor(ta) then
+    return torch.tensor(gcd_scalar(ta, tb))
+  end
+  local flat_a, flat_b = ta:flatten(), tb:flatten()
+  local result = torch.zeros_like(ta)
+  local out = result:flatten()
+  for i = 1, flat_a:numel() do
+    out:set(i, gcd_scalar(flat_a:get(i), flat_b:get(i)))
+  end
+  return result
+end
+
+function torch.lcm(a, b)
+  local ta, tb = integer_pair(a, b)
+  local function lcm_one(x, y)
+    if x == 0 or y == 0 then return 0 end
+    local g = gcd_scalar(x, y)
+    return math.abs(math.floor(x) * math.floor(y)) / g
+  end
+  if not Tensor.is_tensor(ta) then return torch.tensor(lcm_one(ta, tb)) end
+  local flat_a, flat_b = ta:flatten(), tb:flatten()
+  local result = torch.zeros_like(ta)
+  local out = result:flatten()
+  for i = 1, flat_a:numel() do
+    out:set(i, lcm_one(flat_a:get(i), flat_b:get(i)))
+  end
+  return result
+end
+
 function torch.arcsin(input)
   if not Tensor.is_tensor(input) then
     error("torch.arcsin expects a tensor", 2)

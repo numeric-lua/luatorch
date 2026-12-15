@@ -287,6 +287,7 @@ local files = {
   "test_mixture_same_family.lua",
   "test_global_module_hooks.lua",
   "test_transforms_extra.lua",
+  "test_creation_integer_helpers.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
