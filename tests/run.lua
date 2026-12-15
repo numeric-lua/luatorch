@@ -290,6 +290,7 @@ local files = {
   "test_creation_integer_helpers.lua",
   "test_adaptive_log_softmax.lua",
   "test_lkj_cholesky.lua",
+  "test_parametrizations_utils.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

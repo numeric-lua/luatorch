@@ -284,7 +284,10 @@ enumerate the tree (root included in `modules()`/`named_modules()`).
 `get_parameter("a.weight")`/`get_buffer("a.running")` resolve dotted leaves;
 `named_children()` and `buffers()` expose the corresponding collections.
 `parametrize.reparametrize(module)` recomputes all parametrized tensors on
-demand. `nn.register_module_forward_pre_hook(fn)` and
+demand. `nn.utils.orthogonal(module, name?)`/`remove_orthogonal` install an
+eager QR-based orthogonal weight parametrization, and
+`nn.utils.parametrizations` exposes `weight_norm`, `spectral_norm`, and
+`orthogonal` wrappers. `nn.register_module_forward_pre_hook(fn)` and
 `nn.register_module_forward_hook(fn)` attach/remove global hooks that run
 for every module call. `register_state_dict_pre_hook`, `register_state_dict_post_hook`,
 `register_load_state_dict_pre_hook`, and `register_load_state_dict_post_hook`

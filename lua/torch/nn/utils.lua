@@ -505,4 +505,47 @@ function M.clip_grad_value_(parameters, clip_value)
   return parameters
 end
 
+local function orthogonalize(weight)
+  local torch = require("torch")
+  if not torch.is_tensor(weight) or weight:dim() ~= 2 then
+    error("orthogonal expects a 2-D weight matrix", 3)
+  end
+  local q, r = torch.linalg.qr(weight)
+  local columns = q:size(2)
+  local result = torch.zeros_like(q)
+  for j = 1, columns do
+    local diagonal = r:get(j, j)
+    local sign = diagonal < 0 and -1 or 1
+    for i = 1, q:size(1) do
+      result:set(i, j, q:get(i, j) * sign)
+    end
+  end
+  return result
+end
+
+function M.orthogonal(module, name)
+  name = name or "weight"
+  if type(module) ~= "table" or module._parameters == nil then
+    error("orthogonal expects an nn.Module", 3)
+  end
+  return M.parametrize.register_parametrization(module, name, orthogonalize)
+end
+
+function M.remove_orthogonal(module, name)
+  name = name or "weight"
+  return M.parametrize.remove_parametrizations(module, name)
+end
+
+M.parametrizations = {
+  weight_norm = function(module, name, dim)
+    return M.weight_norm(module, name, dim)
+  end,
+  spectral_norm = function(module, name, dim, n_power_iterations, eps)
+    return M.spectral_norm(module, name, dim, n_power_iterations, eps)
+  end,
+  orthogonal = function(module, name)
+    return M.orthogonal(module, name)
+  end,
+}
+
 return M

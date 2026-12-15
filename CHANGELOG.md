@@ -165,7 +165,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.AdaptiveLogSoftmaxWithLoss` adds clustered adaptive softmax output
   layers;
 - `distributions.LKJCholesky` adds the LKJ correlation-Cholesky distribution
-  with Onion sampling and log density.
+  with Onion sampling and log density;
+- `nn.utils.orthogonal`/`remove_orthogonal` and the
+  `nn.utils.parametrizations` wrappers add orthogonal weight parametrization.
 
 ### Tests
 
@@ -318,6 +320,8 @@ All notable changes to luatorch are recorded here. The format follows
   and validation;
 - `tests/test_lkj_cholesky.lua` covers validation, Cholesky/correlation samples,
   log densities, batched concentrations, and malformed inputs;
+- `tests/test_parametrizations_utils.lua` covers weight/spectral norm wrappers,
+  orthogonal square/rectangular weights, removal, and validation;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;
