@@ -437,7 +437,8 @@ probability tables with 1-based labels). `Cauchy` and `Rademacher` expose `entro
 `Poisson`, `Geometric`, `HalfNormal`, `HalfCauchy`, `Kumaraswamy`,
 `Binomial`, and `NegativeBinomial` expose `cdf`/`icdf` where mathematically
 defined; `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed
-simplex sampling and log-probabilities; `TransformedDistribution` composes
+simplex sampling and log-probabilities; `MixtureSameFamily` combines a Categorical mixture with component
+distributions; `Normal` also exposes `variance`; `TransformedDistribution` composes
 base distributions with `transforms.AffineTransform`, `ExpTransform`,
 `SigmoidTransform`, `SoftplusTransform`, `LogitTransform`, `TanhTransform`,
 `PowerTransform`, and `LogTransform`; `Multinomial:covariance()` exposes the covariance matrix. `kl_divergence` supports Normal,

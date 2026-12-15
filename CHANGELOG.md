@@ -152,7 +152,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.special` aliases add regularized incomplete-beta helpers;
 - `TransformedDistribution` and the affine/exp/sigmoid/softplus transforms add
   transformed-distribution support; `Normal:icdf` and the
-  logit/tanh/power/log transforms extend the distribution API.
+  logit/tanh/power/log transforms extend the distribution API;
+- `MixtureSameFamily` adds Categorical mixture distributions and
+  `Normal:variance` completes the normal moments.
 
 ### Tests
 
@@ -290,6 +292,9 @@ All notable changes to luatorch are recorded here. The format follows
   validation;
 - `tests/test_transforms_more.lua` covers Normal inverse CDF, logit/tanh/power/log
   transforms, Jacobians, and shapes;
+- `tests/test_mixture_same_family.lua` covers mixture constructor validation,
+  sampling, log-probabilities, mean/variance, batched mixtures, and shape
+  restrictions;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;

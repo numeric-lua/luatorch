@@ -168,6 +168,7 @@ end
 
 function Normal:mean() return self.loc end
 function Normal:stddev() return self.scale end
+function Normal:variance() return self.scale:pow(2) end
 
 function Normal:entropy()
   return self.scale:log():add(0.5 * math.log(2 * math.pi * math.exp(1)))
@@ -2697,6 +2698,91 @@ function RelaxedOneHotCategorical:log_prob(value)
   value = as_tensor(value, "RelaxedOneHotCategorical value")
   local logs = value:clamp_min(1e-20):log()
   return self.base:log_prob(logs):sub(logs:sum(logs:dim()))
+end
+
+local MixtureSameFamily = {}
+MixtureSameFamily.__index = MixtureSameFamily
+MixtureSameFamily.__name = "MixtureSameFamily"
+
+function MixtureSameFamily.new(mixture_distribution, component_distribution)
+  if mixture_distribution == nil or component_distribution == nil then
+    error("MixtureSameFamily expects mixture and component distributions", 3)
+  end
+  if mixture_distribution.probs == nil then
+    error("MixtureSameFamily expects a Categorical mixture distribution", 3)
+  end
+  local self = setmetatable({
+    mixture_distribution = mixture_distribution,
+    component_distribution = component_distribution,
+  }, MixtureSameFamily)
+  local probs = mixture_distribution.probs
+  if probs:dim() ~= 1 and probs:dim() ~= 2 then
+    error("MixtureSameFamily supports 1-D or 2-D mixture probabilities", 3)
+  end
+  return self
+end
+
+function MixtureSameFamily:_probs()
+  local probs = self.mixture_distribution.probs
+  return probs:div(probs:sum(probs:dim(), true))
+end
+
+function MixtureSameFamily:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("MixtureSameFamily:sample does not support an explicit shape", 3)
+  end
+  local probs = self:_probs()
+  local component_sample = self.component_distribution:sample()
+  if probs:dim() == 1 then
+    local index = self.mixture_distribution:sample():item()
+    return component_sample:select(1, index)
+  end
+  local index = self.mixture_distribution:sample()
+  local result = torch.zeros(probs:size(1), { dtype = component_sample:dtype() })
+  for row = 1, probs:size(1) do
+    result:set(row, component_sample:get(row, index:get(row)))
+  end
+  return result
+end
+
+function MixtureSameFamily:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "MixtureSameFamily value")
+  local probs = self:_probs()
+  local logs = probs:clamp_min(1e-20):log()
+  if probs:dim() == 1 then
+    local expanded = value:dim() == 0 and value:reshape(1) or value
+    local component_log = self.component_distribution:log_prob(expanded)
+    local combined = component_log:add(logs)
+    return combined:logsumexp(1)
+  end
+  local expanded = value:unsqueeze(2):expand(probs:size(1), probs:size(2))
+  local component_log = self.component_distribution:log_prob(expanded)
+  return component_log:add(logs):logsumexp(2)
+end
+
+function MixtureSameFamily:mean()
+  local probs = self:_probs()
+  local mean = self.component_distribution:mean()
+  if probs:dim() == 1 then return probs:mul(mean):sum() end
+  return probs:mul(mean):sum(2)
+end
+
+function MixtureSameFamily:variance()
+  local probs = self:_probs()
+  local mean = self.component_distribution:mean()
+  local variance = self.component_distribution:variance()
+  local second = variance:add(mean:pow(2))
+  if probs:dim() == 1 then
+    return probs:mul(second):sum():sub(probs:mul(mean):sum():pow(2))
+  end
+  local total_mean = probs:mul(mean):sum(2)
+  return probs:mul(second):sum(2):sub(total_mean:pow(2))
+end
+
+M.MixtureSameFamily = function(mixture_distribution, component_distribution)
+  return MixtureSameFamily.new(mixture_distribution, component_distribution)
 end
 
 M.ContinuousBernoulli = function(probs)
