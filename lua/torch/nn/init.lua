@@ -39,6 +39,7 @@ local groups = {
   require("torch.nn.rnn"),
   require("torch.nn.attention"),
   require("torch.nn.transformer"),
+  require("torch.nn.adaptive"),
 }
 
 for _, group in ipairs(groups) do

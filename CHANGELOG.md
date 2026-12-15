@@ -161,7 +161,9 @@ All notable changes to luatorch are recorded here. The format follows
   `LowerCholeskyTransform`, and `MixtureSameFamily:cdf` extend transforms and
   mixtures;
 - `torch.asarray`, `torch.scalar_tensor`, `torch.range`, `torch.gcd`, and
-  `torch.lcm` add creation and integer helpers.
+  `torch.lcm` add creation and integer helpers;
+- `nn.AdaptiveLogSoftmaxWithLoss` adds clustered adaptive softmax output
+  layers.
 
 ### Tests
 
@@ -309,6 +311,9 @@ All notable changes to luatorch are recorded here. The format follows
   transforms, mixture CDFs, and domain validation;
 - `tests/test_creation_integer_helpers.lua` covers asarray, scalar_tensor,
   range with steps, gcd/lcm, and validation;
+- `tests/test_adaptive_log_softmax.lua` covers head/tail construction,
+  normalized log-probabilities, cluster combinations, bias options, gradients,
+  and validation;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;

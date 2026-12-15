@@ -299,6 +299,10 @@ is a CPU-only no-op.
 `nn.Hardshrink(lambd?)`, `nn.Softshrink(lambd?)`, and `nn.Tanhshrink()` wrap
 the corresponding functional shrink operators.
 
+`nn.AdaptiveLogSoftmaxWithLoss(in_features, n_classes, cutoffs, options?)`
+computes class log-probabilities through a shortlist head and clustered tail
+projections.
+
 `nn.SyncBatchNorm(features, opts?)` aliases single-process batch normalization
 and provides `SyncBatchNorm.convert_sync_batchnorm(module)`.
 `nn.LazyInstanceNorm1d/2d/3d(options?)` infer channels on first use.
