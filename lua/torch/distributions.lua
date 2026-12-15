@@ -2573,6 +2573,96 @@ function transforms.LogTransform()
   }
 end
 
+function transforms.AbsTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x) return x:abs() end,
+    inverse = function(y)
+      if y:min():item() < 0 then
+        error("AbsTransform cannot invert negative values", 3)
+      end
+      return y
+    end,
+    log_abs_det_jacobian = function(x) return torch.zeros_like(x) end,
+  }
+end
+
+function transforms.SoftmaxTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x)
+      return x:exp():div(x:exp():sum(-1, true))
+    end,
+    inverse = function(y) return y:log() end,
+    log_abs_det_jacobian = function(x) return x:sum(-1):mul(0) end,
+  }
+end
+
+function transforms.IdentityTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x) return x end,
+    inverse = function(y) return y end,
+    log_abs_det_jacobian = function(x) return torch.zeros_like(x) end,
+  }
+end
+
+function transforms.LowerCholeskyTransform()
+  local torch = get_torch()
+  local function count_to_dim(count)
+    local d = math.floor((math.sqrt(8 * count + 1) - 1) / 2)
+    if d * (d + 1) / 2 ~= count then
+      error("LowerCholeskyTransform expects d*(d+1)/2 elements", 3)
+    end
+    return d
+  end
+  return {
+    forward = function(x)
+      local count = x:numel()
+      local d = count_to_dim(count)
+      local flat = x:flatten()
+      local matrix = torch.zeros(d, d, { dtype = x:dtype() })
+      local index = 0
+      for row = 1, d do
+        for column = 1, row do
+          index = index + 1
+          local value = flat:get(index)
+          if row == column then value = math.exp(value) end
+          matrix:set(row, column, value)
+        end
+      end
+      return matrix
+    end,
+    inverse = function(y)
+      if y:dim() ~= 2 or y:size(1) ~= y:size(2) then
+        error("LowerCholeskyTransform expects a square matrix", 3)
+      end
+      local d = y:size(1)
+      local values = {}
+      for row = 1, d do
+        for column = 1, row do
+          local value = y:get(row, column)
+          if row == column then value = math.log(value) end
+          values[#values + 1] = value
+        end
+      end
+      return torch.tensor(values, { dtype = y:dtype() })
+    end,
+    log_abs_det_jacobian = function(x)
+      local count = x:numel()
+      local d = count_to_dim(count)
+      local flat = x:flatten()
+      local index = 0
+      local total = 0
+      for row = 1, d do
+        index = index + row
+        total = total + flat:get(index)
+      end
+      return torch.tensor(total, { dtype = x:dtype() })
+    end,
+  }
+end
+
 local TransformedDistribution = {}
 TransformedDistribution.__index = TransformedDistribution
 TransformedDistribution.__name = "TransformedDistribution"
@@ -2779,6 +2869,20 @@ function MixtureSameFamily:variance()
   end
   local total_mean = probs:mul(mean):sum(2)
   return probs:mul(second):sum(2):sub(total_mean:pow(2))
+end
+
+function MixtureSameFamily:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "MixtureSameFamily value")
+  local probs = self:_probs()
+  if probs:dim() == 1 then
+    local expanded = value:dim() == 0 and value:reshape(1) or value
+    local component_cdf = self.component_distribution:cdf(expanded)
+    return component_cdf:mul(probs):sum()
+  end
+  local expanded = value:unsqueeze(2):expand(probs:size(1), probs:size(2))
+  local component_cdf = self.component_distribution:cdf(expanded)
+  return component_cdf:mul(probs):sum(2)
 end
 
 M.MixtureSameFamily = function(mixture_distribution, component_distribution)

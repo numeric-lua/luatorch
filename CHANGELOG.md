@@ -156,7 +156,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `MixtureSameFamily` adds Categorical mixture distributions and
   `Normal:variance` completes the normal moments;
 - `nn.register_module_forward_pre_hook`/`register_module_forward_hook` add
-  global module hooks with removable handles.
+  global module hooks with removable handles;
+- `AbsTransform`, `SoftmaxTransform`, `IdentityTransform`,
+  `LowerCholeskyTransform`, and `MixtureSameFamily:cdf` extend transforms and
+  mixtures.
 
 ### Tests
 
@@ -300,6 +303,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_global_module_hooks.lua` covers global pre/post hooks, removal,
   nested modules, local/global composition, argument replacement, and
   validation;
+- `tests/test_transforms_extra.lua` covers abs/softmax/identity/LowerCholesky
+  transforms, mixture CDFs, and domain validation;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;

@@ -441,7 +441,9 @@ simplex sampling and log-probabilities; `MixtureSameFamily` combines a Categoric
 distributions; `Normal` also exposes `variance`; `TransformedDistribution` composes
 base distributions with `transforms.AffineTransform`, `ExpTransform`,
 `SigmoidTransform`, `SoftplusTransform`, `LogitTransform`, `TanhTransform`,
-`PowerTransform`, and `LogTransform`; `Multinomial:covariance()` exposes the covariance matrix. `kl_divergence` supports Normal,
+`PowerTransform`, `LogTransform`, `AbsTransform`, `SoftmaxTransform`,
+`IdentityTransform`, and `LowerCholeskyTransform`; `MixtureSameFamily` also
+exposes `cdf`; `Multinomial:covariance()` exposes the covariance matrix. `kl_divergence` supports Normal,
 Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta,
 MultivariateNormal, LowRankMultivariateNormal, LogNormal, HalfNormal, Chi2,
 Geometric, Dirichlet, Wishart, Weibull, Pareto, and Rademacher pairs.
