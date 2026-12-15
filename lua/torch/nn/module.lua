@@ -25,6 +25,9 @@ function Module.new()
   }, Module)
 end
 
+local global_pre_hooks = {}
+local global_forward_hooks = {}
+
 -- Build a subclass of Module.  Instances get metamethods copied onto the
 -- class itself because Lua looks up metamethods without following __index.
 local function class(name)
@@ -32,7 +35,8 @@ local function class(name)
   cls.__index = cls
   cls.__name = name
   cls.__call = function(self, ...)
-    if self._hooks == nil then
+    if self._hooks == nil and #global_pre_hooks == 0 and
+        #global_forward_hooks == 0 then
       return self:forward(...)
     end
     return Module._call_with_hooks(self, ...)
@@ -55,8 +59,31 @@ function Module:forward()
   error("forward() is not implemented for " .. self:_get_name(), 2)
 end
 
+local function register_global_hook(list, fn)
+  if type(fn) ~= "function" then error("hook must be a function", 3) end
+  list[#list + 1] = fn
+  local handle = { _removed = false }
+  function handle:remove()
+    if self._removed then return end
+    self._removed = true
+    for index = #list, 1, -1 do
+      if list[index] == fn then table.remove(list, index) end
+    end
+  end
+  return handle
+end
+
+function Module.register_module_forward_pre_hook(fn)
+  return register_global_hook(global_pre_hooks, fn)
+end
+
+function Module.register_module_forward_hook(fn)
+  return register_global_hook(global_forward_hooks, fn)
+end
+
 function Module:__call(...)
-  if self._hooks == nil then
+  if self._hooks == nil and #global_pre_hooks == 0 and
+      #global_forward_hooks == 0 then
     return self:forward(...)
   end
   return Module._call_with_hooks(self, ...)
@@ -266,36 +293,46 @@ local function setup_full_backward(module, args, outputs, entries)
 end
 
 function Module._call_with_hooks(self, ...)
-  local hooks = self._hooks
+  local hooks = self._hooks or {}
   local args = pack(...)
 
-  local pre_hooks = hooks.forward_pre
-  if pre_hooks ~= nil and #pre_hooks > 0 then
-    local snapshot = {}
-    for index = 1, #pre_hooks do snapshot[index] = pre_hooks[index] end
-    for index = 1, #snapshot do
-      local result = pack(snapshot[index].fn(self, unpack(args, 1, args.n)))
-      if result.n > 0 and not (result.n == 1 and result[1] == nil) then
-        args = result
+  local function run_pre(list)
+    if list ~= nil and #list > 0 then
+      local snapshot = {}
+      for index = 1, #list do snapshot[index] = list[index] end
+      for index = 1, #snapshot do
+        local entry = snapshot[index]
+        local fn = type(entry) == "table" and entry.fn or entry
+        local result = pack(fn(self, unpack(args, 1, args.n)))
+        if result.n > 0 and not (result.n == 1 and result[1] == nil) then
+          args = result
+        end
       end
     end
   end
+  run_pre(global_pre_hooks)
+  run_pre(hooks.forward_pre)
 
   local outputs = pack(self:forward(unpack(args, 1, args.n)))
   local input_argument = packed_argument(args)
 
-  local forward_hooks = hooks.forward
-  if forward_hooks ~= nil and #forward_hooks > 0 then
-    local snapshot = {}
-    for index = 1, #forward_hooks do snapshot[index] = forward_hooks[index] end
-    for index = 1, #snapshot do
-      local result = pack(snapshot[index].fn(self, input_argument,
-        packed_argument(outputs)))
-      if result.n > 0 and not (result.n == 1 and result[1] == nil) then
-        outputs = result
+  local function run_forward(list)
+    if list ~= nil and #list > 0 then
+      local snapshot = {}
+      for index = 1, #list do snapshot[index] = list[index] end
+      for index = 1, #snapshot do
+        local entry = snapshot[index]
+        local fn = type(entry) == "table" and entry.fn or entry
+        local result = pack(fn(self, input_argument,
+          packed_argument(outputs)))
+        if result.n > 0 and not (result.n == 1 and result[1] == nil) then
+          outputs = result
+        end
       end
     end
   end
+  run_forward(hooks.forward)
+  run_forward(global_forward_hooks)
 
   local backward_hooks = hooks.full_backward
   if backward_hooks ~= nil and #backward_hooks > 0 and torch.is_grad_enabled() then

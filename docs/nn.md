@@ -284,7 +284,9 @@ enumerate the tree (root included in `modules()`/`named_modules()`).
 `get_parameter("a.weight")`/`get_buffer("a.running")` resolve dotted leaves;
 `named_children()` and `buffers()` expose the corresponding collections.
 `parametrize.reparametrize(module)` recomputes all parametrized tensors on
-demand. `register_state_dict_pre_hook`, `register_state_dict_post_hook`,
+demand. `nn.register_module_forward_pre_hook(fn)` and
+`nn.register_module_forward_hook(fn)` attach/remove global hooks that run
+for every module call. `register_state_dict_pre_hook`, `register_state_dict_post_hook`,
 `register_load_state_dict_pre_hook`, and `register_load_state_dict_post_hook`
 attach removable state-dict hooks; `nn.utils.stateless.functional_call(module,
 parameters, buffers, ...)` evaluates a module with temporary tensors.

@@ -154,7 +154,9 @@ All notable changes to luatorch are recorded here. The format follows
   transformed-distribution support; `Normal:icdf` and the
   logit/tanh/power/log transforms extend the distribution API;
 - `MixtureSameFamily` adds Categorical mixture distributions and
-  `Normal:variance` completes the normal moments.
+  `Normal:variance` completes the normal moments;
+- `nn.register_module_forward_pre_hook`/`register_module_forward_hook` add
+  global module hooks with removable handles.
 
 ### Tests
 
@@ -295,6 +297,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_mixture_same_family.lua` covers mixture constructor validation,
   sampling, log-probabilities, mean/variance, batched mixtures, and shape
   restrictions;
+- `tests/test_global_module_hooks.lua` covers global pre/post hooks, removal,
+  nested modules, local/global composition, argument replacement, and
+  validation;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;
