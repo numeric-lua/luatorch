@@ -176,7 +176,9 @@ zeroes `ceil(sparsity * rows)` random rows in each column of a 2-D tensor.
 | `nn.AdaptiveMaxPool1d(output_size)` | adaptive max pooling for NCL |
 | `nn.AdaptiveMaxPool2d(output_size)` | adaptive max pooling for NCHW |
 | `nn.AdaptiveAvgPool3d(output_size)` | adaptive average pooling for NCDHW |
-| `nn.AdaptiveMaxPool3d(output_size)` | adaptive max pooling for NCDHW |
+| `nn.AdaptiveMaxPool3d(output_size)`
+| `nn.FractionalMaxPool2d(kernel_size, output_size, return_indices?, random_samples?)` | fractional max pooling over NCHW |
+| `nn.FractionalMaxPool3d(kernel_size, output_size, return_indices?, random_samples?)` | fractional max pooling over NCDHW | | adaptive max pooling for NCDHW |
 | `nn.MaxPool3d(kernel, stride?, padding?, dilation?, ceil_mode?)` | max pooling for NCDHW |
 | `nn.AvgPool3d(kernel, stride?, padding?, ceil_mode?, count_include_pad?)` | average pooling for NCDHW |
 | `nn.LPPool1d(norm_type, kernel, stride?, padding?, ceil_mode?)` | Lp pooling for NCL |
@@ -544,6 +546,7 @@ F.one_hot(labels, num_classes?) / F.embedding(indices, weight, ...)
 F.embedding_bag(indices, weight, offsets?, ..., mode?)
 F.upsample(x, size?, scale_factor?, mode?, align_corners?)
 F.upsample_nearest(x, size?, scale_factor?) / F.upsample_bilinear(...) / F.upsample_bicubic(...)
+F.fractional_max_pool2d(x, output_size, random_samples?) / F.fractional_max_pool3d(...)
 F.hardshrink(x, lambd?) / F.softshrink(x, lambd?) / F.tanhshrink(x)
 F.bilinear(x1, x2, weight, bias?)
 F.unflatten(x, dim, sizes)

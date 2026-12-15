@@ -170,7 +170,9 @@ All notable changes to luatorch are recorded here. The format follows
   `nn.utils.parametrizations` wrappers add orthogonal weight parametrization;
 - `torch.is_inference_mode_enabled`, anomaly flags,
   `Module:register_full_backward_pre_hook`, and `Module:share_memory` add
-  runtime mode and hook compatibility.
+  runtime mode and hook compatibility;
+- `F.fractional_max_pool2d`/`fractional_max_pool3d` and
+  `nn.FractionalMaxPool2d`/`FractionalMaxPool3d` add fractional max pooling.
 
 ### Tests
 
@@ -327,6 +329,8 @@ All notable changes to luatorch are recorded here. The format follows
   orthogonal square/rectangular weights, removal, and validation;
 - `tests/test_grad_modes_hooks.lua` covers inference-mode tracking, anomaly
   flags, backward pre hooks, share_memory, and validation;
+- `tests/test_fractional_pooling.lua` covers 2-D/3-D fractional pooling,
+  modules, return_indices, dtypes, index bounds, and validation;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;

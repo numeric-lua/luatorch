@@ -2507,4 +2507,146 @@ function F.upsample_bicubic(input, size, scale_factor, align_corners)
   })
 end
 
+local function fractional_output_shape(input, output_size, rank)
+  local shape = {}
+  for i = 1, rank do
+    local out_dim = output_size[i]
+    if out_dim == nil then
+      error("fractional_max_pool expects output_size for every spatial dim", 3)
+    end
+    shape[i] = out_dim
+  end
+  return shape
+end
+
+function F.fractional_max_pool2d(input, output_size, random_samples)
+  if input:dim() ~= 4 then
+    error("fractional_max_pool2d expects NCHW input", 3)
+  end
+  local N, C, H, W = input:sizes()[1], input:sizes()[2], input:sizes()[3],
+    input:sizes()[4]
+  local out_h, out_w = fractional_output_shape(input, output_size, 2)[1],
+    fractional_output_shape(input, output_size, 2)[2]
+  if out_h < 1 or out_w < 1 then
+    error("fractional_max_pool2d output_size must be positive", 3)
+  end
+  local samples = random_samples
+  if samples == nil then
+    samples = torch.rand(N, C, 2)
+  else
+    if samples:dim() ~= 3 or samples:size(1) ~= N or samples:size(2) ~= C or
+        samples:size(3) < 2 then
+      error("fractional_max_pool2d random_samples shape mismatch", 3)
+    end
+  end
+  local output = torch.zeros(N, C, out_h, out_w, { dtype = input:dtype() })
+  local indices = torch.zeros(N, C, out_h, out_w, { dtype = torch.int64 })
+  for n = 1, N do
+    for c = 1, C do
+      for oh = 1, out_h do
+        local cell_h = H / out_h
+        local win_h = math.min(H, math.ceil(cell_h))
+        local start_h = math.floor((oh - 1 + samples:get(n, c, 1)) * cell_h)
+        if start_h + win_h > H then start_h = H - win_h end
+        if start_h < 0 then start_h = 0 end
+        for ow = 1, out_w do
+          local cell_w = W / out_w
+          local win_w = math.min(W, math.ceil(cell_w))
+          local start_w = math.floor((ow - 1 + samples:get(n, c, 2)) * cell_w)
+          if start_w + win_w > W then start_w = W - win_w end
+          if start_w < 0 then start_w = 0 end
+          local best, best_index = nil, nil
+          for i = 0, win_h - 1 do
+            for j = 0, win_w - 1 do
+              local h = start_h + i + 1
+              local w = start_w + j + 1
+              local value = input:get(n, c, h, w)
+              local index = ((n - 1) * C + (c - 1)) * H * W +
+                (h - 1) * W + w
+              if best == nil or value > best then
+                best = value
+                best_index = index
+              end
+            end
+          end
+          output:set(n, c, oh, ow, best)
+          indices:set(n, c, oh, ow, best_index)
+        end
+      end
+    end
+  end
+  return output, indices
+end
+
+function F.fractional_max_pool3d(input, output_size, random_samples)
+  if input:dim() ~= 5 then
+    error("fractional_max_pool3d expects NCDHW input", 3)
+  end
+  local sizes = input:sizes()
+  local N, C, D, H, W = sizes[1], sizes[2], sizes[3], sizes[4], sizes[5]
+  local shape = fractional_output_shape(input, output_size, 3)
+  local out_d, out_h, out_w = shape[1], shape[2], shape[3]
+  if out_d < 1 or out_h < 1 or out_w < 1 then
+    error("fractional_max_pool3d output_size must be positive", 3)
+  end
+  local samples = random_samples
+  if samples == nil then
+    samples = torch.rand(N, C, 3)
+  else
+    if samples:dim() ~= 3 or samples:size(1) ~= N or samples:size(2) ~= C or
+        samples:size(3) < 3 then
+      error("fractional_max_pool3d random_samples shape mismatch", 3)
+    end
+  end
+  local output = torch.zeros(N, C, out_d, out_h, out_w,
+    { dtype = input:dtype() })
+  local indices = torch.zeros(N, C, out_d, out_h, out_w,
+    { dtype = torch.int64 })
+  for n = 1, N do
+    for c = 1, C do
+      for od = 1, out_d do
+        local cell_d = D / out_d
+        local win_d = math.min(D, math.ceil(cell_d))
+        local start_d = math.floor((od - 1 + samples:get(n, c, 1)) * cell_d)
+        if start_d + win_d > D then start_d = D - win_d end
+        if start_d < 0 then start_d = 0 end
+        for oh = 1, out_h do
+          local cell_h = H / out_h
+          local win_h = math.min(H, math.ceil(cell_h))
+          local start_h = math.floor((oh - 1 + samples:get(n, c, 2)) * cell_h)
+          if start_h + win_h > H then start_h = H - win_h end
+          if start_h < 0 then start_h = 0 end
+          for ow = 1, out_w do
+            local cell_w = W / out_w
+            local win_w = math.min(W, math.ceil(cell_w))
+            local start_w = math.floor((ow - 1 + samples:get(n, c, 3)) * cell_w)
+            if start_w + win_w > W then start_w = W - win_w end
+            if start_w < 0 then start_w = 0 end
+            local best, best_index = nil, nil
+            for i = 0, win_d - 1 do
+              for j = 0, win_h - 1 do
+                for k = 0, win_w - 1 do
+                  local d = start_d + i + 1
+                  local h = start_h + j + 1
+                  local w = start_w + k + 1
+                  local value = input:get(n, c, d, h, w)
+                  local index = (((n - 1) * C + (c - 1)) * D + (d - 1)) * H * W
+                    + (h - 1) * W + w
+                  if best == nil or value > best then
+                    best = value
+                    best_index = index
+                  end
+                end
+              end
+            end
+            output:set(n, c, od, oh, ow, best)
+            indices:set(n, c, od, oh, ow, best_index)
+          end
+        end
+      end
+    end
+  end
+  return output, indices
+end
+
 return F

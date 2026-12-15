@@ -443,7 +443,35 @@ local MaxUnpool1d = make_unpool("MaxUnpool1d", 1)
 local MaxUnpool2d = make_unpool("MaxUnpool2d", 2)
 local MaxUnpool3d = make_unpool("MaxUnpool3d", 3)
 
+local function make_fractional_pool(name, rank, fn)
+  local cls = Module.class(name)
+  function cls.new(kernel_size, output_size, return_indices, random_samples)
+    if type(output_size) ~= "table" then
+      error(name .. ": output_size must be a table", 3)
+    end
+    local self = setmetatable(Module.new(), cls)
+    self.kernel_size = kernel_size
+    self.output_size = output_size
+    self.return_indices = return_indices and true or false
+    self.random_samples = random_samples
+    return self
+  end
+  function cls:forward(input)
+    local output, indices = fn(input, self.output_size, self.random_samples)
+    if self.return_indices then return output, indices end
+    return output
+  end
+  return cls
+end
+
+local FractionalMaxPool2d = make_fractional_pool("FractionalMaxPool2d", 2,
+  F.fractional_max_pool2d)
+local FractionalMaxPool3d = make_fractional_pool("FractionalMaxPool3d", 3,
+  F.fractional_max_pool3d)
+
 return {
+  FractionalMaxPool2d = FractionalMaxPool2d,
+  FractionalMaxPool3d = FractionalMaxPool3d,
   MaxPool2d = MaxPool2d,
   AvgPool2d = AvgPool2d,
   AdaptiveAvgPool2d = AdaptiveAvgPool2d,

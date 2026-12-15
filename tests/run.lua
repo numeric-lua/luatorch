@@ -292,6 +292,7 @@ local files = {
   "test_lkj_cholesky.lua",
   "test_parametrizations_utils.lua",
   "test_grad_modes_hooks.lua",
+  "test_fractional_pooling.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
