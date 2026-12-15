@@ -125,7 +125,8 @@ local function release_backward_handles(module)
 end
 
 local function hooks_empty(hooks)
-  for _, kind in ipairs({ "forward_pre", "forward", "full_backward" }) do
+  for _, kind in ipairs({ "forward_pre", "forward", "full_backward",
+    "full_backward_pre" }) do
     local list = hooks[kind]
     if list ~= nil and #list > 0 then
       return false
@@ -196,6 +197,14 @@ function Module:register_full_backward_hook(fn)
   return register_module_hook(self, "full_backward", fn)
 end
 
+function Module:register_full_backward_pre_hook(fn)
+  return register_module_hook(self, "full_backward_pre", fn)
+end
+
+function Module:share_memory()
+  return self
+end
+
 local function collect_tensor_positions(values)
   local result = {}
   for index = 1, values.n do
@@ -206,7 +215,8 @@ local function collect_tensor_positions(values)
   return result
 end
 
-local function setup_full_backward(module, args, outputs, entries)
+local function setup_full_backward(module, args, outputs, entries,
+    pre_entries)
   local input_positions = collect_tensor_positions(args)
   local output_positions = collect_tensor_positions(outputs)
   if #input_positions > 1 then
@@ -236,6 +246,20 @@ local function setup_full_backward(module, args, outputs, entries)
   module._module_backward_handles = handles
   local grad_output = nil
 
+  local function run_pre_hooks(gradient)
+    local result = gradient
+    for index = 1, #(pre_entries or {}) do
+      local replacement = pre_entries[index].fn(module, result)
+      if replacement ~= nil then
+        if not torch.is_tensor(replacement) then
+          error("full backward pre hook must return a Tensor or nil", 0)
+        end
+        result = replacement
+      end
+    end
+    return result
+  end
+
   local function run_output_only_hooks(gradient)
     for index = 1, #entries do
       local replacement = entries[index].fn(module, nil, gradient)
@@ -248,6 +272,12 @@ local function setup_full_backward(module, args, outputs, entries)
   -- The output hook captures grad_output first; the input hook below consumes
   -- it.  Registering it first also handles modules whose input is the output.
   handles[#handles + 1] = output:register_hook(function(gradient)
+    local ok_pre, replaced = pcall(run_pre_hooks, gradient)
+    if not ok_pre then
+      release_backward_handles(module)
+      error(replaced, 0)
+    end
+    gradient = replaced
     grad_output = gradient
     if input ~= nil then
       return nil
@@ -335,10 +365,21 @@ function Module._call_with_hooks(self, ...)
   run_forward(global_forward_hooks)
 
   local backward_hooks = hooks.full_backward
-  if backward_hooks ~= nil and #backward_hooks > 0 and torch.is_grad_enabled() then
+  local backward_pre_hooks = hooks.full_backward_pre
+  local has_backward = (backward_hooks ~= nil and #backward_hooks > 0) or
+    (backward_pre_hooks ~= nil and #backward_pre_hooks > 0)
+  if has_backward and torch.is_grad_enabled() then
     local snapshot = {}
-    for index = 1, #backward_hooks do snapshot[index] = backward_hooks[index] end
-    setup_full_backward(self, args, outputs, snapshot)
+    if backward_hooks ~= nil then
+      for index = 1, #backward_hooks do snapshot[index] = backward_hooks[index] end
+    end
+    local pre_snapshot = {}
+    if backward_pre_hooks ~= nil then
+      for index = 1, #backward_pre_hooks do
+        pre_snapshot[index] = backward_pre_hooks[index]
+      end
+    end
+    setup_full_backward(self, args, outputs, snapshot, pre_snapshot)
   end
 
   return unpack(outputs, 1, outputs.n)

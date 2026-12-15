@@ -283,6 +283,9 @@ walks a dotted path, and `children()`, `modules()`, and `named_modules(prefix?)`
 enumerate the tree (root included in `modules()`/`named_modules()`).
 `get_parameter("a.weight")`/`get_buffer("a.running")` resolve dotted leaves;
 `named_children()` and `buffers()` expose the corresponding collections.
+`Module:register_full_backward_pre_hook(fn)` adds a removable hook that runs
+with `grad_output` before backward hooks; `Module:share_memory()` is a
+single-process compatibility no-op.
 `parametrize.reparametrize(module)` recomputes all parametrized tensors on
 demand. `nn.utils.orthogonal(module, name?)`/`remove_orthogonal` install an
 eager QR-based orthogonal weight parametrization, and

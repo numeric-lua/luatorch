@@ -167,7 +167,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `distributions.LKJCholesky` adds the LKJ correlation-Cholesky distribution
   with Onion sampling and log density;
 - `nn.utils.orthogonal`/`remove_orthogonal` and the
-  `nn.utils.parametrizations` wrappers add orthogonal weight parametrization.
+  `nn.utils.parametrizations` wrappers add orthogonal weight parametrization;
+- `torch.is_inference_mode_enabled`, anomaly flags,
+  `Module:register_full_backward_pre_hook`, and `Module:share_memory` add
+  runtime mode and hook compatibility.
 
 ### Tests
 
@@ -322,6 +325,8 @@ All notable changes to luatorch are recorded here. The format follows
   log densities, batched concentrations, and malformed inputs;
 - `tests/test_parametrizations_utils.lua` covers weight/spectral norm wrappers,
   orthogonal square/rectangular weights, removal, and validation;
+- `tests/test_grad_modes_hooks.lua` covers inference-mode tracking, anomaly
+  flags, backward pre hooks, share_memory, and validation;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;

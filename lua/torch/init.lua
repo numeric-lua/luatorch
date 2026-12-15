@@ -1349,16 +1349,24 @@ function torch.enable_grad(fn)
   return result
 end
 
+local inference_depth = 0
+
 function torch.inference_mode(fn)
   if type(fn) ~= "function" then
     error("torch.inference_mode expects a function", 2)
   end
   local previous = lib.lt_is_grad_enabled()
   lib.lt_set_grad_enabled(0)
+  inference_depth = inference_depth + 1
   local ok, result = pcall(fn)
+  inference_depth = inference_depth - 1
   lib.lt_set_grad_enabled(previous)
   if not ok then error(result, 0) end
   return result
+end
+
+function torch.is_inference_mode_enabled()
+  return inference_depth > 0
 end
 
 -- Autograd numerical gradient checker.-- Autograd numerical gradient checker.  Kept in Lua so it exercises the same
@@ -1522,6 +1530,19 @@ function torch.autograd_forward_unpack_dual(dual)
 end
 
 torch.autograd = torch.autograd or {}
+
+local anomaly_enabled = false
+
+function torch.autograd.set_detect_anomaly(enabled)
+  anomaly_enabled = enabled and true or false
+end
+
+function torch.autograd.is_anomaly_enabled()
+  return anomaly_enabled
+end
+
+torch.is_anomaly_enabled = torch.autograd.is_anomaly_enabled
+
 local dual_level_count = 0
 
 torch.autograd.forward_ad = {

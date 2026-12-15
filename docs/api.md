@@ -392,6 +392,10 @@ virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 `torch.get_default_tensor_type()` configure/query the legacy default tensor
 type and update the default dtype accordingly.
 
+`torch.is_inference_mode_enabled()`, `torch.autograd.set_detect_anomaly`,
+`torch.autograd.is_anomaly_enabled`, and `torch.is_anomaly_enabled` track
+inference/anomaly modes.
+
 `torch.set_float32_matmul_precision("highest"|"high"|"medium")` and
 `torch.get_float32_matmul_precision()` configure matmul precision;
 `torch.use_deterministic_algorithms`, `torch.are_deterministic_algorithms_enabled`,
