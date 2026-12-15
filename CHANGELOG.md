@@ -163,7 +163,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.asarray`, `torch.scalar_tensor`, `torch.range`, `torch.gcd`, and
   `torch.lcm` add creation and integer helpers;
 - `nn.AdaptiveLogSoftmaxWithLoss` adds clustered adaptive softmax output
-  layers.
+  layers;
+- `distributions.LKJCholesky` adds the LKJ correlation-Cholesky distribution
+  with Onion sampling and log density.
 
 ### Tests
 
@@ -314,6 +316,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_adaptive_log_softmax.lua` covers head/tail construction,
   normalized log-probabilities, cluster combinations, bias options, gradients,
   and validation;
+- `tests/test_lkj_cholesky.lua` covers validation, Cholesky/correlation samples,
+  log densities, batched concentrations, and malformed inputs;
 - `tests/test_transformed_distribution.lua` covers transform round-trips,
   samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
   validation;

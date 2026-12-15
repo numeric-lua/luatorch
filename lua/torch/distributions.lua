@@ -2889,6 +2889,125 @@ M.MixtureSameFamily = function(mixture_distribution, component_distribution)
   return MixtureSameFamily.new(mixture_distribution, component_distribution)
 end
 
+local LKJCholesky = {}
+LKJCholesky.__index = LKJCholesky
+LKJCholesky.__name = "LKJCholesky"
+
+function LKJCholesky.new(dim, concentration)
+  local torch = get_torch()
+  if type(dim) ~= "number" or dim < 2 or dim % 1 ~= 0 then
+    error("LKJCholesky expects dim >= 2", 3)
+  end
+  concentration = concentration or 1
+  if not torch.is_tensor(concentration) then
+    concentration = torch.tensor(concentration, { dtype = torch.float64 })
+  end
+  if concentration:min():item() <= 0 then
+    error("LKJCholesky concentration must be positive", 3)
+  end
+  return setmetatable({ dim = dim, concentration = concentration },
+    LKJCholesky)
+end
+
+function LKJCholesky:_etas()
+  if self.concentration:numel() == 1 then
+    return { self.concentration:item() }, false
+  end
+  local list = {}
+  for i = 1, self.concentration:numel() do
+    list[i] = self.concentration:flatten():get(i)
+  end
+  return list, true
+end
+
+function LKJCholesky:sample(shape)
+  local torch = get_torch()
+  if shape ~= nil then
+    error("LKJCholesky:sample does not support an explicit shape", 3)
+  end
+  local etas, batched = self:_etas()
+  local d = self.dim
+  local dtype = self.concentration:dtype()
+  local samples = {}
+  for batch = 1, #etas do
+    local eta = etas[batch]
+    local matrix = torch.zeros(d, d, { dtype = dtype })
+    matrix:set(1, 1, 1)
+    local marginal = eta + 0.5 * (d - 2)
+    for row = 2, d do
+      local offset = math.max(0, row - 2)
+      local conc1 = offset + 0.5
+      local conc0 = marginal - 0.5 * offset
+      local beta = Beta.new(
+        torch.tensor(conc1, { dtype = torch.float64 }),
+        torch.tensor(conc0, { dtype = torch.float64 }))
+      local y = beta:sample():item()
+      local norm = 0
+      local normals = {}
+      for column = 1, row - 1 do
+        local u = torch.randn(1):item()
+        normals[column] = u
+        norm = norm + u * u
+      end
+      local radius = math.sqrt(y)
+      for column = 1, row - 1 do
+        local value = 0
+        if norm > 0 then value = radius * normals[column] / math.sqrt(norm) end
+        matrix:set(row, column, value)
+      end
+      local diagonal = math.sqrt(math.max(1 - y, 1e-300))
+      matrix:set(row, row, diagonal)
+    end
+    samples[batch] = matrix
+  end
+  if not batched then return samples[1] end
+  return torch.stack(samples, 1)
+end
+
+function LKJCholesky:log_prob(value)
+  local torch = get_torch()
+  value = as_tensor(value, "LKJCholesky value")
+  local d = self.dim
+  if value:dim() < 2 or value:size(-2) ~= d or value:size(-1) ~= d then
+    error("LKJCholesky expects a d x d matrix", 3)
+  end
+  local etas, batched = self:_etas()
+  local results = {}
+  local dm1 = d - 1
+  for batch = 1, #etas do
+    local eta = etas[batch]
+    local matrix = value
+    if batched then
+      local index = {}
+      for i = 1, value:dim() - 2 do index[i] = 1 end
+      matrix = value:select(1, batch)
+    end
+    local unnormalized = 0
+    for i = 2, d do
+      local diag = matrix:get(i, i)
+      local order = 2 * (eta - 1) + d - i
+      unnormalized = unnormalized + order * math.log(diag)
+    end
+    local alpha = eta + 0.5 * dm1
+    local pi_constant = 0.5 * dm1 * math.log(math.pi)
+    local numerator = 0
+    for j = 1, dm1 do
+      numerator = numerator + scalar_lgamma(alpha - 0.5 - 0.5 * (j - 1))
+    end
+    local multigamma = dm1 * (dm1 - 1) / 4 * math.log(math.pi) + numerator
+    local normalize_term = pi_constant + multigamma - dm1 * scalar_lgamma(alpha)
+    results[batch] = unnormalized - normalize_term
+  end
+  if not batched then
+    return torch.tensor(results[1], { dtype = torch.float64 })
+  end
+  return torch.tensor(results, { dtype = torch.float64 })
+end
+
+M.LKJCholesky = function(dim, concentration)
+  return LKJCholesky.new(dim, concentration)
+end
+
 M.ContinuousBernoulli = function(probs)
   return ContinuousBernoulli.new(probs)
 end
