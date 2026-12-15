@@ -365,3 +365,8 @@ assert(replay:iter()():equal(epoch_one))
 `torch.utils.data` also provides `IterableDataset` and `Sampler` base classes,
 `default_collate(batch)` / `default_convert(data)` helpers, and
 `get_worker_info()` (returns `nil` in single-process mode).
+
+`DataLoader` accepts both indexable datasets (`size`/`get`) and
+`IterableDataset` implementations (`__iter__` returning a sample function).
+Iterable datasets support `batch_size`, `drop_last`, `collate_fn`, and
+single-process operation (`num_workers=0` only).

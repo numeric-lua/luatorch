@@ -1059,16 +1059,33 @@ end
 --                 `shuffle`, and supplies its own `drop_last`;
 --   collate_fn    function(samples) -> batch, replacing the default collation.
 function DataLoader.new(dataset, options)
-  if not (type(dataset) == "table" and dataset.size and dataset.get) then
-    error("DataLoader expects a Dataset", 3)
+  local iterable = type(dataset) == "table" and dataset.get == nil and
+    (dataset.__iter__ ~= nil or dataset.iter ~= nil)
+  if not iterable and not (type(dataset) == "table" and dataset.size and
+      dataset.get) then
+    error("DataLoader expects a Dataset or IterableDataset", 3)
   end
   options = options or {}
   local self = setmetatable({}, DataLoader)
   self.dataset = dataset
+  self.iterable = iterable
   self.seed = options.seed
   self.num_workers = options.num_workers or 0
 
-  if options.batch_sampler ~= nil then
+  if iterable then
+    if options.batch_sampler ~= nil or options.sampler ~= nil or
+        options.shuffle then
+      error("DataLoader: IterableDataset does not support samplers or shuffle", 3)
+    end
+    if (options.num_workers or 0) > 0 then
+      error("DataLoader: IterableDataset requires num_workers=0", 3)
+    end
+    self.batch_size = options.batch_size or 1
+    self.drop_last = options.drop_last and true or false
+    self.batch_sampler = nil
+    self.sampler = nil
+    self.shuffle = false
+  elseif options.batch_sampler ~= nil then
     if options.batch_size ~= nil then
       error("DataLoader: batch_sampler is mutually exclusive with batch_size", 3)
     end
@@ -1290,6 +1307,9 @@ end
 --   for inputs, targets in loader:iter() do ...
 --   local first = loader:iter()()
 function DataLoader:iter()
+  if self.iterable then
+    return self:_iterable_iter()
+  end
   local dataset = self.dataset
   local total = dataset:size()
   local batch_indices = self:_epoch_batches(total)
@@ -1340,6 +1360,11 @@ function DataLoader:close()
 end
 
 function DataLoader:__tostring()
+  if self.iterable then
+    return string.format(
+      "DataLoader(iterable, batch_size=%s, num_workers=%d)",
+      tostring(self.batch_size), self.num_workers)
+  end
   return string.format(
     "DataLoader(%d samples, batch_size=%s, shuffle=%s, num_workers=%d, prefetch=%d)",
     self.dataset:size(), tostring(self.batch_size), tostring(self.shuffle),
@@ -1425,6 +1450,76 @@ end
 
 local function get_worker_info()
   return nil
+end
+
+local IterableIterator = {}
+IterableIterator.__index = IterableIterator
+IterableIterator.__typename = "DataLoaderIterableIterator"
+
+IterableIterator.__call = function(iterator)
+  return iterator:next()
+end
+
+function DataLoader:_iterable_iter()
+  local source
+  if self.dataset.__iter__ ~= nil then
+    source = self.dataset:__iter__()
+  else
+    source = self.dataset:iter()
+  end
+  if type(source) ~= "function" then
+    error("DataLoader: IterableDataset:__iter__() must return a function", 2)
+  end
+  local iterator = setmetatable({
+    loader = self,
+    next_sample = source,
+    batch_size = self.batch_size,
+    drop_last = self.drop_last,
+    collate_fn = self.collate_fn,
+    closed = false,
+    exhausted = false,
+  }, IterableIterator)
+  self._iterators[iterator] = true
+  return iterator
+end
+
+function IterableIterator:next()
+  if self.closed or self.exhausted then
+    self:close()
+    return nil
+  end
+  local samples = {}
+  local count = 0
+  while count < self.batch_size do
+    local ok, sample = pcall(self.next_sample)
+    if not ok then
+      self:close()
+      error("DataLoader: iterable failed: " .. tostring(sample), 0)
+    end
+    if sample == nil then break end
+    count = count + 1
+    samples[count] = sample
+  end
+  if count == 0 or (count < self.batch_size and self.drop_last) then
+    self:close()
+    return nil
+  end
+  local result
+  if self.collate_fn then
+    result = pack(self.collate_fn(samples))
+  else
+    result = pack(default_collate(samples))
+  end
+  if count < self.batch_size then self.exhausted = true end
+  return unpack(result, 1, result.n)
+end
+
+function IterableIterator:close()
+  if self.closed then return end
+  self.closed = true
+  if self.loader then self.loader._iterators[self] = nil end
+  self.next_sample = nil
+  self.collate_fn = nil
 end
 
 return {
