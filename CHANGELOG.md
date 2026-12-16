@@ -8,12 +8,16 @@ All notable changes to luatorch are recorded here. The format follows
 ### Added
 
 - `kl_divergence` gains ClosedForms for ContinuousBernoulli, Binomial,
-  Multinomial, OneHotCategorical, and Uniform families.
+  Multinomial, OneHotCategorical, and Uniform families;
+- `Module:state_dict` accepts `destination`, `prefix`, and `keep_vars`
+  options.
 
 ### Tests
 
 - `tests/test_kl_more.lua` covers new KL families, equal-count constraints,
-  uniform support containment, and mixed-family errors.
+  uniform support containment, and mixed-family errors;
+- `tests/test_state_dict_args.lua` covers destination merging, prefixes,
+  keep_vars, recursive keys, hooks, and validation;
 
 ## [0.138.0] — 2026-12-15
 

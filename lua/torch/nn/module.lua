@@ -740,25 +740,47 @@ function Module:register_load_state_dict_post_hook(fn)
   return make_state_hook(self._load_state_dict_post_hooks, fn)
 end
 
-function Module:state_dict()
+local function collect_state(module, result, prefix, keep_vars)
+  local function snapshot(tensor)
+    if keep_vars then return tensor end
+    return tensor:detach():clone()
+  end
+  for _, name in ipairs(module._parameter_order) do
+    result[prefix .. name] = snapshot(module._parameters[name])
+  end
+  for _, name in ipairs(module._buffer_order) do
+    result[prefix .. name] = snapshot(module._buffers[name])
+  end
+  for _, name in ipairs(module._module_order) do
+    local child = module._modules[name]
+    if child._state_dict_pre_hooks ~= nil then
+      for _, hook in ipairs(child._state_dict_pre_hooks) do hook(child) end
+    end
+    collect_state(child, result, prefix .. name .. ".", keep_vars)
+    if child._state_dict_post_hooks ~= nil then
+      for _, hook in ipairs(child._state_dict_post_hooks) do
+        hook(child, result)
+      end
+    end
+  end
+end
+
+function Module:state_dict(destination, prefix, keep_vars)
+  if destination ~= nil and type(destination) ~= "table" then
+    error("state_dict destination must be a table", 2)
+  end
+  if prefix ~= nil and type(prefix) ~= "string" then
+    error("state_dict prefix must be a string", 2)
+  end
+  local result = destination or {}
+  prefix = prefix or ""
+  keep_vars = keep_vars and true or false
   if self._state_dict_pre_hooks ~= nil then
     for _, hook in ipairs(self._state_dict_pre_hooks) do hook(self) end
   end
-  local result = {}
   -- Detached clones: mutating the model afterwards must not silently
   -- change a snapshot the caller intends to save or reload.
-  for _, name in ipairs(self._parameter_order) do
-    result[name] = self._parameters[name]:detach():clone()
-  end
-  for _, name in ipairs(self._buffer_order) do
-    result[name] = self._buffers[name]:detach():clone()
-  end
-  for _, name in ipairs(self._module_order) do
-    local child = self._modules[name]:state_dict()
-    for key, value in pairs(child) do
-      result[name .. "." .. key] = value
-    end
-  end
+  collect_state(self, result, prefix, keep_vars)
   if self._state_dict_post_hooks ~= nil then
     for _, hook in ipairs(self._state_dict_post_hooks) do hook(self, result) end
   end

@@ -294,7 +294,9 @@ eager QR-based orthogonal weight parametrization, and
 `nn.utils.parametrizations` exposes `weight_norm`, `spectral_norm`, and
 `orthogonal` wrappers. `nn.register_module_forward_pre_hook(fn)` and
 `nn.register_module_forward_hook(fn)` attach/remove global hooks that run
-for every module call. `register_state_dict_pre_hook`, `register_state_dict_post_hook`,
+for every module call. `state_dict(destination?, prefix?, keep_vars?)` supports filling an existing
+table, key prefixes, and live parameter references.
+`register_state_dict_pre_hook`, `register_state_dict_post_hook`,
 `register_load_state_dict_pre_hook`, and `register_load_state_dict_post_hook`
 attach removable state-dict hooks; `nn.utils.stateless.functional_call(module,
 parameters, buffers, ...)` evaluates a module with temporary tensors.
