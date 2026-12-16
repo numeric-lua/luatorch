@@ -3,6 +3,18 @@
 All notable changes to luatorch are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### Added
+
+- `kl_divergence` gains ClosedForms for ContinuousBernoulli, Binomial,
+  Multinomial, OneHotCategorical, and Uniform families.
+
+### Tests
+
+- `tests/test_kl_more.lua` covers new KL families, equal-count constraints,
+  uniform support containment, and mixed-family errors.
+
 ## [0.138.0] — 2026-12-15
 
 ### Added

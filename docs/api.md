@@ -451,7 +451,9 @@ base distributions with `transforms.AffineTransform`, `ExpTransform`,
 exposes `cdf`; `Multinomial:covariance()` exposes the covariance matrix. `kl_divergence` supports Normal,
 Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta,
 MultivariateNormal, LowRankMultivariateNormal, LogNormal, HalfNormal, Chi2,
-Geometric, Dirichlet, Wishart, Weibull, Pareto, and Rademacher pairs.
+Geometric, Dirichlet, Wishart, Weibull, Pareto, Rademacher,
+ContinuousBernoulli, Binomial (equal total_count), Multinomial (equal
+total_count), OneHotCategorical, and Uniform pairs.
 
 ```lua
 local normal = torch.distributions.Normal(0, 1)

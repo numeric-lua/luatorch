@@ -487,6 +487,52 @@ local function kl_divergence(p, q)
   elseif name == "Rademacher" then
     local torch = get_torch()
     return torch.tensor(0, { dtype = torch.float64 })
+  elseif name == "ContinuousBernoulli" then
+    local eps = 1e-12
+    local function log_normalizer(prob)
+      return scalar_map(prob, function(value)
+        local shifted = 1 - 2 * value
+        if math.abs(shifted) < 1e-6 then return math.log(2) end
+        return math.log(math.log((1 + shifted) / (1 - shifted)) / shifted)
+      end)
+    end
+    local pp = p.probs:clamp(eps, 1 - eps)
+    local qp = q.probs:clamp(eps, 1 - eps)
+    return log_normalizer(p.probs):sub(log_normalizer(q.probs))
+      :add(pp:mul(pp:div(qp):log()))
+      :add(pp:neg():add(1):mul(pp:neg():add(1):div(qp:neg():add(1)):log()))
+  elseif name == "Binomial" then
+    local torch = get_torch()
+    if not p.total_count:allclose(q.total_count) then
+      error("kl_divergence requires equal Binomial total_count", 3)
+    end
+    local eps = 1e-12
+    local pp = p.probs:clamp(eps, 1 - eps)
+    local qp = q.probs:clamp(eps, 1 - eps)
+    local bernoulli = pp:mul(pp:div(qp):log())
+      :add(pp:neg():add(1):mul(pp:neg():add(1):div(qp:neg():add(1)):log()))
+    return p.total_count:to(pp:dtype()):mul(bernoulli)
+  elseif name == "Multinomial" then
+    if not p.total_count:allclose(q.total_count) then
+      error("kl_divergence requires equal Multinomial total_count", 3)
+    end
+    local eps = 1e-12
+    local pprob = p.probs:div(p.probs:sum(p.probs:dim(), true))
+    local qprob = q.probs:div(q.probs:sum(q.probs:dim(), true))
+    local terms = pprob:mul(pprob:clamp_min(eps):div(qprob:clamp_min(eps)):log())
+    return terms:sum(p.probs:dim()):mul(p.total_count:to(pprob:dtype()))
+  elseif name == "OneHotCategorical" then
+    local eps = 1e-12
+    local pprob = p.probs:div(p.probs:sum(p.probs:dim(), true))
+    local qprob = q.probs:div(q.probs:sum(q.probs:dim(), true))
+    local terms = pprob:mul(pprob:clamp_min(eps):div(qprob:clamp_min(eps)):log())
+    return terms:sum(p.probs:dim())
+  elseif name == "Uniform" then
+    local torch = get_torch()
+    local log_ratio = q.high:sub(q.low):div(p.high:sub(p.low)):log()
+    local inside = p.low:ge(q.low):mul(p.high:le(q.high))
+    return torch.where(inside:gt(0), log_ratio,
+      torch.full_like(log_ratio, math.huge))
   end
   error("kl_divergence does not support " .. tostring(name), 3)
 end
