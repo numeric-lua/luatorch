@@ -2580,6 +2580,14 @@ function torch.potrf(input, upper)
   return input:cholesky(upper and true or false)
 end
 
+function torch.logdet(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.logdet expects a tensor", 2)
+  end
+  local _, logabsdet = torch.slogdet(input)
+  return logabsdet
+end
+
 function torch.matrix_rank(input, tol, hermitian)
   return torch.linalg.matrix_rank(input, tol, hermitian)
 end

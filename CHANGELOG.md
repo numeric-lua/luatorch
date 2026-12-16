@@ -21,7 +21,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:gcd`, `Tensor:lcm`, `Tensor:ger`, `Tensor:inner`, and
   `Tensor:tensordot` add method forms of the math helpers;
 - `Tensor:argwhere`, `Tensor:bincount`, `Tensor:histc`,
-  `Tensor:matrix_rank`, and `Tensor:eig` add more method forms.
+  `Tensor:matrix_rank`, and `Tensor:eig` add more method forms;
+- `torch.logdet`, `Tensor:logdet`, `Tensor:cond`, `Tensor:eigvals`, and
+  `Tensor:symeig` add determinant/condition/eigenvalue helpers.
 
 ### Tests
 
@@ -42,6 +44,8 @@ All notable changes to luatorch are recorded here. The format follows
   methods, dtypes, and validation;
 - `tests/test_tensor_methods_more.lua` covers argwhere, bincount, histc,
   matrix_rank, and eig methods;
+- `tests/test_logdet_cond_methods.lua` covers logdet, condition numbers,
+  eigvals, symeig, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

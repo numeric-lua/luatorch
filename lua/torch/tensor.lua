@@ -4544,6 +4544,22 @@ function Tensor:eig()
   return require("torch").linalg.eig(self)
 end
 
+function Tensor:eigvals()
+  return require("torch").linalg.eigvals(self)
+end
+
+function Tensor:symeig(eigenvectors, upper)
+  return require("torch").linalg.eigh(self, upper and "U" or "L")
+end
+
+function Tensor:cond(p)
+  return require("torch").linalg.cond(self, p)
+end
+
+function Tensor:logdet()
+  return require("torch").logdet(self)
+end
+
 -- Kronecker product. Shapes are aligned from the right; missing leading
 -- dimensions count as 1 and each output dimension is the product of the two
 -- corresponding input dimensions.
