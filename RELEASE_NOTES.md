@@ -1,3 +1,63 @@
+# luatorch 0.138.0
+
+- **3-D transposed and lazy convolutions.** `F.conv_transpose3d`/
+  `nn.ConvTranspose3d` complete transposed 3-D support; `nn.LazyConv1d/3d` and
+  `nn.LazyConvTranspose1d/2d/3d` add lazy variants;
+- **Distributions.** `Gamma`/`Chi2`/`Beta` gain `stddev`, `Dirichlet` gains
+  `covariance`, and `Wishart` gains `entropy`; `TransformedDistribution` and
+  the affine/exp/sigmoid/softplus transforms add transformed-distribution
+  support; `Normal:icdf` and the logit/tanh/power/log transforms extend the
+  distribution API; `MixtureSameFamily` adds Categorical mixture
+  distributions; `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add
+  relaxed simplex distributions and `ContinuousBernoulli` gains
+  `cdf`/`icdf`/`entropy`; `LKJCholesky` adds the LKJ correlation-Cholesky
+  distribution;
+- **Training utilities.** `optim.swa_utils.AveragedModel`, `update_bn`, and the
+  SWA/EMA averaging callbacks add stochastic weight averaging;
+  `optim.NAdam` adds Nesterov-accelerated Adam; `F.ctc_loss` and `nn.CTCLoss`
+  add the CTC forward algorithm;
+- **`nn` modules.** `nn.ZeroPad1d`, `nn.ZeroPad3d`, `nn.ReflectionPad3d`, and
+  `nn.CircularPad3d` complete the padding set; `nn.SyncBatchNorm`/
+  `convert_sync_batchnorm` add sync-batch-norm compatibility;
+  `nn.LazyInstanceNorm1d/2d/3d` add lazy instance norm;
+  `nn.Hardshrink`/`Softshrink`/`Tanhshrink`, `nn.AdaptiveLogSoftmaxWithLoss`,
+  `nn.utils.parametrize` and `nn.UninitializedParameter`/`UninitializedBuffer`
+  add parametrizations and placeholders; `nn.utils.orthogonal`/
+  `remove_orthogonal` and `nn.utils.parametrizations` add orthogonal weight
+  parametrization;
+- **Functional surface.** `F.hardshrink`, `F.softshrink`, `F.tanhshrink`,
+  `F.unflatten`, the `F.upsample_*` wrappers, and `F.bilinear`;
+- **Autograd and hooks.** `nn.Module` gains state-dict pre/post hooks and
+  `nn.utils.stateless.functional_call`; global
+  `nn.register_module_forward_pre_hook`/`register_module_forward_hook`;
+  `torch.is_inference_mode_enabled`, anomaly flags,
+  `Module:register_full_backward_pre_hook`, and `Module:share_memory`;
+- **Backends and execution controls.** `torch.backends.cudnn`/
+  `cuda.matmul` gain TF32, benchmark, deterministic, and fp16-reduction
+  flags; `torch.backends.cuda` gains SDP query/enable flags; `torch.backends`
+  gains `cudnn.benchmark_limit`, `mkldnn.deterministic`,
+  `cuda.cufft_plan_cache`, and preferred linalg/blas library state;
+  `torch.set_float32_matmul_precision`/`get_float32_matmul_precision`,
+  deterministic-algorithms/debug-mode flags, and
+  `torch.set_default_tensor_type`/`get_default_tensor_type`;
+- **Legacy linear-algebra and compatibility aliases.** `torch.lu`,
+  `lu_solve`, `qr`, `svd`, `block_diag`, `chain_matmul`, `triangular_solve`,
+  `lstsq`, `solve`, `cholesky`, `matrix_rank`, `pinverse`, `eig`, `symeig`,
+  `potrf`, `gesv`, `getri`, `potri`, `syev`, `syevd`;
+  `torch.arcsin`/`arccos`/`arctan`/`arctan2` and `cumulative_trapezoid`;
+  `torch.gradient`, `lapack`, `serialization`,
+  `torch.testing.assert_close`, and `torch.utils.checkpoint`;
+- **Gradient and data.** `torch.gradient` supports N-D inputs, coordinate
+  spacing, `edge_order=2`, and per-dimension tables; `torch.utils.data` gains
+  `IterableDataset`, `Sampler`, `default_collate`, `default_convert`, and
+  `get_worker_info`; `DataLoader` consumes `IterableDataset` streams;
+- **Special functions and creation helpers.** `torch.betainc`, `betaincinv`,
+  `betaln` and `torch.special` aliases; `torch.asarray`, `scalar_tensor`,
+  `range`, `gcd`, and `lcm`;
+- **Fractional pooling.** `F.fractional_max_pool2d`/`fractional_max_pool3d`
+  and `nn.FractionalMaxPool2d`/`FractionalMaxPool3d`;
+- 39 new test files cover the additions above.
+
 # luatorch 0.137.0
 
 - functional parity: `F.max_unpool1d/2d/3d`, `F.pixel_shuffle`,
