@@ -7,8 +7,9 @@ A non-author can cut a release with these steps.
 2. Bump the version in `lua/torch/init.lua`, `tests/test_profiler.lua`,
    `docs/api.md`, `README.md` and `ROADMAP.md`.
 3. Add the `CHANGELOG.md` section and write `RELEASE_NOTES.md`.
-4. Copy the previous rockspec to `luatorch-<version>-1.rockspec` and update
-   `version` and `tag`.
+4. Rename the existing `luatorch-<old>-1.rockspec` to `luatorch-<version>-1.rockspec`
+   and update `version` and `tag`. Only the current rockspec is kept in the
+   repository; older rockspecs stay on their GitHub releases.
 5. Re-run `./scripts/test.sh` and `luarocks lint`.
 6. Commit, create an **annotated** tag on `main`, push `main` then the tag.
 7. Wait for the `test` and `Release` workflows for the tag to finish green.

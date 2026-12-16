@@ -525,7 +525,7 @@ Or install the Lua tree with LuaRocks and point `LUATORCH_LIB` at the native
 shim built above:
 
 ```bash
-luarocks --lua-version=5.1 make luatorch-0.8.0-1.rockspec
+luarocks --lua-version=5.1 make luatorch-0.137.0-1.rockspec
 export LUATORCH_LIB="$PWD/build/libluatorch.so"
 ```
 
