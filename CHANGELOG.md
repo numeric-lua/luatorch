@@ -3,6 +3,175 @@
 All notable changes to luatorch are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [0.138.0] — 2026-12-15
+
+### Added
+
+- `F.conv_transpose3d`/`nn.ConvTranspose3d` complete transposed 3-D support;
+  `nn.LazyConv1d/3d` and `nn.LazyConvTranspose1d/2d/3d` add lazy variants;
+- `Gamma`/`Chi2`/`Beta` gain `stddev`, `Dirichlet` gains `covariance`, and
+  `Wishart` gains `entropy`;
+- `torch.backends.cudnn`/`cuda.matmul` gain the standard TF32, benchmark,
+  deterministic, and fp16-reduction configuration flags;
+- `optim.swa_utils.AveragedModel`, `update_bn`, and the SWA/EMA averaging
+  callbacks add stochastic weight averaging;
+- `torch.backends.cuda` gains the flash/memory-efficient/math SDP query and
+  enable flags;
+- `F.ctc_loss` and `nn.CTCLoss` add the CTC forward algorithm with
+  configurable blank, reduction, and `zero_infinity`;
+- `nn.Module` gains state-dict pre/post hooks, and
+  `nn.utils.stateless.functional_call` evaluates modules with temporary
+  parameters/buffers;
+- `torch.set_float32_matmul_precision`/`get_float32_matmul_precision` and the
+  deterministic-algorithms/debug-mode flags add global execution controls;
+- `torch.backends` gains `cudnn.benchmark_limit`, `mkldnn.deterministic`,
+  `cuda.cufft_plan_cache`, and preferred linalg/blas library state;
+- `optim.NAdam` adds Nesterov-accelerated Adam; `nn.utils.parametrize` and
+  `nn.UninitializedParameter`/`UninitializedBuffer` add parametrizations and
+  uninitialized placeholders;
+- `nn.ZeroPad1d`, `nn.ZeroPad3d`, `nn.ReflectionPad3d`, and
+  `nn.CircularPad3d` complete the padding module set;
+- `nn.SyncBatchNorm`/`convert_sync_batchnorm` add single-process sync-batch-norm
+  compatibility, and `nn.LazyInstanceNorm1d/2d/3d` add lazy instance norm;
+- `F.hardshrink`, `F.softshrink`, `F.tanhshrink`, `F.unflatten`, and the
+  `F.upsample_*` wrappers complete the functional surface;
+- `F.bilinear`, `nn.Hardshrink`/`Softshrink`/`Tanhshrink`, and
+  `parametrize.reparametrize` add the corresponding functional/module hooks;
+- `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed simplex
+  distributions, and `ContinuousBernoulli` gains `cdf`/`icdf`/`entropy`;
+- `torch.lu`, `torch.lu_solve`, `torch.qr`, `torch.svd`, and
+  `torch.block_diag` add the legacy top-level linear-algebra aliases;
+- `torch.chain_matmul`, `torch.triangular_solve`, `torch.lstsq`,
+  `torch.solve`, and `torch.cholesky` complete the legacy aliases;
+- `torch.matrix_rank`, `torch.pinverse`, `torch.eig`, `torch.symeig`, and
+  `torch.potrf` add the remaining legacy decomposition aliases;
+- `torch.gesv`, `torch.getri`, `torch.potri`, `torch.syev`, and `torch.syevd`
+  add the LAPACK-style solve/inverse/eigensolver aliases;
+- `torch.set_default_tensor_type`/`get_default_tensor_type` and extra
+  matmul/mkl backend flags add legacy configuration compatibility;
+- `torch.arcsin`/`arccos`/`arctan`/`arctan2` and
+  `torch.cumulative_trapezoid` add inverse-trig aliases and cumulative
+  integration;
+- `torch.gradient`, `torch.lapack`, `torch.serialization`,
+  `torch.testing.assert_close`, and `torch.utils.checkpoint` add the remaining
+  compatibility namespaces;
+- `torch.gradient` now supports N-D inputs, coordinate spacing, `edge_order=2`,
+  and per-dimension tables;
+- `torch.utils.data` gains `IterableDataset`, `Sampler`, `default_collate`,
+  `default_convert`, and `get_worker_info`; `DataLoader` now consumes
+  `IterableDataset` streams with batching and `drop_last`;
+- `torch.betainc`, `torch.betaincinv`, `torch.betaln`, and their
+  `torch.special` aliases add regularized incomplete-beta helpers;
+- `TransformedDistribution` and the affine/exp/sigmoid/softplus transforms add
+  transformed-distribution support; `Normal:icdf` and the
+  logit/tanh/power/log transforms extend the distribution API;
+- `MixtureSameFamily` adds Categorical mixture distributions and
+  `Normal:variance` completes the normal moments;
+- `nn.register_module_forward_pre_hook`/`register_module_forward_hook` add
+  global module hooks with removable handles;
+- `AbsTransform`, `SoftmaxTransform`, `IdentityTransform`,
+  `LowerCholeskyTransform`, and `MixtureSameFamily:cdf` extend transforms and
+  mixtures;
+- `torch.asarray`, `torch.scalar_tensor`, `torch.range`, `torch.gcd`, and
+  `torch.lcm` add creation and integer helpers;
+- `nn.AdaptiveLogSoftmaxWithLoss` adds clustered adaptive softmax output
+  layers;
+- `distributions.LKJCholesky` adds the LKJ correlation-Cholesky distribution
+  with Onion sampling and log density;
+- `nn.utils.orthogonal`/`remove_orthogonal` and the
+  `nn.utils.parametrizations` wrappers add orthogonal weight parametrization;
+- `torch.is_inference_mode_enabled`, anomaly flags,
+  `Module:register_full_backward_pre_hook`, and `Module:share_memory` add
+  runtime mode and hook compatibility;
+- `F.fractional_max_pool2d`/`fractional_max_pool3d` and
+  `nn.FractionalMaxPool2d`/`FractionalMaxPool3d` add fractional max pooling.
+
+### Tests
+
+- `tests/test_conv_transpose3d_lazy.lua` covers transposed 3-D values,
+  lazy convolutions/transposes, parameter registration, and validation;
+- `tests/test_distributions_moments2.lua` covers gamma/beta stddev,
+  Dirichlet covariance, Wishart entropy, shapes, and validation;
+- `tests/test_backends_flags.lua` covers backend defaults, toggling, and flag
+  independence;
+- `tests/test_swa_utils.lua` covers SWA/EMA averaging, AveragedModel forward
+  swaps, update_bn iteration, and helper callables;
+- `tests/test_backends_sdp.lua` covers SDP defaults, toggling, independence,
+  and truthiness coercion;
+- `tests/test_ctc_loss.lua` covers forced alignments, repeated labels,
+  reductions, empty targets, zero_infinity, and validation;
+- `tests/test_state_hooks_stateless.lua` covers state-dict hooks, handle
+  removal, temporary parameter swaps, dotted paths, and validation;
+- `tests/test_global_flags.lua` covers matmul precision, determinism flags,
+  debug-mode mapping, and validation;
+- `tests/test_backends_extra.lua` covers benchmark limits, mkldnn determinism,
+  cuFFT cache state, and preferred library selection;
+- `tests/test_nadam_parametrize.lua` covers NAdam convergence/weight decay,
+  parametrization replacement/removal, and uninitialized materialization;
+- `tests/test_padding_extra3d.lua` covers 1-D/3-D zero, reflection, and
+  circular padding, asymmetric padding, and validation;
+- `tests/test_sync_lazy_instance.lua` covers SyncBatchNorm behavior,
+  conversion, lazy instance norm channels/options/dtypes, and validation;
+- `tests/test_functional_extra4.lua` covers shrink functions, unflatten
+  inference, upsample wrappers, dtypes, gradients, and validation;
+- `tests/test_bilinear_shrink.lua` covers bilinear evaluation, shrink modules,
+  reparametrization, dtypes, and validation;
+- `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
+  log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
+- `tests/test_linalg_aliases_blockdiag.lua` covers legacy LU/QR/SVD aliases,
+  LU solve, block_diag assembly, and validation;
+- `tests/test_legacy_linalg2.lua` covers chain_matmul, triangular solve,
+  least-squares, solve, Cholesky, and validation;
+- `tests/test_legacy_linalg3.lua` covers matrix rank, pseudoinverse,
+  eig/symeig, Cholesky aliasing, dtypes, and validation;
+- `tests/test_lapack_aliases.lua` covers gesv/getri/potri/syev/syevd,
+  dtypes, upper flags, and validation;
+- `tests/test_default_type_flags.lua` covers default tensor types/dtypes and
+  matmul/mkl backend flags;
+- `tests/test_arc_trapezoid.lua` covers inverse-trig aliases, cumulative
+  trapezoid with x/initial, batch shapes, and validation;
+- `tests/test_gradient_namespaces.lua` covers gradient differences, compatibility
+  namespaces, assert_close, checkpoint pass-through, and validation;
+- `tests/test_gradient_nd.lua` covers N-D gradients, coordinate spacing,
+  edge-order boundaries, per-dimension tables, and validation;
+- `tests/test_data_helpers.lua` covers dataset/sampler bases, collation,
+  recursive conversion, worker info, and validation;
+- `tests/test_iterable_dataloader.lua` covers iterable batching, drop_last,
+  custom collation, exhaustion, option validation, tostring, and errors;
+- `tests/test_beta_functions.lua` covers regularized beta CDF/inverse,
+  log-beta, special aliases, shapes, and validation;
+- `tests/test_transformed_distribution.lua` covers transform round-trips,
+  samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
+  validation;
+- `tests/test_transforms_more.lua` covers Normal inverse CDF, logit/tanh/power/log
+  transforms, Jacobians, and shapes;
+- `tests/test_mixture_same_family.lua` covers mixture constructor validation,
+  sampling, log-probabilities, mean/variance, batched mixtures, and shape
+  restrictions;
+- `tests/test_global_module_hooks.lua` covers global pre/post hooks, removal,
+  nested modules, local/global composition, argument replacement, and
+  validation;
+- `tests/test_transforms_extra.lua` covers abs/softmax/identity/LowerCholesky
+  transforms, mixture CDFs, and domain validation;
+- `tests/test_creation_integer_helpers.lua` covers asarray, scalar_tensor,
+  range with steps, gcd/lcm, and validation;
+- `tests/test_adaptive_log_softmax.lua` covers head/tail construction,
+  normalized log-probabilities, cluster combinations, bias options, gradients,
+  and validation;
+- `tests/test_lkj_cholesky.lua` covers validation, Cholesky/correlation samples,
+  log densities, batched concentrations, and malformed inputs;
+- `tests/test_parametrizations_utils.lua` covers weight/spectral norm wrappers,
+  orthogonal square/rectangular weights, removal, and validation;
+- `tests/test_grad_modes_hooks.lua` covers inference-mode tracking, anomaly
+  flags, backward pre hooks, share_memory, and validation;
+- `tests/test_fractional_pooling.lua` covers 2-D/3-D fractional pooling,
+  modules, return_indices, dtypes, index bounds, and validation;
+- `tests/test_transformed_distribution.lua` covers transform round-trips,
+  samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
+  validation;
+- `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
+  log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
+
 ## [0.137.0] — 2026-12-11
 
 ### Added
@@ -94,85 +263,7 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.LazyLinear`, `nn.LazyConv2d`, and `nn.LazyBatchNorm1d/2d/3d` infer
   feature/channel counts on first use;
 - `F.conv1d`, `F.conv3d`, `F.conv_transpose1d`, `nn.Conv1d`, `nn.Conv3d`, and
-  `nn.ConvTranspose1d` add 1-D and 3-D convolution support;
-- `F.conv_transpose3d`/`nn.ConvTranspose3d` complete transposed 3-D support;
-  `nn.LazyConv1d/3d` and `nn.LazyConvTranspose1d/2d/3d` add lazy variants;
-- `Gamma`/`Chi2`/`Beta` gain `stddev`, `Dirichlet` gains `covariance`, and
-  `Wishart` gains `entropy`;
-- `torch.backends.cudnn`/`cuda.matmul` gain the standard TF32, benchmark,
-  deterministic, and fp16-reduction configuration flags;
-- `optim.swa_utils.AveragedModel`, `update_bn`, and the SWA/EMA averaging
-  callbacks add stochastic weight averaging;
-- `torch.backends.cuda` gains the flash/memory-efficient/math SDP query and
-  enable flags;
-- `F.ctc_loss` and `nn.CTCLoss` add the CTC forward algorithm with
-  configurable blank, reduction, and `zero_infinity`;
-- `nn.Module` gains state-dict pre/post hooks, and
-  `nn.utils.stateless.functional_call` evaluates modules with temporary
-  parameters/buffers;
-- `torch.set_float32_matmul_precision`/`get_float32_matmul_precision` and the
-  deterministic-algorithms/debug-mode flags add global execution controls;
-- `torch.backends` gains `cudnn.benchmark_limit`, `mkldnn.deterministic`,
-  `cuda.cufft_plan_cache`, and preferred linalg/blas library state;
-- `optim.NAdam` adds Nesterov-accelerated Adam; `nn.utils.parametrize` and
-  `nn.UninitializedParameter`/`UninitializedBuffer` add parametrizations and
-  uninitialized placeholders;
-- `nn.ZeroPad1d`, `nn.ZeroPad3d`, `nn.ReflectionPad3d`, and
-  `nn.CircularPad3d` complete the padding module set;
-- `nn.SyncBatchNorm`/`convert_sync_batchnorm` add single-process sync-batch-norm
-  compatibility, and `nn.LazyInstanceNorm1d/2d/3d` add lazy instance norm;
-- `F.hardshrink`, `F.softshrink`, `F.tanhshrink`, `F.unflatten`, and the
-  `F.upsample_*` wrappers complete the functional surface;
-- `F.bilinear`, `nn.Hardshrink`/`Softshrink`/`Tanhshrink`, and
-  `parametrize.reparametrize` add the corresponding functional/module hooks;
-- `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed simplex
-  distributions, and `ContinuousBernoulli` gains `cdf`/`icdf`/`entropy`;
-- `torch.lu`, `torch.lu_solve`, `torch.qr`, `torch.svd`, and
-  `torch.block_diag` add the legacy top-level linear-algebra aliases;
-- `torch.chain_matmul`, `torch.triangular_solve`, `torch.lstsq`,
-  `torch.solve`, and `torch.cholesky` complete the legacy aliases;
-- `torch.matrix_rank`, `torch.pinverse`, `torch.eig`, `torch.symeig`, and
-  `torch.potrf` add the remaining legacy decomposition aliases;
-- `torch.gesv`, `torch.getri`, `torch.potri`, `torch.syev`, and `torch.syevd`
-  add the LAPACK-style solve/inverse/eigensolver aliases;
-- `torch.set_default_tensor_type`/`get_default_tensor_type` and extra
-  matmul/mkl backend flags add legacy configuration compatibility;
-- `torch.arcsin`/`arccos`/`arctan`/`arctan2` and
-  `torch.cumulative_trapezoid` add inverse-trig aliases and cumulative
-  integration;
-- `torch.gradient`, `torch.lapack`, `torch.serialization`,
-  `torch.testing.assert_close`, and `torch.utils.checkpoint` add the remaining
-  compatibility namespaces;
-- `torch.gradient` now supports N-D inputs, coordinate spacing, `edge_order=2`,
-  and per-dimension tables;
-- `torch.utils.data` gains `IterableDataset`, `Sampler`, `default_collate`,
-  `default_convert`, and `get_worker_info`; `DataLoader` now consumes
-  `IterableDataset` streams with batching and `drop_last`;
-- `torch.betainc`, `torch.betaincinv`, `torch.betaln`, and their
-  `torch.special` aliases add regularized incomplete-beta helpers;
-- `TransformedDistribution` and the affine/exp/sigmoid/softplus transforms add
-  transformed-distribution support; `Normal:icdf` and the
-  logit/tanh/power/log transforms extend the distribution API;
-- `MixtureSameFamily` adds Categorical mixture distributions and
-  `Normal:variance` completes the normal moments;
-- `nn.register_module_forward_pre_hook`/`register_module_forward_hook` add
-  global module hooks with removable handles;
-- `AbsTransform`, `SoftmaxTransform`, `IdentityTransform`,
-  `LowerCholeskyTransform`, and `MixtureSameFamily:cdf` extend transforms and
-  mixtures;
-- `torch.asarray`, `torch.scalar_tensor`, `torch.range`, `torch.gcd`, and
-  `torch.lcm` add creation and integer helpers;
-- `nn.AdaptiveLogSoftmaxWithLoss` adds clustered adaptive softmax output
-  layers;
-- `distributions.LKJCholesky` adds the LKJ correlation-Cholesky distribution
-  with Onion sampling and log density;
-- `nn.utils.orthogonal`/`remove_orthogonal` and the
-  `nn.utils.parametrizations` wrappers add orthogonal weight parametrization;
-- `torch.is_inference_mode_enabled`, anomaly flags,
-  `Module:register_full_backward_pre_hook`, and `Module:share_memory` add
-  runtime mode and hook compatibility;
-- `F.fractional_max_pool2d`/`fractional_max_pool3d` and
-  `nn.FractionalMaxPool2d`/`FractionalMaxPool3d` add fractional max pooling.
+  `nn.ConvTranspose1d` add 1-D and 3-D convolution support.
 
 ### Tests
 
@@ -253,89 +344,6 @@ All notable changes to luatorch are recorded here. The format follows
   registration, dtype conversion, and validation;
 - `tests/test_conv_nd.lua` covers 1-D/3-D convolution, transposed 1-D,
   gradients, dtypes, and validation;
-- `tests/test_conv_transpose3d_lazy.lua` covers transposed 3-D values,
-  lazy convolutions/transposes, parameter registration, and validation;
-- `tests/test_distributions_moments2.lua` covers gamma/beta stddev,
-  Dirichlet covariance, Wishart entropy, shapes, and validation;
-- `tests/test_backends_flags.lua` covers backend defaults, toggling, and flag
-  independence;
-- `tests/test_swa_utils.lua` covers SWA/EMA averaging, AveragedModel forward
-  swaps, update_bn iteration, and helper callables;
-- `tests/test_backends_sdp.lua` covers SDP defaults, toggling, independence,
-  and truthiness coercion;
-- `tests/test_ctc_loss.lua` covers forced alignments, repeated labels,
-  reductions, empty targets, zero_infinity, and validation;
-- `tests/test_state_hooks_stateless.lua` covers state-dict hooks, handle
-  removal, temporary parameter swaps, dotted paths, and validation;
-- `tests/test_global_flags.lua` covers matmul precision, determinism flags,
-  debug-mode mapping, and validation;
-- `tests/test_backends_extra.lua` covers benchmark limits, mkldnn determinism,
-  cuFFT cache state, and preferred library selection;
-- `tests/test_nadam_parametrize.lua` covers NAdam convergence/weight decay,
-  parametrization replacement/removal, and uninitialized materialization;
-- `tests/test_padding_extra3d.lua` covers 1-D/3-D zero, reflection, and
-  circular padding, asymmetric padding, and validation;
-- `tests/test_sync_lazy_instance.lua` covers SyncBatchNorm behavior,
-  conversion, lazy instance norm channels/options/dtypes, and validation;
-- `tests/test_functional_extra4.lua` covers shrink functions, unflatten
-  inference, upsample wrappers, dtypes, gradients, and validation;
-- `tests/test_bilinear_shrink.lua` covers bilinear evaluation, shrink modules,
-  reparametrization, dtypes, and validation;
-- `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
-  log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
-- `tests/test_linalg_aliases_blockdiag.lua` covers legacy LU/QR/SVD aliases,
-  LU solve, block_diag assembly, and validation;
-- `tests/test_legacy_linalg2.lua` covers chain_matmul, triangular solve,
-  least-squares, solve, Cholesky, and validation;
-- `tests/test_legacy_linalg3.lua` covers matrix rank, pseudoinverse,
-  eig/symeig, Cholesky aliasing, dtypes, and validation;
-- `tests/test_lapack_aliases.lua` covers gesv/getri/potri/syev/syevd,
-  dtypes, upper flags, and validation;
-- `tests/test_default_type_flags.lua` covers default tensor types/dtypes and
-  matmul/mkl backend flags;
-- `tests/test_arc_trapezoid.lua` covers inverse-trig aliases, cumulative
-  trapezoid with x/initial, batch shapes, and validation;
-- `tests/test_gradient_namespaces.lua` covers gradient differences, compatibility
-  namespaces, assert_close, checkpoint pass-through, and validation;
-- `tests/test_gradient_nd.lua` covers N-D gradients, coordinate spacing,
-  edge-order boundaries, per-dimension tables, and validation;
-- `tests/test_data_helpers.lua` covers dataset/sampler bases, collation,
-  recursive conversion, worker info, and validation;
-- `tests/test_iterable_dataloader.lua` covers iterable batching, drop_last,
-  custom collation, exhaustion, option validation, tostring, and errors;
-- `tests/test_beta_functions.lua` covers regularized beta CDF/inverse,
-  log-beta, special aliases, shapes, and validation;
-- `tests/test_transformed_distribution.lua` covers transform round-trips,
-  samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
-  validation;
-- `tests/test_transforms_more.lua` covers Normal inverse CDF, logit/tanh/power/log
-  transforms, Jacobians, and shapes;
-- `tests/test_mixture_same_family.lua` covers mixture constructor validation,
-  sampling, log-probabilities, mean/variance, batched mixtures, and shape
-  restrictions;
-- `tests/test_global_module_hooks.lua` covers global pre/post hooks, removal,
-  nested modules, local/global composition, argument replacement, and
-  validation;
-- `tests/test_transforms_extra.lua` covers abs/softmax/identity/LowerCholesky
-  transforms, mixture CDFs, and domain validation;
-- `tests/test_creation_integer_helpers.lua` covers asarray, scalar_tensor,
-  range with steps, gcd/lcm, and validation;
-- `tests/test_adaptive_log_softmax.lua` covers head/tail construction,
-  normalized log-probabilities, cluster combinations, bias options, gradients,
-  and validation;
-- `tests/test_lkj_cholesky.lua` covers validation, Cholesky/correlation samples,
-  log densities, batched concentrations, and malformed inputs;
-- `tests/test_parametrizations_utils.lua` covers weight/spectral norm wrappers,
-  orthogonal square/rectangular weights, removal, and validation;
-- `tests/test_grad_modes_hooks.lua` covers inference-mode tracking, anomaly
-  flags, backward pre hooks, share_memory, and validation;
-- `tests/test_fractional_pooling.lua` covers 2-D/3-D fractional pooling,
-  modules, return_indices, dtypes, index bounds, and validation;
-- `tests/test_transformed_distribution.lua` covers transform round-trips,
-  samples, Jacobian-adjusted log-probabilities, composition, CDF/inverse, and
-  validation;
-- `tests/test_relaxed_distributions.lua` covers relaxed simplex sampling,
-  log-probabilities, continuous-Bernoulli CDF/quantiles, and validation;
 
 ## [0.136.1] — 2026-12-07
 
