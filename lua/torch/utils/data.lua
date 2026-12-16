@@ -1452,6 +1452,138 @@ local function get_worker_info()
   return nil
 end
 
+local StackDataset = {}
+StackDataset.__index = StackDataset
+StackDataset.__typename = "StackDataset"
+
+function StackDataset.new(datasets)
+  if type(datasets) ~= "table" or #datasets == 0 then
+    error("StackDataset expects a non-empty table of datasets", 3)
+  end
+  local length = nil
+  for i, dataset in ipairs(datasets) do
+    if type(dataset) ~= "table" or dataset.size == nil or dataset.get == nil then
+      error("StackDataset entry " .. i .. " is not an indexable Dataset", 3)
+    end
+    local size = dataset:size()
+    if length == nil then
+      length = size
+    elseif size ~= length then
+      error("StackDataset requires datasets of equal size", 3)
+    end
+  end
+  return setmetatable({ datasets = datasets, length = length }, StackDataset)
+end
+
+function StackDataset:size()
+  return self.length
+end
+
+function StackDataset:get(index)
+  local result = {}
+  for i, dataset in ipairs(self.datasets) do
+    result[i] = dataset:get(index)
+  end
+  return result
+end
+
+setmetatable(StackDataset, {
+  __call = function(c, ...) return c.new(...) end,
+})
+
+local ChainDataset = {}
+ChainDataset.__index = ChainDataset
+ChainDataset.__typename = "ChainDataset"
+
+function ChainDataset.new(datasets)
+  if type(datasets) ~= "table" or #datasets == 0 then
+    error("ChainDataset expects a non-empty table of datasets", 3)
+  end
+  for i, dataset in ipairs(datasets) do
+    if type(dataset) ~= "table" or dataset.__iter__ == nil then
+      error("ChainDataset entry " .. i .. " is not an IterableDataset", 3)
+    end
+  end
+  return setmetatable({ datasets = datasets }, ChainDataset)
+end
+
+function ChainDataset:__iter__()
+  local index = 1
+  local current = nil
+  local datasets = self.datasets
+  return function()
+    while true do
+      if current == nil then
+        if index > #datasets then return nil end
+        current = datasets[index]:__iter__()
+        index = index + 1
+      end
+      local sample = current()
+      if sample ~= nil then return sample end
+      current = nil
+    end
+  end
+end
+
+setmetatable(ChainDataset, {
+  __call = function(c, ...) return c.new(...) end,
+})
+
+local BufferedShuffleDataset = {}
+BufferedShuffleDataset.__index = BufferedShuffleDataset
+BufferedShuffleDataset.__typename = "BufferedShuffleDataset"
+
+function BufferedShuffleDataset.new(dataset, buffer_size, seed)
+  if type(dataset) ~= "table" or dataset.__iter__ == nil then
+    error("BufferedShuffleDataset expects an IterableDataset", 3)
+  end
+  if type(buffer_size) ~= "number" or buffer_size < 1 or
+      buffer_size % 1 ~= 0 then
+    error("BufferedShuffleDataset buffer_size must be a positive integer", 3)
+  end
+  if seed ~= nil and (type(seed) ~= "number" or seed % 1 ~= 0) then
+    error("BufferedShuffleDataset seed must be an integer", 3)
+  end
+  local rng = seed ~= nil and create_rng(seed) or nil
+  return setmetatable({ dataset = dataset, buffer_size = buffer_size,
+    rng = rng }, BufferedShuffleDataset)
+end
+
+function BufferedShuffleDataset:__iter__()
+  local source = self.dataset:__iter__()
+  local buffer = {}
+  local exhausted = false
+  local rng = self.rng
+  local function refill()
+    while not exhausted and #buffer < self.buffer_size do
+      local sample = source()
+      if sample == nil then
+        exhausted = true
+      else
+        buffer[#buffer + 1] = sample
+      end
+    end
+  end
+  refill()
+  return function()
+    if #buffer == 0 then return nil end
+    local pick
+    if rng ~= nil then
+      pick = rng:next_int(#buffer)
+    else
+      pick = math.floor(torch.rand(1):item() * #buffer) + 1
+    end
+    local sample = buffer[pick]
+    table.remove(buffer, pick)
+    refill()
+    return sample
+  end
+end
+
+setmetatable(BufferedShuffleDataset, {
+  __call = function(c, ...) return c.new(...) end,
+})
+
 local IterableIterator = {}
 IterableIterator.__index = IterableIterator
 IterableIterator.__typename = "DataLoaderIterableIterator"
@@ -1541,4 +1673,7 @@ return {
   WeightedRandomSampler = WeightedRandomSampler,
   BatchSampler = BatchSampler,
   DataLoader = DataLoader,
+  StackDataset = StackDataset,
+  ChainDataset = ChainDataset,
+  BufferedShuffleDataset = BufferedShuffleDataset,
 }

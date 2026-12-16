@@ -370,3 +370,7 @@ assert(replay:iter()():equal(epoch_one))
 `IterableDataset` implementations (`__iter__` returning a sample function).
 Iterable datasets support `batch_size`, `drop_last`, `collate_fn`, and
 single-process operation (`num_workers=0` only).
+
+`StackDataset`, `ChainDataset`, and `BufferedShuffleDataset` provide dataset
+wrappers: stacking equal-size indexable datasets, concatenating iterable
+datasets, and buffered shuffling of iterable streams (optionally seeded).
