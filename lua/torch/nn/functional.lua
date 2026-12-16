@@ -338,6 +338,102 @@ function F.scaled_dot_product_attention(query, key, value, opts)
   return weights:matmul(value)
 end
 
+function F.multi_head_attention_forward(query, key, value, embed_dim,
+    num_heads, in_proj_weight, in_proj_bias, bias_k, bias_v, add_zero_attn,
+    dropout_p, out_proj_weight, out_proj_bias, training, key_padding_mask,
+    need_weights, attn_mask, use_separate_proj_weight, q_proj_weight,
+    k_proj_weight, v_proj_weight, static_k, static_v,
+    average_attn_weights)
+  if not torch.is_tensor(query) or not torch.is_tensor(key) or
+      not torch.is_tensor(value) then
+    error("multi_head_attention_forward expects query/key/value tensors", 3)
+  end
+  if query:dim() ~= 3 or key:dim() ~= 3 or value:dim() ~= 3 then
+    error("multi_head_attention_forward expects L x N x E inputs", 3)
+  end
+  if type(embed_dim) ~= "number" or type(num_heads) ~= "number" or
+      num_heads < 1 or embed_dim % num_heads ~= 0 then
+    error("multi_head_attention_forward embed_dim must divide by num_heads", 3)
+  end
+  local L, N, E = query:size(1), query:size(2), query:size(3)
+  local S = key:size(1)
+  if E ~= embed_dim or key:size(3) ~= embed_dim or
+      value:size(3) ~= embed_dim or value:size(2) ~= N or
+      key:size(2) ~= N then
+    error("multi_head_attention_forward input shape mismatch", 3)
+  end
+  local head_dim = math.floor(embed_dim / num_heads)
+  local wq, wk, wv
+  if use_separate_proj_weight then
+    wq, wk, wv = q_proj_weight, k_proj_weight, v_proj_weight
+  else
+    if not torch.is_tensor(in_proj_weight) or
+        in_proj_weight:dim() ~= 2 or in_proj_weight:size(1) ~= 3 * embed_dim or
+        in_proj_weight:size(2) ~= embed_dim then
+      error("multi_head_attention_forward in_proj_weight shape mismatch", 3)
+    end
+    wq = in_proj_weight:narrow(1, 1, embed_dim)
+    wk = in_proj_weight:narrow(1, embed_dim + 1, embed_dim)
+    wv = in_proj_weight:narrow(1, 2 * embed_dim + 1, embed_dim)
+  end
+  local bq, bk, bv = nil, nil, nil
+  if in_proj_bias ~= nil then
+    bq = in_proj_bias:narrow(1, 1, embed_dim)
+    bk = in_proj_bias:narrow(1, embed_dim + 1, embed_dim)
+    bv = in_proj_bias:narrow(1, 2 * embed_dim + 1, embed_dim)
+  end
+  local q = F.linear(query, wq, bq):reshape(L, N * num_heads, head_dim)
+    :transpose(1, 2)
+  local k = F.linear(key, wk, bk):reshape(S, N * num_heads, head_dim)
+    :transpose(1, 2)
+  local v = F.linear(value, wv, bv):reshape(S, N * num_heads, head_dim)
+    :transpose(1, 2)
+  local scale = 1 / math.sqrt(head_dim)
+  local scores = q:matmul(k:transpose(2, 3)):mul(scale)
+  if attn_mask ~= nil then
+    if not torch.is_tensor(attn_mask) then
+      error("multi_head_attention_forward attn_mask must be a Tensor", 3)
+    end
+    if attn_mask:is_floating_point() then
+      scores = scores:add(attn_mask:to(scores:dtype()))
+    elseif attn_mask:dtype_id() == 7 then
+      if attn_mask:dim() == 2 then
+        attn_mask = attn_mask:reshape(1, attn_mask:size(1),
+          attn_mask:size(2))
+      end
+      scores = scores:masked_fill(attn_mask, -math.huge)
+    else
+      error("multi_head_attention_forward attn_mask must be boolean or floating point", 3)
+    end
+  end
+  if key_padding_mask ~= nil then
+    if not torch.is_tensor(key_padding_mask) or
+        key_padding_mask:size(1) ~= N or key_padding_mask:size(2) ~= S then
+      error("multi_head_attention_forward key_padding_mask shape mismatch", 3)
+    end
+    local mask = key_padding_mask:reshape(N, 1, 1, S)
+      :expand(N, num_heads, L, S):reshape(N * num_heads, L, S)
+    if key_padding_mask:dtype_id() == 7 then
+      scores = scores:masked_fill(mask, -math.huge)
+    else
+      scores = scores:add(mask:to(scores:dtype()))
+    end
+  end
+  local weights = scores:softmax(3)
+  if dropout_p ~= nil and dropout_p > 0 and training ~= false then
+    weights = F.dropout(weights, dropout_p, true)
+  end
+  local context = weights:matmul(v):transpose(1, 2)
+    :reshape(L, N, embed_dim)
+  local output = F.linear(context, out_proj_weight, out_proj_bias)
+  if need_weights == false then return output end
+  local result_weights = weights
+  if average_attn_weights ~= false then
+    result_weights = weights:reshape(N, num_heads, L, S):mean(2)
+  end
+  return output, result_weights
+end
+
 function F.conv2d(input, weight, bias, stride, padding, dilation, groups)
   return torch.conv2d(input, weight, bias, stride, padding, dilation, groups)
 end
