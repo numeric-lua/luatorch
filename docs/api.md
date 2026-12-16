@@ -969,7 +969,8 @@ torch.eig(A) / torch.symeig(A, eigenvectors?, upper?) / torch.potrf(A, upper?)
 torch.gesv(B, A) / torch.getri(A) / torch.potri(chol, upper?)
 torch.arcsin(t) / torch.arccos(t) / torch.arctan(t) / torch.arctan2(a, b)
 torch.asarray(value, dtype?) / torch.scalar_tensor(value, opts?) / torch.range(start, end, step?)
-torch.gcd(a, b) / torch.lcm(a, b)
+torch.gcd(a, b) / torch.lcm(a, b)  -- also Tensor:gcd/lcm
+Tensor:ger(v) / Tensor:inner(other) / Tensor:tensordot(other, dims)
 torch.cumulative_trapezoid(y, x?, dim?, initial?)
 torch.gradient(y, spacing?, dim?, edge_order?)  -- N-D, scalar/coordinate spacing
 torch.lapack.{gesv,getri,potri,potrf,syev,syevd} / torch.serialization.{save,load}

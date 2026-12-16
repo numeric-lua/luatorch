@@ -1,0 +1,53 @@
+-- Tensor methods delegating to top-level math helpers.
+
+local torch = require("torch")
+
+test("Tensor:gcd and Tensor:lcm", function()
+  local a = torch.tensor({12, 18, 0}, {dtype = torch.int64})
+  local b = torch.tensor({8, 12, 5}, {dtype = torch.int64})
+  assert_eq(a:gcd(b):totable(), {4, 6, 5})
+  assert_eq(a:lcm(b):totable(), {24, 36, 0})
+end)
+
+test("Tensor:ger computes outer products", function()
+  local a = torch.tensor({1, 2}, {dtype = torch.float64})
+  local b = torch.tensor({3, 4}, {dtype = torch.float64})
+  assert_eq(a:ger(b):totable(), {{3, 4}, {6, 8}})
+end)
+
+test("Tensor:inner matches top-level inner", function()
+  local a = torch.tensor({{1, 2}, {3, 4}}, {dtype = torch.float64})
+  local b = torch.tensor({{5, 6}, {7, 8}}, {dtype = torch.float64})
+  assert_eq(a:inner(b):totable(), {17, 53})
+end)
+
+test("Tensor:tensordot matches top-level tensordot", function()
+  local a = torch.tensor({{1, 2}, {3, 4}}, {dtype = torch.float64})
+  local b = torch.tensor({{5, 6}, {7, 8}}, {dtype = torch.float64})
+  local result = a:tensordot(b, {{2}, {1}})
+  assert_eq(result:totable(), {{19, 22}, {43, 50}})
+end)
+
+test("new Tensor methods preserve dtypes", function()
+  local a = torch.tensor({2, 4}, {dtype = torch.float64})
+  assert_eq(a:ger(a):dtype(), "float64")
+  assert_eq(a:inner(a):dtype(), "float64")
+  local i = torch.tensor({4, 6}, {dtype = torch.int64})
+  assert_eq(i:gcd(i):dtype(), "int64")
+end)
+
+test("tensordot accepts single dimension indices", function()
+  local a = torch.tensor({{1, 2}, {3, 4}}, {dtype = torch.float64})
+  local b = torch.tensor({5, 6}, {dtype = torch.float64})
+  local result = a:tensordot(b, {{2}, {1}})
+  assert_eq(result:totable(), {17, 39})
+end)
+
+test("new Tensor methods validate arguments", function()
+  local a = torch.ones(2)
+  assert_error(function() a:gcd(2) end, "tensor")
+  assert_error(function() a:lcm(2) end, "tensor")
+  assert_error(function() a:ger(2) end, "tensor")
+  assert_error(function() a:inner(2) end, "tensor")
+  assert_error(function() a:tensordot(2, {}) end, "tensor")
+end)

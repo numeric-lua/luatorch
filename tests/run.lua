@@ -299,6 +299,7 @@ local files = {
   "test_dataset_wrappers.lua",
   "test_gumbel_kl_printoptions.lua",
   "test_load_state_dict_assign.lua",
+  "test_tensor_math_methods.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

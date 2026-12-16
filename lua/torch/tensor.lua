@@ -4489,6 +4489,41 @@ function Tensor:outer(vector)
   return wrap(lib.lt_outer(self.h, vector.h))
 end
 
+function Tensor:ger(vector)
+  if not is_tensor(vector) then
+    error("ger expects another tensor", 3)
+  end
+  return require("torch").ger(self, vector)
+end
+
+function Tensor:inner(other)
+  if not is_tensor(other) then
+    error("inner expects another tensor", 3)
+  end
+  return require("torch").inner(self, other)
+end
+
+function Tensor:tensordot(other, dims)
+  if not is_tensor(other) then
+    error("tensordot expects another tensor", 3)
+  end
+  return require("torch").tensordot(self, other, dims)
+end
+
+function Tensor:gcd(other)
+  if not is_tensor(other) then
+    error("gcd expects another tensor", 3)
+  end
+  return require("torch").gcd(self, other)
+end
+
+function Tensor:lcm(other)
+  if not is_tensor(other) then
+    error("lcm expects another tensor", 3)
+  end
+  return require("torch").lcm(self, other)
+end
+
 -- Kronecker product. Shapes are aligned from the right; missing leading
 -- dimensions count as 1 and each output dimension is the product of the two
 -- corresponding input dimensions.
