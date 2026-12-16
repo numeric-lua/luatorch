@@ -23,7 +23,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:argwhere`, `Tensor:bincount`, `Tensor:histc`,
   `Tensor:matrix_rank`, and `Tensor:eig` add more method forms;
 - `torch.logdet`, `Tensor:logdet`, `Tensor:cond`, `Tensor:eigvals`, and
-  `Tensor:symeig` add determinant/condition/eigenvalue helpers.
+  `Tensor:symeig` add determinant/condition/eigenvalue helpers;
+- `torch.linear`, `torch.fold`, `torch.conv1d`, `torch.conv3d`, and
+  `torch.conv_transpose3d` add top-level functional aliases.
 
 ### Tests
 
@@ -46,6 +48,8 @@ All notable changes to luatorch are recorded here. The format follows
   matrix_rank, and eig methods;
 - `tests/test_logdet_cond_methods.lua` covers logdet, condition numbers,
   eigvals, symeig, dtypes, and validation;
+- `tests/test_toplevel_nn_aliases.lua` covers linear/fold/conv aliases,
+  shapes, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

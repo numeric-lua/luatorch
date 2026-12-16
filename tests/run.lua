@@ -302,6 +302,7 @@ local files = {
   "test_tensor_math_methods.lua",
   "test_tensor_methods_more.lua",
   "test_logdet_cond_methods.lua",
+  "test_toplevel_nn_aliases.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

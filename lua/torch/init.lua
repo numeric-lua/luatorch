@@ -4275,6 +4275,31 @@ local function shape_cdata(shape)
   return array, #shape
 end
 
+function torch.linear(input, weight, bias)
+  return require("torch.nn.functional").linear(input, weight, bias)
+end
+
+function torch.fold(input, output_size, kernel_size, dilation, padding, stride)
+  return require("torch.nn.functional").fold(input, output_size, kernel_size,
+    dilation, padding, stride)
+end
+
+function torch.conv1d(input, weight, bias, stride, padding, dilation, groups)
+  return require("torch.nn.functional").conv1d(input, weight, bias, stride,
+    padding, dilation, groups)
+end
+
+function torch.conv3d(input, weight, bias, stride, padding, dilation, groups)
+  return require("torch.nn.functional").conv3d(input, weight, bias, stride,
+    padding, dilation, groups)
+end
+
+function torch.conv_transpose3d(input, weight, bias, stride, padding,
+    output_padding, groups, dilation)
+  return require("torch.nn.functional").conv_transpose3d(input, weight, bias,
+    stride, padding, output_padding, groups, dilation)
+end
+
 function torch.embedding(weight, indices)
   if not Tensor.is_tensor(weight) or not Tensor.is_tensor(indices) then
     error("torch.embedding expects weight and indices tensors", 2)
