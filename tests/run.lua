@@ -297,6 +297,7 @@ local files = {
   "test_state_dict_args.lua",
   "test_multihead_attention_functional.lua",
   "test_dataset_wrappers.lua",
+  "test_gumbel_kl_printoptions.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

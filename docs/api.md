@@ -453,7 +453,10 @@ Bernoulli, Categorical, Exponential, Laplace, Poisson, Gamma, Beta,
 MultivariateNormal, LowRankMultivariateNormal, LogNormal, HalfNormal, Chi2,
 Geometric, Dirichlet, Wishart, Weibull, Pareto, Rademacher,
 ContinuousBernoulli, Binomial (equal total_count), Multinomial (equal
-total_count), OneHotCategorical, and Uniform pairs.
+total_count), OneHotCategorical, Uniform, and Gumbel pairs.
+`torch.set_printoptions`/`get_printoptions` manage display settings,
+`torch.can_cast` checks dtype promotion, and `torch.is_sparse` reports dense
+tensors.
 
 ```lua
 local normal = torch.distributions.Normal(0, 1)

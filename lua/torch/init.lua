@@ -3216,6 +3216,53 @@ torch.backends = {
   openmp = { is_available = function() return true end },
 }
 
+local print_options = {
+  precision = 4,
+  threshold = 1000,
+  edgeitems = 3,
+  linewidth = 80,
+  profile = "default",
+  sci_mode = nil,
+}
+
+function torch.set_printoptions(options)
+  if type(options) ~= "table" then
+    error("torch.set_printoptions expects a table", 2)
+  end
+  for key, value in pairs(options) do
+    if key == "precision" or key == "threshold" or key == "edgeitems" or
+        key == "linewidth" then
+      if type(value) ~= "number" or value < 0 then
+        error("torch.set_printoptions: " .. key .. " must be non-negative", 2)
+      end
+      print_options[key] = value
+    elseif key == "sci_mode" or key == "profile" then
+      print_options[key] = value
+    else
+      error("torch.set_printoptions got unknown option '" .. tostring(key) .. "'",
+        2)
+    end
+  end
+end
+
+function torch.get_printoptions()
+  local copy = {}
+  for key, value in pairs(print_options) do copy[key] = value end
+  return copy
+end
+
+function torch.can_cast(from_dtype, to_dtype)
+  local promoted = torch.promote_types(from_dtype, to_dtype)
+  return torch.dtype_name(promoted) == torch.dtype_name(to_dtype)
+end
+
+function torch.is_sparse(value)
+  if not Tensor.is_tensor(value) then
+    error("torch.is_sparse expects a tensor", 2)
+  end
+  return false
+end
+
 local float32_matmul_precision = "highest"
 local deterministic_algorithms = false
 local deterministic_warn_only = false

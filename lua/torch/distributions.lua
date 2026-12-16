@@ -527,6 +527,15 @@ local function kl_divergence(p, q)
     local qprob = q.probs:div(q.probs:sum(q.probs:dim(), true))
     local terms = pprob:mul(pprob:clamp_min(eps):div(qprob:clamp_min(eps)):log())
     return terms:sum(p.probs:dim())
+  elseif name == "Gumbel" then
+    local torch = get_torch()
+    local euler = 0.5772156649015329
+    local ratio = p.scale:div(q.scale)
+    local delta = p.loc:sub(q.loc):div(q.scale)
+    return q.scale:div(p.scale):log():add(delta)
+      :add(ratio:sub(1):mul(euler))
+      :add(delta:neg():exp():mul(torch.lgamma(ratio:add(1)):exp()))
+      :sub(1)
   elseif name == "Uniform" then
     local torch = get_torch()
     local log_ratio = q.high:sub(q.low):div(p.high:sub(p.low)):log()

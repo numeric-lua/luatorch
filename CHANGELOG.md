@@ -14,7 +14,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.multi_head_attention_forward` adds attention masks, key padding masks, and
   optional attention-weight returns;
 - `torch.utils.data.StackDataset`, `ChainDataset`, and
-  `BufferedShuffleDataset` add dataset wrappers.
+  `BufferedShuffleDataset` add dataset wrappers;
+- `kl_divergence` supports Gumbel; `torch.set_printoptions`/`get_printoptions`,
+  `torch.can_cast`, and `torch.is_sparse` add utility compatibility.
 
 ### Tests
 
@@ -27,6 +29,8 @@ All notable changes to luatorch are recorded here. The format follows
   validation;
 - `tests/test_dataset_wrappers.lua` covers stacked/concatenated/shuffled
   datasets, seeded determinism, DataLoader integration, and validation;
+- `tests/test_gumbel_kl_printoptions.lua` covers Gumbel KL, can_cast, print
+  options, sparse predicate, and validation;
 
 ## [0.138.0] — 2026-12-15
 
