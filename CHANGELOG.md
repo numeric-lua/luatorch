@@ -16,7 +16,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.utils.data.StackDataset`, `ChainDataset`, and
   `BufferedShuffleDataset` add dataset wrappers;
 - `kl_divergence` supports Gumbel; `torch.set_printoptions`/`get_printoptions`,
-  `torch.can_cast`, and `torch.is_sparse` add utility compatibility.
+  `torch.can_cast`, and `torch.is_sparse` add utility compatibility;
+- `Module:load_state_dict` gains `assign` to replace parameter/buffer tensors.
 
 ### Tests
 
@@ -31,6 +32,8 @@ All notable changes to luatorch are recorded here. The format follows
   datasets, seeded determinism, DataLoader integration, and validation;
 - `tests/test_gumbel_kl_printoptions.lua` covers Gumbel KL, can_cast, print
   options, sparse predicate, and validation;
+- `tests/test_load_state_dict_assign.lua` covers copy vs assign, parameters,
+  buffers, child modules, strictness, and validation;
 
 ## [0.138.0] — 2026-12-15
 

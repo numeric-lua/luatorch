@@ -296,6 +296,8 @@ eager QR-based orthogonal weight parametrization, and
 `nn.register_module_forward_hook(fn)` attach/remove global hooks that run
 for every module call. `state_dict(destination?, prefix?, keep_vars?)` supports filling an existing
 table, key prefixes, and live parameter references.
+`load_state_dict(state, strict?, assign?)` can replace parameter/buffer
+tensors directly when `assign=true`.
 `register_state_dict_pre_hook`, `register_state_dict_post_hook`,
 `register_load_state_dict_pre_hook`, and `register_load_state_dict_post_hook`
 attach removable state-dict hooks; `nn.utils.stateless.functional_call(module,

@@ -846,22 +846,47 @@ function Module:load_pytorch(path)
   return self
 end
 
-function Module:load_state_dict(source, strict)
+local function collect_state_entries(module, prefix, result)
+  for _, name in ipairs(module._parameter_order) do
+    result[prefix .. name] = {
+      owner = module,
+      storage = "_parameters",
+      field = name,
+      tensor = module._parameters[name],
+    }
+  end
+  for _, name in ipairs(module._buffer_order) do
+    result[prefix .. name] = {
+      owner = module,
+      storage = "_buffers",
+      field = name,
+      tensor = module._buffers[name],
+    }
+  end
+  for _, name in ipairs(module._module_order) do
+    collect_state_entries(module._modules[name], prefix .. name .. ".", result)
+  end
+end
+
+function Module:load_state_dict(source, strict, assign)
   if strict == nil then
     strict = true
   end
+  if assign ~= nil and type(assign) ~= "boolean" then
+    error("load_state_dict assign must be a boolean", 3)
+  end
+  assign = assign and true or false
   if self._load_state_dict_pre_hooks ~= nil then
     for _, hook in ipairs(self._load_state_dict_pre_hooks) do
       hook(self, source)
     end
   end
-  local expected = self:named_parameters()
-  for key, value in pairs(self:named_buffers()) do
-    expected[key] = value
-  end
+  local entries = {}
+  collect_state_entries(self, "", entries)
 
   local seen = {}
-  for name, destination in pairs(expected) do
+  for name, entry in pairs(entries) do
+    local destination = entry.tensor
     local value = source[name]
     if value == nil then
       if strict then
@@ -881,16 +906,23 @@ function Module:load_state_dict(source, strict)
           error("size mismatch for '" .. name .. "'", 3)
         end
       end
-      torch.no_grad(function()
-        destination:copy_(value)
-      end)
+      if assign then
+        entry.owner[entry.storage][entry.field] = value
+        if entry.owner[entry.field] ~= nil then
+          entry.owner[entry.field] = value
+        end
+      else
+        torch.no_grad(function()
+          destination:copy_(value)
+        end)
+      end
       seen[name] = true
     end
   end
 
   if strict then
     for name in pairs(source) do
-      if not seen[name] and expected[name] == nil then
+      if not seen[name] and entries[name] == nil then
         error("unexpected key in state_dict: " .. name, 3)
       end
     end
