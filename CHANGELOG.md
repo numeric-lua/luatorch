@@ -19,7 +19,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.can_cast`, and `torch.is_sparse` add utility compatibility;
 - `Module:load_state_dict` gains `assign` to replace parameter/buffer tensors;
 - `Tensor:gcd`, `Tensor:lcm`, `Tensor:ger`, `Tensor:inner`, and
-  `Tensor:tensordot` add method forms of the math helpers.
+  `Tensor:tensordot` add method forms of the math helpers;
+- `Tensor:argwhere`, `Tensor:bincount`, `Tensor:histc`,
+  `Tensor:matrix_rank`, and `Tensor:eig` add more method forms.
 
 ### Tests
 
@@ -38,6 +40,8 @@ All notable changes to luatorch are recorded here. The format follows
   buffers, child modules, strictness, and validation;
 - `tests/test_tensor_math_methods.lua` covers gcd/lcm/ger/inner/tensordot
   methods, dtypes, and validation;
+- `tests/test_tensor_methods_more.lua` covers argwhere, bincount, histc,
+  matrix_rank, and eig methods;
 
 ## [0.138.0] — 2026-12-15
 

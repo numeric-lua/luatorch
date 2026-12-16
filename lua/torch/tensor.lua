@@ -4524,6 +4524,26 @@ function Tensor:lcm(other)
   return require("torch").lcm(self, other)
 end
 
+function Tensor:argwhere()
+  return require("torch").argwhere(self)
+end
+
+function Tensor:bincount(weights, minlength)
+  return require("torch").bincount(self, weights, minlength)
+end
+
+function Tensor:histc(bins, min_value, max_value)
+  return require("torch").histc(self, bins, min_value, max_value)
+end
+
+function Tensor:matrix_rank(tol, hermitian)
+  return require("torch").linalg.matrix_rank(self, tol, hermitian)
+end
+
+function Tensor:eig()
+  return require("torch").linalg.eig(self)
+end
+
 -- Kronecker product. Shapes are aligned from the right; missing leading
 -- dimensions count as 1 and each output dimension is the product of the two
 -- corresponding input dimensions.

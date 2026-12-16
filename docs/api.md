@@ -971,6 +971,8 @@ torch.arcsin(t) / torch.arccos(t) / torch.arctan(t) / torch.arctan2(a, b)
 torch.asarray(value, dtype?) / torch.scalar_tensor(value, opts?) / torch.range(start, end, step?)
 torch.gcd(a, b) / torch.lcm(a, b)  -- also Tensor:gcd/lcm
 Tensor:ger(v) / Tensor:inner(other) / Tensor:tensordot(other, dims)
+Tensor:argwhere() / Tensor:bincount(weights?, minlength?) / Tensor:histc(bins, min, max)
+Tensor:matrix_rank(tol?, hermitian?) / Tensor:eig()
 torch.cumulative_trapezoid(y, x?, dim?, initial?)
 torch.gradient(y, spacing?, dim?, edge_order?)  -- N-D, scalar/coordinate spacing
 torch.lapack.{gesv,getri,potri,potrf,syev,syevd} / torch.serialization.{save,load}
