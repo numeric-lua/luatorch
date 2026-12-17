@@ -1195,6 +1195,11 @@ one scheduler at a time, switching when the global step reaches each milestone.
 `optim.lr_scheduler.ChainedScheduler(optimizer, schedulers)` applies every
 scheduler on each step, in order.
 
+### SparseAdam
+
+`optim.SparseAdam(parameters, {lr?, betas?, eps?, weight_decay?})` provides
+the SparseAdam API with dense-gradient updates in this CPU backend.
+
 ### NAdam
 
 `optim.NAdam(parameters, {lr?, betas?, eps?, weight_decay?,

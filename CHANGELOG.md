@@ -40,7 +40,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.max_pool1d/2d/3d_with_indices`, `torch.affine_grid`, and
   `torch.local_response_norm` complete the functional aliases;
 - `Tensor:diagflat`, `Tensor:reshape_as`, `Tensor:negative`,
-  `split_with_sizes`, and `renorm` add shape/value utilities.
+  `split_with_sizes`, and `renorm` add shape/value utilities;
+- `optim.SparseAdam` adds the SparseAdam optimizer API with dense-gradient
+  updates.
 
 ### Tests
 
@@ -79,6 +81,8 @@ All notable changes to luatorch are recorded here. The format follows
   affine_grid, local_response_norm, dtypes, and validation;
 - `tests/test_tensor_utils_more.lua` covers diagflat/reshape_as/negative,
   split_with_sizes, renorm, shapes, and validation;
+- `tests/test_sparse_adam.lua` covers convergence, lazy state, gradient
+  skipping, weight decay, parameter groups, and serialization;
 
 ## [0.138.0] — 2026-12-15
 
