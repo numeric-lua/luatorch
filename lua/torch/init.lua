@@ -4314,6 +4314,34 @@ function torch.embedding_bag(input, weight, offsets, max_norm, norm_type,
     include_last_offset, padding_idx)
 end
 
+function torch.upsample_linear1d(input, size, scale_factor, align_corners)
+  return require("torch.nn.functional").upsample_linear1d(input, size,
+    scale_factor, align_corners)
+end
+
+function torch.upsample_trilinear3d(input, size, scale_factor, align_corners)
+  return require("torch.nn.functional").upsample_trilinear3d(input, size,
+    scale_factor, align_corners)
+end
+
+function torch.avg_pool1d(input, kernel_size, stride, padding, ceil_mode,
+    count_include_pad)
+  return require("torch.nn.functional").avg_pool1d(input, kernel_size, stride,
+    padding, ceil_mode, count_include_pad)
+end
+
+function torch.avg_pool3d(input, kernel_size, stride, padding, ceil_mode,
+    count_include_pad, divisor_override)
+  return require("torch.nn.functional").avg_pool3d(input, kernel_size, stride,
+    padding, ceil_mode, count_include_pad, divisor_override)
+end
+
+function torch.max_pool1d(input, kernel_size, stride, padding, dilation,
+    ceil_mode, return_indices)
+  return require("torch.nn.functional").max_pool1d(input, kernel_size, stride,
+    padding, dilation, ceil_mode, return_indices)
+end
+
 function torch.max_unpool1d(input, indices, output_size, kernel_size, stride,
     padding)
   return require("torch.nn.functional").max_unpool1d(input, indices,

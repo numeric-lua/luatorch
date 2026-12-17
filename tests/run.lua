@@ -304,6 +304,7 @@ local files = {
   "test_logdet_cond_methods.lua",
   "test_toplevel_nn_aliases.lua",
   "test_toplevel_nn_aliases2.lua",
+  "test_toplevel_nn_aliases3.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

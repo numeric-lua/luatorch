@@ -2603,6 +2603,20 @@ function F.upsample_bicubic(input, size, scale_factor, align_corners)
   })
 end
 
+function F.upsample_linear1d(input, size, scale_factor, align_corners)
+  return F.interpolate(input, {
+    size = size, scale_factor = scale_factor, mode = "linear",
+    align_corners = align_corners,
+  })
+end
+
+function F.upsample_trilinear3d(input, size, scale_factor, align_corners)
+  return F.interpolate(input, {
+    size = size, scale_factor = scale_factor, mode = "trilinear",
+    align_corners = align_corners,
+  })
+end
+
 local function fractional_output_shape(input, output_size, rank)
   local shape = {}
   for i = 1, rank do
