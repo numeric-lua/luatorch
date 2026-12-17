@@ -4329,6 +4329,30 @@ function torch.upsample_bicubic(input, size, scale_factor, align_corners)
     scale_factor, align_corners)
 end
 
+function torch.adaptive_avg_pool1d(input, output_size)
+  return require("torch.nn.functional").adaptive_avg_pool1d(input, output_size)
+end
+
+function torch.adaptive_avg_pool3d(input, output_size)
+  return require("torch.nn.functional").adaptive_avg_pool3d(input, output_size)
+end
+
+function torch.adaptive_max_pool1d(input, output_size, return_indices)
+  return require("torch.nn.functional").adaptive_max_pool1d(input, output_size,
+    return_indices)
+end
+
+function torch.adaptive_max_pool3d(input, output_size, return_indices)
+  return require("torch.nn.functional").adaptive_max_pool3d(input, output_size,
+    return_indices)
+end
+
+function torch.max_pool3d(input, kernel_size, stride, padding, dilation,
+    ceil_mode, return_indices)
+  return require("torch.nn.functional").max_pool3d(input, kernel_size, stride,
+    padding, dilation, ceil_mode, return_indices)
+end
+
 function torch.adaptive_avg_pool2d(input, output_size)
   return require("torch.nn.functional").adaptive_avg_pool2d(input, output_size)
 end

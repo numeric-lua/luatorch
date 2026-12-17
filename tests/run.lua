@@ -306,6 +306,7 @@ local files = {
   "test_toplevel_nn_aliases2.lua",
   "test_toplevel_nn_aliases3.lua",
   "test_toplevel_nn_aliases4.lua",
+  "test_toplevel_nn_aliases5.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

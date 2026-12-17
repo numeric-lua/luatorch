@@ -1,0 +1,53 @@
+-- Top-level adaptive pooling and max_pool3d aliases.
+
+local torch = require("torch")
+
+test("torch.adaptive_avg_pool1d", function()
+  local input = torch.ones(1, 1, 4)
+  local output = torch.adaptive_avg_pool1d(input, 2)
+  assert_shape(output, {1, 1, 2})
+  assert_eq(output:get(1, 1, 1), 1)
+end)
+
+test("torch.adaptive_avg_pool3d", function()
+  local input = torch.ones(1, 2, 2, 2, 2)
+  local output = torch.adaptive_avg_pool3d(input, {1, 1, 1})
+  assert_shape(output, {1, 2, 1, 1, 1})
+  assert_eq(output:get(1, 2, 1, 1, 1), 1)
+end)
+
+test("torch.adaptive_max_pool1d", function()
+  local input = torch.tensor({{{1, 4, 2, 3}}}, {dtype = torch.float64})
+  local output = torch.adaptive_max_pool1d(input, 2)
+  assert_eq(output:totable(), {{{4, 3}}})
+end)
+
+test("torch.adaptive_max_pool3d return_indices", function()
+  local input = torch.ones(1, 1, 2, 2, 2)
+  local output, indices = torch.adaptive_max_pool3d(input, 1, true)
+  assert_shape(output, {1, 1, 1, 1, 1})
+  assert_shape(indices, {1, 1, 1, 1, 1})
+  assert_eq(output:get(1, 1, 1, 1, 1), 1)
+end)
+
+test("torch.max_pool3d", function()
+  local input = torch.ones(1, 1, 2, 2, 2)
+  local output = torch.max_pool3d(input, 2)
+  assert_shape(output, {1, 1, 1, 1, 1})
+  assert_eq(output:get(1, 1, 1, 1, 1), 1)
+end)
+
+test("adaptive pooling aliases preserve dtypes", function()
+  local input = torch.ones(1, 1, 4, {dtype = torch.float64})
+  assert_eq(torch.adaptive_avg_pool1d(input, 2):dtype(), "float64")
+  assert_eq(torch.adaptive_max_pool1d(input, 2):dtype(), "float64")
+end)
+
+test("adaptive pooling aliases validate inputs", function()
+  assert_error(function()
+    torch.adaptive_avg_pool1d(torch.ones(1, 1, 2), 0)
+  end, "positive")
+  assert_error(function()
+    torch.max_pool3d(torch.ones(1, 1, 2), 2)
+  end, "NCDHW")
+end)
