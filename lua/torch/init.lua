@@ -2632,6 +2632,38 @@ end
 
 torch.testing.assert_allclose = torch.testing.assert_close
 
+function torch.split_with_sizes(input, sizes, dim)
+  if not Tensor.is_tensor(input) then
+    error("torch.split_with_sizes expects a tensor", 2)
+  end
+  dim = dim or 1
+  if dim < 0 then dim = input:dim() + dim + 1 end
+  if dim < 1 or dim > input:dim() then
+    error("torch.split_with_sizes dimension is out of range", 2)
+  end
+  local total = 0
+  for i = 1, #sizes do total = total + sizes[i] end
+  if total ~= input:size(dim) then
+    error("torch.split_with_sizes sizes must sum to the dimension size", 2)
+  end
+  local pieces = {}
+  local offset = 1
+  for i = 1, #sizes do
+    pieces[i] = input:narrow(dim, offset, sizes[i])
+    offset = offset + sizes[i]
+  end
+  return pieces
+end
+
+function torch.renorm(input, p, dim, maxnorm)
+  if not Tensor.is_tensor(input) then
+    error("torch.renorm expects a tensor", 2)
+  end
+  local norm = input:norm(p, dim, true)
+  local factor = norm:div(maxnorm):clamp_min(1):reciprocal()
+  return input:mul(factor)
+end
+
 function torch.block_diag(...)
   local blocks = { ... }
   if #blocks == 1 and type(blocks[1]) == "table" and

@@ -984,6 +984,9 @@ torch.gcd(a, b) / torch.lcm(a, b)  -- also Tensor:gcd/lcm
 Tensor:ger(v) / Tensor:inner(other) / Tensor:tensordot(other, dims)
 Tensor:argwhere() / Tensor:bincount(weights?, minlength?) / Tensor:histc(bins, min, max)
 Tensor:matrix_rank(tol?, hermitian?) / Tensor:eig()
+Tensor:diagflat(offset?) / Tensor:reshape_as(other) / Tensor:negative()
+torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)
+torch.renorm(t, p, dim, maxnorm) / Tensor:renorm(p, dim, maxnorm)
 torch.logdet(A) / Tensor:logdet() / Tensor:cond(p?) / Tensor:eigvals() / Tensor:symeig(eigenvectors?, upper?)
 torch.cumulative_trapezoid(y, x?, dim?, initial?)
 torch.gradient(y, spacing?, dim?, edge_order?)  -- N-D, scalar/coordinate spacing

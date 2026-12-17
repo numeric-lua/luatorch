@@ -38,7 +38,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.batch_norm`/`group_norm`/`instance_norm`, `torch.normalize`, and
   `torch.grid_sample` add top-level normalization and sampling aliases;
 - `torch.max_pool1d/2d/3d_with_indices`, `torch.affine_grid`, and
-  `torch.local_response_norm` complete the functional aliases.
+  `torch.local_response_norm` complete the functional aliases;
+- `Tensor:diagflat`, `Tensor:reshape_as`, `Tensor:negative`,
+  `split_with_sizes`, and `renorm` add shape/value utilities.
 
 ### Tests
 
@@ -75,6 +77,8 @@ All notable changes to luatorch are recorded here. The format follows
   normalize, grid_sample, dtypes, and validation;
 - `tests/test_toplevel_nn_aliases7.lua` covers max-pool-with-indices,
   affine_grid, local_response_norm, dtypes, and validation;
+- `tests/test_tensor_utils_more.lua` covers diagflat/reshape_as/negative,
+  split_with_sizes, renorm, shapes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

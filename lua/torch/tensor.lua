@@ -4544,6 +4544,29 @@ function Tensor:eig()
   return require("torch").linalg.eig(self)
 end
 
+function Tensor:diagflat(offset)
+  return require("torch").diagflat(self, offset)
+end
+
+function Tensor:reshape_as(other)
+  if not is_tensor(other) then
+    error("reshape_as expects another tensor", 3)
+  end
+  return self:reshape(other:sizes())
+end
+
+function Tensor:negative()
+  return self:neg()
+end
+
+function Tensor:split_with_sizes(sizes, dim)
+  return require("torch").split_with_sizes(self, sizes, dim)
+end
+
+function Tensor:renorm(p, dim, maxnorm)
+  return require("torch").renorm(self, p, dim, maxnorm)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end
