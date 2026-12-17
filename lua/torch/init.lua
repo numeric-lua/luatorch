@@ -4300,6 +4300,38 @@ function torch.conv_transpose3d(input, weight, bias, stride, padding,
     stride, padding, output_padding, groups, dilation)
 end
 
+function torch.conv_transpose1d(input, weight, bias, stride, padding,
+    output_padding, groups, dilation)
+  return require("torch.nn.functional").conv_transpose1d(input, weight, bias,
+    stride, padding, output_padding, groups, dilation)
+end
+
+function torch.embedding_bag(input, weight, offsets, max_norm, norm_type,
+    scale_grad_by_freq, mode, sparse, per_sample_weights, include_last_offset,
+    padding_idx)
+  return require("torch.nn.functional").embedding_bag(input, weight, offsets,
+    max_norm, norm_type, scale_grad_by_freq, mode, sparse, per_sample_weights,
+    include_last_offset, padding_idx)
+end
+
+function torch.max_unpool1d(input, indices, output_size, kernel_size, stride,
+    padding)
+  return require("torch.nn.functional").max_unpool1d(input, indices,
+    output_size, kernel_size, stride, padding)
+end
+
+function torch.max_unpool2d(input, indices, output_size, kernel_size, stride,
+    padding)
+  return require("torch.nn.functional").max_unpool2d(input, indices,
+    output_size, kernel_size, stride, padding)
+end
+
+function torch.max_unpool3d(input, indices, output_size, kernel_size, stride,
+    padding)
+  return require("torch.nn.functional").max_unpool3d(input, indices,
+    output_size, kernel_size, stride, padding)
+end
+
 function torch.embedding(weight, indices)
   if not Tensor.is_tensor(weight) or not Tensor.is_tensor(indices) then
     error("torch.embedding expects weight and indices tensors", 2)
