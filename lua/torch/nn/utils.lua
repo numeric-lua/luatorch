@@ -548,4 +548,103 @@ M.parametrizations = {
   end,
 }
 
+local prune = {}
+
+local function prune_state(module, name, create)
+  local parameter = module._parameters and module._parameters[name]
+  if parameter == nil then
+    error("prune: module has no parameter '" .. tostring(name) .. "'", 3)
+  end
+  module._prune_state = module._prune_state or {}
+  local state = module._prune_state[name]
+  if state == nil and create then
+    state = { original = parameter:clone(),
+      mask = require("torch").ones_like(parameter) }
+    module._prune_state[name] = state
+  end
+  return state, parameter
+end
+
+local function apply_mask(module, name, mask)
+  local state, parameter = prune_state(module, name, true)
+  state.mask = mask
+  require("torch").no_grad(function()
+    parameter:copy_(state.original:mul(mask:to(parameter:dtype())))
+  end)
+  return module
+end
+
+local function prune_count(parameter, amount)
+  local numel = parameter:numel()
+  local count
+  if amount < 1 then
+    count = math.floor(amount * numel + 0.5)
+  else
+    count = math.floor(amount)
+  end
+  if count < 0 then count = 0 end
+  if count > numel then count = numel end
+  return count
+end
+
+function prune.custom_from_mask(module, name, mask)
+  local _, parameter = prune_state(module, name, false)
+  if not require("torch").is_tensor(mask) then
+    error("prune.custom_from_mask expects a mask tensor", 3)
+  end
+  local parameter_sizes, mask_sizes = parameter:sizes(), mask:sizes()
+  if #parameter_sizes ~= #mask_sizes then
+    error("prune.custom_from_mask shape mismatch", 3)
+  end
+  for i = 1, #parameter_sizes do
+    if parameter_sizes[i] ~= mask_sizes[i] then
+      error("prune.custom_from_mask shape mismatch", 3)
+    end
+  end
+  return apply_mask(module, name, mask)
+end
+
+function prune.random_unstructured(module, name, amount)
+  local torch = require("torch")
+  local _, parameter = prune_state(module, name, false)
+  local count = prune_count(parameter, amount)
+  local mask = torch.ones_like(parameter)
+  local flat = mask:flatten()
+  local order = torch.randperm(parameter:numel()):to("int64"):add(1)
+  for i = 1, count do flat:set(order:get(i), 0) end
+  return apply_mask(module, name, mask)
+end
+
+function prune.l1_unstructured(module, name, amount)
+  local torch = require("torch")
+  local _, parameter = prune_state(module, name, false)
+  local count = prune_count(parameter, amount)
+  local mask = torch.ones_like(parameter)
+  local flat = mask:flatten()
+  local _, indices = parameter:abs():flatten():sort()
+  for i = 1, count do flat:set(indices:get(i), 0) end
+  return apply_mask(module, name, mask)
+end
+
+function prune.remove(module, name)
+  local state = module._prune_state and module._prune_state[name]
+  if state == nil then
+    error("prune.remove: parameter '" .. tostring(name) .. "' is not pruned",
+      3)
+  end
+  local parameter = module._parameters[name]
+  require("torch").no_grad(function()
+    parameter:copy_(state.original)
+  end)
+  module._prune_state[name] = nil
+  if next(module._prune_state) == nil then module._prune_state = nil end
+  return module
+end
+
+function prune.is_pruned(module)
+  return module._prune_state ~= nil and next(module._prune_state) ~= nil
+end
+
+M.prune = prune
+
 return M

@@ -42,7 +42,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:diagflat`, `Tensor:reshape_as`, `Tensor:negative`,
   `split_with_sizes`, and `renorm` add shape/value utilities;
 - `optim.SparseAdam` adds the SparseAdam optimizer API with dense-gradient
-  updates.
+  updates;
+- `nn.utils.prune` adds unstructured/random/L1/mask pruning, removal, and
+  state detection.
 
 ### Tests
 
@@ -83,6 +85,8 @@ All notable changes to luatorch are recorded here. The format follows
   split_with_sizes, renorm, shapes, and validation;
 - `tests/test_sparse_adam.lua` covers convergence, lazy state, gradient
   skipping, weight decay, parameter groups, and serialization;
+- `tests/test_prune.lua` covers mask/random/L1 pruning, fractions, restore,
+  state detection, and validation;
 
 ## [0.138.0] — 2026-12-15
 
