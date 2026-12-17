@@ -34,7 +34,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.upsample_nearest`/`bilinear`/`bicubic` and
   `torch.adaptive_avg_pool2d`/`adaptive_max_pool2d` add more top-level aliases;
 - `torch.adaptive_avg_pool1d/3d`, `torch.adaptive_max_pool1d/3d`, and
-  `torch.max_pool3d` complete the pooling aliases.
+  `torch.max_pool3d` complete the pooling aliases;
+- `torch.batch_norm`/`group_norm`/`instance_norm`, `torch.normalize`, and
+  `torch.grid_sample` add top-level normalization and sampling aliases.
 
 ### Tests
 
@@ -67,6 +69,8 @@ All notable changes to luatorch are recorded here. The format follows
   upsample, adaptive pooling, dtypes, and validation;
 - `tests/test_toplevel_nn_aliases5.lua` covers adaptive pooling 1d/3d,
   max_pool3d, indices, dtypes, and validation;
+- `tests/test_toplevel_nn_aliases6.lua` covers batch/group/instance norm,
+  normalize, grid_sample, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

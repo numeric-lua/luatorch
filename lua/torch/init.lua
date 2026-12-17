@@ -4314,6 +4314,32 @@ function torch.embedding_bag(input, weight, offsets, max_norm, norm_type,
     include_last_offset, padding_idx)
 end
 
+function torch.batch_norm(input, running_mean, running_var, weight, bias,
+    training, momentum, eps)
+  return require("torch.nn.functional").batch_norm(input, running_mean,
+    running_var, weight, bias, training, momentum, eps)
+end
+
+function torch.group_norm(input, num_groups, weight, bias, eps)
+  return require("torch.nn.functional").group_norm(input, num_groups, weight,
+    bias, eps)
+end
+
+function torch.instance_norm(input, running_mean, running_var, weight, bias,
+    use_input_stats, momentum, eps)
+  return require("torch.nn.functional").instance_norm(input, running_mean,
+    running_var, weight, bias, use_input_stats, momentum, eps)
+end
+
+function torch.normalize(input, p, dim, eps)
+  return require("torch.nn.functional").normalize(input, p, dim, eps)
+end
+
+function torch.grid_sample(input, grid, mode, padding_mode, align_corners)
+  return require("torch.nn.functional").grid_sample(input, grid, mode,
+    padding_mode, align_corners)
+end
+
 function torch.upsample_nearest(input, size, scale_factor)
   return require("torch.nn.functional").upsample_nearest(input, size,
     scale_factor)
