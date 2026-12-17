@@ -4314,6 +4314,34 @@ function torch.embedding_bag(input, weight, offsets, max_norm, norm_type,
     include_last_offset, padding_idx)
 end
 
+function torch.max_pool1d_with_indices(input, kernel_size, stride, padding,
+    dilation, ceil_mode)
+  return require("torch.nn.functional").max_pool1d_with_indices(input,
+    kernel_size, stride, padding, dilation, ceil_mode)
+end
+
+function torch.max_pool2d_with_indices(input, kernel_size, stride, padding,
+    dilation, ceil_mode)
+  return require("torch.nn.functional").max_pool2d_with_indices(input,
+    kernel_size, stride, padding, dilation, ceil_mode)
+end
+
+function torch.max_pool3d_with_indices(input, kernel_size, stride, padding,
+    dilation, ceil_mode)
+  return require("torch.nn.functional").max_pool3d_with_indices(input,
+    kernel_size, stride, padding, dilation, ceil_mode)
+end
+
+function torch.affine_grid(theta, size, align_corners)
+  return require("torch.nn.functional").affine_grid(theta, size,
+    align_corners)
+end
+
+function torch.local_response_norm(input, size, alpha, beta, k)
+  return require("torch.nn.functional").local_response_norm(input, size,
+    alpha, beta, k)
+end
+
 function torch.batch_norm(input, running_mean, running_var, weight, bias,
     training, momentum, eps)
   return require("torch.nn.functional").batch_norm(input, running_mean,
