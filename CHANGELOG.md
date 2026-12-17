@@ -30,7 +30,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.max_unpool1d/2d/3d` add more top-level functional aliases;
 - `F.upsample_linear1d`/`upsample_trilinear3d` and their top-level aliases,
   plus `torch.avg_pool1d`/`avg_pool3d`/`max_pool1d`, complete pooling/upsample
-  wrappers.
+  wrappers;
+- `torch.upsample_nearest`/`bilinear`/`bicubic` and
+  `torch.adaptive_avg_pool2d`/`adaptive_max_pool2d` add more top-level aliases.
 
 ### Tests
 
@@ -59,6 +61,8 @@ All notable changes to luatorch are recorded here. The format follows
   embedding_bag, max_unpool aliases, dtypes, and validation;
 - `tests/test_toplevel_nn_aliases3.lua` covers linear1d/trilinear3d upsample,
   avg/max pooling aliases, dtypes, and validation;
+- `tests/test_toplevel_nn_aliases4.lua` covers nearest/bilinear/bicubic
+  upsample, adaptive pooling, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

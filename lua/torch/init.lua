@@ -4314,6 +4314,30 @@ function torch.embedding_bag(input, weight, offsets, max_norm, norm_type,
     include_last_offset, padding_idx)
 end
 
+function torch.upsample_nearest(input, size, scale_factor)
+  return require("torch.nn.functional").upsample_nearest(input, size,
+    scale_factor)
+end
+
+function torch.upsample_bilinear(input, size, scale_factor, align_corners)
+  return require("torch.nn.functional").upsample_bilinear(input, size,
+    scale_factor, align_corners)
+end
+
+function torch.upsample_bicubic(input, size, scale_factor, align_corners)
+  return require("torch.nn.functional").upsample_bicubic(input, size,
+    scale_factor, align_corners)
+end
+
+function torch.adaptive_avg_pool2d(input, output_size)
+  return require("torch.nn.functional").adaptive_avg_pool2d(input, output_size)
+end
+
+function torch.adaptive_max_pool2d(input, output_size, return_indices)
+  return require("torch.nn.functional").adaptive_max_pool2d(input, output_size,
+    return_indices)
+end
+
 function torch.upsample_linear1d(input, size, scale_factor, align_corners)
   return require("torch.nn.functional").upsample_linear1d(input, size,
     scale_factor, align_corners)
