@@ -1,0 +1,55 @@
+-- Reverse arithmetic and softmin Tensor methods.
+
+local torch = require("torch")
+
+test("Tensor:rsub computes other - self", function()
+  local input = torch.tensor({1, 2}, { dtype = torch.float64 })
+  assert_eq(input:rsub(10):totable(), {9, 8})
+  assert_eq(input:rsub(torch.tensor({5, 5}, { dtype = torch.float64 }))
+    :totable(), {4, 3})
+end)
+
+test("Tensor:rdiv computes other / self", function()
+  local input = torch.tensor({2, 4}, { dtype = torch.float64 })
+  assert_eq(input:rdiv(8):totable(), {4, 2})
+  assert_eq(input:rdiv(torch.tensor({4, 12}, { dtype = torch.float64 }))
+    :totable(), {2, 3})
+end)
+
+test("Tensor:radd and Tensor:rmul", function()
+  local input = torch.tensor({1, 2}, { dtype = torch.float64 })
+  assert_eq(input:radd(10):totable(), {11, 12})
+  assert_eq(input:rmul(3):totable(), {3, 6})
+end)
+
+test("Tensor:softmin normalizes exp(-x)", function()
+  local input = torch.tensor({0, 0}, { dtype = torch.float64 })
+  local output = input:softmin(1)
+  assert_near(output:get(1), 0.5, 1e-9)
+  assert_near(output:get(2), 0.5, 1e-9)
+  local other = torch.tensor({1, 2}, { dtype = torch.float64 })
+  assert_near(other:softmin(1):get(1), math.exp(-1) /
+    (math.exp(-1) + math.exp(-2)), 1e-9)
+end)
+
+test("reverse operations preserve dtype", function()
+  local input = torch.tensor({1, 2}, { dtype = torch.float64 })
+  assert_eq(input:rsub(10):dtype(), "float64")
+  assert_eq(input:rdiv(10):dtype(), "float64")
+  assert_eq(input:radd(10):dtype(), "float64")
+  assert_eq(input:softmin(1):dtype(), "float64")
+end)
+
+test("reverse operations broadcast", function()
+  local input = torch.tensor({{1, 2}, {3, 4}}, { dtype = torch.float64 })
+  local other = torch.tensor({10, 20}, { dtype = torch.float64 })
+  local result = input:rsub(other)
+  assert_shape(result, {2, 2})
+  assert_eq(result:get(1, 1), 9)
+  assert_eq(result:get(2, 2), 16)
+end)
+
+test("softmin validates dimension", function()
+  local input = torch.tensor({1, 2})
+  assert_error(function() input:softmin(3) end, "dimension")
+end)

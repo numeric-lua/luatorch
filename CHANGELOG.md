@@ -61,7 +61,9 @@ All notable changes to luatorch are recorded here. The format follows
   `MultivariateNormal` sample methods also accept explicit sample shapes;
 - `LowRankMultivariateNormal`/`MultivariateNormal` covariance methods and
   remaining explicit sample shapes (including batched LKJCholesky and mixtures)
-  complete the distribution API.
+  complete the distribution API;
+- `Tensor:rsub`/`rdiv`/`radd`/`rmul` and `Tensor:softmin` add reverse arithmetic
+  and softmin methods.
 
 ### Tests
 
@@ -118,6 +120,8 @@ All notable changes to luatorch are recorded here. The format follows
   Poisson/NegativeBinomial/Dirichlet/ContinuousBernoulli/MVN and validation;
 - `tests/test_covariance_sample_shapes.lua` covers covariance methods,
   LowRank/Mixture/LKJ sample shapes, and validation;
+- `tests/test_tensor_reverse_ops.lua` covers reverse arithmetic, softmin,
+  broadcasting, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

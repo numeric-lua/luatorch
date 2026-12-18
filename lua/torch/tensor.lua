@@ -4649,6 +4649,31 @@ function Tensor:fliplr()
   return require("torch").fliplr(self)
 end
 
+local function value_tensor(value, like)
+  if is_tensor(value) then return value end
+  return require("torch").tensor(value, { dtype = like:dtype() })
+end
+
+function Tensor:rsub(other)
+  return value_tensor(other, self):sub(self)
+end
+
+function Tensor:rdiv(other)
+  return value_tensor(other, self):div(self)
+end
+
+function Tensor:radd(other)
+  return self:add(other)
+end
+
+function Tensor:rmul(other)
+  return self:mul(other)
+end
+
+function Tensor:softmin(dim)
+  return require("torch.nn.functional").softmin(self, dim)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end
