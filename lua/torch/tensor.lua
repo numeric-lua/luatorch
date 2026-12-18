@@ -4622,6 +4622,33 @@ function Tensor:cosine_similarity(other, dim, eps)
   return require("torch").cosine_similarity(self, other, dim, eps)
 end
 
+function Tensor:bilinear(other, weight, bias)
+  if not is_tensor(other) then
+    error("bilinear expects another tensor", 3)
+  end
+  return require("torch").bilinear(self, other, weight, bias)
+end
+
+function Tensor:unflatten(dim, sizes)
+  return require("torch.nn.functional").unflatten(self, dim, sizes)
+end
+
+function Tensor:rot90(k, dims)
+  return require("torch").rot90(self, k, dims)
+end
+
+function Tensor:movedim(source, destination)
+  return require("torch").movedim(self, source, destination)
+end
+
+function Tensor:flipud()
+  return require("torch").flipud(self)
+end
+
+function Tensor:fliplr()
+  return require("torch").fliplr(self)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end

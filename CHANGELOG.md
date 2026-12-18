@@ -52,7 +52,9 @@ All notable changes to luatorch are recorded here. The format follows
   `Tensor:multigammaln`, and `Tensor:zeta` add special-function methods;
 - `Tensor:dist`, `Tensor:cdist`, `Tensor:pdist`,
   `Tensor:pairwise_distance`, and `Tensor:cosine_similarity` add distance
-  methods.
+  methods;
+- `Tensor:bilinear`, `Tensor:unflatten`, `Tensor:rot90`, `Tensor:movedim`,
+  `Tensor:flipud`, and `Tensor:fliplr` add layout/value methods.
 
 ### Tests
 
@@ -101,6 +103,8 @@ All notable changes to luatorch are recorded here. The format follows
   broadcasting, dtypes, and validation;
 - `tests/test_tensor_distances.lua` covers dist/cdist/pdist/pairwise/cosine
   methods, dtypes, and validation;
+- `tests/test_tensor_layout_methods.lua` covers bilinear/unflatten/rot90/
+  movedim/flip methods, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 
