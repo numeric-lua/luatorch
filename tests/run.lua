@@ -321,6 +321,7 @@ local files = {
   "test_covariance_sample_shapes.lua",
   "test_tensor_reverse_ops.lua",
   "test_tensor_fft_methods.lua",
+  "test_tensor_fft_methods2.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

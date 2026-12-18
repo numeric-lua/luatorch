@@ -64,7 +64,9 @@ All notable changes to luatorch are recorded here. The format follows
   complete the distribution API;
 - `Tensor:rsub`/`rdiv`/`radd`/`rmul` and `Tensor:softmin` add reverse arithmetic
   and softmin methods;
-- `Tensor:fft`/`rfft`/`ifft`/`irfft`/`fft2` add FFT methods.
+- `Tensor:fft`/`rfft`/`ifft`/`irfft`/`fft2` add FFT methods;
+- `Tensor:fftn`/`ifftn`/`rfftn`/`irfftn`/`fftshift` add N-D FFT and shift
+  methods.
 
 ### Tests
 
@@ -125,6 +127,8 @@ All notable changes to luatorch are recorded here. The format follows
   broadcasting, dtypes, and validation;
 - `tests/test_tensor_fft_methods.lua` covers fft/ifft/rfft/irfft/fft2
   round-trips, norm/options, dtypes, and validation;
+- `tests/test_tensor_fft_methods2.lua` covers fftn/ifftn/rfftn/irfftn/fftshift,
+  dimensions, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

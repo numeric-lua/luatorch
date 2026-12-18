@@ -1010,6 +1010,7 @@ Tensor:bilinear(other, weight, bias?) / Tensor:unflatten(dim, sizes)
 Tensor:rot90(k?, dims?) / Tensor:movedim(src, dst) / Tensor:flipud() / Tensor:fliplr()
 Tensor:rsub(other) / Tensor:rdiv(other) / Tensor:radd(other) / Tensor:rmul(other) / Tensor:softmin(dim?)
 Tensor:fft(n?, dim?, norm?) / Tensor:rfft(...) / Tensor:ifft(...) / Tensor:irfft(...) / Tensor:fft2(...)
+Tensor:fftn(...) / Tensor:ifftn(...) / Tensor:rfftn(...) / Tensor:irfftn(...) / Tensor:fftshift(dim?)
 torch.special.betainc / betaincinv / betaln
 torch.syev(A, uplo?) / torch.syevd(A, uplo?)
 torch.lu_unpack(lu, pivots, opts?)
