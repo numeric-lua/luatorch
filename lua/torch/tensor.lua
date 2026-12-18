@@ -4590,6 +4590,38 @@ function Tensor:zeta(other)
   return require("torch").zeta(self, other)
 end
 
+function Tensor:dist(other, p)
+  if not is_tensor(other) then
+    error("dist expects another tensor", 3)
+  end
+  return require("torch").dist(self, other, p)
+end
+
+function Tensor:cdist(other, p)
+  if not is_tensor(other) then
+    error("cdist expects another tensor", 3)
+  end
+  return require("torch").cdist(self, other, p)
+end
+
+function Tensor:pdist(p)
+  return require("torch").pdist(self, p)
+end
+
+function Tensor:pairwise_distance(other, p, eps)
+  if not is_tensor(other) then
+    error("pairwise_distance expects another tensor", 3)
+  end
+  return require("torch").pairwise_distance(self, other, p, eps)
+end
+
+function Tensor:cosine_similarity(other, dim, eps)
+  if not is_tensor(other) then
+    error("cosine_similarity expects another tensor", 3)
+  end
+  return require("torch").cosine_similarity(self, other, dim, eps)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end

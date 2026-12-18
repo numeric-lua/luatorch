@@ -314,6 +314,7 @@ local files = {
   "test_prune.lua",
   "test_autograd_prune_more.lua",
   "test_tensor_special_methods.lua",
+  "test_tensor_distances.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

@@ -998,6 +998,8 @@ torch.utils.checkpoint.checkpoint(fn, ...)  -- pass-through in this backend
 torch.betainc(a, b, x) / torch.betaincinv(a, b, p) / torch.betaln(a, b)
 Tensor:betainc(b, x) / Tensor:betaincinv(b, p) / Tensor:betaln(b)
 Tensor:multigammaln(p) / Tensor:zeta(other)
+Tensor:dist(other, p?) / Tensor:cdist(other, p?) / Tensor:pdist(p?)
+Tensor:pairwise_distance(other, p?, eps?) / Tensor:cosine_similarity(other, dim?, eps?)
 torch.special.betainc / betaincinv / betaln
 torch.syev(A, uplo?) / torch.syevd(A, uplo?)
 torch.lu_unpack(lu, pivots, opts?)

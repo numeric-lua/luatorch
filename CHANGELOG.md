@@ -49,7 +49,10 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.autograd.enable_grad`/`no_grad`/`inference_mode` expand pruning and
   grad-mode compatibility;
 - `Tensor:betainc`, `Tensor:betaincinv`, `Tensor:betaln`,
-  `Tensor:multigammaln`, and `Tensor:zeta` add special-function methods.
+  `Tensor:multigammaln`, and `Tensor:zeta` add special-function methods;
+- `Tensor:dist`, `Tensor:cdist`, `Tensor:pdist`,
+  `Tensor:pairwise_distance`, and `Tensor:cosine_similarity` add distance
+  methods.
 
 ### Tests
 
@@ -96,6 +99,8 @@ All notable changes to luatorch are recorded here. The format follows
   global pruning, and validation;
 - `tests/test_tensor_special_methods.lua` covers beta/gamma/zeta methods,
   broadcasting, dtypes, and validation;
+- `tests/test_tensor_distances.lua` covers dist/cdist/pdist/pairwise/cosine
+  methods, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 
