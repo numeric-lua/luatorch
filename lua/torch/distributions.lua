@@ -125,7 +125,15 @@ local function sample_shape_tensor(value, shape)
   local full = {}
   for i = 1, #shape do full[#full + 1] = shape[i] end
   for _, dimension in ipairs(value:sizes()) do full[#full + 1] = dimension end
-  return value:reshape(1):expand(full)
+  if value:numel() == 1 then
+    return value:reshape(1):expand(full)
+  end
+  local padded = {}
+  for i = 1, #shape do padded[#padded + 1] = 1 end
+  for _, dimension in ipairs(value:sizes()) do
+    padded[#padded + 1] = dimension
+  end
+  return value:reshape(padded):expand(unpack(full))
 end
 
 -- Normal ---------------------------------------------------------------------
@@ -1603,15 +1611,14 @@ end
 
 function Binomial:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("Binomial sample shape is not supported", 3)
-  end
-  local counts = torch.zeros_like(self.probs)
-  local trials = self.total_count:max():item()
+  local probs = sample_shape_tensor(self.probs, shape)
+  local total_count = sample_shape_tensor(self.total_count, shape)
+  local counts = torch.zeros_like(probs)
+  local trials = total_count:max():item()
   for i = 1, trials do
-    local active = self.total_count:ge(i)
-    local draws = torch.rand_like(self.probs):lt(self.probs)
-      :to(self.probs:dtype())
+    local active = total_count:ge(i)
+    local draws = torch.rand_like(probs):lt(probs)
+      :to(probs:dtype())
     counts = counts:add(torch.where(active, draws,
       torch.zeros_like(draws)))
   end
@@ -2112,24 +2119,41 @@ end
 
 function Multinomial:sample(shape)
   local torch = get_torch()
+  local target_shape = nil
   if shape ~= nil then
-    error("Multinomial sample shape is not supported", 3)
+    target_shape = type(shape) == "number" and { shape } or shape
+    if type(target_shape) ~= "table" then
+      error("Multinomial sample shape must be a number or table", 3)
+    end
   end
-  local probs = self.probs
+  local probs = sample_shape_tensor(self.probs, shape)
+  local total_count = sample_shape_tensor(self.total_count, shape)
+  local tail = probs:size(probs:dim())
+  local rows_count = probs:numel() / tail
   if probs:dim() == 1 then
-    probs = probs:reshape(1, probs:numel())
+    probs = probs:reshape(1, tail)
+  elseif probs:dim() > 2 or (target_shape ~= nil and probs:dim() == 2) then
+    probs = probs:reshape(rows_count, tail)
   end
+  local totals = total_count:flatten()
   local rows = {}
   for row = 1, probs:size(1) do
     local counts = torch.zeros(probs:size(2), { dtype = probs:dtype() })
     local categorical = Categorical.new(probs:select(1, row))
-    for _ = 1, self.total_count:flatten():get(row) do
+    for _ = 1, totals:get(row) do
       local index = categorical:sample():item()
       counts:set(index, counts:get(index) + 1)
     end
     rows[row] = counts:reshape(1, probs:size(2))
   end
-  return torch.cat(rows, 1)
+  local result = torch.cat(rows, 1)
+  if target_shape ~= nil then
+    local sizes = {}
+    for i = 1, #target_shape do sizes[i] = target_shape[i] end
+    sizes[#sizes + 1] = tail
+    return result:reshape(sizes)
+  end
+  return result
 end
 
 function Multinomial:log_prob(value)
@@ -2439,21 +2463,31 @@ end
 
 function Wishart:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("Wishart sample shape is not supported", 3)
-  end
   local p = self.scale_matrix:size(1)
-  local a = torch.zeros(p, p, { dtype = self.scale_matrix:dtype() })
-  for i = 1, p do
-    local chi = Chi2.new(torch.tensor(self.df:item() - i + 1,
-      { dtype = self.scale_matrix:dtype() })):sample()
-    a:set(i, i, chi:sqrt():item())
-    for j = 1, i - 1 do
-      a:set(i, j, torch.randn(1):item())
+  local function sample_one()
+    local a = torch.zeros(p, p, { dtype = self.scale_matrix:dtype() })
+    for i = 1, p do
+      local chi = Chi2.new(torch.tensor(self.df:item() - i + 1,
+        { dtype = self.scale_matrix:dtype() })):sample()
+      a:set(i, i, chi:sqrt():item())
+      for j = 1, i - 1 do
+        a:set(i, j, torch.randn(1):item())
+      end
     end
+    local x = self.scale_tril:mm(a)
+    return x:mm(x:t())
   end
-  local x = self.scale_tril:mm(a)
-  return x:mm(x:t())
+  if shape == nil then return sample_one() end
+  if type(shape) == "number" then shape = { shape } end
+  local count = 1
+  for i = 1, #shape do count = count * shape[i] end
+  local samples = {}
+  for i = 1, count do samples[i] = sample_one() end
+  local sizes = {}
+  for i = 1, #shape do sizes[i] = shape[i] end
+  sizes[#sizes + 1] = p
+  sizes[#sizes + 1] = p
+  return torch.stack(samples, 1):reshape(sizes)
 end
 
 function Wishart:log_prob(value)
@@ -2977,15 +3011,10 @@ end
 
 function LKJCholesky:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("LKJCholesky:sample does not support an explicit shape", 3)
-  end
   local etas, batched = self:_etas()
   local d = self.dim
   local dtype = self.concentration:dtype()
-  local samples = {}
-  for batch = 1, #etas do
-    local eta = etas[batch]
+  local function sample_one(eta)
     local matrix = torch.zeros(d, d, { dtype = dtype })
     matrix:set(1, 1, 1)
     local marginal = eta + 0.5 * (d - 2)
@@ -3013,9 +3042,27 @@ function LKJCholesky:sample(shape)
       local diagonal = math.sqrt(math.max(1 - y, 1e-300))
       matrix:set(row, row, diagonal)
     end
-    samples[batch] = matrix
+    return matrix
   end
-  if not batched then return samples[1] end
+  if not batched then
+    if shape == nil then return sample_one(etas[1]) end
+    if type(shape) == "number" then shape = { shape } end
+    local count = 1
+    for i = 1, #shape do count = count * shape[i] end
+    local samples = {}
+    for i = 1, count do samples[i] = sample_one(etas[1]) end
+    local sizes = {}
+    for i = 1, #shape do sizes[i] = shape[i] end
+    sizes[#sizes + 1] = d
+    sizes[#sizes + 1] = d
+    return torch.stack(samples, 1):reshape(sizes)
+  end
+  if shape ~= nil then
+    error("LKJCholesky batched concentration does not support sample shapes",
+      3)
+  end
+  local samples = {}
+  for batch = 1, #etas do samples[batch] = sample_one(etas[batch]) end
   return torch.stack(samples, 1)
 end
 

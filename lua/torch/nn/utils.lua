@@ -548,6 +548,25 @@ M.parametrizations = {
   end,
 }
 
+function M.skip_init(module_cls, ...)
+  local torch = require("torch")
+  if type(module_cls) ~= "function" and type(module_cls) ~= "table" then
+    error("skip_init expects a module class", 3)
+  end
+  local module = module_cls(...)
+  if type(module) ~= "table" or module._parameters == nil then
+    error("skip_init expects a module class returning an nn.Module", 3)
+  end
+  for _, name in ipairs(module._parameter_order) do
+    local parameter = module._parameters[name]
+    local empty = torch.empty_like(parameter)
+    empty:requires_grad_(parameter:requires_grad())
+    module._parameters[name] = empty
+    if module[name] ~= nil then module[name] = empty end
+  end
+  return module
+end
+
 local prune = {}
 
 local function prune_state(module, name, create)

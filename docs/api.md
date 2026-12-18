@@ -444,7 +444,10 @@ probability tables with 1-based labels). `Cauchy` and `Rademacher` expose `entro
 `Binomial`, and `NegativeBinomial` expose `cdf`/`icdf` where mathematically
 defined; `RelaxedOneHotCategorical`/`ExpRelaxedCategorical` add relaxed
 simplex sampling and log-probabilities; `LKJCholesky` samples correlation-matrix Cholesky factors and evaluates their
-log density via the Onion method; `MixtureSameFamily` combines a Categorical mixture with component
+log density via the Onion method; `Binomial`, `Multinomial`, `Wishart`, and `LKJCholesky` sample methods
+accept explicit leading sample shapes; `nn.utils.skip_init(module_cls, ...)`
+replaces initial parameters with uninitialized tensors. `MixtureSameFamily`
+combines a Categorical mixture with component
 distributions; `Normal` also exposes `variance`; `TransformedDistribution` composes
 base distributions with `transforms.AffineTransform`, `ExpTransform`,
 `SigmoidTransform`, `SoftplusTransform`, `LogitTransform`, `TanhTransform`,

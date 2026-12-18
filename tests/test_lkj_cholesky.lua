@@ -54,7 +54,7 @@ end)
 test("LKJCholesky rejects malformed values", function()
   local dist = distributions.LKJCholesky(3, 1)
   assert_error(function() dist:log_prob(torch.ones(2, 2)) end, "d x d")
-  assert_error(function() dist:sample({2}) end, "explicit shape")
+  assert_shape(dist:sample({2}), {2, 3, 3})
 end)
 
 test("LKJCholesky log_prob changes with concentration", function()

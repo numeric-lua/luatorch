@@ -54,7 +54,9 @@ All notable changes to luatorch are recorded here. The format follows
   `Tensor:pairwise_distance`, and `Tensor:cosine_similarity` add distance
   methods;
 - `Tensor:bilinear`, `Tensor:unflatten`, `Tensor:rot90`, `Tensor:movedim`,
-  `Tensor:flipud`, and `Tensor:fliplr` add layout/value methods.
+  `Tensor:flipud`, and `Tensor:fliplr` add layout/value methods;
+- `Binomial`/`Multinomial`/`Wishart`/`LKJCholesky` accept explicit sample
+  shapes and `nn.utils.skip_init` adds uninitialized module construction.
 
 ### Tests
 
@@ -105,6 +107,8 @@ All notable changes to luatorch are recorded here. The format follows
   methods, dtypes, and validation;
 - `tests/test_tensor_layout_methods.lua` covers bilinear/unflatten/rot90/
   movedim/flip methods, dtypes, and validation;
+- `tests/test_sample_shapes_skip_init.lua` covers explicit distribution sample
+  shapes, skip_init parameters/buffers, and validation;
 
 ## [0.138.0] — 2026-12-15
 
