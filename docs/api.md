@@ -392,7 +392,9 @@ virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 `torch.get_default_tensor_type()` configure/query the legacy default tensor
 type and update the default dtype accordingly.
 
-`torch.is_inference_mode_enabled()`, `torch.autograd.set_detect_anomaly`,
+`torch.autograd.enable_grad`/`no_grad`/`inference_mode` mirror the top-level
+grad-mode helpers. `torch.is_inference_mode_enabled()`,
+`torch.autograd.set_detect_anomaly`,
 `torch.autograd.is_anomaly_enabled`, and `torch.is_anomaly_enabled` track
 inference/anomaly modes.
 

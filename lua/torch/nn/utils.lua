@@ -641,6 +641,71 @@ function prune.remove(module, name)
   return module
 end
 
+function prune.ln_structured(module, name, amount, n, dim)
+  local torch = require("torch")
+  local _, parameter = prune_state(module, name, false)
+  dim = dim or 1
+  if dim < 0 then dim = parameter:dim() + dim + 1 end
+  if dim < 1 or dim > parameter:dim() then
+    error("prune.ln_structured dimension is out of range", 3)
+  end
+  local count = prune_count(parameter, amount)
+  local norm = parameter:abs():pow(n):sum(dim, true):pow(1 / n)
+  local group_count = norm:numel()
+  if count > group_count then count = group_count end
+  local mask = torch.ones_like(parameter)
+  if count > 0 then
+    local _, indices = norm:flatten():sort()
+    local selected = torch.zeros(group_count, { dtype = parameter:dtype() })
+    for i = 1, count do selected:set(indices:get(i), 1) end
+    local keep = selected:reshape(norm:sizes()):neg():add(1)
+    local expanded = keep:expand(unpack(parameter:sizes()))
+    mask = torch.ones_like(parameter):mul(expanded)
+  end
+  return apply_mask(module, name, mask)
+end
+
+function prune.global_unstructured(parameters, amount)
+  local torch = require("torch")
+  if type(parameters) ~= "table" or #parameters == 0 then
+    error("prune.global_unstructured expects a non-empty parameter list", 3)
+  end
+  local entries = {}
+  for _, pair in ipairs(parameters) do
+    local module, name = pair[1], pair[2]
+    local state, parameter = prune_state(module, name, true)
+    entries[#entries + 1] = { module = module, name = name,
+      parameter = parameter, state = state,
+      mask = torch.ones_like(parameter) }
+  end
+  local values = {}
+  local total = 0
+  for _, entry in ipairs(entries) do
+    local flat = entry.parameter:abs():flatten()
+    for i = 1, flat:numel() do
+      values[#values + 1] = { value = flat:get(i), entry = entry, index = i }
+    end
+    total = total + flat:numel()
+  end
+  table.sort(values, function(a, b) return a.value < b.value end)
+  local count
+  if amount < 1 then
+    count = math.floor(amount * total + 0.5)
+  else
+    count = math.floor(amount)
+  end
+  if count < 0 then count = 0 end
+  if count > total then count = total end
+  for i = 1, count do
+    local item = values[i]
+    item.entry.mask:flatten():set(item.index, 0)
+  end
+  for _, entry in ipairs(entries) do
+    apply_mask(entry.module, entry.name, entry.mask)
+  end
+  return parameters
+end
+
 function prune.is_pruned(module)
   return module._prune_state ~= nil and next(module._prune_state) ~= nil
 end

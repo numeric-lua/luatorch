@@ -1542,6 +1542,10 @@ function torch.autograd.is_anomaly_enabled()
 end
 
 torch.is_anomaly_enabled = torch.autograd.is_anomaly_enabled
+torch.autograd.enable_grad = torch.enable_grad
+torch.autograd.no_grad = torch.no_grad
+torch.autograd.inference_mode = torch.inference_mode
+torch.autograd.is_inference_mode_enabled = torch.is_inference_mode_enabled
 
 local dual_level_count = 0
 

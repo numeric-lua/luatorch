@@ -44,7 +44,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `optim.SparseAdam` adds the SparseAdam optimizer API with dense-gradient
   updates;
 - `nn.utils.prune` adds unstructured/random/L1/mask pruning, removal, and
-  state detection.
+  state detection;
+- `nn.utils.prune.ln_structured`/`global_unstructured` and
+  `torch.autograd.enable_grad`/`no_grad`/`inference_mode` expand pruning and
+  grad-mode compatibility.
 
 ### Tests
 
@@ -87,6 +90,8 @@ All notable changes to luatorch are recorded here. The format follows
   skipping, weight decay, parameter groups, and serialization;
 - `tests/test_prune.lua` covers mask/random/L1 pruning, fractions, restore,
   state detection, and validation;
+- `tests/test_autograd_prune_more.lua` covers grad-mode aliases, structured and
+  global pruning, and validation;
 
 ## [0.138.0] — 2026-12-15
 
