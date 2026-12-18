@@ -4567,6 +4567,29 @@ function Tensor:renorm(p, dim, maxnorm)
   return require("torch").renorm(self, p, dim, maxnorm)
 end
 
+function Tensor:multigammaln(dimensions)
+  return require("torch").multigammaln(self, dimensions)
+end
+
+function Tensor:betainc(other, z)
+  return require("torch").betainc(self, other, z)
+end
+
+function Tensor:betaincinv(other, p)
+  return require("torch").betaincinv(self, other, p)
+end
+
+function Tensor:betaln(other)
+  return require("torch").betaln(self, other)
+end
+
+function Tensor:zeta(other)
+  if not is_tensor(other) then
+    error("zeta expects another tensor", 3)
+  end
+  return require("torch").zeta(self, other)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end

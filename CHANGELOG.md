@@ -47,7 +47,9 @@ All notable changes to luatorch are recorded here. The format follows
   state detection;
 - `nn.utils.prune.ln_structured`/`global_unstructured` and
   `torch.autograd.enable_grad`/`no_grad`/`inference_mode` expand pruning and
-  grad-mode compatibility.
+  grad-mode compatibility;
+- `Tensor:betainc`, `Tensor:betaincinv`, `Tensor:betaln`,
+  `Tensor:multigammaln`, and `Tensor:zeta` add special-function methods.
 
 ### Tests
 
@@ -92,6 +94,8 @@ All notable changes to luatorch are recorded here. The format follows
   state detection, and validation;
 - `tests/test_autograd_prune_more.lua` covers grad-mode aliases, structured and
   global pruning, and validation;
+- `tests/test_tensor_special_methods.lua` covers beta/gamma/zeta methods,
+  broadcasting, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

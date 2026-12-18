@@ -996,6 +996,8 @@ torch.lapack.{gesv,getri,potri,potrf,syev,syevd} / torch.serialization.{save,loa
 torch.testing.assert_close(a, b, rtol?, atol?) / torch.testing.assert_allclose
 torch.utils.checkpoint.checkpoint(fn, ...)  -- pass-through in this backend
 torch.betainc(a, b, x) / torch.betaincinv(a, b, p) / torch.betaln(a, b)
+Tensor:betainc(b, x) / Tensor:betaincinv(b, p) / Tensor:betaln(b)
+Tensor:multigammaln(p) / Tensor:zeta(other)
 torch.special.betainc / betaincinv / betaln
 torch.syev(A, uplo?) / torch.syevd(A, uplo?)
 torch.lu_unpack(lu, pivots, opts?)

@@ -313,6 +313,7 @@ local files = {
   "test_sparse_adam.lua",
   "test_prune.lua",
   "test_autograd_prune_more.lua",
+  "test_tensor_special_methods.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
