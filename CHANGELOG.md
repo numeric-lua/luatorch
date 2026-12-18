@@ -58,7 +58,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `Binomial`/`Multinomial`/`Wishart`/`LKJCholesky` accept explicit sample
   shapes and `nn.utils.skip_init` adds uninitialized module construction;
 - `Poisson`/`NegativeBinomial`/`Dirichlet`/`ContinuousBernoulli`/
-  `MultivariateNormal` sample methods also accept explicit sample shapes.
+  `MultivariateNormal` sample methods also accept explicit sample shapes;
+- `LowRankMultivariateNormal`/`MultivariateNormal` covariance methods and
+  remaining explicit sample shapes (including batched LKJCholesky and mixtures)
+  complete the distribution API.
 
 ### Tests
 
@@ -113,6 +116,8 @@ All notable changes to luatorch are recorded here. The format follows
   shapes, skip_init parameters/buffers, and validation;
 - `tests/test_distribution_sample_shapes2.lua` covers sample shapes for
   Poisson/NegativeBinomial/Dirichlet/ContinuousBernoulli/MVN and validation;
+- `tests/test_covariance_sample_shapes.lua` covers covariance methods,
+  LowRank/Mixture/LKJ sample shapes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

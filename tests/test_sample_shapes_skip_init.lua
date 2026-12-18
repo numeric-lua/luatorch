@@ -34,7 +34,7 @@ test("LKJCholesky sample accepts an explicit shape", function()
   local batched = distributions.LKJCholesky(3,
     torch.tensor({1, 2}, { dtype = torch.float64 }))
   assert_shape(batched:sample(), {2, 3, 3})
-  assert_error(function() batched:sample({2}) end, "batched concentration")
+  assert_shape(batched:sample({2}), {2, 2, 3, 3})
 end)
 
 test("nn.utils.skip_init returns a module with uninitialized parameters", function()

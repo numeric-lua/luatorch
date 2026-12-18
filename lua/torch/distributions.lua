@@ -2377,6 +2377,7 @@ function MultivariateNormal:log_prob(value)
 end
 
 function MultivariateNormal:mean() return self.loc end
+function MultivariateNormal:covariance() return self.covariance_matrix end
 function MultivariateNormal:variance()
   return self.covariance_matrix:diagonal()
 end
@@ -2417,15 +2418,28 @@ end
 
 function LowRankMultivariateNormal:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("LowRankMultivariateNormal sample shape is not supported", 3)
+  local dim = self.loc:numel()
+  local rank = self.cov_factor:size(2)
+  local function sample_one()
+    local rank_noise = torch.randn(rank, { dtype = self.loc:dtype() })
+    local diagonal_noise = torch.randn(dim, { dtype = self.loc:dtype() })
+    return self.cov_factor:mv(rank_noise)
+      :add(diagonal_noise:mul(self.cov_diag:sqrt())):add(self.loc)
   end
-  local rank_noise = torch.randn(self.cov_factor:size(2),
-    { dtype = self.loc:dtype() })
-  local diagonal_noise = torch.randn(self.loc:numel(),
-    { dtype = self.loc:dtype() })
-  return self.cov_factor:mv(rank_noise)
-    :add(diagonal_noise:mul(self.cov_diag:sqrt())):add(self.loc)
+  if shape == nil then return sample_one() end
+  if type(shape) == "number" then shape = { shape } end
+  if type(shape) ~= "table" then
+    error("LowRankMultivariateNormal sample shape must be a number or table",
+      3)
+  end
+  local count = 1
+  for i = 1, #shape do count = count * shape[i] end
+  local samples = {}
+  for i = 1, count do samples[i] = sample_one() end
+  local sizes = {}
+  for i = 1, #shape do sizes[i] = shape[i] end
+  sizes[#sizes + 1] = dim
+  return torch.stack(samples, 1):reshape(sizes)
 end
 
 function LowRankMultivariateNormal:log_prob(value)
@@ -2436,6 +2450,10 @@ function LowRankMultivariateNormal:mean() return self.loc end
 function LowRankMultivariateNormal:variance()
   local diagonal = self.cov_factor:pow(2):sum(2)
   return diagonal:add(self.cov_diag)
+end
+
+function LowRankMultivariateNormal:covariance()
+  return self.base.covariance_matrix
 end
 
 function LowRankMultivariateNormal:entropy()
@@ -2915,19 +2933,64 @@ end
 
 function MixtureSameFamily:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("MixtureSameFamily:sample does not support an explicit shape", 3)
-  end
   local probs = self:_probs()
-  local component_sample = self.component_distribution:sample()
-  if probs:dim() == 1 then
-    local index = self.mixture_distribution:sample():item()
-    return component_sample:select(1, index)
+  if shape == nil then
+    local component_sample = self.component_distribution:sample()
+    if probs:dim() == 1 then
+      local index = self.mixture_distribution:sample():item()
+      return component_sample:select(1, index)
+    end
+    local index = self.mixture_distribution:sample()
+    local result = torch.zeros(probs:size(1),
+      { dtype = component_sample:dtype() })
+    for row = 1, probs:size(1) do
+      result:set(row, component_sample:get(row, index:get(row)))
+    end
+    return result
   end
-  local index = self.mixture_distribution:sample()
-  local result = torch.zeros(probs:size(1), { dtype = component_sample:dtype() })
-  for row = 1, probs:size(1) do
-    result:set(row, component_sample:get(row, index:get(row)))
+  if type(shape) == "number" then shape = { shape } end
+  if type(shape) ~= "table" then
+    error("MixtureSameFamily sample shape must be a number or table", 3)
+  end
+  if probs:dim() ~= 1 then
+    error("MixtureSameFamily batched mixture does not support sample shapes",
+      3)
+  end
+  local component_sample = self.component_distribution:sample(shape)
+  local sizes = component_sample:sizes()
+  local k_dim = #shape + 1
+  local K = sizes[k_dim]
+  local event_size = 1
+  local event_sizes = {}
+  for i = k_dim + 1, #sizes do
+    event_size = event_size * sizes[i]
+    event_sizes[#event_sizes + 1] = sizes[i]
+  end
+  local count = 1
+  for _, s in ipairs(shape) do count = count * s end
+  local flat_probs = probs:flatten()
+  local cumulative = {}
+  local total = 0
+  for i = 1, K do
+    total = total + flat_probs:get(i)
+    cumulative[i] = total
+  end
+  local comp = component_sample:reshape(count, K, event_size)
+  local result_sizes = {}
+  for i = 1, #shape do result_sizes[i] = shape[i] end
+  for i = 1, #event_sizes do result_sizes[#result_sizes + 1] = event_sizes[i] end
+  local result = torch.zeros(unpack(result_sizes),
+    { dtype = component_sample:dtype() })
+  local out = result:reshape(count, event_size)
+  for sample = 1, count do
+    local draw = torch.rand(1):item()
+    local index = K
+    for i = 1, K do
+      if draw <= cumulative[i] / total then index = i; break end
+    end
+    for e = 1, event_size do
+      out:set(sample, e, comp:get(sample, index, e))
+    end
   end
   return result
 end
@@ -3054,6 +3117,9 @@ function LKJCholesky:sample(shape)
   if not batched then
     if shape == nil then return sample_one(etas[1]) end
     if type(shape) == "number" then shape = { shape } end
+    if type(shape) ~= "table" then
+      error("LKJCholesky sample shape must be a number or table", 3)
+    end
     local count = 1
     for i = 1, #shape do count = count * shape[i] end
     local samples = {}
@@ -3064,13 +3130,27 @@ function LKJCholesky:sample(shape)
     sizes[#sizes + 1] = d
     return torch.stack(samples, 1):reshape(sizes)
   end
-  if shape ~= nil then
-    error("LKJCholesky batched concentration does not support sample shapes",
-      3)
+  if shape == nil then
+    local samples = {}
+    for batch = 1, #etas do samples[batch] = sample_one(etas[batch]) end
+    return torch.stack(samples, 1)
   end
+  if type(shape) == "number" then shape = { shape } end
+  if type(shape) ~= "table" then
+    error("LKJCholesky sample shape must be a number or table", 3)
+  end
+  local count = 1
+  for i = 1, #shape do count = count * shape[i] end
   local samples = {}
-  for batch = 1, #etas do samples[batch] = sample_one(etas[batch]) end
-  return torch.stack(samples, 1)
+  for index = 1, count do
+    for batch = 1, #etas do samples[#samples + 1] = sample_one(etas[batch]) end
+  end
+  local sizes = {}
+  for i = 1, #shape do sizes[i] = shape[i] end
+  sizes[#sizes + 1] = #etas
+  sizes[#sizes + 1] = d
+  sizes[#sizes + 1] = d
+  return torch.stack(samples, 1):reshape(sizes)
 end
 
 function LKJCholesky:log_prob(value)

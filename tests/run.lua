@@ -318,6 +318,7 @@ local files = {
   "test_tensor_layout_methods.lua",
   "test_sample_shapes_skip_init.lua",
   "test_distribution_sample_shapes2.lua",
+  "test_covariance_sample_shapes.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
