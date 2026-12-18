@@ -4674,6 +4674,26 @@ function Tensor:softmin(dim)
   return require("torch.nn.functional").softmin(self, dim)
 end
 
+function Tensor:fft(n, dim, norm)
+  return require("torch").fft.fft(self, n, dim, norm)
+end
+
+function Tensor:rfft(n, dim, norm)
+  return require("torch").fft.rfft(self, n, dim, norm)
+end
+
+function Tensor:ifft(n, dim, norm)
+  return require("torch").fft.ifft(self, n, dim, norm)
+end
+
+function Tensor:irfft(n, dim, norm)
+  return require("torch").fft.irfft(self, n, dim, norm)
+end
+
+function Tensor:fft2(s, dim, norm)
+  return require("torch").fft.fft2(self, s, dim, norm)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end

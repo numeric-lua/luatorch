@@ -63,7 +63,8 @@ All notable changes to luatorch are recorded here. The format follows
   remaining explicit sample shapes (including batched LKJCholesky and mixtures)
   complete the distribution API;
 - `Tensor:rsub`/`rdiv`/`radd`/`rmul` and `Tensor:softmin` add reverse arithmetic
-  and softmin methods.
+  and softmin methods;
+- `Tensor:fft`/`rfft`/`ifft`/`irfft`/`fft2` add FFT methods.
 
 ### Tests
 
@@ -122,6 +123,8 @@ All notable changes to luatorch are recorded here. The format follows
   LowRank/Mixture/LKJ sample shapes, and validation;
 - `tests/test_tensor_reverse_ops.lua` covers reverse arithmetic, softmin,
   broadcasting, dtypes, and validation;
+- `tests/test_tensor_fft_methods.lua` covers fft/ifft/rfft/irfft/fft2
+  round-trips, norm/options, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

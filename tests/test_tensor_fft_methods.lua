@@ -1,0 +1,52 @@
+-- Tensor FFT methods.
+
+local torch = require("torch")
+
+test("Tensor:fft and Tensor:ifft round-trip", function()
+  local input = torch.tensor({1, 2, 3, 4}, { dtype = torch.float64 })
+  local spectrum = input:fft()
+  assert_shape(spectrum, {4, 2})
+  local recovered = spectrum:ifft()
+  assert_shape(recovered, {4, 2})
+  assert_near(recovered:get(1, 1), 1, 1e-9)
+  assert_near(recovered:get(4, 1), 4, 1e-9)
+  assert_near(recovered:get(1, 2), 0, 1e-9)
+end)
+
+test("Tensor:rfft and Tensor:irfft round-trip", function()
+  local input = torch.tensor({1, 2, 3, 4}, { dtype = torch.float64 })
+  local spectrum = input:rfft()
+  assert_shape(spectrum, {3, 2})
+  local recovered = spectrum:irfft()
+  assert_shape(recovered, {4})
+  assert_true(recovered:allclose(input, 1e-9, 1e-9))
+end)
+
+test("Tensor:fft2 transforms matrices", function()
+  local input = torch.ones(2, 2, { dtype = torch.float64 })
+  local output = input:fft2()
+  assert_shape(output, {2, 2})
+  assert_eq(output:get(1, 1).real, 4)
+end)
+
+test("Tensor:fft supports norm and explicit n", function()
+  local input = torch.ones(4, { dtype = torch.float64 })
+  local normalized = input:fft(4, 1, "ortho")
+  assert_near(normalized:get(1, 1), 2, 1e-9)
+end)
+
+test("FFT methods preserve dtypes", function()
+  local input = torch.ones(4, { dtype = torch.float64 })
+  assert_eq(input:fft():dtype(), "float64")
+  assert_eq(input:rfft():dtype(), "float64")
+end)
+
+test("fft2 preserves complex dtype", function()
+  local input = torch.ones(2, 2, { dtype = torch.float64 })
+  assert_eq(input:fft2():dtype(), "complex128")
+end)
+
+test("FFT methods validate inputs", function()
+  local scalar = torch.tensor(1)
+  assert_error(function() scalar:fft() end, "dimension")
+end)
