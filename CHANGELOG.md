@@ -56,7 +56,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:bilinear`, `Tensor:unflatten`, `Tensor:rot90`, `Tensor:movedim`,
   `Tensor:flipud`, and `Tensor:fliplr` add layout/value methods;
 - `Binomial`/`Multinomial`/`Wishart`/`LKJCholesky` accept explicit sample
-  shapes and `nn.utils.skip_init` adds uninitialized module construction.
+  shapes and `nn.utils.skip_init` adds uninitialized module construction;
+- `Poisson`/`NegativeBinomial`/`Dirichlet`/`ContinuousBernoulli`/
+  `MultivariateNormal` sample methods also accept explicit sample shapes.
 
 ### Tests
 
@@ -109,6 +111,8 @@ All notable changes to luatorch are recorded here. The format follows
   movedim/flip methods, dtypes, and validation;
 - `tests/test_sample_shapes_skip_init.lua` covers explicit distribution sample
   shapes, skip_init parameters/buffers, and validation;
+- `tests/test_distribution_sample_shapes2.lua` covers sample shapes for
+  Poisson/NegativeBinomial/Dirichlet/ContinuousBernoulli/MVN and validation;
 
 ## [0.138.0] — 2026-12-15
 

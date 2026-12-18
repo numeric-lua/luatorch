@@ -663,10 +663,8 @@ end
 
 function Poisson:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("Poisson sample shape is not supported", 3)
-  end
-  local flat = self.rate:flatten()
+  local rate = sample_shape_tensor(self.rate, shape)
+  local flat = rate:flatten()
   local values = {}
   for i = 1, flat:numel() do
     local limit = math.exp(-flat:get(i))
@@ -678,8 +676,7 @@ function Poisson:sample(shape)
     until product <= limit
     values[i] = k - 1
   end
-  return torch.tensor(values, { dtype = self.rate:dtype() })
-    :reshape(self.rate:sizes())
+  return torch.tensor(values, { dtype = rate:dtype() }):reshape(rate:sizes())
 end
 
 function Poisson:log_prob(value)
@@ -1694,11 +1691,10 @@ end
 
 function NegativeBinomial:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("NegativeBinomial sample shape is not supported", 3)
-  end
-  local rate = self.probs:div(self.probs:neg():add(1))
-  local gamma = sample_gamma(self.total_count, rate)
+  local total_count = sample_shape_tensor(self.total_count, shape)
+  local probs = sample_shape_tensor(self.probs, shape)
+  local rate = probs:div(probs:neg():add(1))
+  local gamma = sample_gamma(total_count, rate)
   return Poisson.new(gamma):sample()
 end
 
@@ -1770,12 +1766,10 @@ end
 
 function Dirichlet:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("Dirichlet sample shape is not supported", 3)
-  end
-  local gamma = sample_gamma(self.concentration,
-    torch.ones_like(self.concentration))
-  return gamma:div(gamma:sum())
+  local concentration = sample_shape_tensor(self.concentration, shape)
+  local gamma = sample_gamma(concentration,
+    torch.ones_like(concentration))
+  return gamma:div(gamma:sum(gamma:dim(), true))
 end
 
 function Dirichlet:log_prob(value)
@@ -1892,10 +1886,8 @@ end
 
 function ContinuousBernoulli:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("ContinuousBernoulli sample shape is not supported", 3)
-  end
-  return torch.rand_like(self.probs)
+  local probs = sample_shape_tensor(self.probs, shape)
+  return torch.rand_like(probs)
 end
 
 function ContinuousBernoulli:log_prob(value)
@@ -2351,11 +2343,26 @@ end
 
 function MultivariateNormal:sample(shape)
   local torch = get_torch()
-  if shape ~= nil then
-    error("MultivariateNormal sample shape is not supported", 3)
+  local dim = self.loc:numel()
+  if shape == nil then
+    local noise = torch.randn(dim, { dtype = self.loc:dtype() })
+    return self.scale_tril:mv(noise):add(self.loc)
   end
-  local noise = torch.randn(self.loc:numel(), { dtype = self.loc:dtype() })
-  return self.scale_tril:mv(noise):add(self.loc)
+  if type(shape) == "number" then shape = { shape } end
+  if type(shape) ~= "table" then
+    error("MultivariateNormal sample shape must be a number or table", 3)
+  end
+  local count = 1
+  for i = 1, #shape do count = count * shape[i] end
+  local samples = {}
+  for i = 1, count do
+    local noise = torch.randn(dim, { dtype = self.loc:dtype() })
+    samples[i] = self.scale_tril:mv(noise):add(self.loc)
+  end
+  local sizes = {}
+  for i = 1, #shape do sizes[i] = shape[i] end
+  sizes[#sizes + 1] = dim
+  return torch.stack(samples, 1):reshape(sizes)
 end
 
 function MultivariateNormal:log_prob(value)
