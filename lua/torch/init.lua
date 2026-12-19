@@ -4785,6 +4785,27 @@ function torch.pad(input, pad, mode, value)
   return require("torch.nn.functional").pad(input, pad, mode, value)
 end
 
+function torch.constant_pad_nd(input, pad, value)
+  return require("torch.nn.functional").pad(input, pad, "constant",
+    value or 0)
+end
+
+function torch.reflection_pad1d(input, pad)
+  return require("torch.nn.functional").pad(input, pad, "reflect")
+end
+
+function torch.reflection_pad2d(input, pad)
+  return require("torch.nn.functional").pad(input, pad, "reflect")
+end
+
+function torch.replication_pad1d(input, pad)
+  return require("torch.nn.functional").pad(input, pad, "replicate")
+end
+
+function torch.replication_pad2d(input, pad)
+  return require("torch.nn.functional").pad(input, pad, "replicate")
+end
+
 function torch.interpolate(input, opts)
   return require("torch.nn.functional").interpolate(input, opts)
 end

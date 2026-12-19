@@ -83,7 +83,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.conj`/`conj_physical`/`resolve_conj`/`resolve_neg` and Tensor methods
   add conjugate/resolve compatibility;
 - `torch.softmax2d`, `torch.hardshrink`, `torch.softshrink`,
-  `torch.tanhshrink`, and `torch.glu` add top-level activation aliases.
+  `torch.tanhshrink`, and `torch.glu` add top-level activation aliases;
+- `torch.constant_pad_nd` and the 1-D/2-D reflection/replication pad aliases
+  add top-level padding helpers.
 
 ### Tests
 
@@ -160,6 +162,8 @@ All notable changes to luatorch are recorded here. The format follows
   helpers, Tensor methods, dtypes, and validation;
 - `tests/test_toplevel_activation_aliases.lua` covers softmax2d, shrink
   functions, glu, dtypes, and validation;
+- `tests/test_toplevel_pad_aliases.lua` covers constant/reflection/replication
+  padding aliases, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
