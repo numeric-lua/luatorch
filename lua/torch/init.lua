@@ -7523,6 +7523,32 @@ function torch.real(tensor)
   return tensor:real()
 end
 
+function torch.view_as_complex(tensor)
+  if not Tensor.is_tensor(tensor) or tensor:dim() < 1 or
+      tensor:size(tensor:dim()) ~= 2 then
+    error("torch.view_as_complex expects a tensor with last dimension 2", 2)
+  end
+  local dim = tensor:dim()
+  return torch.complex(tensor:select(dim, 1), tensor:select(dim, 2))
+end
+
+function torch.angle(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.angle expects a tensor", 2)
+  end
+  if tensor:is_complex() then
+    return torch.atan2(torch.imag(tensor), torch.real(tensor))
+  end
+  return tensor:lt(0):to(tensor:dtype()):mul(math.pi)
+end
+
+function torch.polar(abs, angle)
+  if not Tensor.is_tensor(abs) or not Tensor.is_tensor(angle) then
+    error("torch.polar expects abs and angle tensors", 2)
+  end
+  return torch.complex(abs:mul(angle:cos()), abs:mul(angle:sin()))
+end
+
 function torch.imag(tensor)
   if not Tensor.is_tensor(tensor) then
     error("torch.imag expects a tensor", 2)

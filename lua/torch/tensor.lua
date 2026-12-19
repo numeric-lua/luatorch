@@ -4754,6 +4754,14 @@ function Tensor:ifftshift(dim)
   return require("torch").fft.ifftshift(self, dim)
 end
 
+function Tensor:angle()
+  return require("torch").angle(self)
+end
+
+function Tensor:view_as_complex()
+  return require("torch").view_as_complex(self)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end

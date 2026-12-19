@@ -69,7 +69,9 @@ All notable changes to luatorch are recorded here. The format follows
   methods;
 - `Tensor:hfft`/`ihfft`/`hfft2`/`ihfft2`/`hfftn` add Hermitian FFT methods;
 - `Tensor:ihfftn`, `Tensor:rfft2`, `Tensor:irfft2`, `Tensor:ifft2`, and
-  `Tensor:ifftshift` complete the FFT method surface.
+  `Tensor:ifftshift` complete the FFT method surface;
+- `torch.view_as_complex`, `torch.angle`, `torch.polar`, and their Tensor
+  methods add complex construction/angle helpers.
 
 ### Tests
 
@@ -136,6 +138,8 @@ All notable changes to luatorch are recorded here. The format follows
   ihfft2/hfftn, dtypes, and validation;
 - `tests/test_tensor_fft_methods3.lua` covers ihfftn/rfft2/irfft2/ifft2/
   ifftshift, inverses, dtypes, and validation;
+- `tests/test_complex_helpers.lua` covers view_as_complex/angle/polar,
+  methods, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 
