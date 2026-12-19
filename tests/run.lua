@@ -332,6 +332,7 @@ local files = {
   "test_complex_conj_helpers.lua",
   "test_toplevel_activation_aliases.lua",
   "test_toplevel_pad_aliases.lua",
+  "test_pad_functional_aliases.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

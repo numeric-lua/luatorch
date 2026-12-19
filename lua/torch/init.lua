@@ -4806,6 +4806,14 @@ function torch.replication_pad2d(input, pad)
   return require("torch.nn.functional").pad(input, pad, "replicate")
 end
 
+function torch.reflection_pad3d(input, pad)
+  return require("torch.nn.functional").pad(input, pad, "reflect")
+end
+
+function torch.replication_pad3d(input, pad)
+  return require("torch.nn.functional").pad(input, pad, "replicate")
+end
+
 function torch.interpolate(input, opts)
   return require("torch.nn.functional").interpolate(input, opts)
 end

@@ -85,7 +85,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.softmax2d`, `torch.hardshrink`, `torch.softshrink`,
   `torch.tanhshrink`, and `torch.glu` add top-level activation aliases;
 - `torch.constant_pad_nd` and the 1-D/2-D reflection/replication pad aliases
-  add top-level padding helpers.
+  add top-level padding helpers;
+- `F.reflection_pad3d`/`replication_pad3d`/`circular_pad` and the 3-D top-level
+  reflection/replication aliases complete padding support.
 
 ### Tests
 
@@ -164,6 +166,8 @@ All notable changes to luatorch are recorded here. The format follows
   functions, glu, dtypes, and validation;
 - `tests/test_toplevel_pad_aliases.lua` covers constant/reflection/replication
   padding aliases, dtypes, and validation;
+- `tests/test_pad_functional_aliases.lua` covers 3-D/circular functional and
+  top-level padding helpers, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

@@ -271,6 +271,18 @@ local function causal_mask(rows, columns)
   return column_index:gt(row_index)
 end
 
+function F.reflection_pad3d(input, pad)
+  return F.pad(input, pad, "reflect")
+end
+
+function F.replication_pad3d(input, pad)
+  return F.pad(input, pad, "replicate")
+end
+
+function F.circular_pad(input, pad)
+  return F.pad(input, pad, "circular")
+end
+
 function F.scaled_dot_product_attention(query, key, value, opts)
   opts = opts or {}
   if type(opts) ~= "table" then

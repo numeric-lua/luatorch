@@ -986,7 +986,7 @@ torch.ctc_loss(...) / torch.multi_head_attention_forward(...) / torch.unflatten(
 torch.softmax2d(t) / torch.hardshrink(t, lambd?) / torch.softshrink(t, lambd?)
 torch.tanhshrink(t) / torch.glu(t, dim?)
 torch.constant_pad_nd(t, pad, value?) / torch.reflection_pad1d/2d(t, pad)
-torch.replication_pad1d/2d(t, pad)
+torch.replication_pad1d/2d/3d(t, pad) / torch.reflection_pad3d(t, pad)
 torch.fractional_max_pool2d(...) / torch.fractional_max_pool3d(...)
 torch.avg_pool1d(...) / torch.avg_pool3d(...) / torch.max_pool1d(...)
 torch.chain_matmul(a, b, ...) / torch.triangular_solve(b, A, upper?, transpose?, unitriangular?)
