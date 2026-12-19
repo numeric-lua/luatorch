@@ -4378,6 +4378,39 @@ function torch.local_response_norm(input, size, alpha, beta, k)
     alpha, beta, k)
 end
 
+function torch.ctc_loss(log_probs, targets, input_lengths, target_lengths,
+    blank, reduction, zero_infinity)
+  return require("torch.nn.functional").ctc_loss(log_probs, targets,
+    input_lengths, target_lengths, blank, reduction, zero_infinity)
+end
+
+function torch.multi_head_attention_forward(query, key, value, embed_dim,
+    num_heads, in_proj_weight, in_proj_bias, bias_k, bias_v, add_zero_attn,
+    dropout_p, out_proj_weight, out_proj_bias, training, key_padding_mask,
+    need_weights, attn_mask, use_separate_proj_weight, q_proj_weight,
+    k_proj_weight, v_proj_weight, static_k, static_v, average_attn_weights)
+  return require("torch.nn.functional").multi_head_attention_forward(query, key,
+    value, embed_dim, num_heads, in_proj_weight, in_proj_bias, bias_k, bias_v,
+    add_zero_attn, dropout_p, out_proj_weight, out_proj_bias, training,
+    key_padding_mask, need_weights, attn_mask, use_separate_proj_weight,
+    q_proj_weight, k_proj_weight, v_proj_weight, static_k, static_v,
+    average_attn_weights)
+end
+
+function torch.unflatten(input, dim, sizes)
+  return require("torch.nn.functional").unflatten(input, dim, sizes)
+end
+
+function torch.fractional_max_pool2d(input, output_size, random_samples)
+  return require("torch.nn.functional").fractional_max_pool2d(input,
+    output_size, random_samples)
+end
+
+function torch.fractional_max_pool3d(input, output_size, random_samples)
+  return require("torch.nn.functional").fractional_max_pool3d(input,
+    output_size, random_samples)
+end
+
 function torch.batch_norm(input, running_mean, running_var, weight, bias,
     training, momentum, eps)
   return require("torch.nn.functional").batch_norm(input, running_mean,

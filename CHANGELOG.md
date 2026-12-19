@@ -74,7 +74,10 @@ All notable changes to luatorch are recorded here. The format follows
   methods add complex construction/angle helpers;
 - `Tensor:logical_xor`, `Tensor:addr`, `Tensor:isin`, `Tensor:fold`,
   `Tensor:nelement`, and `Tensor:is_same_size` add miscellaneous methods;
-- `torch.random` exposes the RNG seed/state functions as a namespace.
+- `torch.random` exposes the RNG seed/state functions as a namespace;
+- `torch.ctc_loss`, `torch.multi_head_attention_forward`, `torch.unflatten`,
+  and `torch.fractional_max_pool2d`/`fractional_max_pool3d` add top-level
+  aliases.
 
 ### Tests
 
@@ -147,6 +150,8 @@ All notable changes to luatorch are recorded here. The format follows
   metadata helpers, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
+- `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
+  unflatten, fractional pooling aliases, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

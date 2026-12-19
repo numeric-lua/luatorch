@@ -982,6 +982,8 @@ torch.adaptive_avg_pool1d/3d(...) / torch.adaptive_max_pool1d/3d(...) / torch.ma
 torch.batch_norm(...) / torch.group_norm(...) / torch.instance_norm(...)
 torch.normalize(...) / torch.grid_sample(...) / torch.affine_grid(...)
 torch.local_response_norm(...) / torch.max_pool1d/2d/3d_with_indices(...)
+torch.ctc_loss(...) / torch.multi_head_attention_forward(...) / torch.unflatten(...)
+torch.fractional_max_pool2d(...) / torch.fractional_max_pool3d(...)
 torch.avg_pool1d(...) / torch.avg_pool3d(...) / torch.max_pool1d(...)
 torch.chain_matmul(a, b, ...) / torch.triangular_solve(b, A, upper?, transpose?, unitriangular?)
 torch.lstsq(b, A, opts?) / torch.solve(b, A) / torch.cholesky(A, upper?)
