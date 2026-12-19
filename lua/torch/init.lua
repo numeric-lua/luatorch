@@ -7462,6 +7462,14 @@ function torch.set_rng_state(state)
   end
 end
 
+torch.random = {
+  manual_seed = torch.manual_seed,
+  seed = torch.seed,
+  get_rng_state = torch.get_rng_state,
+  set_rng_state = torch.set_rng_state,
+  initial_seed = torch.initial_seed,
+}
+
 function torch.set_default_dtype(dtype)
   default_dtype = Tensor.resolve_dtype(dtype)
 end

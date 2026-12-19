@@ -393,7 +393,9 @@ virtual and data bytes; `torch.cpu.memory_usage()` returns RSS.
 type and update the default dtype accordingly.
 
 `torch.autograd.enable_grad`/`no_grad`/`inference_mode` mirror the top-level
-grad-mode helpers. `torch.is_inference_mode_enabled()`,
+grad-mode helpers. `torch.random` exposes `manual_seed`, `seed`,
+`get_rng_state`, `set_rng_state`, and `initial_seed` aliases.
+`torch.is_inference_mode_enabled()`,
 `torch.autograd.set_detect_anomaly`,
 `torch.autograd.is_anomaly_enabled`, and `torch.is_anomaly_enabled` track
 inference/anomaly modes.

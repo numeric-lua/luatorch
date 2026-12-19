@@ -73,7 +73,8 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.view_as_complex`, `torch.angle`, `torch.polar`, and their Tensor
   methods add complex construction/angle helpers;
 - `Tensor:logical_xor`, `Tensor:addr`, `Tensor:isin`, `Tensor:fold`,
-  `Tensor:nelement`, and `Tensor:is_same_size` add miscellaneous methods.
+  `Tensor:nelement`, and `Tensor:is_same_size` add miscellaneous methods;
+- `torch.random` exposes the RNG seed/state functions as a namespace.
 
 ### Tests
 
@@ -144,6 +145,8 @@ All notable changes to luatorch are recorded here. The format follows
   methods, dtypes, and validation;
 - `tests/test_tensor_misc_methods.lua` covers logical_xor/addr/isin/fold and
   metadata helpers, dtypes, and validation;
+- `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
+  initial seed, and validation;
 
 ## [0.138.0] — 2026-12-15
 

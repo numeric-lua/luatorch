@@ -326,6 +326,7 @@ local files = {
   "test_tensor_fft_methods3.lua",
   "test_complex_helpers.lua",
   "test_tensor_misc_methods.lua",
+  "test_random_namespace.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
