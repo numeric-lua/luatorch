@@ -4378,6 +4378,26 @@ function torch.local_response_norm(input, size, alpha, beta, k)
     alpha, beta, k)
 end
 
+function torch.softmax2d(input)
+  return require("torch.nn.functional").softmax2d(input)
+end
+
+function torch.hardshrink(input, lambd)
+  return require("torch.nn.functional").hardshrink(input, lambd)
+end
+
+function torch.softshrink(input, lambd)
+  return require("torch.nn.functional").softshrink(input, lambd)
+end
+
+function torch.tanhshrink(input)
+  return require("torch.nn.functional").tanhshrink(input)
+end
+
+function torch.glu(input, dim)
+  return require("torch.nn.functional").glu(input, dim)
+end
+
 function torch.ctc_loss(log_probs, targets, input_lengths, target_lengths,
     blank, reduction, zero_infinity)
   return require("torch.nn.functional").ctc_loss(log_probs, targets,

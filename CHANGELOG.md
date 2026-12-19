@@ -81,7 +81,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:addbmm`, `Tensor:addmv`, `Tensor:chain_matmul`, `Tensor:is_nonzero`,
   and `Tensor:triangular_solve` add matmul/predicate methods;
 - `torch.conj`/`conj_physical`/`resolve_conj`/`resolve_neg` and Tensor methods
-  add conjugate/resolve compatibility.
+  add conjugate/resolve compatibility;
+- `torch.softmax2d`, `torch.hardshrink`, `torch.softshrink`,
+  `torch.tanhshrink`, and `torch.glu` add top-level activation aliases.
 
 ### Tests
 
@@ -156,6 +158,8 @@ All notable changes to luatorch are recorded here. The format follows
   is_nonzero/triangular_solve, dtypes, and validation;
 - `tests/test_complex_conj_helpers.lua` covers conj/conj_physical/resolve
   helpers, Tensor methods, dtypes, and validation;
+- `tests/test_toplevel_activation_aliases.lua` covers softmax2d, shrink
+  functions, glu, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

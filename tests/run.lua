@@ -330,6 +330,7 @@ local files = {
   "test_toplevel_nn_aliases8.lua",
   "test_tensor_matmul_methods.lua",
   "test_complex_conj_helpers.lua",
+  "test_toplevel_activation_aliases.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
