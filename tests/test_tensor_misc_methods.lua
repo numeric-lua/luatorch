@@ -1,0 +1,60 @@
+-- logical_xor, addr, isin, fold, and metadata helpers.
+
+local torch = require("torch")
+local F = require("torch.nn.functional")
+
+test("Tensor:logical_xor", function()
+  local a = torch.tensor({0, 1, 1}, { dtype = torch.int64 })
+  local b = torch.tensor({0, 0, 1}, { dtype = torch.int64 })
+  assert_eq(a:logical_xor(b):totable(), {false, true, false})
+end)
+
+test("Tensor:addr adds an outer product", function()
+  local input = torch.zeros(2, 2, { dtype = torch.float64 })
+  local vec1 = torch.tensor({1, 2}, { dtype = torch.float64 })
+  local vec2 = torch.tensor({3, 4}, { dtype = torch.float64 })
+  local output = input:addr(vec1, vec2)
+  assert_eq(output:totable(), {{3, 4}, {6, 8}})
+  local scaled = input:addr(vec1, vec2, 2, 3)
+  assert_eq(scaled:totable(), {{9, 12}, {18, 24}})
+end)
+
+test("Tensor:isin", function()
+  local input = torch.tensor({1, 2, 3, 4}, { dtype = torch.int64 })
+  local elements = torch.tensor({2, 4}, { dtype = torch.int64 })
+  assert_eq(input:isin(elements):totable(), {false, true, false, true})
+  assert_eq(input:isin(elements, false, true):totable(),
+    {true, false, true, false})
+end)
+
+test("Tensor:fold inverts unfold", function()
+  local input = torch.arange(1, 5, { dtype = torch.float64 }):reshape(1, 1, 2, 2)
+  local columns = F.unfold(input, 2)
+  local folded = columns:fold({2, 2}, 2)
+  assert_shape(folded, {1, 1, 2, 2})
+  assert_true(folded:allclose(input))
+end)
+
+test("Tensor:nelement and Tensor:is_same_size", function()
+  local a = torch.zeros(2, 3)
+  local b = torch.zeros(2, 3)
+  local c = torch.zeros(3, 2)
+  assert_eq(a:nelement(), 6)
+  assert_eq(a:is_same_size(b), true)
+  assert_eq(a:is_same_size(c), false)
+end)
+
+test("new methods preserve dtypes", function()
+  local a = torch.ones(2, 2, { dtype = torch.float64 })
+  local identity = torch.eye(2, 2, { dtype = torch.float64 })
+  assert_eq(a:addr(torch.ones(2, { dtype = torch.float64 }),
+    torch.ones(2, { dtype = torch.float64 })):dtype(), "float64")
+  local columns = F.unfold(a:reshape(1, 1, 2, 2), 2)
+  assert_eq(columns:fold({2, 2}, 2):dtype(), "float64")
+end)
+
+test("new methods validate arguments", function()
+  local a = torch.ones(2)
+  assert_error(function() a:logical_xor(1) end, "tensor")
+  assert_error(function() a:is_same_size(1) end, "tensor")
+end)

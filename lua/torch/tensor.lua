@@ -4762,6 +4762,42 @@ function Tensor:view_as_complex()
   return require("torch").view_as_complex(self)
 end
 
+function Tensor:logical_xor(other)
+  if not is_tensor(other) then
+    error("logical_xor expects another tensor", 3)
+  end
+  return require("torch").logical_xor(self, other)
+end
+
+function Tensor:addr(vec1, vec2, beta, alpha)
+  return require("torch").addr(self, vec1, vec2, beta, alpha)
+end
+
+function Tensor:isin(elements, assume_unique, invert)
+  return require("torch").isin(self, elements, assume_unique, invert)
+end
+
+function Tensor:fold(output_size, kernel_size, dilation, padding, stride)
+  return require("torch.nn.functional").fold(self, output_size, kernel_size,
+    dilation, padding, stride)
+end
+
+function Tensor:nelement()
+  return self:numel()
+end
+
+function Tensor:is_same_size(other)
+  if not is_tensor(other) then
+    error("is_same_size expects another tensor", 3)
+  end
+  local a, b = self:sizes(), other:sizes()
+  if #a ~= #b then return false end
+  for i = 1, #a do
+    if a[i] ~= b[i] then return false end
+  end
+  return true
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end
