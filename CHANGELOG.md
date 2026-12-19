@@ -66,7 +66,8 @@ All notable changes to luatorch are recorded here. The format follows
   and softmin methods;
 - `Tensor:fft`/`rfft`/`ifft`/`irfft`/`fft2` add FFT methods;
 - `Tensor:fftn`/`ifftn`/`rfftn`/`irfftn`/`fftshift` add N-D FFT and shift
-  methods.
+  methods;
+- `Tensor:hfft`/`ihfft`/`hfft2`/`ihfft2`/`hfftn` add Hermitian FFT methods.
 
 ### Tests
 
@@ -129,6 +130,8 @@ All notable changes to luatorch are recorded here. The format follows
   round-trips, norm/options, dtypes, and validation;
 - `tests/test_tensor_fft_methods2.lua` covers fftn/ifftn/rfftn/irfftn/fftshift,
   dimensions, dtypes, and validation;
+- `tests/test_tensor_hermitian_fft_methods.lua` covers hfft/ihfft/hfft2/
+  ihfft2/hfftn, dtypes, and validation;
 
 ## [0.138.0] — 2026-12-15
 

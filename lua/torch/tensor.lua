@@ -4714,6 +4714,26 @@ function Tensor:fftshift(dim)
   return require("torch").fft.fftshift(self, dim)
 end
 
+function Tensor:hfft(n, dim, norm)
+  return require("torch").fft.hfft(self, n, dim, norm)
+end
+
+function Tensor:ihfft(n, dim, norm)
+  return require("torch").fft.ihfft(self, n, dim, norm)
+end
+
+function Tensor:hfft2(s, dim, norm)
+  return require("torch").fft.hfft2(self, s, dim, norm)
+end
+
+function Tensor:ihfft2(s, dim, norm)
+  return require("torch").fft.ihfft2(self, s, dim, norm)
+end
+
+function Tensor:hfftn(s, dim, norm)
+  return require("torch").fft.hfftn(self, s, dim, norm)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end
