@@ -4798,6 +4798,36 @@ function Tensor:is_same_size(other)
   return true
 end
 
+function Tensor:is_nonzero()
+  return require("torch").is_nonzero(self)
+end
+
+function Tensor:addbmm(batch1, batch2, beta, alpha)
+  return require("torch").addbmm(self, batch1, batch2, beta, alpha)
+end
+
+function Tensor:addmv(mat, vec, beta, alpha)
+  return require("torch").addmv(self, mat, vec, beta, alpha)
+end
+
+function Tensor:chain_matmul(...)
+  local torch = require("torch")
+  local matrices = { self }
+  local args = { ... }
+  if #args == 1 and type(args[1]) == "table" and
+      not torch.is_tensor(args[1]) then
+    for _, value in ipairs(args[1]) do matrices[#matrices + 1] = value end
+  else
+    for _, value in ipairs(args) do matrices[#matrices + 1] = value end
+  end
+  return torch.chain_matmul(matrices)
+end
+
+function Tensor:triangular_solve(A, upper, transpose, unitriangular)
+  return require("torch").triangular_solve(self, A, upper, transpose,
+    unitriangular)
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end

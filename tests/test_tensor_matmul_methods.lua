@@ -1,0 +1,57 @@
+-- addbmm, addmv, chain_matmul, is_nonzero, triangular_solve methods.
+
+local torch = require("torch")
+
+test("Tensor:addbmm adds a batched matrix product", function()
+  local input = torch.zeros(2, 2, { dtype = torch.float64 })
+  local batch1 = torch.ones(2, 2, 2, { dtype = torch.float64 })
+  local batch2 = torch.ones(2, 2, 2, { dtype = torch.float64 })
+  local output = input:addbmm(batch1, batch2)
+  assert_eq(output:totable(), {{4, 4}, {4, 4}})
+  local scaled = input:addbmm(batch1, batch2, 0, 2)
+  assert_eq(scaled:totable(), {{8, 8}, {8, 8}})
+end)
+
+test("Tensor:addmv adds a matrix-vector product", function()
+  local input = torch.zeros(2, { dtype = torch.float64 })
+  local mat = torch.tensor({{1, 2}, {3, 4}}, { dtype = torch.float64 })
+  local vec = torch.tensor({1, 1}, { dtype = torch.float64 })
+  assert_eq(input:addmv(mat, vec):totable(), {3, 7})
+end)
+
+test("Tensor:chain_matmul multiplies sequences", function()
+  local a = torch.tensor({{1, 2}, {3, 4}}, { dtype = torch.float64 })
+  local identity = torch.eye(2, 2, { dtype = torch.float64 })
+  assert_true(a:chain_matmul(identity):allclose(a))
+  assert_true(a:chain_matmul({ identity, identity }):allclose(a))
+end)
+
+test("Tensor:is_nonzero", function()
+  assert_eq(torch.tensor(2):is_nonzero(), true)
+  assert_eq(torch.tensor(0):is_nonzero(), false)
+end)
+
+test("Tensor:triangular_solve", function()
+  local upper = torch.tensor({{2, 1}, {0, 3}}, { dtype = torch.float64 })
+  local rhs = torch.tensor({{2, 5}, {0, 3}}, { dtype = torch.float64 })
+  local solution = torch.tensor({{1, 2}, {0, 1}}, { dtype = torch.float64 })
+  local output = rhs:triangular_solve(upper, true)
+  assert_true(output:allclose(solution, 1e-9, 1e-9))
+end)
+
+test("matmul methods preserve dtypes", function()
+  local a = torch.ones(2, 2, { dtype = torch.float64 })
+  assert_eq(a:addbmm(torch.ones(2, 2, 2, { dtype = torch.float64 }),
+    torch.ones(2, 2, 2, { dtype = torch.float64 })):dtype(), "float64")
+  assert_eq(a:chain_matmul(a):dtype(), "float64")
+end)
+
+test("new methods validate inputs", function()
+  local a = torch.ones(2, 2)
+  assert_error(function()
+    a:addbmm(torch.ones(2, 2), torch.ones(2, 2))
+  end, "3D")
+  assert_error(function()
+    torch.ones(2):is_nonzero()
+  end, "single-element")
+end)

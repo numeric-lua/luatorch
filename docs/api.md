@@ -1020,6 +1020,8 @@ Tensor:rfft2(...) / Tensor:irfft2(...) / Tensor:ifft2(...) / Tensor:ifftshift(di
 torch.view_as_complex(t) / Tensor:view_as_complex() / torch.angle(t) / Tensor:angle() / torch.polar(abs, angle)
 Tensor:logical_xor(other) / Tensor:addr(vec1, vec2, beta?, alpha?) / Tensor:isin(elements, ...)
 Tensor:fold(output_size, kernel_size, ...) / Tensor:nelement() / Tensor:is_same_size(other)
+Tensor:addbmm(batch1, batch2, beta?, alpha?) / Tensor:addmv(mat, vec, beta?, alpha?)
+Tensor:chain_matmul(...) / Tensor:is_nonzero() / Tensor:triangular_solve(A, upper?, ...)
 torch.special.betainc / betaincinv / betaln
 torch.syev(A, uplo?) / torch.syevd(A, uplo?)
 torch.lu_unpack(lu, pivots, opts?)

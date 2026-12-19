@@ -77,7 +77,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.random` exposes the RNG seed/state functions as a namespace;
 - `torch.ctc_loss`, `torch.multi_head_attention_forward`, `torch.unflatten`,
   and `torch.fractional_max_pool2d`/`fractional_max_pool3d` add top-level
-  aliases.
+  aliases;
+- `Tensor:addbmm`, `Tensor:addmv`, `Tensor:chain_matmul`, `Tensor:is_nonzero`,
+  and `Tensor:triangular_solve` add matmul/predicate methods.
 
 ### Tests
 
@@ -148,6 +150,8 @@ All notable changes to luatorch are recorded here. The format follows
   methods, dtypes, and validation;
 - `tests/test_tensor_misc_methods.lua` covers logical_xor/addr/isin/fold and
   metadata helpers, dtypes, and validation;
+- `tests/test_tensor_matmul_methods.lua` covers addbmm/addmv/chain_matmul/
+  is_nonzero/triangular_solve, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
