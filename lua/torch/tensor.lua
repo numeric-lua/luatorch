@@ -4762,6 +4762,18 @@ function Tensor:view_as_complex()
   return require("torch").view_as_complex(self)
 end
 
+function Tensor:conj_physical()
+  return require("torch").conj_physical(self)
+end
+
+function Tensor:resolve_conj()
+  return require("torch").resolve_conj(self)
+end
+
+function Tensor:resolve_neg()
+  return require("torch").resolve_neg(self)
+end
+
 function Tensor:logical_xor(other)
   if not is_tensor(other) then
     error("logical_xor expects another tensor", 3)

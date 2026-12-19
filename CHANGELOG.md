@@ -79,7 +79,9 @@ All notable changes to luatorch are recorded here. The format follows
   and `torch.fractional_max_pool2d`/`fractional_max_pool3d` add top-level
   aliases;
 - `Tensor:addbmm`, `Tensor:addmv`, `Tensor:chain_matmul`, `Tensor:is_nonzero`,
-  and `Tensor:triangular_solve` add matmul/predicate methods.
+  and `Tensor:triangular_solve` add matmul/predicate methods;
+- `torch.conj`/`conj_physical`/`resolve_conj`/`resolve_neg` and Tensor methods
+  add conjugate/resolve compatibility.
 
 ### Tests
 
@@ -152,6 +154,8 @@ All notable changes to luatorch are recorded here. The format follows
   metadata helpers, dtypes, and validation;
 - `tests/test_tensor_matmul_methods.lua` covers addbmm/addmv/chain_matmul/
   is_nonzero/triangular_solve, dtypes, and validation;
+- `tests/test_complex_conj_helpers.lua` covers conj/conj_physical/resolve
+  helpers, Tensor methods, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

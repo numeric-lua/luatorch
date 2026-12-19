@@ -1018,6 +1018,8 @@ Tensor:fftn(...) / Tensor:ifftn(...) / Tensor:rfftn(...) / Tensor:irfftn(...) / 
 Tensor:hfft(...) / Tensor:ihfft(...) / Tensor:hfft2(...) / Tensor:ihfft2(...) / Tensor:hfftn(...) / Tensor:ihfftn(...)
 Tensor:rfft2(...) / Tensor:irfft2(...) / Tensor:ifft2(...) / Tensor:ifftshift(dim?)
 torch.view_as_complex(t) / Tensor:view_as_complex() / torch.angle(t) / Tensor:angle() / torch.polar(abs, angle)
+torch.conj(t) / torch.conj_physical(t) / torch.resolve_conj(t) / torch.resolve_neg(t)
+Tensor:conj_physical() / Tensor:resolve_conj() / Tensor:resolve_neg()
 Tensor:logical_xor(other) / Tensor:addr(vec1, vec2, beta?, alpha?) / Tensor:isin(elements, ...)
 Tensor:fold(output_size, kernel_size, ...) / Tensor:nelement() / Tensor:is_same_size(other)
 Tensor:addbmm(batch1, batch2, beta?, alpha?) / Tensor:addmv(mat, vec, beta?, alpha?)

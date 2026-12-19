@@ -7573,6 +7573,34 @@ function torch.view_as_complex(tensor)
   return torch.complex(tensor:select(dim, 1), tensor:select(dim, 2))
 end
 
+function torch.conj(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.conj expects a tensor", 2)
+  end
+  return tensor:conj()
+end
+
+function torch.conj_physical(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.conj_physical expects a tensor", 2)
+  end
+  return tensor:conj()
+end
+
+function torch.resolve_conj(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.resolve_conj expects a tensor", 2)
+  end
+  return tensor
+end
+
+function torch.resolve_neg(tensor)
+  if not Tensor.is_tensor(tensor) then
+    error("torch.resolve_neg expects a tensor", 2)
+  end
+  return tensor
+end
+
 function torch.angle(tensor)
   if not Tensor.is_tensor(tensor) then
     error("torch.angle expects a tensor", 2)
