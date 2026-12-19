@@ -323,6 +323,7 @@ local files = {
   "test_tensor_fft_methods.lua",
   "test_tensor_fft_methods2.lua",
   "test_tensor_hermitian_fft_methods.lua",
+  "test_tensor_fft_methods3.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

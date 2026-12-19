@@ -1011,7 +1011,8 @@ Tensor:rot90(k?, dims?) / Tensor:movedim(src, dst) / Tensor:flipud() / Tensor:fl
 Tensor:rsub(other) / Tensor:rdiv(other) / Tensor:radd(other) / Tensor:rmul(other) / Tensor:softmin(dim?)
 Tensor:fft(n?, dim?, norm?) / Tensor:rfft(...) / Tensor:ifft(...) / Tensor:irfft(...) / Tensor:fft2(...)
 Tensor:fftn(...) / Tensor:ifftn(...) / Tensor:rfftn(...) / Tensor:irfftn(...) / Tensor:fftshift(dim?)
-Tensor:hfft(...) / Tensor:ihfft(...) / Tensor:hfft2(...) / Tensor:ihfft2(...) / Tensor:hfftn(...)
+Tensor:hfft(...) / Tensor:ihfft(...) / Tensor:hfft2(...) / Tensor:ihfft2(...) / Tensor:hfftn(...) / Tensor:ihfftn(...)
+Tensor:rfft2(...) / Tensor:irfft2(...) / Tensor:ifft2(...) / Tensor:ifftshift(dim?)
 torch.special.betainc / betaincinv / betaln
 torch.syev(A, uplo?) / torch.syevd(A, uplo?)
 torch.lu_unpack(lu, pivots, opts?)
