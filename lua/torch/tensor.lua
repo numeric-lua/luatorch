@@ -4840,6 +4840,22 @@ function Tensor:triangular_solve(A, upper, transpose, unitriangular)
     unitriangular)
 end
 
+function Tensor:is_sparse()
+  return require("torch").is_sparse(self)
+end
+
+function Tensor:is_pinned()
+  return require("torch").is_pinned(self)
+end
+
+function Tensor:is_quantized()
+  return require("torch").is_quantized(self)
+end
+
+function Tensor:is_meta()
+  return require("torch").is_meta(self)
+end
+
 function Tensor:renorm_(p, dim, maxnorm)
   local torch = require("torch")
   local result = torch.renorm(self, p, dim, maxnorm)

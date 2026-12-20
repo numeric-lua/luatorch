@@ -89,7 +89,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `F.reflection_pad3d`/`replication_pad3d`/`circular_pad` and the 3-D top-level
   reflection/replication aliases complete padding support;
 - `torch.leaky_relu`/`prelu`/`rrelu`, `torch.circular_pad`, and
-  `Tensor:renorm_` add activation/padding/in-place helpers.
+  `Tensor:renorm_` add activation/padding/in-place helpers;
+- `nn.init.normal_` and sparse/pinned/quantized/meta tensor predicates add
+  initialization and storage helpers.
 
 ### Tests
 
@@ -172,6 +174,8 @@ All notable changes to luatorch are recorded here. The format follows
   top-level padding helpers, dtypes, and validation;
 - `tests/test_toplevel_activation_pad_more.lua` covers leaky_relu/prelu/rrelu,
   circular_pad, renorm_, dtypes, and validation;
+- `tests/test_init_normal_predicates.lua` covers normal_ initialization,
+  storage predicates, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

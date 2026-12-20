@@ -3307,6 +3307,27 @@ function torch.is_sparse(value)
   return false
 end
 
+function torch.is_pinned(value)
+  if not Tensor.is_tensor(value) then
+    error("torch.is_pinned expects a tensor", 2)
+  end
+  return false
+end
+
+function torch.is_quantized(value)
+  if not Tensor.is_tensor(value) then
+    error("torch.is_quantized expects a tensor", 2)
+  end
+  return false
+end
+
+function torch.is_meta(value)
+  if not Tensor.is_tensor(value) then
+    error("torch.is_meta expects a tensor", 2)
+  end
+  return false
+end
+
 local float32_matmul_precision = "highest"
 local deterministic_algorithms = false
 local deterministic_warn_only = false

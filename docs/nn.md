@@ -288,6 +288,7 @@ enumerate the tree (root included in `modules()`/`named_modules()`).
 `Module:register_full_backward_pre_hook(fn)` adds a removable hook that runs
 with `grad_output` before backward hooks; `Module:share_memory()` is a
 single-process compatibility no-op.
+`nn.init.normal_(tensor, mean?, std?)` fills with normal samples.
 `nn.utils.skip_init(module_cls, ...)` constructs a module and replaces its
 parameters with uninitialized tensors (constructors still run first).
 `nn.utils.prune` exposes `random_unstructured`, `l1_unstructured`,

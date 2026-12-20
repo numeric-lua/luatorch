@@ -299,6 +299,20 @@ local function eye(tensor)
 end
 
 nn.init = {
+  normal_ = function(tensor, mean, std)
+    if not torch.is_tensor(tensor) then
+      error("normal_ expects a tensor", 3)
+    end
+    mean = mean or 0
+    std = std or 1
+    if type(mean) ~= "number" or type(std) ~= "number" or std < 0 then
+      error("normal_ expects numeric mean and non-negative std", 3)
+    end
+    torch.no_grad(function()
+      tensor:normal_(mean, std)
+    end)
+    return tensor
+  end,
   uniform_ = function(tensor, low, high)
     low = low or 0
     high = high or 1
