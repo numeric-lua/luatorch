@@ -336,6 +336,7 @@ local files = {
   "test_toplevel_activation_pad_more.lua",
   "test_init_normal_predicates.lua",
   "test_norm_polar_helpers.lua",
+  "test_tensor_real_stft_methods.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

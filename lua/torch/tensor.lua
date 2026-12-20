@@ -4848,6 +4848,28 @@ function Tensor:vector_norm(ord, dim, keepdim)
   return require("torch").linalg.vector_norm(self, ord, dim, keepdim)
 end
 
+function Tensor:isreal()
+  return require("torch").isreal(self)
+end
+
+function Tensor:logical_not_()
+  local result = self:logical_not()
+  require("torch").no_grad(function() self:copy_(result) end)
+  return self
+end
+
+function Tensor:stft(n_fft, hop_length, win_length, window, center, pad_mode,
+    normalized, onesided)
+  return require("torch").stft(self, n_fft, hop_length, win_length, window,
+    center, pad_mode, normalized, onesided)
+end
+
+function Tensor:istft(n_fft, hop_length, win_length, window, center,
+    normalized, length)
+  return require("torch").istft(self, n_fft, hop_length, win_length, window,
+    center, normalized, length)
+end
+
 function Tensor:is_sparse()
   return require("torch").is_sparse(self)
 end

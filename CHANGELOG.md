@@ -93,7 +93,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `nn.init.normal_` and sparse/pinned/quantized/meta tensor predicates add
   initialization and storage helpers;
 - `torch.matrix_norm`/`vector_norm`, their Tensor methods, and
-  `torch.linalg.polar` add norm and polar decomposition helpers.
+  `torch.linalg.polar` add norm and polar decomposition helpers;
+- `torch.isreal`, `Tensor:isreal`, `Tensor:logical_not_`, `Tensor:stft`, and
+  `Tensor:istft` add predicate and spectral methods.
 
 ### Tests
 
@@ -180,6 +182,8 @@ All notable changes to luatorch are recorded here. The format follows
   storage predicates, and validation;
 - `tests/test_norm_polar_helpers.lua` covers matrix/vector norms, polar
   decomposition, dtypes, and validation;
+- `tests/test_tensor_real_stft_methods.lua` covers isreal/logical_not_/stft/
+  istft, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

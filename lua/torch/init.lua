@@ -2584,6 +2584,14 @@ function torch.potrf(input, upper)
   return input:cholesky(upper and true or false)
 end
 
+function torch.isreal(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.isreal expects a tensor", 2)
+  end
+  if not input:is_complex() then return true end
+  return torch.imag(input):eq(0):all():item()
+end
+
 function torch.logdet(input)
   if not Tensor.is_tensor(input) then
     error("torch.logdet expects a tensor", 2)

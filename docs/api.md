@@ -1008,6 +1008,8 @@ torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)
 torch.matrix_norm(t, ord?, dim1?, dim2?, keepdim?) / Tensor:matrix_norm(...)
 torch.vector_norm(t, ord?, dim?, keepdim?) / Tensor:vector_norm(...)
 torch.linalg.polar(A)  -- returns unitary, positive factors
+torch.isreal(t) / Tensor:isreal() / Tensor:logical_not_()
+Tensor:stft(n_fft, ...) / Tensor:istft(n_fft, ...)
 torch.renorm(t, p, dim, maxnorm) / Tensor:renorm(p, dim, maxnorm)
 torch.logdet(A) / Tensor:logdet() / Tensor:cond(p?) / Tensor:eigvals() / Tensor:symeig(eigenvectors?, upper?)
 torch.cumulative_trapezoid(y, x?, dim?, initial?)
