@@ -341,6 +341,7 @@ local files = {
   "test_tensor_chebyshev_polynomials.lua",
   "test_tensor_bessel_methods.lua",
   "test_tensor_special_methods2.lua",
+  "test_tensor_arc_methods.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

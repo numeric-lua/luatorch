@@ -4934,6 +4934,29 @@ function Tensor:psi()
   return require("torch").psi(self)
 end
 
+function Tensor:arcsin()
+  return require("torch").arcsin(self)
+end
+
+function Tensor:arccos()
+  return require("torch").arccos(self)
+end
+
+function Tensor:arctan()
+  return require("torch").arctan(self)
+end
+
+function Tensor:arctan2(other)
+  if not is_tensor(other) then
+    error("arctan2 expects another tensor", 3)
+  end
+  return require("torch").arctan2(self, other)
+end
+
+function Tensor:shifted_chebyshev_polynomial_w(n)
+  return require("torch").special.shifted_chebyshev_polynomial_w(self, n)
+end
+
 function Tensor:isreal()
   return require("torch").isreal(self)
 end
