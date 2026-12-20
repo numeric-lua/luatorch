@@ -4908,6 +4908,32 @@ function Tensor:scaled_modified_bessel_k1()
   return require("torch").scaled_modified_bessel_k1(self)
 end
 
+function Tensor:expit()
+  return require("torch").expit(self)
+end
+
+function Tensor:gammainc(other)
+  if not is_tensor(other) then
+    error("gammainc expects another tensor", 3)
+  end
+  return require("torch").gammainc(self, other)
+end
+
+function Tensor:gammaincc(other)
+  if not is_tensor(other) then
+    error("gammaincc expects another tensor", 3)
+  end
+  return require("torch").gammaincc(self, other)
+end
+
+function Tensor:gammaln()
+  return require("torch").gammaln(self)
+end
+
+function Tensor:psi()
+  return require("torch").psi(self)
+end
+
 function Tensor:isreal()
   return require("torch").isreal(self)
 end

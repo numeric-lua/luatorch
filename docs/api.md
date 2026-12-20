@@ -1014,6 +1014,7 @@ Tensor:airy_ai() / Tensor:chebyshev_polynomial_t(n) / Tensor:legendre_polynomial
 Tensor:laguerre_polynomial_l(n) / Tensor:hermite_polynomial_h(n)
 Tensor:chebyshev_polynomial_u/v/w(n) / Tensor:shifted_chebyshev_polynomial_t/u/v(n)
 Tensor:modified_bessel_i0/i1() / Tensor:scaled_modified_bessel_k0/k1()
+Tensor:expit() / Tensor:gammainc(other) / Tensor:gammaincc(other) / Tensor:gammaln() / Tensor:psi()
 torch.renorm(t, p, dim, maxnorm) / Tensor:renorm(p, dim, maxnorm)
 torch.logdet(A) / Tensor:logdet() / Tensor:cond(p?) / Tensor:eigvals() / Tensor:symeig(eigenvectors?, upper?)
 torch.cumulative_trapezoid(y, x?, dim?, initial?)

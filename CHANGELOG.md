@@ -102,7 +102,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:chebyshev_polynomial_u/v/w` and
   `Tensor:shifted_chebyshev_polynomial_t/u` complete the Chebyshev methods;
 - `Tensor:modified_bessel_i0/i1`, `Tensor:scaled_modified_bessel_k0/k1`, and
-  `Tensor:shifted_chebyshev_polynomial_v` add Bessel/Chebyshev methods.
+  `Tensor:shifted_chebyshev_polynomial_v` add Bessel/Chebyshev methods;
+- `Tensor:expit`, `Tensor:gammainc`, `Tensor:gammaincc`,
+  `Tensor:gammaln`, and `Tensor:psi` add special-function methods.
 
 ### Tests
 
@@ -197,6 +199,8 @@ All notable changes to luatorch are recorded here. The format follows
   shifted variants, shapes, dtypes, and validation;
 - `tests/test_tensor_bessel_methods.lua` covers Bessel methods and shifted
   Chebyshev V, shapes, dtypes, and validation;
+- `tests/test_tensor_special_methods2.lua` covers expit/gammainc/gammaln/psi,
+  shapes, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
