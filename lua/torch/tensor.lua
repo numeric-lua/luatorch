@@ -4888,6 +4888,26 @@ function Tensor:shifted_chebyshev_polynomial_u(n)
   return require("torch").special.shifted_chebyshev_polynomial_u(self, n)
 end
 
+function Tensor:shifted_chebyshev_polynomial_v(n)
+  return require("torch").special.shifted_chebyshev_polynomial_v(self, n)
+end
+
+function Tensor:modified_bessel_i0()
+  return require("torch").modified_bessel_i0(self)
+end
+
+function Tensor:modified_bessel_i1()
+  return require("torch").modified_bessel_i1(self)
+end
+
+function Tensor:scaled_modified_bessel_k0()
+  return require("torch").scaled_modified_bessel_k0(self)
+end
+
+function Tensor:scaled_modified_bessel_k1()
+  return require("torch").scaled_modified_bessel_k1(self)
+end
+
 function Tensor:isreal()
   return require("torch").isreal(self)
 end

@@ -100,7 +100,9 @@ All notable changes to luatorch are recorded here. The format follows
   `Tensor:legendre_polynomial_p`, `Tensor:laguerre_polynomial_l`, and
   `Tensor:hermite_polynomial_h` add special-polynomial methods;
 - `Tensor:chebyshev_polynomial_u/v/w` and
-  `Tensor:shifted_chebyshev_polynomial_t/u` complete the Chebyshev methods.
+  `Tensor:shifted_chebyshev_polynomial_t/u` complete the Chebyshev methods;
+- `Tensor:modified_bessel_i0/i1`, `Tensor:scaled_modified_bessel_k0/k1`, and
+  `Tensor:shifted_chebyshev_polynomial_v` add Bessel/Chebyshev methods.
 
 ### Tests
 
@@ -193,6 +195,8 @@ All notable changes to luatorch are recorded here. The format follows
   Laguerre/Hermite methods, shapes, dtypes, and validation;
 - `tests/test_tensor_chebyshev_polynomials.lua` covers Chebyshev U/V/W and
   shifted variants, shapes, dtypes, and validation;
+- `tests/test_tensor_bessel_methods.lua` covers Bessel methods and shifted
+  Chebyshev V, shapes, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
