@@ -98,7 +98,9 @@ All notable changes to luatorch are recorded here. The format follows
   `Tensor:istft` add predicate and spectral methods;
 - `Tensor:airy_ai`, `Tensor:chebyshev_polynomial_t`,
   `Tensor:legendre_polynomial_p`, `Tensor:laguerre_polynomial_l`, and
-  `Tensor:hermite_polynomial_h` add special-polynomial methods.
+  `Tensor:hermite_polynomial_h` add special-polynomial methods;
+- `Tensor:chebyshev_polynomial_u/v/w` and
+  `Tensor:shifted_chebyshev_polynomial_t/u` complete the Chebyshev methods.
 
 ### Tests
 
@@ -189,6 +191,8 @@ All notable changes to luatorch are recorded here. The format follows
   istft, dtypes, and validation;
 - `tests/test_tensor_special_polynomials.lua` covers Airy/Chebyshev/Legendre/
   Laguerre/Hermite methods, shapes, dtypes, and validation;
+- `tests/test_tensor_chebyshev_polynomials.lua` covers Chebyshev U/V/W and
+  shifted variants, shapes, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

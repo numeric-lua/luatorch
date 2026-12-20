@@ -4868,6 +4868,26 @@ function Tensor:hermite_polynomial_h(n)
   return require("torch").special.hermite_polynomial_h(self, n)
 end
 
+function Tensor:chebyshev_polynomial_u(n)
+  return require("torch").special.chebyshev_polynomial_u(self, n)
+end
+
+function Tensor:chebyshev_polynomial_v(n)
+  return require("torch").special.chebyshev_polynomial_v(self, n)
+end
+
+function Tensor:chebyshev_polynomial_w(n)
+  return require("torch").special.chebyshev_polynomial_w(self, n)
+end
+
+function Tensor:shifted_chebyshev_polynomial_t(n)
+  return require("torch").special.shifted_chebyshev_polynomial_t(self, n)
+end
+
+function Tensor:shifted_chebyshev_polynomial_u(n)
+  return require("torch").special.shifted_chebyshev_polynomial_u(self, n)
+end
+
 function Tensor:isreal()
   return require("torch").isreal(self)
 end
