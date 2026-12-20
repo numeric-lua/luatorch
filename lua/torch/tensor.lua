@@ -4840,6 +4840,14 @@ function Tensor:triangular_solve(A, upper, transpose, unitriangular)
     unitriangular)
 end
 
+function Tensor:matrix_norm(ord, dim1, dim2, keepdim)
+  return require("torch").linalg.matrix_norm(self, ord, dim1, dim2, keepdim)
+end
+
+function Tensor:vector_norm(ord, dim, keepdim)
+  return require("torch").linalg.vector_norm(self, ord, dim, keepdim)
+end
+
 function Tensor:is_sparse()
   return require("torch").is_sparse(self)
 end

@@ -91,7 +91,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.leaky_relu`/`prelu`/`rrelu`, `torch.circular_pad`, and
   `Tensor:renorm_` add activation/padding/in-place helpers;
 - `nn.init.normal_` and sparse/pinned/quantized/meta tensor predicates add
-  initialization and storage helpers.
+  initialization and storage helpers;
+- `torch.matrix_norm`/`vector_norm`, their Tensor methods, and
+  `torch.linalg.polar` add norm and polar decomposition helpers.
 
 ### Tests
 
@@ -176,6 +178,8 @@ All notable changes to luatorch are recorded here. The format follows
   circular_pad, renorm_, dtypes, and validation;
 - `tests/test_init_normal_predicates.lua` covers normal_ initialization,
   storage predicates, and validation;
+- `tests/test_norm_polar_helpers.lua` covers matrix/vector norms, polar
+  decomposition, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

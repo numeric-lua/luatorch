@@ -4820,6 +4820,14 @@ function torch.as_strided(tensor, sizes, strides, storage_offset)
   return tensor:as_strided(sizes, strides, storage_offset)
 end
 
+function torch.matrix_norm(input, ord, dim1, dim2, keepdim)
+  return torch.linalg.matrix_norm(input, ord, dim1, dim2, keepdim)
+end
+
+function torch.vector_norm(input, ord, dim, keepdim)
+  return torch.linalg.vector_norm(input, ord, dim, keepdim)
+end
+
 function torch.pad(input, pad, mode, value)
   return require("torch.nn.functional").pad(input, pad, mode, value)
 end
@@ -6590,6 +6598,16 @@ torch.linalg = {
       return result:item()
     end
     return result
+  end,
+  polar = function(a)
+    if not Tensor.is_tensor(a) or a:dim() ~= 2 or
+        a:size(1) ~= a:size(2) then
+      error("polar expects a square matrix", 3)
+    end
+    local u, s, vh = torch.linalg.svd(a)
+    local unitary = u:mm(vh)
+    local positive = vh:t():mm(torch.diag(s)):mm(vh)
+    return unitary, positive
   end,
 }
 
