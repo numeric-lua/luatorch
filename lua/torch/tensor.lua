@@ -4848,6 +4848,26 @@ function Tensor:vector_norm(ord, dim, keepdim)
   return require("torch").linalg.vector_norm(self, ord, dim, keepdim)
 end
 
+function Tensor:airy_ai()
+  return require("torch").special.airy_ai(self)
+end
+
+function Tensor:chebyshev_polynomial_t(n)
+  return require("torch").special.chebyshev_polynomial_t(self, n)
+end
+
+function Tensor:legendre_polynomial_p(n)
+  return require("torch").special.legendre_polynomial_p(self, n)
+end
+
+function Tensor:laguerre_polynomial_l(n)
+  return require("torch").special.laguerre_polynomial_l(self, n)
+end
+
+function Tensor:hermite_polynomial_h(n)
+  return require("torch").special.hermite_polynomial_h(self, n)
+end
+
 function Tensor:isreal()
   return require("torch").isreal(self)
 end

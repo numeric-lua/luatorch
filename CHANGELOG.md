@@ -95,7 +95,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.matrix_norm`/`vector_norm`, their Tensor methods, and
   `torch.linalg.polar` add norm and polar decomposition helpers;
 - `torch.isreal`, `Tensor:isreal`, `Tensor:logical_not_`, `Tensor:stft`, and
-  `Tensor:istft` add predicate and spectral methods.
+  `Tensor:istft` add predicate and spectral methods;
+- `Tensor:airy_ai`, `Tensor:chebyshev_polynomial_t`,
+  `Tensor:legendre_polynomial_p`, `Tensor:laguerre_polynomial_l`, and
+  `Tensor:hermite_polynomial_h` add special-polynomial methods.
 
 ### Tests
 
@@ -184,6 +187,8 @@ All notable changes to luatorch are recorded here. The format follows
   decomposition, dtypes, and validation;
 - `tests/test_tensor_real_stft_methods.lua` covers isreal/logical_not_/stft/
   istft, dtypes, and validation;
+- `tests/test_tensor_special_polynomials.lua` covers Airy/Chebyshev/Legendre/
+  Laguerre/Hermite methods, shapes, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

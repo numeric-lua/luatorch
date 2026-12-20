@@ -1010,6 +1010,8 @@ torch.vector_norm(t, ord?, dim?, keepdim?) / Tensor:vector_norm(...)
 torch.linalg.polar(A)  -- returns unitary, positive factors
 torch.isreal(t) / Tensor:isreal() / Tensor:logical_not_()
 Tensor:stft(n_fft, ...) / Tensor:istft(n_fft, ...)
+Tensor:airy_ai() / Tensor:chebyshev_polynomial_t(n) / Tensor:legendre_polynomial_p(n)
+Tensor:laguerre_polynomial_l(n) / Tensor:hermite_polynomial_h(n)
 torch.renorm(t, p, dim, maxnorm) / Tensor:renorm(p, dim, maxnorm)
 torch.logdet(A) / Tensor:logdet() / Tensor:cond(p?) / Tensor:eigvals() / Tensor:symeig(eigenvectors?, upper?)
 torch.cumulative_trapezoid(y, x?, dim?, initial?)
