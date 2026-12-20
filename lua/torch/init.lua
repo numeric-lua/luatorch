@@ -4378,6 +4378,24 @@ function torch.local_response_norm(input, size, alpha, beta, k)
     alpha, beta, k)
 end
 
+function torch.leaky_relu(input, negative_slope, inplace)
+  return require("torch.nn.functional").leaky_relu(input, negative_slope,
+    inplace)
+end
+
+function torch.prelu(input, weight)
+  return require("torch.nn.functional").prelu(input, weight)
+end
+
+function torch.rrelu(input, lower, upper, training, inplace)
+  return require("torch.nn.functional").rrelu(input, lower, upper, training,
+    inplace)
+end
+
+function torch.circular_pad(input, pad)
+  return require("torch.nn.functional").circular_pad(input, pad)
+end
+
 function torch.softmax2d(input)
   return require("torch.nn.functional").softmax2d(input)
 end

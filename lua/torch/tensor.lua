@@ -4840,6 +4840,13 @@ function Tensor:triangular_solve(A, upper, transpose, unitriangular)
     unitriangular)
 end
 
+function Tensor:renorm_(p, dim, maxnorm)
+  local torch = require("torch")
+  local result = torch.renorm(self, p, dim, maxnorm)
+  torch.no_grad(function() self:copy_(result) end)
+  return self
+end
+
 function Tensor:eigvals()
   return require("torch").linalg.eigvals(self)
 end
