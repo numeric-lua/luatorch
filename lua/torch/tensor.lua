@@ -4938,6 +4938,22 @@ function Tensor:arcsin()
   return require("torch").arcsin(self)
 end
 
+function Tensor:cov(correction)
+  return require("torch").cov(self, correction)
+end
+
+function Tensor:corrcoef()
+  return require("torch").corrcoef(self)
+end
+
+function Tensor:cumulative_trapezoid(x, dim, initial)
+  return require("torch").cumulative_trapezoid(self, x, dim, initial)
+end
+
+function Tensor:gradient(spacing, dim, edge_order)
+  return require("torch").gradient(self, spacing, dim, edge_order)
+end
+
 function Tensor:arccos()
   return require("torch").arccos(self)
 end

@@ -3930,6 +3930,10 @@ torch.absolute = torch.abs
 -- Trapezoidal integration. `x` may be a tensor of sample positions; when it
 -- is omitted, `dx` (default 1) is the uniform spacing. `opts` accepts `dim`
 -- and `dx`, and the integrated dimension defaults to the last one.
+function torch.trapz(y, x, opts)
+  return torch.trapezoid(y, x, opts)
+end
+
 function torch.trapezoid(y, x, opts)
   if not Tensor.is_tensor(y) then
     error("torch.trapezoid expects a tensor as its first argument", 2)
