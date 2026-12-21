@@ -2723,6 +2723,29 @@ function torch.eigvals(input)
   return torch.linalg.eigvals(input)
 end
 
+function torch.eigvalsh(input, uplo)
+  return torch.linalg.eigvalsh(input, uplo)
+end
+
+function torch.vdot(input, other)
+  if not Tensor.is_tensor(input) or not Tensor.is_tensor(other) then
+    error("torch.vdot expects two tensors", 2)
+  end
+  return input:dot(other)
+end
+
+function torch.cond(input, p)
+  return torch.linalg.cond(input, p)
+end
+
+function torch.multi_dot(tensors)
+  return torch.linalg.multi_dot(tensors)
+end
+
+function torch.tensorsolve(input, other, dims)
+  return torch.linalg.tensorsolve(input, other, dims)
+end
+
 function torch.logdet(input)
   if not Tensor.is_tensor(input) then
     error("torch.logdet expects a tensor", 2)
