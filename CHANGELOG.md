@@ -106,7 +106,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:expit`, `Tensor:gammainc`, `Tensor:gammaincc`,
   `Tensor:gammaln`, and `Tensor:psi` add special-function methods;
 - `Tensor:arcsin`/`arccos`/`arctan`/`arctan2` and
-  `Tensor:shifted_chebyshev_polynomial_w` add inverse-trig/polynomial methods.
+  `Tensor:shifted_chebyshev_polynomial_w` add inverse-trig/polynomial methods;
+- `Tensor:multiply`, `Tensor:subtract`, `Tensor:power`, `Tensor:cbrt`, and
+  `Tensor:floordiv` add arithmetic alias methods.
 
 ### Tests
 
@@ -205,6 +207,8 @@ All notable changes to luatorch are recorded here. The format follows
   shapes, dtypes, and validation;
 - `tests/test_tensor_arc_methods.lua` covers arcsin/arccos/arctan/arctan2 and
   shifted Chebyshev W, shapes, dtypes, and validation;
+- `tests/test_tensor_arithmetic_aliases.lua` covers multiply/subtract/power/
+  cbrt/floordiv, broadcasting, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

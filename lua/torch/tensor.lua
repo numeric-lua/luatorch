@@ -4946,6 +4946,29 @@ function Tensor:arctan()
   return require("torch").arctan(self)
 end
 
+function Tensor:multiply(other)
+  return self:mul(other)
+end
+
+function Tensor:subtract(other)
+  return self:sub(other)
+end
+
+function Tensor:power(exponent)
+  return self:pow(exponent)
+end
+
+function Tensor:cbrt()
+  return self:sign():mul(self:abs():pow(1 / 3))
+end
+
+function Tensor:floordiv(other)
+  if not is_tensor(other) then
+    other = require("torch").tensor(other, { dtype = self:dtype() })
+  end
+  return self:floor_divide(other)
+end
+
 function Tensor:arctan2(other)
   if not is_tensor(other) then
     error("arctan2 expects another tensor", 3)
