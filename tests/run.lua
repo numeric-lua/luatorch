@@ -348,6 +348,7 @@ local files = {
   "test_modf_bitwise.lua",
   "test_bitwise_more.lua",
   "test_bitwise_inplace.lua",
+  "test_toplevel_linalg_col2im.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

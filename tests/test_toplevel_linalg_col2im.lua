@@ -1,0 +1,53 @@
+-- Top-level im2col/col2im and LAPACK eigenvalue aliases.
+
+local torch = require("torch")
+
+test("torch.im2col matches F.unfold", function()
+  local input = torch.arange(1, 5, { dtype = torch.float64 })
+    :reshape(1, 1, 2, 2)
+  local columns = torch.im2col(input, 2)
+  assert_shape(columns, {1, 4, 1})
+  assert_eq(columns:get(1, 1, 1), 1)
+end)
+
+test("torch.col2im matches F.fold", function()
+  local input = torch.arange(1, 5, { dtype = torch.float64 })
+    :reshape(1, 1, 2, 2)
+  local columns = torch.im2col(input, 2)
+  local folded = torch.col2im(columns, {2, 2}, 2)
+  assert_shape(folded, {1, 1, 2, 2})
+  assert_true(folded:allclose(input))
+end)
+
+test("torch.getrf and torch.getrs solve a system", function()
+  local a = torch.tensor({{4, 3}, {6, 3}}, { dtype = torch.float64 })
+  local b = torch.tensor({{4}, {6}}, { dtype = torch.float64 })
+  local packed, pivots = torch.getrf(a)
+  assert_shape(packed, {2, 2})
+  local solution = torch.getrs(b, packed, pivots)
+  assert_true(a:mm(solution):allclose(b, 1e-8, 1e-8))
+end)
+
+test("torch.eigvals returns eigenvalues", function()
+  local input = torch.tensor({{2, 1}, {1, 2}}, { dtype = torch.float64 })
+  local values = torch.eigvals(input)
+  assert_shape(values, {2, 2})
+end)
+
+test("aliases preserve dtypes", function()
+  local input = torch.ones(1, 1, 2, 2, { dtype = torch.float64 })
+  assert_eq(torch.im2col(input, 2):dtype(), "float64")
+  local a = torch.tensor({{2, 0}, {0, 3}}, { dtype = torch.float64 })
+  assert_eq(torch.eigvals(a):dtype(), "float64")
+end)
+
+test("col2im validates shapes", function()
+  local columns = torch.ones(1, 4, 1)
+  assert_error(function()
+    torch.col2im(columns, {2, 2}, 3)
+  end, "fold")
+end)
+
+test("getrf validates tensor input", function()
+  assert_error(function() torch.getrf(1) end, "lu")
+end)

@@ -2700,6 +2700,29 @@ function torch.isreal(input)
   return torch.imag(input):eq(0):all():item()
 end
 
+function torch.im2col(input, kernel_size, dilation, padding, stride)
+  return require("torch.nn.functional").unfold(input, kernel_size, dilation,
+    padding, stride)
+end
+
+function torch.col2im(input, output_size, kernel_size, dilation, padding,
+    stride)
+  return require("torch.nn.functional").fold(input, output_size, kernel_size,
+    dilation, padding, stride)
+end
+
+function torch.getrf(input)
+  return torch.lu(input)
+end
+
+function torch.getrs(b, LU, pivots, left, adjoint)
+  return torch.lu_solve(b, LU, pivots, left, adjoint)
+end
+
+function torch.eigvals(input)
+  return torch.linalg.eigvals(input)
+end
+
 function torch.logdet(input)
   if not Tensor.is_tensor(input) then
     error("torch.logdet expects a tensor", 2)

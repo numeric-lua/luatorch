@@ -119,7 +119,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.bitwise_right_shift` (plus Tensor methods) complete the bitwise
   helpers;
 - `Tensor:bitwise_and_`/`or_`/`xor_`/`not_`/`left_shift_`/`right_shift_` add
-  in-place bitwise methods.
+  in-place bitwise methods;
+- `torch.im2col`/`col2im`, `torch.getrf`/`getrs`, and `torch.eigvals` add
+  top-level convolution/LAPACK aliases.
 
 ### Tests
 
@@ -230,6 +232,8 @@ All notable changes to luatorch are recorded here. The format follows
   broadcasting, dtypes, and validation;
 - `tests/test_bitwise_inplace.lua` covers in-place bitwise methods, dtypes,
   and shape validation;
+- `tests/test_toplevel_linalg_col2im.lua` covers im2col/col2im, getrf/getrs,
+  eigvals, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
