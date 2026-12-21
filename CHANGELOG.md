@@ -110,7 +110,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:multiply`, `Tensor:subtract`, `Tensor:power`, `Tensor:cbrt`, and
   `Tensor:floordiv` add arithmetic alias methods;
 - `Tensor:cov`/`corrcoef`/`cumulative_trapezoid`/`gradient` and
-  `torch.trapz` add statistics/calculus method aliases.
+  `torch.trapz` add statistics/calculus method aliases;
+- `torch.multiply`/`subtract`/`power`/`cbrt`/`floordiv` add top-level
+  arithmetic aliases.
 
 ### Tests
 
@@ -213,6 +215,8 @@ All notable changes to luatorch are recorded here. The format follows
   cbrt/floordiv, broadcasting, dtypes, and validation;
 - `tests/test_tensor_stats_calculus_methods.lua` covers cov/corrcoef/
   cumulative_trapezoid/gradient, trapz, dtypes, and validation;
+- `tests/test_toplevel_arithmetic_aliases.lua` covers multiply/subtract/power/
+  cbrt/floordiv aliases, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

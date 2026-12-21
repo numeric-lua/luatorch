@@ -1020,6 +1020,8 @@ Tensor:shifted_chebyshev_polynomial_w(n)
 Tensor:multiply(other) / Tensor:subtract(other) / Tensor:power(n) / Tensor:cbrt() / Tensor:floordiv(other)
 Tensor:cov(correction?) / Tensor:corrcoef() / Tensor:cumulative_trapezoid(...) / Tensor:gradient(...)
 torch.trapz(y, x?, opts?)  -- alias of torch.trapezoid
+torch.multiply(a, b) / torch.subtract(a, b) / torch.power(a, n)
+torch.cbrt(a) / torch.floordiv(a, b)
 torch.renorm(t, p, dim, maxnorm) / Tensor:renorm(p, dim, maxnorm)
 torch.logdet(A) / Tensor:logdet() / Tensor:cond(p?) / Tensor:eigvals() / Tensor:symeig(eigenvectors?, upper?)
 torch.cumulative_trapezoid(y, x?, dim?, initial?)

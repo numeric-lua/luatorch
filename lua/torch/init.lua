@@ -2378,6 +2378,41 @@ function torch.lcm(a, b)
   return result
 end
 
+function torch.multiply(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.multiply expects a tensor", 2)
+  end
+  return input:multiply(other)
+end
+
+function torch.subtract(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.subtract expects a tensor", 2)
+  end
+  return input:subtract(other)
+end
+
+function torch.power(input, exponent)
+  if not Tensor.is_tensor(input) then
+    error("torch.power expects a tensor", 2)
+  end
+  return input:power(exponent)
+end
+
+function torch.cbrt(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.cbrt expects a tensor", 2)
+  end
+  return input:cbrt()
+end
+
+function torch.floordiv(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.floordiv expects a tensor", 2)
+  end
+  return input:floordiv(other)
+end
+
 function torch.arcsin(input)
   if not Tensor.is_tensor(input) then
     error("torch.arcsin expects a tensor", 2)
