@@ -123,7 +123,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.im2col`/`col2im`, `torch.getrf`/`getrs`, and `torch.eigvals` add
   top-level convolution/LAPACK aliases;
 - `torch.eigvalsh`, `torch.vdot`, `torch.cond`, `torch.multi_dot`, and
-  `torch.tensorsolve` add top-level linalg helpers.
+  `torch.tensorsolve` add top-level linalg helpers;
+- `torch.tensorinv` and `Tensor:spectrogram`/`mel_spectrogram`/`resample`/
+  `griffin_lim` add tensor and signal methods.
 
 ### Tests
 
@@ -238,6 +240,8 @@ All notable changes to luatorch are recorded here. The format follows
   eigvals, dtypes, and validation;
 - `tests/test_toplevel_linalg_more.lua` covers eigvalsh/vdot/cond/multi_dot/
   tensorsolve, dtypes, and validation;
+- `tests/test_tensor_signal_methods.lua` covers spectrogram/mel/resample/
+  griffin_lim, tensorinv, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

@@ -1010,6 +1010,7 @@ torch.vector_norm(t, ord?, dim?, keepdim?) / Tensor:vector_norm(...)
 torch.linalg.polar(A)  -- returns unitary, positive factors
 torch.isreal(t) / Tensor:isreal() / Tensor:logical_not_()
 Tensor:stft(n_fft, ...) / Tensor:istft(n_fft, ...)
+Tensor:spectrogram(...) / Tensor:mel_spectrogram(...) / Tensor:resample(...) / Tensor:griffin_lim(...)
 Tensor:airy_ai() / Tensor:chebyshev_polynomial_t(n) / Tensor:legendre_polynomial_p(n)
 Tensor:laguerre_polynomial_l(n) / Tensor:hermite_polynomial_h(n)
 Tensor:chebyshev_polynomial_u/v/w(n) / Tensor:shifted_chebyshev_polynomial_t/u/v(n)
@@ -1022,7 +1023,7 @@ Tensor:cov(correction?) / Tensor:corrcoef() / Tensor:cumulative_trapezoid(...) /
 torch.trapz(y, x?, opts?)  -- alias of torch.trapezoid
 torch.multiply(a, b) / torch.subtract(a, b) / torch.power(a, n)
 torch.cbrt(a) / torch.floordiv(a, b)
-torch.modf(t) / Tensor:modf()
+torch.tensorinv(A, ind?) / Tensor:tensorinv(ind?)
 torch.bitwise_and/or/xor(a, b) / Tensor:bitwise_and/or/xor(other)
 torch.im2col(t, kernel_size, ...) / torch.col2im(t, output_size, ...)
 torch.getrf(A) / torch.getrs(b, LU, pivots, ...) / torch.eigvals(A)

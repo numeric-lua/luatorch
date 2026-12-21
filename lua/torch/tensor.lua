@@ -5076,6 +5076,29 @@ function Tensor:istft(n_fft, hop_length, win_length, window, center,
     center, normalized, length)
 end
 
+function Tensor:spectrogram(n_fft, hop_length, win_length, window, center,
+    pad_mode, normalized, onesided, power)
+  return require("torch").spectrogram(self, n_fft, hop_length, win_length,
+    window, center, pad_mode, normalized, onesided, power)
+end
+
+function Tensor:mel_spectrogram(n_mels, n_fft, hop_length, win_length, window,
+    center, pad_mode, normalized, onesided, sample_rate, f_min, f_max)
+  return require("torch").mel_spectrogram(self, n_mels, n_fft, hop_length,
+    win_length, window, center, pad_mode, normalized, onesided, sample_rate,
+    f_min, f_max)
+end
+
+function Tensor:resample(n, dim)
+  return require("torch").resample(self, n, dim)
+end
+
+function Tensor:griffin_lim(n_fft, hop_length, win_length, window, n_iter,
+    momentum, center, pad_mode)
+  return require("torch").griffin_lim(self, n_fft, hop_length, win_length,
+    window, n_iter, momentum, center, pad_mode)
+end
+
 function Tensor:is_sparse()
   return require("torch").is_sparse(self)
 end

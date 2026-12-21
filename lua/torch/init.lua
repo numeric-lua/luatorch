@@ -2727,6 +2727,13 @@ function torch.eigvalsh(input, uplo)
   return torch.linalg.eigvalsh(input, uplo)
 end
 
+function torch.tensorinv(input, ind)
+  if not Tensor.is_tensor(input) then
+    error("torch.tensorinv expects a tensor", 2)
+  end
+  return input:tensorinv(ind)
+end
+
 function torch.vdot(input, other)
   if not Tensor.is_tensor(input) or not Tensor.is_tensor(other) then
     error("torch.vdot expects two tensors", 2)
