@@ -1022,6 +1022,8 @@ Tensor:cov(correction?) / Tensor:corrcoef() / Tensor:cumulative_trapezoid(...) /
 torch.trapz(y, x?, opts?)  -- alias of torch.trapezoid
 torch.multiply(a, b) / torch.subtract(a, b) / torch.power(a, n)
 torch.cbrt(a) / torch.floordiv(a, b)
+torch.modf(t) / Tensor:modf()
+torch.bitwise_and/or/xor(a, b) / Tensor:bitwise_and/or/xor(other)
 torch.renorm(t, p, dim, maxnorm) / Tensor:renorm(p, dim, maxnorm)
 torch.logdet(A) / Tensor:logdet() / Tensor:cond(p?) / Tensor:eigvals() / Tensor:symeig(eigenvectors?, upper?)
 torch.cumulative_trapezoid(y, x?, dim?, initial?)

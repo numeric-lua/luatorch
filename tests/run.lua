@@ -345,6 +345,7 @@ local files = {
   "test_tensor_arithmetic_aliases.lua",
   "test_tensor_stats_calculus_methods.lua",
   "test_toplevel_arithmetic_aliases.lua",
+  "test_modf_bitwise.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

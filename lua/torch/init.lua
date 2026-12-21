@@ -2378,6 +2378,42 @@ function torch.lcm(a, b)
   return result
 end
 
+function torch.modf(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.modf expects a tensor", 2)
+  end
+  local integer = input:trunc()
+  return integer, input:sub(integer)
+end
+
+local bit = require("bit")
+
+local function bitwise_pair(input, other, fn)
+  if not Tensor.is_tensor(input) or not Tensor.is_tensor(other) then
+    error("bitwise operations expect tensors", 2)
+  end
+  input, other = torch.broadcast_tensors(input, other)
+  local result = torch.zeros_like(input)
+  local left, right, out = input:flatten(), other:flatten(), result:flatten()
+  for i = 1, left:numel() do
+    out:set(i, fn(bit.tobit(math.floor(left:get(i))),
+      bit.tobit(math.floor(right:get(i)))))
+  end
+  return result
+end
+
+function torch.bitwise_and(input, other)
+  return bitwise_pair(input, other, bit.band)
+end
+
+function torch.bitwise_or(input, other)
+  return bitwise_pair(input, other, bit.bor)
+end
+
+function torch.bitwise_xor(input, other)
+  return bitwise_pair(input, other, bit.bxor)
+end
+
 function torch.multiply(input, other)
   if not Tensor.is_tensor(input) then
     error("torch.multiply expects a tensor", 2)

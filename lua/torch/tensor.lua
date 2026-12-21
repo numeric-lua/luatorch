@@ -4938,6 +4938,22 @@ function Tensor:arcsin()
   return require("torch").arcsin(self)
 end
 
+function Tensor:modf()
+  return require("torch").modf(self)
+end
+
+function Tensor:bitwise_and(other)
+  return require("torch").bitwise_and(self, other)
+end
+
+function Tensor:bitwise_or(other)
+  return require("torch").bitwise_or(self, other)
+end
+
+function Tensor:bitwise_xor(other)
+  return require("torch").bitwise_xor(self, other)
+end
+
 function Tensor:cov(correction)
   return require("torch").cov(self, correction)
 end
