@@ -117,7 +117,9 @@ All notable changes to luatorch are recorded here. The format follows
   methods) add fractional-part and integer bitwise helpers;
 - `torch.bitwise_not`, `torch.bitwise_left_shift`, and
   `torch.bitwise_right_shift` (plus Tensor methods) complete the bitwise
-  helpers.
+  helpers;
+- `Tensor:bitwise_and_`/`or_`/`xor_`/`not_`/`left_shift_`/`right_shift_` add
+  in-place bitwise methods.
 
 ### Tests
 
@@ -226,6 +228,8 @@ All notable changes to luatorch are recorded here. The format follows
   dtypes, and validation;
 - `tests/test_bitwise_more.lua` covers bitwise_not/shift helpers, methods,
   broadcasting, dtypes, and validation;
+- `tests/test_bitwise_inplace.lua` covers in-place bitwise methods, dtypes,
+  and shape validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

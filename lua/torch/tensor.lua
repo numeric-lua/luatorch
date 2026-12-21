@@ -4958,6 +4958,36 @@ function Tensor:bitwise_not()
   return require("torch").bitwise_not(self)
 end
 
+local function bitwise_inplace(self, result)
+  local torch = require("torch")
+  torch.no_grad(function() self:copy_(result) end)
+  return self
+end
+
+function Tensor:bitwise_and_(other)
+  return bitwise_inplace(self, self:bitwise_and(other))
+end
+
+function Tensor:bitwise_or_(other)
+  return bitwise_inplace(self, self:bitwise_or(other))
+end
+
+function Tensor:bitwise_xor_(other)
+  return bitwise_inplace(self, self:bitwise_xor(other))
+end
+
+function Tensor:bitwise_not_()
+  return bitwise_inplace(self, self:bitwise_not())
+end
+
+function Tensor:bitwise_left_shift_(other)
+  return bitwise_inplace(self, self:bitwise_left_shift(other))
+end
+
+function Tensor:bitwise_right_shift_(other)
+  return bitwise_inplace(self, self:bitwise_right_shift(other))
+end
+
 function Tensor:bitwise_left_shift(other)
   return require("torch").bitwise_left_shift(self, other)
 end
