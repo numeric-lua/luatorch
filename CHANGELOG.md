@@ -114,7 +114,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.multiply`/`subtract`/`power`/`cbrt`/`floordiv` add top-level
   arithmetic aliases;
 - `torch.modf`/`Tensor:modf` and `torch.bitwise_and/or/xor` (plus Tensor
-  methods) add fractional-part and integer bitwise helpers.
+  methods) add fractional-part and integer bitwise helpers;
+- `torch.bitwise_not`, `torch.bitwise_left_shift`, and
+  `torch.bitwise_right_shift` (plus Tensor methods) complete the bitwise
+  helpers.
 
 ### Tests
 
@@ -221,6 +224,8 @@ All notable changes to luatorch are recorded here. The format follows
   cbrt/floordiv aliases, dtypes, and validation;
 - `tests/test_modf_bitwise.lua` covers modf and bitwise and/or/xor, methods,
   dtypes, and validation;
+- `tests/test_bitwise_more.lua` covers bitwise_not/shift helpers, methods,
+  broadcasting, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

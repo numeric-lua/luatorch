@@ -4954,6 +4954,18 @@ function Tensor:bitwise_xor(other)
   return require("torch").bitwise_xor(self, other)
 end
 
+function Tensor:bitwise_not()
+  return require("torch").bitwise_not(self)
+end
+
+function Tensor:bitwise_left_shift(other)
+  return require("torch").bitwise_left_shift(self, other)
+end
+
+function Tensor:bitwise_right_shift(other)
+  return require("torch").bitwise_right_shift(self, other)
+end
+
 function Tensor:cov(correction)
   return require("torch").cov(self, correction)
 end

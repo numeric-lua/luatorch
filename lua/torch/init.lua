@@ -2414,6 +2414,43 @@ function torch.bitwise_xor(input, other)
   return bitwise_pair(input, other, bit.bxor)
 end
 
+function torch.bitwise_not(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.bitwise_not expects a tensor", 2)
+  end
+  local result = torch.zeros_like(input)
+  local values, out = input:flatten(), result:flatten()
+  for i = 1, values:numel() do
+    out:set(i, bit.bnot(bit.tobit(math.floor(values:get(i)))))
+  end
+  return result
+end
+
+local function bitwise_shift(input, other, fn)
+  if not Tensor.is_tensor(input) then
+    error("bitwise shift expects a tensor", 2)
+  end
+  if not Tensor.is_tensor(other) then
+    other = torch.tensor(other, { dtype = input:dtype() })
+  end
+  input, other = torch.broadcast_tensors(input, other)
+  local result = torch.zeros_like(input)
+  local left, right, out = input:flatten(), other:flatten(), result:flatten()
+  for i = 1, left:numel() do
+    out:set(i, fn(bit.tobit(math.floor(left:get(i))),
+      math.floor(right:get(i))))
+  end
+  return result
+end
+
+function torch.bitwise_left_shift(input, other)
+  return bitwise_shift(input, other, bit.lshift)
+end
+
+function torch.bitwise_right_shift(input, other)
+  return bitwise_shift(input, other, bit.rshift)
+end
+
 function torch.multiply(input, other)
   if not Tensor.is_tensor(input) then
     error("torch.multiply expects a tensor", 2)
