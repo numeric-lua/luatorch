@@ -2134,6 +2134,43 @@ function F.glu(input, dim)
   return first:mul(second:sigmoid())
 end
 
+function F.rms_norm(input, normalized_shape, weight, eps)
+  if not torch.is_tensor(input) then
+    error("rms_norm expects a Tensor input", 3)
+  end
+  local shape
+  if type(normalized_shape) == "number" then
+    shape = { normalized_shape }
+  elseif type(normalized_shape) == "table" and #normalized_shape > 0 then
+    shape = normalized_shape
+  else
+    error("rms_norm expects a number or non-empty shape table", 3)
+  end
+  local rank = input:dim()
+  if rank < #shape then
+    error("rms_norm: input has fewer dimensions than normalized_shape", 3)
+  end
+  for i = 1, #shape do
+    local actual = input:size(rank - #shape + i)
+    if actual ~= shape[i] then
+      error(string.format(
+        "rms_norm: input trailing shape mismatch (%d vs %d)", actual,
+        shape[i]), 3)
+    end
+  end
+  if weight ~= nil and not torch.is_tensor(weight) then
+    error("rms_norm weight must be a Tensor", 3)
+  end
+  eps = eps or 1e-6
+  local squares = input:pow(2)
+  for d = rank, rank - #shape + 1, -1 do
+    squares = squares:mean(d, true)
+  end
+  local normalized = input:div(squares:add(eps):sqrt())
+  if weight ~= nil then normalized = normalized:mul(weight) end
+  return normalized
+end
+
 function F.gumbel_softmax(logits, tau, hard, dim)
   tau = tau or 1
   dim = dim or -1

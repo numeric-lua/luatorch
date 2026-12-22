@@ -4610,6 +4610,27 @@ function torch.glu(input, dim)
   return require("torch.nn.functional").glu(input, dim)
 end
 
+function torch.rms_norm(input, normalized_shape, weight, eps)
+  return require("torch.nn.functional").rms_norm(input, normalized_shape,
+    weight, eps)
+end
+
+function torch.gumbel_softmax(logits, tau, hard, dim)
+  return require("torch.nn.functional").gumbel_softmax(logits, tau, hard, dim)
+end
+
+function torch.lp_pool1d(input, norm_type, kernel_size, stride, padding,
+    ceil_mode)
+  return require("torch.nn.functional").lp_pool1d(input, norm_type,
+    kernel_size, stride, padding, ceil_mode)
+end
+
+function torch.lp_pool2d(input, norm_type, kernel_size, stride, padding,
+    ceil_mode)
+  return require("torch.nn.functional").lp_pool2d(input, norm_type,
+    kernel_size, stride, padding, ceil_mode)
+end
+
 function torch.ctc_loss(log_probs, targets, input_lengths, target_lengths,
     blank, reduction, zero_infinity)
   return require("torch.nn.functional").ctc_loss(log_probs, targets,

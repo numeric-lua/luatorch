@@ -141,7 +141,9 @@ All notable changes to luatorch are recorded here. The format follows
   and `Module:set_submodule` add tensor creation and module introspection
   helpers;
 - `Tensor:is_strided`/`is_distributed`/`is_non_overlapping_and_dense`,
-  `Tensor:fix`, and `Tensor:char` add predicate and conversion aliases.
+  `Tensor:fix`, and `Tensor:char` add predicate and conversion aliases;
+- `F.rms_norm`/`torch.rms_norm`, `torch.gumbel_softmax`, and
+  `torch.lp_pool1d`/`lp_pool2d` add normalization and pooling aliases.
 
 ### Tests
 
@@ -272,6 +274,8 @@ All notable changes to luatorch are recorded here. The format follows
   layout and Module extra_repr/set_submodule;
 - `tests/test_tensor_predicate_alias_methods.lua` covers is_strided/
   is_distributed/non-overlap/fix/char, dtypes, and immutability;
+- `tests/test_rms_pool_aliases.lua` covers rms_norm, gumbel_softmax, lp_pool,
+  dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
