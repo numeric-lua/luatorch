@@ -7042,6 +7042,26 @@ function Tensor:layout()
   return "strided"
 end
 
+function Tensor:is_strided()
+  return true
+end
+
+function Tensor:is_distributed()
+  return false
+end
+
+function Tensor:is_non_overlapping_and_dense()
+  return self:is_contiguous()
+end
+
+function Tensor:fix()
+  return self:trunc()
+end
+
+function Tensor:char()
+  return self:to("int8")
+end
+
 -- Like torch.full, but the dtype follows the receiver: t:new_full(shape...,
 -- value[, opts]).
 function Tensor:new_full(...)
