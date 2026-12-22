@@ -4938,6 +4938,38 @@ function Tensor:arcsin()
   return require("torch").arcsin(self)
 end
 
+function Tensor:uniform(low, high)
+  local torch = require("torch")
+  low = low or 0
+  high = high or 1
+  return torch.uniform(low, high, self:sizes(), { dtype = self:dtype() })
+end
+
+function Tensor:normal(mean, std)
+  local torch = require("torch")
+  mean = mean or 0
+  std = std or 1
+  return torch.normal(mean, std, self:sizes(), { dtype = self:dtype() })
+end
+
+function Tensor:exponential(rate)
+  local torch = require("torch")
+  return torch.exponential(rate or 1, self:sizes(),
+    { dtype = self:dtype() })
+end
+
+function Tensor:cauchy(median, scale)
+  local torch = require("torch")
+  return torch.cauchy(median or 0, scale or 1, self:sizes(),
+    { dtype = self:dtype() })
+end
+
+function Tensor:geometric(probability)
+  local torch = require("torch")
+  return torch.geometric(probability or 0.5, self:sizes(),
+    { dtype = self:dtype() })
+end
+
 function Tensor:bernoulli()
   local torch = require("torch")
   if self:min():item() < 0 or self:max():item() > 1 then
