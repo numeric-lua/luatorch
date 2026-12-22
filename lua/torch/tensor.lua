@@ -4970,6 +4970,32 @@ function Tensor:geometric(probability)
     { dtype = self:dtype() })
 end
 
+function Tensor:log_normal(mean, std)
+  local torch = require("torch")
+  return torch.log_normal(mean or 0, std or 1, self:sizes(),
+    { dtype = self:dtype() })
+end
+
+function Tensor:poisson(rate)
+  local torch = require("torch")
+  return torch.poisson(rate or 1, self:sizes(), { dtype = self:dtype() })
+end
+
+function Tensor:is_set_to(other)
+  if not is_tensor(other) then
+    error("is_set_to expects another tensor", 3)
+  end
+  return require("torch").is_set_to(self, other)
+end
+
+function Tensor:share_memory_()
+  return self
+end
+
+function Tensor:is_shared()
+  return false
+end
+
 function Tensor:bernoulli()
   local torch = require("torch")
   if self:min():item() < 0 or self:max():item() > 1 then
