@@ -52,7 +52,8 @@ test("new sample shapes validate arguments", function()
   local component = distributions.Normal(t({{-1, 1}, {-1, 1}}),
     t({{1, 1}, {1, 1}}))
   local batched = distributions.MixtureSameFamily(mixture, component)
-  assert_error(function() batched:sample({2}) end, "batched mixture")
+  assert_shape(batched:sample({2}), {2, 2})
+  assert_error(function() batched:sample("bad") end, "number or table")
 end)
 
 test("LKJCholesky sample shape validation", function()

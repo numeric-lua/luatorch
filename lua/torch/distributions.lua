@@ -2556,6 +2556,27 @@ function Wishart:variance()
   return result
 end
 
+function Wishart:covariance()
+  local torch = get_torch()
+  local p = self.scale_matrix:size(1)
+  local df = self.df:item()
+  local result = torch.zeros(p, p, p, p,
+    { dtype = self.scale_matrix:dtype() })
+  for i = 1, p do
+    for j = 1, p do
+      for k = 1, p do
+        for l = 1, p do
+          local value = self.scale_matrix:get(i, k) *
+            self.scale_matrix:get(j, l) +
+            self.scale_matrix:get(i, l) * self.scale_matrix:get(j, k)
+          result:set(i, j, k, l, df * value)
+        end
+      end
+    end
+  end
+  return result
+end
+
 function Wishart:entropy()
   local torch = get_torch()
   local p = self.scale_matrix:size(1)
@@ -2777,6 +2798,251 @@ function transforms.LowerCholeskyTransform()
   }
 end
 
+local function transform_leading_sizes(sizes, last_sizes)
+  local out = {}
+  for i = 1, #sizes - 1 do out[#out + 1] = sizes[i] end
+  for _, size in ipairs(last_sizes) do out[#out + 1] = size end
+  return out
+end
+
+local function transform_prefix_tensor(torch, sizes, values, dtype)
+  local prefix = {}
+  for i = 1, #sizes - 1 do prefix[#prefix + 1] = sizes[i] end
+  if #prefix == 0 then
+    return torch.tensor(values[1], { dtype = dtype })
+  end
+  return torch.tensor(values, { dtype = dtype }):reshape(unpack(prefix))
+end
+
+function transforms.StickBreakingTransform()
+  local torch = get_torch()
+  return {
+    forward = function(x)
+      local sizes = x:sizes()
+      local N = sizes[#sizes]
+      if N < 1 then
+        error("StickBreakingTransform expects at least one element", 3)
+      end
+      local D = N + 1
+      local rows = 1
+      for i = 1, #sizes - 1 do rows = rows * sizes[i] end
+      local out_sizes = transform_leading_sizes(sizes, { D })
+      local out = torch.zeros(rows * D, { dtype = x:dtype() })
+        :reshape(unpack(out_sizes))
+      local xf, of = x:reshape(rows, N), out:reshape(rows, D)
+      for r = 1, rows do
+        local cum = 1
+        for i = 1, N do
+          local offset = D - i
+          local value = xf:get(r, i) - math.log(offset)
+          local z
+          if value >= 0 then
+            z = 1 / (1 + math.exp(-value))
+          else
+            local e = math.exp(value)
+            z = e / (1 + e)
+          end
+          of:set(r, i, z * cum)
+          cum = cum * (1 - z)
+        end
+        of:set(r, D, cum)
+      end
+      return out
+    end,
+    inverse = function(y)
+      local sizes = y:sizes()
+      local D = sizes[#sizes]
+      if D < 2 then
+        error("StickBreakingTransform inverse expects at least two elements", 3)
+      end
+      local N = D - 1
+      local rows = 1
+      for i = 1, #sizes - 1 do rows = rows * sizes[i] end
+      local out_sizes = transform_leading_sizes(sizes, { N })
+      local out = torch.zeros(rows * N, { dtype = y:dtype() })
+        :reshape(unpack(out_sizes))
+      local yf, of = y:reshape(rows, D), out:reshape(rows, N)
+      for r = 1, rows do
+        local prefix = 0
+        for i = 1, N do
+          local yi = yf:get(r, i)
+          prefix = prefix + yi
+          local sf = 1 - prefix
+          local minimum = y:dtype() == "float64" and 2.2250738585072014e-308
+            or 1.1754943508222875e-38
+          if sf < minimum then sf = minimum end
+          local xi = math.log(yi) - math.log(sf) + math.log(D - i)
+          of:set(r, i, xi)
+        end
+      end
+      return out
+    end,
+    log_abs_det_jacobian = function(x, y)
+      local sizes = x:sizes()
+      local N = sizes[#sizes]
+      local D = N + 1
+      local rows = 1
+      for i = 1, #sizes - 1 do rows = rows * sizes[i] end
+      local xf = x:reshape(rows, N)
+      local yf = y:reshape(rows, D)
+      local totals = {}
+      for r = 1, rows do
+        local total = 0
+        for i = 1, N do
+          local shifted = xf:get(r, i) - math.log(D - i)
+          local logsig
+          if shifted >= 0 then
+            logsig = -math.log(1 + math.exp(-shifted))
+          else
+            logsig = shifted - math.log(1 + math.exp(shifted))
+          end
+          total = total - shifted + logsig + math.log(yf:get(r, i))
+        end
+        totals[r] = total
+      end
+      return transform_prefix_tensor(torch, sizes, totals, x:dtype())
+    end,
+  }
+end
+
+function transforms.CorrCholeskyTransform()
+  local torch = get_torch()
+  local function count_to_dim(count)
+    local d = 0
+    while d * (d - 1) / 2 < count do d = d + 1 end
+    if d * (d - 1) / 2 ~= count then
+      error("CorrCholeskyTransform expects D*(D-1)/2 elements", 3)
+    end
+    return d
+  end
+  local function transform_rows(x, fn)
+    local sizes = x:sizes()
+    local N = sizes[#sizes]
+    local D = count_to_dim(N)
+    local rows = 1
+    for i = 1, #sizes - 1 do rows = rows * sizes[i] end
+    return rows, N, D, x:reshape(rows, N)
+  end
+  return {
+    forward = function(x)
+      local rows, N, D, xf = transform_rows(x, nil)
+      local out_sizes = transform_leading_sizes(x:sizes(), { D, D })
+      local out = torch.zeros(rows * D * D, { dtype = x:dtype() })
+        :reshape(unpack(out_sizes))
+      local of = out:reshape(rows, D, D)
+      local eps = x:dtype() == "float64" and 2.220446049250313e-16
+        or 1.1920928955078125e-07
+      for r = 1, rows do
+        local index = 0
+        for i = 1, D do
+          local cum = 1
+          for j = 1, i - 1 do
+            index = index + 1
+            local value = math.tanh(xf:get(r, index))
+            if value > 1 - eps then value = 1 - eps end
+            if value < -1 + eps then value = -1 + eps end
+            of:set(r, i, j, value * cum)
+            cum = cum * math.sqrt(1 - value * value)
+          end
+          of:set(r, i, i, cum)
+        end
+      end
+      return out
+    end,
+    inverse = function(y)
+      if y:dim() < 2 or y:size(y:dim() - 1) ~= y:size(y:dim()) then
+        error("CorrCholeskyTransform inverse expects square matrices", 3)
+      end
+      local sizes = y:sizes()
+      local D = sizes[#sizes]
+      local N = D * (D - 1) / 2
+      local rows = 1
+      for i = 1, #sizes - 2 do rows = rows * sizes[i] end
+      local yf = y:reshape(rows, D, D)
+      local out = torch.zeros(unpack(transform_leading_sizes(sizes, { N })),
+        { dtype = y:dtype() })
+      local of = out:reshape(rows, N)
+      for r = 1, rows do
+        local index = 0
+        for i = 1, D do
+          local cumsum = 0
+          for j = 1, i do
+            cumsum = cumsum + yf:get(r, i, j)^2
+          end
+          for j = 1, i - 1 do
+            index = index + 1
+            local yv = yf:get(r, i, j)
+            -- denominator: sum of squares from j..i inclusive
+            local tail = 0
+            for k = j, i do tail = tail + yf:get(r, i, k)^2 end
+            local t = yv / math.sqrt(tail)
+            if t >= 1 then t = 1 - 1e-15 elseif t <= -1 then t = -1 + 1e-15 end
+            of:set(r, index, 0.5 * (math.log(1 + t) - math.log(1 - t)))
+          end
+        end
+      end
+      return out
+    end,
+    log_abs_det_jacobian = function(x, y)
+      local sizes = x:sizes()
+      local N = sizes[#sizes]
+      local D = count_to_dim(N)
+      local rows = 1
+      for i = 1, #sizes - 1 do rows = rows * sizes[i] end
+      local xf = x:reshape(rows, N)
+      local y_sizes = y:sizes()
+      local yf = y:reshape(rows, D, D)
+      local totals = {}
+      for r = 1, rows do
+        local stick = 0
+        local check = 0
+        for i = 1, D do
+          for j = 1, D do check = check + yf:get(r, i, j)^2 end
+        end
+        -- y1m_cumsum entries strictly below first subdiagonal
+        for i = 1, D do
+          local cumsum = 0
+          for j = 1, D do
+            cumsum = cumsum + yf:get(r, i, j)^2
+            if j <= i - 2 then
+              local value = 1 - cumsum
+              if value < 1e-300 then value = 1e-300 end
+              stick = stick + 0.5 * math.log(value)
+            end
+          end
+        end
+        local tanh_term = 0
+        for index = 1, N do
+          local xv = xf:get(r, index)
+          local softplus = math.log(1 + math.exp(-2 * xv))
+          tanh_term = tanh_term - 2 * (xv + softplus - math.log(2))
+        end
+        totals[r] = stick + tanh_term
+      end
+      return transform_prefix_tensor(torch, sizes, totals, x:dtype())
+    end,
+  }
+end
+
+function transforms.PositiveDefiniteTransform()
+  local torch = get_torch()
+  local lower = transforms.LowerCholeskyTransform()
+  return {
+    forward = function(x)
+      local matrix = lower.forward(x)
+      return matrix:mm(matrix:t())
+    end,
+    inverse = function(y)
+      local cholesky = torch.linalg.cholesky(y)
+      return lower.inverse(cholesky)
+    end,
+    log_abs_det_jacobian = function()
+      error("PositiveDefiniteTransform does not implement log_abs_det_jacobian",
+        3)
+    end,
+  }
+end
+
 local TransformedDistribution = {}
 TransformedDistribution.__index = TransformedDistribution
 TransformedDistribution.__name = "TransformedDistribution"
@@ -2952,14 +3218,48 @@ function MixtureSameFamily:sample(shape)
   if type(shape) ~= "table" then
     error("MixtureSameFamily sample shape must be a number or table", 3)
   end
-  if probs:dim() ~= 1 then
-    error("MixtureSameFamily batched mixture does not support sample shapes",
-      3)
-  end
   local component_sample = self.component_distribution:sample(shape)
   local sizes = component_sample:sizes()
-  local k_dim = #shape + 1
-  local K = sizes[k_dim]
+  if probs:dim() == 1 then
+    local k_dim = #shape + 1
+    local K = sizes[k_dim]
+    local event_size = 1
+    local event_sizes = {}
+    for i = k_dim + 1, #sizes do
+      event_size = event_size * sizes[i]
+      event_sizes[#event_sizes + 1] = sizes[i]
+    end
+    local count = 1
+    for _, s in ipairs(shape) do count = count * s end
+    local flat_probs = probs:flatten()
+    local cumulative = {}
+    local total = 0
+    for i = 1, K do
+      total = total + flat_probs:get(i)
+      cumulative[i] = total
+    end
+    local comp = component_sample:reshape(count, K, event_size)
+    local result_sizes = {}
+    for i = 1, #shape do result_sizes[i] = shape[i] end
+    for i = 1, #event_sizes do result_sizes[#result_sizes + 1] = event_sizes[i] end
+    local result = torch.zeros(count * event_size,
+      { dtype = component_sample:dtype() }):reshape(unpack(result_sizes))
+    local out = result:reshape(count, event_size)
+    for sample = 1, count do
+      local draw = torch.rand(1):item()
+      local index = K
+      for i = 1, K do
+        if draw <= cumulative[i] / total then index = i; break end
+      end
+      for e = 1, event_size do
+        out:set(sample, e, comp:get(sample, index, e))
+      end
+    end
+    return result
+  end
+  local batch = probs:size(1)
+  local K = probs:size(2)
+  local k_dim = #shape + 2
   local event_size = 1
   local event_sizes = {}
   for i = k_dim + 1, #sizes do
@@ -2968,28 +3268,38 @@ function MixtureSameFamily:sample(shape)
   end
   local count = 1
   for _, s in ipairs(shape) do count = count * s end
-  local flat_probs = probs:flatten()
   local cumulative = {}
-  local total = 0
-  for i = 1, K do
-    total = total + flat_probs:get(i)
-    cumulative[i] = total
+  local totals = {}
+  for row = 1, batch do
+    cumulative[row] = {}
+    local total = 0
+    for i = 1, K do
+      total = total + probs:get(row, i)
+      cumulative[row][i] = total
+    end
+    totals[row] = total
   end
-  local comp = component_sample:reshape(count, K, event_size)
+  local comp = component_sample:reshape(count, batch, K, event_size)
   local result_sizes = {}
   for i = 1, #shape do result_sizes[i] = shape[i] end
+  result_sizes[#result_sizes + 1] = batch
   for i = 1, #event_sizes do result_sizes[#result_sizes + 1] = event_sizes[i] end
-  local result = torch.zeros(unpack(result_sizes),
-    { dtype = component_sample:dtype() })
-  local out = result:reshape(count, event_size)
+  local result = torch.zeros(count * batch * event_size,
+    { dtype = component_sample:dtype() }):reshape(unpack(result_sizes))
+  local out = result:reshape(count, batch, event_size)
   for sample = 1, count do
-    local draw = torch.rand(1):item()
-    local index = K
-    for i = 1, K do
-      if draw <= cumulative[i] / total then index = i; break end
-    end
-    for e = 1, event_size do
-      out:set(sample, e, comp:get(sample, index, e))
+    for row = 1, batch do
+      local draw = torch.rand(1):item()
+      local index = K
+      for i = 1, K do
+        if draw <= cumulative[row][i] / totals[row] then
+          index = i
+          break
+        end
+      end
+      for e = 1, event_size do
+        out:set(sample, row, e, comp:get(sample, row, index, e))
+      end
     end
   end
   return result

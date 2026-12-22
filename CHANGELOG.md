@@ -146,7 +146,9 @@ All notable changes to luatorch are recorded here. The format follows
   `torch.lp_pool1d`/`lp_pool2d` add normalization and pooling aliases;
 - `torch.lp_pool3d`, `torch.scaled_dot_product_attention`, `torch.upsample`,
   `nn.utils.prune.random_structured`, and `parametrize.cached` add remaining
-  aliases and pruning helpers.
+  aliases and pruning helpers;
+- StickBreaking/CorrCholesky/PositiveDefinite transforms, `Wishart:covariance`,
+  and batched `MixtureSameFamily:sample(shape)` extend distributions.
 
 ### Tests
 
@@ -281,6 +283,8 @@ All notable changes to luatorch are recorded here. The format follows
   dtypes, and validation;
 - `tests/test_aliases_pool_attention_prune.lua` covers lp_pool3d, scaled
   attention, upsample, random_structured, cached, and validation;
+- `tests/test_transforms_wishart_mixture.lua` covers StickBreaking/CorrCholesky/
+  PositiveDefinite, Wishart covariance, batched Mixture sampling, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

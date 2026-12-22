@@ -1004,6 +1004,9 @@ Tensor:ger(v) / Tensor:inner(other) / Tensor:tensordot(other, dims)
 Tensor:argwhere() / Tensor:bincount(weights?, minlength?) / Tensor:histc(bins, min, max)
 Tensor:matrix_rank(tol?, hermitian?) / Tensor:eig()
 Tensor:diagflat(offset?) / Tensor:reshape_as(other) / Tensor:negative()
+torch.distributions.transforms includes StickBreaking, CorrCholesky, and
+PositiveDefinite transforms; Wishart:covariance and batched
+MixtureSameFamily:sample(shape) are supported.
 torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)
 torch.matrix_norm(t, ord?, dim1?, dim2?, keepdim?) / Tensor:matrix_norm(...)
 torch.vector_norm(t, ord?, dim?, keepdim?) / Tensor:vector_norm(...)
