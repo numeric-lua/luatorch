@@ -271,6 +271,26 @@ local function causal_mask(rows, columns)
   return column_index:gt(row_index)
 end
 
+function F.constant_pad_nd(input, pad, value)
+  return F.pad(input, pad, "constant", value or 0)
+end
+
+function F.reflection_pad1d(input, pad)
+  return F.pad(input, pad, "reflect")
+end
+
+function F.reflection_pad2d(input, pad)
+  return F.pad(input, pad, "reflect")
+end
+
+function F.replication_pad1d(input, pad)
+  return F.pad(input, pad, "replicate")
+end
+
+function F.replication_pad2d(input, pad)
+  return F.pad(input, pad, "replicate")
+end
+
 function F.reflection_pad3d(input, pad)
   return F.pad(input, pad, "reflect")
 end

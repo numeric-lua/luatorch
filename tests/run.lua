@@ -353,6 +353,7 @@ local files = {
   "test_tensor_signal_methods.lua",
   "test_tensor_random_methods.lua",
   "test_tensor_distribution_methods.lua",
+  "test_pad_functional_more.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

@@ -560,6 +560,7 @@ F.upsample_nearest(x, size?, scale_factor?) / F.upsample_bilinear(...) / F.upsam
 F.upsample_linear1d(...) / F.upsample_trilinear3d(...)
 F.fractional_max_pool2d(x, output_size, random_samples?) / F.fractional_max_pool3d(...)
 F.reflection_pad3d(x, pad) / F.replication_pad3d(x, pad) / F.circular_pad(x, pad)
+F.constant_pad_nd(x, pad, value?) / F.reflection_pad1d/2d(x, pad) / F.replication_pad1d/2d(x, pad)
 F.hardshrink(x, lambd?) / F.softshrink(x, lambd?) / F.tanhshrink(x)
 F.bilinear(x1, x2, weight, bias?)
 F.unflatten(x, dim, sizes)

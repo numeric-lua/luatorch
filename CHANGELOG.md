@@ -129,7 +129,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:bernoulli`, `Tensor:cauchy_`, `Tensor:geometric_`,
   `Tensor:log_normal_`, and `Tensor:random_` add random methods;
 - `Tensor:uniform`, `Tensor:normal`, `Tensor:exponential`, `Tensor:cauchy`,
-  and `Tensor:geometric` add out-of-place sampling methods.
+  and `Tensor:geometric` add out-of-place sampling methods;
+- `F.constant_pad_nd`, `F.reflection_pad1d/2d`, and
+  `F.replication_pad1d/2d` complete the functional padding helpers.
 
 ### Tests
 
@@ -250,6 +252,8 @@ All notable changes to luatorch are recorded here. The format follows
   log_normal_/random_, dtypes, and validation;
 - `tests/test_tensor_distribution_methods.lua` covers uniform/normal/
   exponential/cauchy/geometric methods, immutability, dtypes, and validation;
+- `tests/test_pad_functional_more.lua` covers constant/reflection/replication
+  functional pad helpers, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
