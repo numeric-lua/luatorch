@@ -27,6 +27,8 @@ end
 
 local global_pre_hooks = {}
 local global_forward_hooks = {}
+local global_full_backward_hooks = {}
+local global_full_backward_pre_hooks = {}
 
 -- Build a subclass of Module.  Instances get metamethods copied onto the
 -- class itself because Lua looks up metamethods without following __index.
@@ -36,7 +38,8 @@ local function class(name)
   cls.__name = name
   cls.__call = function(self, ...)
     if self._hooks == nil and #global_pre_hooks == 0 and
-        #global_forward_hooks == 0 then
+        #global_forward_hooks == 0 and #global_full_backward_hooks == 0 and
+        #global_full_backward_pre_hooks == 0 then
       return self:forward(...)
     end
     return Module._call_with_hooks(self, ...)
@@ -81,9 +84,18 @@ function Module.register_module_forward_hook(fn)
   return register_global_hook(global_forward_hooks, fn)
 end
 
+function Module.register_module_full_backward_hook(fn)
+  return register_global_hook(global_full_backward_hooks, fn)
+end
+
+function Module.register_module_full_backward_pre_hook(fn)
+  return register_global_hook(global_full_backward_pre_hooks, fn)
+end
+
 function Module:__call(...)
   if self._hooks == nil and #global_pre_hooks == 0 and
-      #global_forward_hooks == 0 then
+      #global_forward_hooks == 0 and #global_full_backward_hooks == 0 and
+      #global_full_backward_pre_hooks == 0 then
     return self:forward(...)
   end
   return Module._call_with_hooks(self, ...)
@@ -246,10 +258,14 @@ local function setup_full_backward(module, args, outputs, entries,
   module._module_backward_handles = handles
   local grad_output = nil
 
+  local function hook_fn(entry)
+    return type(entry) == "table" and entry.fn or entry
+  end
+
   local function run_pre_hooks(gradient)
     local result = gradient
     for index = 1, #(pre_entries or {}) do
-      local replacement = pre_entries[index].fn(module, result)
+      local replacement = hook_fn(pre_entries[index])(module, result)
       if replacement ~= nil then
         if not torch.is_tensor(replacement) then
           error("full backward pre hook must return a Tensor or nil", 0)
@@ -262,7 +278,7 @@ local function setup_full_backward(module, args, outputs, entries,
 
   local function run_output_only_hooks(gradient)
     for index = 1, #entries do
-      local replacement = entries[index].fn(module, nil, gradient)
+      local replacement = hook_fn(entries[index])(module, nil, gradient)
       if replacement ~= nil then
         error("full backward hook cannot replace grad_input when the module has no differentiable input", 0)
       end
@@ -297,7 +313,7 @@ local function setup_full_backward(module, args, outputs, entries,
   local function run_input_hooks(grad_input)
     local result = grad_input
     for index = 1, #entries do
-      local replacement = entries[index].fn(module, result, grad_output)
+      local replacement = hook_fn(entries[index])(module, result, grad_output)
       if replacement ~= nil then
         if not torch.is_tensor(replacement) then
           error("full backward hook must return a Tensor or nil", 0)
@@ -367,17 +383,25 @@ function Module._call_with_hooks(self, ...)
   local backward_hooks = hooks.full_backward
   local backward_pre_hooks = hooks.full_backward_pre
   local has_backward = (backward_hooks ~= nil and #backward_hooks > 0) or
-    (backward_pre_hooks ~= nil and #backward_pre_hooks > 0)
+    (backward_pre_hooks ~= nil and #backward_pre_hooks > 0) or
+    #global_full_backward_hooks > 0 or #global_full_backward_pre_hooks > 0
   if has_backward and torch.is_grad_enabled() then
     local snapshot = {}
     if backward_hooks ~= nil then
       for index = 1, #backward_hooks do snapshot[index] = backward_hooks[index] end
+    end
+    for index = 1, #global_full_backward_hooks do
+      snapshot[#snapshot + 1] = global_full_backward_hooks[index]
     end
     local pre_snapshot = {}
     if backward_pre_hooks ~= nil then
       for index = 1, #backward_pre_hooks do
         pre_snapshot[index] = backward_pre_hooks[index]
       end
+    end
+    for index = 1, #global_full_backward_pre_hooks do
+      pre_snapshot[#pre_snapshot + 1] =
+        global_full_backward_pre_hooks[index]
     end
     setup_full_backward(self, args, outputs, snapshot, pre_snapshot)
   end

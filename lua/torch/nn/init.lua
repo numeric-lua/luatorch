@@ -26,6 +26,9 @@ local nn = {
   utils = utils,
   register_module_forward_pre_hook = Module.register_module_forward_pre_hook,
   register_module_forward_hook = Module.register_module_forward_hook,
+  register_module_full_backward_hook = Module.register_module_full_backward_hook,
+  register_module_full_backward_pre_hook =
+    Module.register_module_full_backward_pre_hook,
 }
 
 local groups = {
