@@ -395,6 +395,13 @@ function parametrize.is_parametrized(module, name)
   return module._parametrizations[name] ~= nil
 end
 
+function parametrize.cached(fn)
+  if type(fn) ~= "function" then
+    error("parametrize.cached expects a function", 3)
+  end
+  return fn()
+end
+
 function parametrize.remove_parametrizations(module, name)
   local entry = module._parametrizations and module._parametrizations[name]
   if entry == nil then
@@ -658,6 +665,33 @@ function prune.remove(module, name)
   module._prune_state[name] = nil
   if next(module._prune_state) == nil then module._prune_state = nil end
   return module
+end
+
+function prune.random_structured(module, name, amount, dim)
+  local torch = require("torch")
+  local _, parameter = prune_state(module, name, false)
+  dim = dim or 1
+  if dim < 0 then dim = parameter:dim() + dim + 1 end
+  if dim < 1 or dim > parameter:dim() then
+    error("prune.random_structured dimension is out of range", 3)
+  end
+  local group_count = parameter:size(dim)
+  local count
+  if amount < 1 then
+    count = math.floor(amount * group_count + 0.5)
+  else
+    count = math.floor(amount)
+  end
+  if count < 0 then count = 0 end
+  if count > group_count then count = group_count end
+  local mask = torch.ones_like(parameter)
+  if count > 0 then
+    local order = torch.randperm(group_count):to("int64"):add(1)
+    for i = 1, count do
+      mask:select(dim, order:get(i)):fill_(0)
+    end
+  end
+  return apply_mask(module, name, mask)
 end
 
 function prune.ln_structured(module, name, amount, n, dim)

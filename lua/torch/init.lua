@@ -4631,6 +4631,22 @@ function torch.lp_pool2d(input, norm_type, kernel_size, stride, padding,
     kernel_size, stride, padding, ceil_mode)
 end
 
+function torch.lp_pool3d(input, norm_type, kernel_size, stride, padding,
+    ceil_mode)
+  return require("torch.nn.functional").lp_pool3d(input, norm_type,
+    kernel_size, stride, padding, ceil_mode)
+end
+
+function torch.scaled_dot_product_attention(query, key, value, opts)
+  return require("torch.nn.functional").scaled_dot_product_attention(query,
+    key, value, opts)
+end
+
+function torch.upsample(input, size, scale_factor, mode, align_corners)
+  return require("torch.nn.functional").upsample(input, size, scale_factor,
+    mode, align_corners)
+end
+
 function torch.ctc_loss(log_probs, targets, input_lengths, target_lengths,
     blank, reduction, zero_infinity)
   return require("torch.nn.functional").ctc_loss(log_probs, targets,

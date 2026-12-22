@@ -290,8 +290,11 @@ with `grad_output` before backward hooks; `Module:share_memory()` is a
 single-process compatibility no-op.
 `F.rms_norm(x, normalized_shape, weight?, eps?)` normalizes by root mean
 square, and `torch.rms_norm` exposes the same operation at top level.
-`torch.gumbel_softmax`, `torch.lp_pool1d`, and `torch.lp_pool2d` alias the
-functional helpers. `nn.init.normal_(tensor, mean?, std?)` fills with normal samples.
+`torch.gumbel_softmax`, `torch.lp_pool1d`/`lp_pool2d`/`lp_pool3d`,
+`torch.scaled_dot_product_attention`, and `torch.upsample` alias the
+functional helpers. `nn.utils.prune.random_structured` prunes whole
+structures along a dimension, and `nn.utils.parametrize.cached(fn)` runs a
+callback (eager parametrizations need no cache). `nn.init.normal_(tensor, mean?, std?)` fills with normal samples.
 `nn.utils.skip_init(module_cls, ...)` constructs a module and replaces its
 parameters with uninitialized tensors (constructors still run first).
 `nn.utils.prune` exposes `random_unstructured`, `l1_unstructured`,
