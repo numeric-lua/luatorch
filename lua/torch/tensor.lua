@@ -7030,6 +7030,18 @@ Tensor.new_zeros = new_creator("zeros")
 Tensor.new_ones = new_creator("ones")
 Tensor.new_empty = new_creator("empty")
 
+function Tensor:new_tensor(data, opts)
+  return require("torch").tensor(data, new_opts(self, opts))
+end
+
+function Tensor:new_empty_strided(sizes, strides, opts)
+  return require("torch").empty_strided(sizes, strides, new_opts(self, opts))
+end
+
+function Tensor:layout()
+  return "strided"
+end
+
 -- Like torch.full, but the dtype follows the receiver: t:new_full(shape...,
 -- value[, opts]).
 function Tensor:new_full(...)

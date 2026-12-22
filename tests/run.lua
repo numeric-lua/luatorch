@@ -356,6 +356,7 @@ local files = {
   "test_pad_functional_more.lua",
   "test_tensor_random_memory_more.lua",
   "test_global_backward_hooks.lua",
+  "test_tensor_module_helpers.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

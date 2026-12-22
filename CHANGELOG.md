@@ -136,7 +136,10 @@ All notable changes to luatorch are recorded here. The format follows
   `Tensor:share_memory_`, and `Tensor:is_shared` add sampling and memory
   helpers;
 - `nn.register_module_full_backward_hook` and
-  `register_module_full_backward_pre_hook` add global backward hooks.
+  `register_module_full_backward_pre_hook` add global backward hooks;
+- `Tensor:new_tensor`/`new_empty_strided`/`layout`, `Module:extra_repr`,
+  and `Module:set_submodule` add tensor creation and module introspection
+  helpers.
 
 ### Tests
 
@@ -263,6 +266,8 @@ All notable changes to luatorch are recorded here. The format follows
   is_set_to/share_memory/is_shared, dtypes, and validation;
 - `tests/test_global_backward_hooks.lua` covers global backward/pre hooks,
   removal, nested modules, local/global composition, no-grad, and validation;
+- `tests/test_tensor_module_helpers.lua` covers new_tensor/new_empty_strided/
+  layout and Module extra_repr/set_submodule;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

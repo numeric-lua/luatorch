@@ -302,7 +302,8 @@ eager QR-based orthogonal weight parametrization, and
 `nn.register_module_forward_hook(fn)` attach/remove global hooks that run
 for every module call. `nn.register_module_full_backward_hook(fn)` and
 `nn.register_module_full_backward_pre_hook(fn)` provide the corresponding
-global backward hooks. `state_dict(destination?, prefix?, keep_vars?)` supports filling an existing
+global backward hooks. `Module:extra_repr()` customizes `format()`, and
+`Module:set_submodule(target, module)` replaces a nested module by dotted path. `state_dict(destination?, prefix?, keep_vars?)` supports filling an existing
 table, key prefixes, and live parameter references.
 `load_state_dict(state, strict?, assign?)` can replace parameter/buffer
 tensors directly when `assign=true`.

@@ -1016,6 +1016,7 @@ Tensor:uniform(low?, high?) / Tensor:normal(mean?, std?) / Tensor:exponential(ra
 Tensor:cauchy(median?, scale?) / Tensor:geometric(probability?)
 Tensor:log_normal(mean?, std?) / Tensor:poisson(rate?)
 Tensor:is_set_to(other) / Tensor:share_memory_() / Tensor:is_shared()
+Tensor:new_tensor(data, opts?) / Tensor:new_empty_strided(sizes, strides, opts?) / Tensor:layout()
 Tensor:spectrogram(...) / Tensor:mel_spectrogram(...) / Tensor:resample(...) / Tensor:griffin_lim(...)
 Tensor:airy_ai() / Tensor:chebyshev_polynomial_t(n) / Tensor:legendre_polynomial_p(n)
 Tensor:laguerre_polynomial_l(n) / Tensor:hermite_polynomial_h(n)

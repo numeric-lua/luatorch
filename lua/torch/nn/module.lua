@@ -414,8 +414,12 @@ function Module:_get_name()
   return (mt and mt.__name) or "Module"
 end
 
+function Module:extra_repr()
+  return ""
+end
+
 function Module:format()
-  return self:_get_name() .. "()"
+  return self:_get_name() .. "(" .. self:extra_repr() .. ")"
 end
 
 function Module:register_parameter(name, tensor)
@@ -496,6 +500,27 @@ function Module:get_submodule(target)
     current = child
   end
   return current
+end
+
+function Module:set_submodule(target, module)
+  if type(target) ~= "string" or target == "" then
+    error("set_submodule expects a non-empty dotted path", 3)
+  end
+  if type(module) ~= "table" or module.forward == nil then
+    error("set_submodule expects a Module", 3)
+  end
+  local parent_path, leaf = target:match("^(.*)%.([^.]+)$")
+  local parent = self
+  if parent_path ~= nil and parent_path ~= "" then
+    parent = self:get_submodule(parent_path)
+  else
+    leaf = target
+  end
+  if parent._modules[leaf] == nil then
+    parent._module_order[#parent._module_order + 1] = leaf
+  end
+  parent._modules[leaf] = module
+  return self
 end
 
 function Module:children()
