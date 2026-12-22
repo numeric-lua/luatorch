@@ -1,0 +1,50 @@
+-- Random Tensor methods.
+
+local torch = require("torch")
+
+test("Tensor:bernoulli samples from probabilities", function()
+  local probabilities = torch.tensor({0, 1}, { dtype = torch.float64 })
+  local sample = probabilities:bernoulli()
+  assert_eq(sample:totable(), {0, 1})
+  assert_eq(probabilities:totable(), {0, 1})
+  assert_eq(sample:dtype(), "float64")
+end)
+
+test("Tensor:bernoulli validates probabilities", function()
+  local bad = torch.tensor({1.5})
+  assert_error(function() bad:bernoulli() end, "[0, 1]")
+end)
+
+test("Tensor:cauchy_ fills in place", function()
+  local input = torch.zeros(4, 3, { dtype = torch.float64 })
+  local result = input:cauchy_(0, 1)
+  assert_true(result == input)
+  assert_shape(input, {4, 3})
+  assert_eq(input:dtype(), "float64")
+end)
+
+test("Tensor:geometric_ fills in place", function()
+  local input = torch.zeros(4, { dtype = torch.float64 })
+  local result = input:geometric_(0.5)
+  assert_true(result == input)
+  assert_true(input:min():item() >= 0)
+end)
+
+test("Tensor:log_normal_ fills positive values", function()
+  local input = torch.zeros(4, { dtype = torch.float64 })
+  input:log_normal_(0, 0.5)
+  assert_true(input:min():item() > 0)
+end)
+
+test("Tensor:random_ fills integer bounds", function()
+  local input = torch.zeros(8, { dtype = torch.int64 })
+  local result = input:random_(2, 5)
+  assert_true(result == input)
+  assert_true(input:min():item() >= 2)
+  assert_true(input:max():item() < 5)
+end)
+
+test("random_ validates bounds", function()
+  local input = torch.zeros(2, { dtype = torch.int64 })
+  assert_error(function() input:random_(5, 5) end, "bounds")
+end)

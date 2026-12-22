@@ -4938,6 +4938,60 @@ function Tensor:arcsin()
   return require("torch").arcsin(self)
 end
 
+function Tensor:bernoulli()
+  local torch = require("torch")
+  if self:min():item() < 0 or self:max():item() > 1 then
+    error("bernoulli probability must be in [0, 1]", 3)
+  end
+  return torch.rand_like(self):lt(self):to(self:dtype())
+end
+
+function Tensor:cauchy_(median, scale)
+  local torch = require("torch")
+  median = median or 0
+  scale = scale or 1
+  local sample = torch.cauchy(median, scale, self:sizes(),
+    { dtype = self:dtype() })
+  torch.no_grad(function() self:copy_(sample) end)
+  return self
+end
+
+function Tensor:geometric_(probability)
+  local torch = require("torch")
+  probability = probability or 0.5
+  local sample = torch.geometric(probability, self:sizes(),
+    { dtype = self:dtype() })
+  torch.no_grad(function() self:copy_(sample) end)
+  return self
+end
+
+function Tensor:log_normal_(mean, std)
+  local torch = require("torch")
+  mean = mean or 0
+  std = std or 1
+  local normal = torch.randn(self:sizes(), { dtype = self:dtype() })
+    :mul(std):add(mean)
+  local sample = torch.exp(normal)
+  torch.no_grad(function() self:copy_(sample) end)
+  return self
+end
+
+function Tensor:random_(from, to)
+  local torch = require("torch")
+  if from == nil and to == nil then
+    from, to = 0, 2147483647
+  elseif to == nil then
+    to, from = from, 0
+  end
+  if type(from) ~= "number" or type(to) ~= "number" or
+      from % 1 ~= 0 or to % 1 ~= 0 or to <= from then
+    error("random_ expects integer bounds with to > from", 3)
+  end
+  local sample = torch.randint(from, to, self:sizes()):to(self:dtype())
+  torch.no_grad(function() self:copy_(sample) end)
+  return self
+end
+
 function Tensor:modf()
   return require("torch").modf(self)
 end

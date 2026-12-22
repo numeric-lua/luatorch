@@ -125,7 +125,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.eigvalsh`, `torch.vdot`, `torch.cond`, `torch.multi_dot`, and
   `torch.tensorsolve` add top-level linalg helpers;
 - `torch.tensorinv` and `Tensor:spectrogram`/`mel_spectrogram`/`resample`/
-  `griffin_lim` add tensor and signal methods.
+  `griffin_lim` add tensor and signal methods;
+- `Tensor:bernoulli`, `Tensor:cauchy_`, `Tensor:geometric_`,
+  `Tensor:log_normal_`, and `Tensor:random_` add random methods.
 
 ### Tests
 
@@ -242,6 +244,8 @@ All notable changes to luatorch are recorded here. The format follows
   tensorsolve, dtypes, and validation;
 - `tests/test_tensor_signal_methods.lua` covers spectrogram/mel/resample/
   griffin_lim, tensorinv, dtypes, and validation;
+- `tests/test_tensor_random_methods.lua` covers bernoulli/cauchy_/geometric_/
+  log_normal_/random_, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
