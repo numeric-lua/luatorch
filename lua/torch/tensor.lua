@@ -5326,6 +5326,31 @@ function Tensor:kron(other)
   return left:mul(right):reshape(out_shape)
 end
 
+local function matmul_inplace(self, result)
+  require("torch").no_grad(function() self:copy_(result) end)
+  return self
+end
+
+function Tensor:vdot(other)
+  return require("torch").vdot(self, other)
+end
+
+function Tensor:addmm_(mat1, mat2, beta, alpha)
+  return matmul_inplace(self, self:addmm(mat1, mat2, beta, alpha))
+end
+
+function Tensor:addmv_(mat, vec, beta, alpha)
+  return matmul_inplace(self, self:addmv(mat, vec, beta, alpha))
+end
+
+function Tensor:addbmm_(batch1, batch2, beta, alpha)
+  return matmul_inplace(self, self:addbmm(batch1, batch2, beta, alpha))
+end
+
+function Tensor:baddbmm_(mat1, mat2, beta, alpha)
+  return matmul_inplace(self, self:baddbmm(mat1, mat2, beta, alpha))
+end
+
 function Tensor:addmm(mat1, mat2, beta, alpha)
   return wrap(lib.lt_addmm(self.h, mat1.h, mat2.h,
     beta == nil and 1 or beta, alpha == nil and 1 or alpha))
