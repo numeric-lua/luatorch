@@ -2486,6 +2486,48 @@ function torch.floordiv(input, other)
   return input:floordiv(other)
 end
 
+function torch.asinh(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.asinh expects a tensor", 2)
+  end
+  local abs = input:abs()
+  return input:sign():mul(abs:add(abs:pow(2):add(1):sqrt()):log())
+end
+
+function torch.acosh(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.acosh expects a tensor", 2)
+  end
+  if input:min():item() < 1 then
+    error("torch.acosh expects input >= 1", 2)
+  end
+  return input:add(input:pow(2):sub(1):sqrt()):log()
+end
+
+function torch.atanh(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.atanh expects a tensor", 2)
+  end
+  if input:min():item() <= -1 or input:max():item() >= 1 then
+    error("torch.atanh expects input in (-1, 1)", 2)
+  end
+  return input:add(1):div(input:neg():add(1)):log():mul(0.5)
+end
+
+function torch.rsub(input, other, alpha)
+  if not Tensor.is_tensor(input) then
+    error("torch.rsub expects a tensor", 2)
+  end
+  if alpha == nil then return input:rsub(other) end
+  local base
+  if Tensor.is_tensor(other) then
+    base = other
+  else
+    base = torch.tensor(other, { dtype = input:dtype() })
+  end
+  return base:sub(input:mul(alpha))
+end
+
 function torch.arcsin(input)
   if not Tensor.is_tensor(input) then
     error("torch.arcsin expects a tensor", 2)

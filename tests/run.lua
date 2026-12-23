@@ -366,6 +366,7 @@ local files = {
   "test_tensor_qr_lu_factor_methods.lua",
   "test_linalg_ex_aliases.lua",
   "test_tensor_matrix_transpose_casts.lua",
+  "test_hyperbolic_inverse_methods.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

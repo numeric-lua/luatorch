@@ -4958,6 +4958,18 @@ function Tensor:arcsin()
   return require("torch").arcsin(self)
 end
 
+function Tensor:asinh()
+  return require("torch").asinh(self)
+end
+
+function Tensor:acosh()
+  return require("torch").acosh(self)
+end
+
+function Tensor:atanh()
+  return require("torch").atanh(self)
+end
+
 function Tensor:uniform(low, high)
   local torch = require("torch")
   low = low or 0
