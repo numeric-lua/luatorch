@@ -2486,6 +2486,37 @@ function torch.floordiv(input, other)
   return input:floordiv(other)
 end
 
+function torch.clip(input, minimum, maximum)
+  if not Tensor.is_tensor(input) then
+    error("torch.clip expects a tensor", 2)
+  end
+  return input:clip(minimum, maximum)
+end
+
+function torch.fix(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.fix expects a tensor", 2)
+  end
+  return input:trunc()
+end
+
+function torch.truediv(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.truediv expects a tensor", 2)
+  end
+  return input:div(other)
+end
+
+function torch.sgn(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.sgn expects a tensor", 2)
+  end
+  if not input:is_complex() then return input:sign() end
+  local magnitude = input:abs()
+  local quotient = input:div(magnitude)
+  return torch.where(magnitude:eq(0), torch.zeros_like(quotient), quotient)
+end
+
 function torch.asinh(input)
   if not Tensor.is_tensor(input) then
     error("torch.asinh expects a tensor", 2)

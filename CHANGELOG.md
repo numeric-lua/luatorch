@@ -160,7 +160,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:mT`/`mH`, `Tensor:short`/`byte`, and `Tensor:pin_memory` add matrix
   transpose, cast, and memory compatibility methods;
 - `torch.asinh`/`acosh`/`atanh`, their Tensor methods, and `torch.rsub` add
-  inverse-hyperbolic and reverse-subtraction helpers.
+  inverse-hyperbolic and reverse-subtraction helpers;
+- `torch.clip`/`fix`/`sgn`/`truediv` and Tensor `sgn`/`truediv` add math
+  aliases.
 
 ### Tests
 
@@ -309,6 +311,8 @@ All notable changes to luatorch are recorded here. The format follows
   pin_memory, dtypes, and validation;
 - `tests/test_hyperbolic_inverse_methods.lua` covers asinh/acosh/atanh, Tensor
   methods, rsub, and validation;
+- `tests/test_clip_fix_sgn_truediv.lua` covers clip/fix/sgn/truediv, complex
+  sgn, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

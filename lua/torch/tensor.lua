@@ -4970,6 +4970,14 @@ function Tensor:atanh()
   return require("torch").atanh(self)
 end
 
+function Tensor:truediv(other)
+  return require("torch").truediv(self, other)
+end
+
+function Tensor:sgn()
+  return require("torch").sgn(self)
+end
+
 function Tensor:uniform(low, high)
   local torch = require("torch")
   low = low or 0
