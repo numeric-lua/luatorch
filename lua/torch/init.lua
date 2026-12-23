@@ -2700,6 +2700,149 @@ function torch.isreal(input)
   return torch.imag(input):eq(0):all():item()
 end
 
+local function geqrf_impl(input)
+  if not Tensor.is_tensor(input) or input:dim() ~= 2 then
+    error("geqrf expects a 2-D matrix", 2)
+  end
+  local m, n = input:size(1), input:size(2)
+  local a = input:clone()
+  local count = math.min(m, n)
+  local tau = torch.zeros(count, { dtype = a:dtype() })
+  for k = 1, count do
+    if m - k + 1 == 1 then
+      tau:set(k, 0)
+    else
+    local x = a:narrow(1, k, m - k + 1):narrow(2, k, 1):clone()
+    local x1 = x:get(1, 1)
+    local norm = x:pow(2):sum():sqrt():item()
+    if norm == 0 then
+      tau:set(k, 0)
+    else
+      local alpha = x1 >= 0 and -norm or norm
+      local v1 = x1 - alpha
+      x:set(1, 1, x1 - alpha)
+      local v = x:div(v1)
+      local tau_value = 2 / v:pow(2):sum():item()
+      tau:set(k, tau_value)
+      if n > k then
+        local sub = a:narrow(1, k, m - k + 1):narrow(2, k + 1, n - k)
+        local w = v:t():mm(sub)
+        sub:copy_(sub:sub(v:mm(w):mul(tau_value)))
+      end
+      a:set(k, k, alpha)
+      for i = 2, m - k + 1 do
+        a:set(k + i - 1, k, v:get(i, 1))
+      end
+    end
+    end
+  end
+  return a, tau
+end
+
+local function orgqr_impl(input, tau)
+  if not Tensor.is_tensor(input) or input:dim() ~= 2 then
+    error("orgqr expects a 2-D matrix", 2)
+  end
+  if not Tensor.is_tensor(tau) or tau:dim() ~= 1 then
+    error("orgqr expects a 1-D tau tensor", 2)
+  end
+  local m, n = input:size(1), input:size(2)
+  local count = tau:numel()
+  if count > math.min(m, n) then
+    error("orgqr tau length exceeds min(m, n)", 2)
+  end
+  local q = torch.eye(m, m, { dtype = input:dtype() })
+  for k = count, 1, -1 do
+    local tau_value = tau:get(k)
+    if tau_value ~= 0 then
+      local length = m - k + 1
+      local v = torch.ones(length, 1, { dtype = input:dtype() })
+      for i = 2, length do v:set(i, 1, input:get(k + i - 1, k)) end
+      local sub = q:narrow(1, k, length)
+      local w = v:t():mm(sub)
+      sub:copy_(sub:sub(v:mm(w):mul(tau_value)))
+    end
+  end
+  local columns = math.min(m, n)
+  return q:narrow(2, 1, columns)
+end
+
+local function ormqr_impl(input, tau, other, left, transpose)
+  if not Tensor.is_tensor(input) or input:dim() ~= 2 then
+    error("ormqr expects a 2-D QR matrix", 2)
+  end
+  if not Tensor.is_tensor(tau) or tau:dim() ~= 1 then
+    error("ormqr expects a 1-D tau tensor", 2)
+  end
+  if not Tensor.is_tensor(other) or other:dim() ~= 2 then
+    error("ormqr expects a 2-D other matrix", 2)
+  end
+  if left == nil then left = true end
+  if transpose == nil then transpose = false end
+  local m, n = input:size(1), input:size(2)
+  local count = tau:numel()
+  if count > math.min(m, n) then
+    error("ormqr tau length exceeds min(m, n)", 2)
+  end
+  if left and other:size(1) ~= m then
+    error("ormqr left multiplication expects other rows == m", 2)
+  end
+  if not left and other:size(2) ~= m then
+    error("ormqr right multiplication expects other columns == m", 2)
+  end
+  local result = other:clone()
+  local function apply(k)
+    local tau_value = tau:get(k)
+    if tau_value == 0 then return end
+    local length = m - k + 1
+    local v = torch.ones(length, 1, { dtype = input:dtype() })
+    for i = 2, length do v:set(i, 1, input:get(k + i - 1, k)) end
+    if left then
+      local sub = result:narrow(1, k, length)
+      local w = v:t():mm(sub)
+      sub:copy_(sub:sub(v:mm(w):mul(tau_value)))
+    else
+      local sub = result:narrow(2, k, length)
+      local w = sub:mm(v)
+      sub:copy_(sub:sub(w:mm(v:t()):mul(tau_value)))
+    end
+  end
+  if left then
+    if transpose then
+      for k = 1, count do apply(k) end
+    else
+      for k = count, 1, -1 do apply(k) end
+    end
+  else
+    if transpose then
+      for k = count, 1, -1 do apply(k) end
+    else
+      for k = 1, count do apply(k) end
+    end
+  end
+  return result
+end
+
+function torch.geqrf(input)
+  return geqrf_impl(input)
+end
+
+function torch.orgqr(input, tau)
+  return orgqr_impl(input, tau)
+end
+
+function torch.ormqr(input, tau, other, left, transpose)
+  return ormqr_impl(input, tau, other, left, transpose)
+end
+
+function torch.solve_triangular(input, other, opts)
+  return torch.linalg.solve_triangular(input, other, opts)
+end
+
+function torch.ldl_solve(LD, pivots, B, hermitian)
+  return torch.linalg.ldl_solve(LD, pivots, B, hermitian)
+end
+
 function torch.im2col(input, kernel_size, dilation, padding, stride)
   return require("torch.nn.functional").unfold(input, kernel_size, dilation,
     padding, stride)

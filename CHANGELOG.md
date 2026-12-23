@@ -150,7 +150,9 @@ All notable changes to luatorch are recorded here. The format follows
 - StickBreaking/CorrCholesky/PositiveDefinite transforms, `Wishart:covariance`,
   and batched `MixtureSameFamily:sample(shape)` extend distributions;
 - `torch.linalg.svd_lowrank`/`pca_lowrank`, their top-level aliases, and Tensor
-  methods add low-rank SVD/PCA helpers.
+  methods add low-rank SVD/PCA helpers;
+- `torch.geqrf`/`orgqr`/`ormqr` implement Householder QR factor APIs, and
+  `torch.solve_triangular`/`ldl_solve` add top-level LAPACK aliases.
 
 ### Tests
 
@@ -289,6 +291,8 @@ All notable changes to luatorch are recorded here. The format follows
   PositiveDefinite, Wishart covariance, batched Mixture sampling, and validation;
 - `tests/test_lowrank_svd_pca.lua` covers svd_lowrank/pca_lowrank, top-level and
   Tensor methods, reconstruction, dtypes, and validation;
+- `tests/test_qr_lapack_aliases.lua` covers geqrf/orgqr/ormqr, solve_triangular,
+  ldl_solve, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,
