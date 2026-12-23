@@ -1,3 +1,95 @@
+# luatorch 0.139.0
+
+- **Distributions and KL.** `kl_divergence` gains ClosedForms for
+  ContinuousBernoulli, Binomial, Multinomial, OneHotCategorical, and Uniform
+  families and supports Gumbel; `Binomial`/`Multinomial`/`Wishart`/
+  `LKJCholesky` and `Poisson`/`NegativeBinomial`/`Dirichlet`/
+  `ContinuousBernoulli`/`MultivariateNormal` accept explicit sample shapes;
+  `LowRankMultivariateNormal`/`MultivariateNormal` gain covariance methods;
+  `StickBreaking`/`CorrCholesky`/`PositiveDefinite` transforms,
+  `Wishart:covariance`, and batched `MixtureSameFamily:sample(shape)` extend
+  the distribution API; `nn.utils.skip_init` adds uninitialized module
+  construction;
+- **Module, state-dict, and data utilities.** `Module:state_dict` accepts
+  `destination`, `prefix`, and `keep_vars`; `Module:load_state_dict` gains
+  `assign`; `Module:extra_repr` and `Module:set_submodule` add module
+  introspection; `F.multi_head_attention_forward` adds attention masks, key
+  padding masks, and optional attention-weight returns;
+  `torch.utils.data.StackDataset`, `ChainDataset`, and
+  `BufferedShuffleDataset` add dataset wrappers; `torch.set_printoptions`/
+  `get_printoptions`, `torch.can_cast`, and `torch.is_sparse` add utility
+  compatibility; `nn.utils.prune` adds unstructured/random/L1/mask pruning,
+  `ln_structured`, `global_unstructured`, `random_structured`, and removal and
+  state detection; `torch.autograd.enable_grad`/`no_grad`/`inference_mode` and
+  `parametrize.cached` expand grad-mode and parametrization compatibility;
+- **Top-level functional aliases.** `torch.linear`, `fold`, `conv1d`,
+  `conv3d`, `conv_transpose3d`, `conv_transpose1d`, `embedding_bag`,
+  `max_unpool1d/2d/3d`, `avg_pool1d`/`avg_pool3d`/`max_pool1d`,
+  `max_pool3d`, `max_pool1d/2d/3d_with_indices`, `adaptive_avg_pool1d/2d/3d`,
+  `adaptive_max_pool1d/2d/3d`, `upsample`/`upsample_nearest`/`bilinear`/
+  `bicubic`, `batch_norm`/`group_norm`/`instance_norm`, `normalize`,
+  `grid_sample`, `affine_grid`, and `local_response_norm` complete the
+  functional surface; `F.upsample_linear1d`/`upsample_trilinear3d`,
+  `F.constant_pad_nd`, `F.reflection_pad1d/2d/3d`, `F.replication_pad1d/2d/3d`,
+  and `F.circular_pad` complete the upsample and padding helpers;
+  `torch.ctc_loss`, `multi_head_attention_forward`, `unflatten`, and
+  `fractional_max_pool2d`/`fractional_max_pool3d` add remaining top-level
+  aliases;
+- **Top-level math, activation, and norm aliases.** `torch.softmax2d`,
+  `hardshrink`, `softshrink`, `tanhshrink`, `glu`, `leaky_relu`/`prelu`/
+  `rrelu`, `rms_norm`, `gumbel_softmax`, `lp_pool1d`/`lp_pool2d`/`lp_pool3d`,
+  `scaled_dot_product_attention`, `constant_pad_nd`, and `circular_pad` add
+  activation, normalization, and pooling aliases; `torch.multiply`/`subtract`/
+  `power`/`cbrt`/`floordiv`, `torch.modf`, `torch.asinh`/`acosh`/`atanh`,
+  `torch.rsub`, and `torch.clip`/`fix`/`sgn`/`truediv` add arithmetic and
+  math aliases;
+- **Bitwise and complex helpers.** `torch.bitwise_and/or/xor`, `bitwise_not`,
+  `bitwise_left_shift`, `bitwise_right_shift`, and their `Tensor` methods
+  complete the integer bitwise helpers; `torch.conj`/`conj_physical`/
+  `resolve_conj`/`resolve_neg` and their Tensor methods add conjugate/resolve
+  compatibility; `torch.view_as_complex`, `torch.angle`, and `torch.polar`
+  (plus Tensor methods) add complex construction/angle helpers;
+- **Tensor methods.** Math and shape helpers: `Tensor:gcd`/`lcm`/`ger`/
+  `inner`/`tensordot`, `argwhere`/`bincount`/`histc`/`matrix_rank`/`eig`,
+  `diagflat`/`reshape_as`/`negative`/`split_with_sizes`/`renorm`,
+  `bilinear`/`unflatten`/`rot90`/`movedim`/`flipud`/`fliplr`, `rsub`/`rdiv`/
+  `radd`/`rmul`/`softmin`, `addbmm`/`addmv`/`chain_matmul`/`is_nonzero`/
+  `triangular_solve`, `logical_xor`/`addr`/`isin`/`fold`/`nelement`/
+  `is_same_size`, `mT`/`mH`/`short`/`byte`/`pin_memory`, `fix`/`char`,
+  `is_strided`/`is_distributed`/`is_non_overlapping_and_dense`,
+  `new_tensor`/`new_empty_strided`/`layout`, and `vdot` plus in-place matmul
+  accumulation (`addmm_`/`addmv_`/`addbmm_`/`baddbmm_`);
+- **Tensor special functions.** `betainc`/`betaincinv`/`betaln`/
+  `multigammaln`/`zeta`, `expit`/`gammainc`/`gammaincc`/`gammaln`/`psi`,
+  `arcsin`/`arccos`/`arctan`/`arctan2`, the Airy/Chebyshev/Legendre/
+  Laguerre/Hermite polynomial family, and `modified_bessel_i0/i1`/
+  `scaled_modified_bessel_k0/k1` add polynomial and special-function methods;
+- **Tensor FFT, distance, signal, and random methods.** `Tensor:fft`/`rfft`/
+  `ifft`/`irfft`/`fft2`/`fftn`/`ifftn`/`rfftn`/`irfftn`/`fftshift`/
+  `hfft`/`ihfft`/`hfft2`/`ihfft2`/`hfftn`/`ihfftn`/`rfft2`/`irfft2`/`ifft2`/
+  `ifftshift` complete the FFT surface; `dist`/`cdist`/`pdist`/
+  `pairwise_distance`/`cosine_similarity` add distance methods;
+  `spectrogram`/`mel_spectrogram`/`resample`/`griffin_lim`/`stft`/`istft`/
+  `isreal`/`logical_not_` add signal and predicate methods;
+  `bernoulli`/`cauchy_`/`geometric_`/`log_normal_`/`random_`/`uniform`/
+  `normal`/`exponential`/`cauchy`/`geometric`/`log_normal`/`poisson` and
+  `is_set_to`/`share_memory_`/`is_shared` add sampling and memory methods;
+- **Linear algebra.** `torch.logdet`, `Tensor:logdet`, `Tensor:cond`,
+  `eigvals`, `symeig`, `eigvalsh`, `vdot`, `cond`, `multi_dot`, `tensorsolve`,
+  `tensorinv`, `im2col`/`col2im`, `getrf`/`getrs`, `matrix_norm`/`vector_norm`,
+  `torch.linalg.polar`, `linalg.svd_lowrank`/`pca_lowrank` (top-level and
+  Tensor methods), `geqrf`/`orgqr`/`ormqr`, `solve_triangular`/`ldl_solve`,
+  `lu_factor`/`ldl_factor`, and the `cholesky_ex`/`inv_ex`/`solve_ex`/
+  `lu_factor_ex`/`ldl_factor_ex` `*_ex` aliases add determinant, factor,
+  low-rank, and QR/LAPACK helpers;
+- **Optimizers, hooks, and RNG.** `optim.SparseAdam` adds the SparseAdam
+  optimizer API with dense-gradient updates;
+  `nn.register_module_full_backward_hook`/`register_module_full_backward_pre_hook`
+  add global backward hooks; `torch.random` exposes the RNG seed/state
+  functions as a namespace; `nn.init.normal_` and sparse/pinned/quantized/meta
+  tensor predicates add initialization and storage helpers;
+- 76 new test files cover the additions above.
+
 # luatorch 0.138.0
 
 - **3-D transposed and lazy convolutions.** `F.conv_transpose3d`/

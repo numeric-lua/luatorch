@@ -313,7 +313,7 @@ See [docs/profiler.md](docs/profiler.md) for scope and limitations.
 
 ## Status
 
-> **0.138.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
+> **0.139.0 alpha**, CPU. Tensor core, autograd, I/O, luafun, `nn`/`optim`,
 > data loading, sorting/linalg, numerical `gradcheck`/`gradgradcheck`, higher-order `autograd.grad`, functional
 `vjp`/`jvp`/`jacobian`/`hessian`, in-place unary aliases, automatic colored table pretty-printing, real-bridge FFT/eig, empty/NaN audit, experimental complex dtype/promotion, forward-mode AD, AMP GradScaler, Fold/Unfold, DataLoader checkpoints, dataset transforms, .pt checkpoints, recurrent cells, Adamax/Adadelta/Rprop, module utilities, metrics, extended fusion math, fusion diagnostics, multi-output fusion, linear/conv epilogues, CPU perf controls, exact jvp, FFT 2D/ND, CPU devices, signal windows, fftshift, rfft2, backends flags, rfftn/irfftn, STFT/iSTFT, spectrogram/mel, OneCycleLR, CPU memory diagnostics, model benchmarks, resample, ASGD, PolynomialLR, distributions, entropy/cdf, mean IoU, KL divergence, ROC AUC/AP, LBFGS, grad contexts, ABI/build metadata, Griffin-Lim, kaiser/tukey/nuttall, Independent, RAdam, fallback audit, fusion scaling benchmark, tensor memory stats, GC threshold, memory benchmarks, training-memory audit, ABI check, build versions, serialization v2, phase 4 closed, phase 5 CPU scope closed, phase 6 hardened, migration/release docs, checksum assets, ASAN/UBSAN CI coverage, ConcatDataset, EmbeddingBag, linalg namespace, `who()`, the fusion
 > JIT, fused optimizer updates,
@@ -525,7 +525,7 @@ Or install the Lua tree with LuaRocks and point `LUATORCH_LIB` at the native
 shim built above:
 
 ```bash
-luarocks --lua-version=5.1 make luatorch-0.138.0-1.rockspec
+luarocks --lua-version=5.1 make luatorch-0.139.0-1.rockspec
 export LUATORCH_LIB="$PWD/build/libluatorch.so"
 ```
 
