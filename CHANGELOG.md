@@ -156,7 +156,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:geqrf`/`orgqr`/`ormqr` methods and `torch.lu_factor`/`ldl_factor`
   top-level aliases expose factor helpers;
 - `torch.cholesky_ex`/`inv_ex`/`solve_ex`/`lu_factor_ex`/`ldl_factor_ex` add
-  top-level `*_ex` linalg aliases.
+  top-level `*_ex` linalg aliases;
+- `Tensor:mT`/`mH`, `Tensor:short`/`byte`, and `Tensor:pin_memory` add matrix
+  transpose, cast, and memory compatibility methods.
 
 ### Tests
 
@@ -301,6 +303,8 @@ All notable changes to luatorch are recorded here. The format follows
   lu_factor/ldl_factor aliases, dtypes, and validation;
 - `tests/test_linalg_ex_aliases.lua` covers cholesky/inv/solve/lu/ldl *_ex
   aliases, info flags, dtypes, and validation;
+- `tests/test_tensor_matrix_transpose_casts.lua` covers mT/mH, short/byte,
+  pin_memory, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

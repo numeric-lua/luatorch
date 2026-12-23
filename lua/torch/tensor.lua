@@ -7082,6 +7082,30 @@ function Tensor:char()
   return self:to("int8")
 end
 
+function Tensor:short()
+  return self:to("int16")
+end
+
+function Tensor:byte()
+  return self:to("uint8")
+end
+
+function Tensor:mT()
+  if self:dim() < 2 then
+    error("mT expects a tensor with at least 2 dimensions", 3)
+  end
+  local rank = self:dim()
+  return self:transpose(rank - 1, rank)
+end
+
+function Tensor:mH()
+  return self:mT():conj()
+end
+
+function Tensor:pin_memory()
+  return self
+end
+
 -- Like torch.full, but the dtype follows the receiver: t:new_full(shape...,
 -- value[, opts]).
 function Tensor:new_full(...)
