@@ -2835,6 +2835,26 @@ function torch.ormqr(input, tau, other, left, transpose)
   return ormqr_impl(input, tau, other, left, transpose)
 end
 
+function torch.cholesky_ex(input, opts)
+  return torch.linalg.cholesky_ex(input, opts)
+end
+
+function torch.inv_ex(input, opts)
+  return torch.linalg.inv_ex(input, opts)
+end
+
+function torch.solve_ex(input, other, opts)
+  return torch.linalg.solve_ex(input, other, opts)
+end
+
+function torch.lu_factor_ex(input, opts)
+  return torch.linalg.lu_factor_ex(input, opts)
+end
+
+function torch.ldl_factor_ex(input, opts)
+  return torch.linalg.ldl_factor_ex(input, opts)
+end
+
 function torch.lu_factor(input)
   return torch.linalg.lu_factor(input)
 end

@@ -1045,6 +1045,8 @@ torch.geqrf(A) / torch.orgqr(packed, tau) / torch.ormqr(packed, tau, other, left
 torch.solve_triangular(A, b, opts) / torch.ldl_solve(LD, pivots, b)
 Tensor:geqrf() / Tensor:orgqr(tau) / Tensor:ormqr(tau, other, left?, transpose?)
 torch.lu_factor(A) / torch.ldl_factor(A, hermitian?)
+torch.cholesky_ex(A, opts?) / torch.inv_ex(A, opts?) / torch.solve_ex(A, b, opts?)
+torch.lu_factor_ex(A, opts?) / torch.ldl_factor_ex(A, opts?)
 torch.eigvalsh(A, uplo?) / torch.vdot(a, b) / torch.cond(A, p?)
 torch.multi_dot(tensors) / torch.tensorsolve(A, b, dims?)
 torch.bitwise_not(t) / Tensor:bitwise_not()
