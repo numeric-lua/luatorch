@@ -5030,6 +5030,14 @@ function torch.as_strided(tensor, sizes, strides, storage_offset)
   return tensor:as_strided(sizes, strides, storage_offset)
 end
 
+function torch.svd_lowrank(input, q, niter)
+  return torch.linalg.svd_lowrank(input, q, niter)
+end
+
+function torch.pca_lowrank(input, q, center, niter)
+  return torch.linalg.pca_lowrank(input, q, center, niter)
+end
+
 function torch.matrix_norm(input, ord, dim1, dim2, keepdim)
   return torch.linalg.matrix_norm(input, ord, dim1, dim2, keepdim)
 end
@@ -6808,6 +6816,29 @@ torch.linalg = {
       return result:item()
     end
     return result
+  end,
+  svd_lowrank = function(a, q, niter)
+    if not Tensor.is_tensor(a) or a:dim() ~= 2 then
+      error("svd_lowrank expects a 2-D matrix", 3)
+    end
+    local m, n = a:size(1), a:size(2)
+    local limit = math.min(m, n)
+    q = q or limit
+    if type(q) ~= "number" or q < 1 or q > limit or q % 1 ~= 0 then
+      error("svd_lowrank rank must be an integer in 1..min(m, n)", 3)
+    end
+    local u, s, vh = torch.linalg.svd(a)
+    return u:narrow(2, 1, q), s:narrow(1, 1, q), vh:narrow(1, 1, q):t()
+  end,
+  pca_lowrank = function(a, q, center, niter)
+    if not Tensor.is_tensor(a) or a:dim() ~= 2 then
+      error("pca_lowrank expects a 2-D matrix", 3)
+    end
+    local centered = a
+    if center ~= false then
+      centered = a:sub(a:mean(1, true))
+    end
+    return torch.linalg.svd_lowrank(centered, q, niter)
   end,
   polar = function(a)
     if not Tensor.is_tensor(a) or a:dim() ~= 2 or

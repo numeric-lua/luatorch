@@ -1009,6 +1009,8 @@ PositiveDefinite transforms; Wishart:covariance and batched
 MixtureSameFamily:sample(shape) are supported.
 torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)
 torch.matrix_norm(t, ord?, dim1?, dim2?, keepdim?) / Tensor:matrix_norm(...)
+torch.linalg.svd_lowrank(A, q?, niter?) / torch.linalg.pca_lowrank(A, q?, center?, niter?)
+torch.svd_lowrank(...) / torch.pca_lowrank(...) / Tensor:svd_lowrank(...) / Tensor:pca_lowrank(...)
 torch.vector_norm(t, ord?, dim?, keepdim?) / Tensor:vector_norm(...)
 torch.linalg.polar(A)  -- returns unitary, positive factors
 torch.isreal(t) / Tensor:isreal() / Tensor:logical_not_()

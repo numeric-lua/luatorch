@@ -4840,6 +4840,14 @@ function Tensor:triangular_solve(A, upper, transpose, unitriangular)
     unitriangular)
 end
 
+function Tensor:svd_lowrank(q, niter)
+  return require("torch").linalg.svd_lowrank(self, q, niter)
+end
+
+function Tensor:pca_lowrank(q, center, niter)
+  return require("torch").linalg.pca_lowrank(self, q, center, niter)
+end
+
 function Tensor:matrix_norm(ord, dim1, dim2, keepdim)
   return require("torch").linalg.matrix_norm(self, ord, dim1, dim2, keepdim)
 end

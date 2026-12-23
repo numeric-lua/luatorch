@@ -148,7 +148,9 @@ All notable changes to luatorch are recorded here. The format follows
   `nn.utils.prune.random_structured`, and `parametrize.cached` add remaining
   aliases and pruning helpers;
 - StickBreaking/CorrCholesky/PositiveDefinite transforms, `Wishart:covariance`,
-  and batched `MixtureSameFamily:sample(shape)` extend distributions.
+  and batched `MixtureSameFamily:sample(shape)` extend distributions;
+- `torch.linalg.svd_lowrank`/`pca_lowrank`, their top-level aliases, and Tensor
+  methods add low-rank SVD/PCA helpers.
 
 ### Tests
 
@@ -285,6 +287,8 @@ All notable changes to luatorch are recorded here. The format follows
   attention, upsample, random_structured, cached, and validation;
 - `tests/test_transforms_wishart_mixture.lua` covers StickBreaking/CorrCholesky/
   PositiveDefinite, Wishart covariance, batched Mixture sampling, and validation;
+- `tests/test_lowrank_svd_pca.lua` covers svd_lowrank/pca_lowrank, top-level and
+  Tensor methods, reconstruction, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

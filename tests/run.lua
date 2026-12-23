@@ -361,6 +361,7 @@ local files = {
   "test_rms_pool_aliases.lua",
   "test_aliases_pool_attention_prune.lua",
   "test_transforms_wishart_mixture.lua",
+  "test_lowrank_svd_pca.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
