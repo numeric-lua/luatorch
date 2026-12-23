@@ -363,6 +363,7 @@ local files = {
   "test_transforms_wishart_mixture.lua",
   "test_lowrank_svd_pca.lua",
   "test_qr_lapack_aliases.lua",
+  "test_tensor_qr_lu_factor_methods.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

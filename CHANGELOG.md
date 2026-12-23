@@ -152,7 +152,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.linalg.svd_lowrank`/`pca_lowrank`, their top-level aliases, and Tensor
   methods add low-rank SVD/PCA helpers;
 - `torch.geqrf`/`orgqr`/`ormqr` implement Householder QR factor APIs, and
-  `torch.solve_triangular`/`ldl_solve` add top-level LAPACK aliases.
+  `torch.solve_triangular`/`ldl_solve` add top-level LAPACK aliases;
+- `Tensor:geqrf`/`orgqr`/`ormqr` methods and `torch.lu_factor`/`ldl_factor`
+  top-level aliases expose factor helpers.
 
 ### Tests
 
@@ -293,6 +295,8 @@ All notable changes to luatorch are recorded here. The format follows
   Tensor methods, reconstruction, dtypes, and validation;
 - `tests/test_qr_lapack_aliases.lua` covers geqrf/orgqr/ormqr, solve_triangular,
   ldl_solve, dtypes, and validation;
+- `tests/test_tensor_qr_lu_factor_methods.lua` covers Tensor QR methods,
+  lu_factor/ldl_factor aliases, dtypes, and validation;
 - `tests/test_random_namespace.lua` covers seed determinism, state save/restore,
   initial seed, and validation;
 - `tests/test_toplevel_nn_aliases8.lua` covers ctc_loss, multi-head attention,

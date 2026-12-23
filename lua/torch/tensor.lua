@@ -4840,6 +4840,18 @@ function Tensor:triangular_solve(A, upper, transpose, unitriangular)
     unitriangular)
 end
 
+function Tensor:geqrf()
+  return require("torch").geqrf(self)
+end
+
+function Tensor:orgqr(tau)
+  return require("torch").orgqr(self, tau)
+end
+
+function Tensor:ormqr(tau, other, left, transpose)
+  return require("torch").ormqr(self, tau, other, left, transpose)
+end
+
 function Tensor:svd_lowrank(q, niter)
   return require("torch").linalg.svd_lowrank(self, q, niter)
 end

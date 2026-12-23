@@ -2835,6 +2835,14 @@ function torch.ormqr(input, tau, other, left, transpose)
   return ormqr_impl(input, tau, other, left, transpose)
 end
 
+function torch.lu_factor(input)
+  return torch.linalg.lu_factor(input)
+end
+
+function torch.ldl_factor(input, hermitian)
+  return torch.linalg.ldl_factor(input, hermitian)
+end
+
 function torch.solve_triangular(input, other, opts)
   return torch.linalg.solve_triangular(input, other, opts)
 end
