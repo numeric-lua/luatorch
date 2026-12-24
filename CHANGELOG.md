@@ -26,7 +26,9 @@ All notable changes to luatorch are recorded here. The format follows
   distributions;
 - `F.multi_head_attention_forward` honors `bias_k`/`bias_v`, `add_zero_attn`,
   `static_k`/`static_v`, and pads attention/key-padding masks for appended
-  key/value positions.
+  key/value positions;
+- `Tensor:searchsorted`/`bucketize`, in-place `scatter_reduce_`/`index_reduce_`,
+  and `torch.scatter_reduce_` add sorting and reduce-scatter helpers.
 
 ### Tests
 
@@ -47,7 +49,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_logistic_straight_rmul.lua` covers rmul/rdiv, LogisticNormal,
   StraightThrough, transform log-prob propagation, shapes, and validation;
 - `tests/test_mha_functional_options.lua` covers multi-head bias/zero/static
-  options and mask padding, dtypes, and validation.
+  options and mask padding, dtypes, and validation;
+- `tests/test_searchsorted_scatter_reduce.lua` covers searchsorted/bucketize,
+  in-place reduce scatter, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 

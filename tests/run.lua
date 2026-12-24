@@ -378,6 +378,7 @@ local files = {
   "test_toplevel_logical_inplace.lua",
   "test_logistic_straight_rmul.lua",
   "test_mha_functional_options.lua",
+  "test_searchsorted_scatter_reduce.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

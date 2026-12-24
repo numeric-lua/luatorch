@@ -5443,6 +5443,24 @@ function Tensor:rdiv_(other)
   return matmul_inplace(self, self:rdiv(other))
 end
 
+function Tensor:searchsorted(sorted_sequence, right)
+  return require("torch").searchsorted(sorted_sequence, self, right)
+end
+
+function Tensor:bucketize(boundaries, right)
+  return require("torch").bucketize(self, boundaries, right)
+end
+
+function Tensor:scatter_reduce_(dim, index, source, reduce, include_self)
+  return matmul_inplace(self,
+    self:scatter_reduce(dim, index, source, reduce, include_self))
+end
+
+function Tensor:index_reduce_(dim, index, source, reduce, include_self)
+  return matmul_inplace(self,
+    self:index_reduce(dim, index, source, reduce, include_self))
+end
+
 function Tensor:vdot(other)
   return require("torch").vdot(self, other)
 end

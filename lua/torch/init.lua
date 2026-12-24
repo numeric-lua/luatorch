@@ -6194,6 +6194,13 @@ function torch.index_add_(input, dim, index, source, alpha)
   return input:index_add_(dim, index, source, alpha)
 end
 
+function torch.scatter_reduce_(input, dim, index, source, reduce, include_self)
+  if not Tensor.is_tensor(input) then
+    error("torch.scatter_reduce_ expects a tensor", 2)
+  end
+  return input:scatter_reduce_(dim, index, source, reduce, include_self)
+end
+
 function torch.scatter_reduce(input, dim, index, source, reduce, include_self)
   return input:scatter_reduce(dim, index, source, reduce, include_self)
 end
