@@ -2486,6 +2486,18 @@ function torch.floordiv(input, other)
   return input:floordiv(other)
 end
 
+function torch.arcsinh(input)
+  return torch.asinh(input)
+end
+
+function torch.arccosh(input)
+  return torch.acosh(input)
+end
+
+function torch.arctanh(input)
+  return torch.atanh(input)
+end
+
 function torch.clip(input, minimum, maximum)
   if not Tensor.is_tensor(input) then
     error("torch.clip expects a tensor", 2)

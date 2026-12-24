@@ -4970,6 +4970,24 @@ function Tensor:atanh()
   return require("torch").atanh(self)
 end
 
+function Tensor:arcsinh()
+  return require("torch").arcsinh(self)
+end
+
+function Tensor:arccosh()
+  return require("torch").arccosh(self)
+end
+
+function Tensor:arctanh()
+  return require("torch").arctanh(self)
+end
+
+function Tensor:hypot_(other)
+  local result = self:hypot(other)
+  require("torch").no_grad(function() self:copy_(result) end)
+  return self
+end
+
 function Tensor:truediv(other)
   return require("torch").truediv(self, other)
 end

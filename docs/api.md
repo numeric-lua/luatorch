@@ -1033,6 +1033,8 @@ Tensor:modified_bessel_i0/i1() / Tensor:scaled_modified_bessel_k0/k1()
 Tensor:expit() / Tensor:gammainc(other) / Tensor:gammaincc(other) / Tensor:gammaln() / Tensor:psi()
 Tensor:arcsin() / Tensor:arccos() / Tensor:arctan() / Tensor:arctan2(other)
 torch.asinh(t) / torch.acosh(t) / torch.atanh(t)
+torch.arcsinh(t) / torch.arccosh(t) / torch.arctanh(t) / Tensor:arcsinh/arccosh/arctanh()
+Tensor:hypot_(other)
 torch.clip(t, min?, max?) / torch.fix(t) / torch.sgn(t) / Tensor:sgn()
 torch.truediv(a, b) / Tensor:truediv(other)
 Tensor:vdot(other) / Tensor:addmm_ / Tensor:addmv_ / Tensor:addbmm_ / Tensor:baddbmm_

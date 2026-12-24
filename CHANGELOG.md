@@ -8,12 +8,16 @@ All notable changes to luatorch are recorded here. The format follows
 ### Added
 
 - `Tensor:truediv_`, `matmul_`, `addr_`, `rsub_`, and `rdiv_` add more in-place
-  arithmetic methods.
+  arithmetic methods;
+- `torch.arcsinh`/`arccosh`/`arctanh` aliases, Tensor methods, and
+  `Tensor:hypot_` add inverse-hyperbolic and in-place hypot helpers.
 
 ### Tests
 
 - `tests/test_tensor_more_inplace_ops.lua` covers in-place truediv/matmul/addr/
-  rsub/rdiv, dtypes, and validation.
+  rsub/rdiv, dtypes, and validation;
+- `tests/test_arc_hyperbolic_hypot_inplace.lua` covers arcsinh/arccosh/arctanh
+  aliases, Tensor methods, hypot_, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 
