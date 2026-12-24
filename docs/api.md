@@ -1036,6 +1036,7 @@ torch.asinh(t) / torch.acosh(t) / torch.atanh(t)
 torch.clip(t, min?, max?) / torch.fix(t) / torch.sgn(t) / Tensor:sgn()
 torch.truediv(a, b) / Tensor:truediv(other)
 Tensor:vdot(other) / Tensor:addmm_ / Tensor:addmv_ / Tensor:addbmm_ / Tensor:baddbmm_
+Tensor:truediv_ / Tensor:matmul_ / Tensor:addr_ / Tensor:rsub_ / Tensor:rdiv_
 Tensor:asinh() / Tensor:acosh() / Tensor:atanh()
 torch.rsub(other, input, alpha?)
 Tensor:shifted_chebyshev_polynomial_w(n)

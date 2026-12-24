@@ -5331,6 +5331,26 @@ local function matmul_inplace(self, result)
   return self
 end
 
+function Tensor:truediv_(other)
+  return matmul_inplace(self, self:div(other))
+end
+
+function Tensor:matmul_(other)
+  return matmul_inplace(self, self:matmul(other))
+end
+
+function Tensor:addr_(vec1, vec2, beta, alpha)
+  return matmul_inplace(self, self:addr(vec1, vec2, beta, alpha))
+end
+
+function Tensor:rsub_(other)
+  return matmul_inplace(self, self:rsub(other))
+end
+
+function Tensor:rdiv_(other)
+  return matmul_inplace(self, self:rdiv(other))
+end
+
 function Tensor:vdot(other)
   return require("torch").vdot(self, other)
 end

@@ -369,6 +369,7 @@ local files = {
   "test_hyperbolic_inverse_methods.lua",
   "test_clip_fix_sgn_truediv.lua",
   "test_tensor_matmul_inplace_methods.lua",
+  "test_tensor_more_inplace_ops.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

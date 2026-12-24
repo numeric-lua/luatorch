@@ -3,6 +3,18 @@
 All notable changes to luatorch are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### Added
+
+- `Tensor:truediv_`, `matmul_`, `addr_`, `rsub_`, and `rdiv_` add more in-place
+  arithmetic methods.
+
+### Tests
+
+- `tests/test_tensor_more_inplace_ops.lua` covers in-place truediv/matmul/addr/
+  rsub/rdiv, dtypes, and validation.
+
 ## [0.139.0] — 2026-12-23
 
 ### Added
