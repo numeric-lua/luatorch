@@ -2592,6 +2592,20 @@ function torch.radd(input, other)
   return input:radd(other)
 end
 
+function torch.rmul(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.rmul expects a tensor", 2)
+  end
+  return input:rmul(other)
+end
+
+function torch.rdiv(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.rdiv expects a tensor", 2)
+  end
+  return input:rdiv(other)
+end
+
 function torch.rsub(input, other, alpha)
   if not Tensor.is_tensor(input) then
     error("torch.rsub expects a tensor", 2)

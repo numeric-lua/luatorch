@@ -376,6 +376,7 @@ local files = {
   "test_tensor_more_inplace_unary2.lua",
   "test_tensor_special_inplace_more.lua",
   "test_toplevel_logical_inplace.lua",
+  "test_logistic_straight_rmul.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

@@ -1861,6 +1861,17 @@ function OneHotCategorical:variance()
   return mean:mul(mean:neg():add(1))
 end
 
+local OneHotCategoricalStraightThrough = setmetatable({}, {
+  __index = OneHotCategorical,
+})
+OneHotCategoricalStraightThrough.__index = OneHotCategoricalStraightThrough
+OneHotCategoricalStraightThrough.__name = "OneHotCategoricalStraightThrough"
+
+function OneHotCategoricalStraightThrough.new(probs)
+  return setmetatable(OneHotCategorical.new(probs),
+    OneHotCategoricalStraightThrough)
+end
+
 local ContinuousBernoulli = {}
 ContinuousBernoulli.__index = ContinuousBernoulli
 ContinuousBernoulli.__name = "ContinuousBernoulli"
@@ -3075,13 +3086,21 @@ function TransformedDistribution:log_prob(value)
   for i = #self.transforms, 1, -1 do
     x = self.transforms[i].inverse(x)
   end
-  local log_det = torch.zeros_like(value)
+  local log_det = nil
   local current = x
   for _, transform in ipairs(self.transforms) do
-    log_det = log_det:add(transform.log_abs_det_jacobian(current))
-    current = transform.forward(current)
+    local next_value = transform.forward(current)
+    local term = transform.log_abs_det_jacobian(current, next_value)
+    if log_det == nil then
+      log_det = term
+    else
+      log_det = log_det:add(term)
+    end
+    current = next_value
   end
-  return self.base_distribution:log_prob(x):sub(log_det)
+  local result = self.base_distribution:log_prob(x)
+  if log_det ~= nil then result = result:sub(log_det) end
+  return result
 end
 
 function TransformedDistribution:cdf(value)
@@ -3104,6 +3123,55 @@ end
 M.transforms = transforms
 M.TransformedDistribution = function(base, transform_list)
   return TransformedDistribution.new(base, transform_list)
+end
+
+local LogisticNormal = {}
+LogisticNormal.__index = LogisticNormal
+LogisticNormal.__name = "LogisticNormal"
+
+function LogisticNormal.new(loc, scale)
+  local torch = get_torch()
+  loc = as_tensor(loc, "LogisticNormal loc")
+  scale = as_tensor(scale, "LogisticNormal scale")
+  if loc:sizes()[#loc:sizes()] < 1 then
+    error("LogisticNormal expects a non-empty loc", 3)
+  end
+  local loc_sizes, scale_sizes = loc:sizes(), scale:sizes()
+  if #loc_sizes ~= #scale_sizes then
+    error("LogisticNormal loc and scale must have the same shape", 3)
+  end
+  for i = 1, #loc_sizes do
+    if loc_sizes[i] ~= scale_sizes[i] then
+      error("LogisticNormal loc and scale must have the same shape", 3)
+    end
+  end
+  local normal = Normal.new(loc, scale)
+  local independent = Independent.new(normal, 1)
+  local transform = transforms.StickBreakingTransform()
+  return setmetatable({
+    loc = loc,
+    scale = scale,
+    base_distribution = independent,
+    transform = transform,
+  }, LogisticNormal)
+end
+
+function LogisticNormal:sample(shape)
+  return self.transform.forward(self.base_distribution:sample(shape))
+end
+
+function LogisticNormal:log_prob(value)
+  value = as_tensor(value, "LogisticNormal value")
+  local x = self.transform.inverse(value)
+  local log_det = self.transform.log_abs_det_jacobian(x, value)
+  return self.base_distribution:log_prob(x):sub(log_det)
+end
+
+M.LogisticNormal = function(loc, scale)
+  return LogisticNormal.new(loc, scale)
+end
+M.OneHotCategoricalStraightThrough = function(probs)
+  return OneHotCategoricalStraightThrough.new(probs)
 end
 
 local ExpRelaxedCategorical = {}
