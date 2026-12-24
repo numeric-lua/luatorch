@@ -4970,6 +4970,14 @@ function Tensor:atanh()
   return require("torch").atanh(self)
 end
 
+function Tensor:inv()
+  return require("torch").linalg.inv(self)
+end
+
+function Tensor:is_inference()
+  return false
+end
+
 function Tensor:arcsinh()
   return require("torch").arcsinh(self)
 end

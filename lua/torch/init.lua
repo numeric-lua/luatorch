@@ -2920,6 +2920,18 @@ function torch.ormqr(input, tau, other, left, transpose)
   return ormqr_impl(input, tau, other, left, transpose)
 end
 
+function torch.eigh(input, uplo)
+  return torch.linalg.eigh(input, uplo)
+end
+
+function torch.householder_product(input, tau)
+  return torch.linalg.householder_product(input, tau)
+end
+
+function torch.inv(input)
+  return torch.linalg.inv(input)
+end
+
 function torch.cholesky_ex(input, opts)
   return torch.linalg.cholesky_ex(input, opts)
 end
