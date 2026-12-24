@@ -2557,6 +2557,41 @@ function torch.atanh(input)
   return input:add(1):div(input:neg():add(1)):log():mul(0.5)
 end
 
+function torch.logical_and_(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.logical_and_ expects a tensor", 2)
+  end
+  return input:logical_and_(other)
+end
+
+function torch.logical_or_(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.logical_or_ expects a tensor", 2)
+  end
+  return input:logical_or_(other)
+end
+
+function torch.logical_xor_(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.logical_xor_ expects a tensor", 2)
+  end
+  return input:logical_xor_(other)
+end
+
+function torch.logical_not_(input)
+  if not Tensor.is_tensor(input) then
+    error("torch.logical_not_ expects a tensor", 2)
+  end
+  return input:logical_not_()
+end
+
+function torch.radd(input, other)
+  if not Tensor.is_tensor(input) then
+    error("torch.radd expects a tensor", 2)
+  end
+  return input:radd(other)
+end
+
 function torch.rsub(input, other, alpha)
   if not Tensor.is_tensor(input) then
     error("torch.rsub expects a tensor", 2)
