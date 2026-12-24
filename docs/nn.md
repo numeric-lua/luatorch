@@ -551,6 +551,7 @@ F.gaussian_nll_loss(x, target, variance, reduction?, full?, eps?)
 F.triplet_margin_with_distance_loss(a, p, n, margin?, distance?, swap?, reduction?)
 F.ctc_loss(log_probs, targets, input_lengths, target_lengths, blank?, reduction?, zero_infinity?)
 F.multi_head_attention_forward(query, key, value, embed_dim, num_heads, in_proj_weight, in_proj_bias?, bias_k?, bias_v?, add_zero_attn?, dropout_p?, out_proj_weight?, out_proj_bias?, training?, key_padding_mask?, need_weights?, attn_mask?, use_separate_proj_weight?, q_proj_weight?, k_proj_weight?, v_proj_weight?, static_k?, static_v?, average_attn_weights?)
+-- honors bias_k/bias_v, add_zero_attn, static_k/static_v, and pads masks for extras
 F.unfold(x, kernel, dilation?, padding?, stride?)
 F.pixel_shuffle(x, r) / F.pixel_unshuffle(x, r) / F.channel_shuffle(x, groups)
 F.max_pool1d/2d/3d(..., return_indices?) / F.max_pool1d/2d/3d_with_indices(...)

@@ -65,7 +65,8 @@ test("multi_head_attention_forward need_weights and average options", function()
     out_proj, nil, true, nil, true, nil, false, nil, nil, nil, nil, nil)
   local _, unaveraged = F.multi_head_attention_forward(
     value, value, value, E, H, in_proj, nil, nil, nil, false, 0,
-    out_proj, nil, true, nil, true, nil, false, nil, nil, nil, nil, false)
+    out_proj, nil, true, nil, true, nil, false, nil, nil, nil, nil, nil,
+    false)
   assert_shape(averaged, {1, 2, 2})
   assert_shape(unaveraged, {1, 2, 2})
 end)

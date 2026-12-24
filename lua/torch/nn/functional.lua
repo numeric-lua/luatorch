@@ -414,17 +414,88 @@ function F.multi_head_attention_forward(query, key, value, embed_dim,
     bk = in_proj_bias:narrow(1, embed_dim + 1, embed_dim)
     bv = in_proj_bias:narrow(1, 2 * embed_dim + 1, embed_dim)
   end
+  local original_source = S
   local q = F.linear(query, wq, bq):reshape(L, N * num_heads, head_dim)
     :transpose(1, 2)
-  local k = F.linear(key, wk, bk):reshape(S, N * num_heads, head_dim)
-    :transpose(1, 2)
-  local v = F.linear(value, wv, bv):reshape(S, N * num_heads, head_dim)
-    :transpose(1, 2)
+  local k
+  if static_k ~= nil then
+    if not torch.is_tensor(static_k) or static_k:dim() ~= 3 or
+        static_k:size(1) ~= N * num_heads or
+        static_k:size(2) ~= S or static_k:size(3) ~= head_dim then
+      error("multi_head_attention_forward static_k shape mismatch", 3)
+    end
+    k = static_k
+  else
+    k = F.linear(key, wk, bk):reshape(S, N * num_heads, head_dim)
+      :transpose(1, 2)
+  end
+  local v
+  if static_v ~= nil then
+    if not torch.is_tensor(static_v) or static_v:dim() ~= 3 or
+        static_v:size(1) ~= N * num_heads or
+        static_v:size(2) ~= S or static_v:size(3) ~= head_dim then
+      error("multi_head_attention_forward static_v shape mismatch", 3)
+    end
+    v = static_v
+  else
+    v = F.linear(value, wv, bv):reshape(S, N * num_heads, head_dim)
+      :transpose(1, 2)
+  end
+  local extras = 0
+  if (bias_k == nil) ~= (bias_v == nil) then
+    error("multi_head_attention_forward requires both bias_k and bias_v",
+      3)
+  end
+  if bias_k ~= nil then
+    local function bias_head(bias, name)
+      if not torch.is_tensor(bias) or bias:dim() ~= 3 or
+          bias:size(1) ~= 1 or bias:size(3) ~= embed_dim or
+          (bias:size(2) ~= 1 and bias:size(2) ~= N) then
+        error("multi_head_attention_forward " .. name ..
+          " must have shape [1, 1 or N, embed_dim]", 3)
+      end
+      local expanded = bias:size(2) == 1 and bias:expand(1, N, embed_dim)
+        or bias
+      return expanded:reshape(1, N * num_heads, head_dim):transpose(1, 2)
+    end
+    k = torch.cat({ k, bias_head(bias_k, "bias_k") }, 2)
+    v = torch.cat({ v, bias_head(bias_v, "bias_v") }, 2)
+    extras = extras + 1
+  end
+  if add_zero_attn then
+    local zeros = torch.zeros(N * num_heads, 1, head_dim,
+      { dtype = k:dtype() })
+    k = torch.cat({ k, zeros }, 2)
+    v = torch.cat({ v, zeros:to(v:dtype()) }, 2)
+    extras = extras + 1
+  end
+  S = k:size(2)
+  if v:size(2) ~= S then
+    error("multi_head_attention_forward key/value lengths differ", 3)
+  end
   local scale = 1 / math.sqrt(head_dim)
   local scores = q:matmul(k:transpose(2, 3)):mul(scale)
   if attn_mask ~= nil then
     if not torch.is_tensor(attn_mask) then
       error("multi_head_attention_forward attn_mask must be a Tensor", 3)
+    end
+    local mask_dim = attn_mask:dim()
+    if mask_dim ~= 2 and mask_dim ~= 3 then
+      error("multi_head_attention_forward attn_mask must be 2-D or 3-D", 3)
+    end
+    local columns = attn_mask:size(mask_dim)
+    if columns == original_source and extras > 0 then
+      local pad_shape = {}
+      if mask_dim == 3 then pad_shape[1] = attn_mask:size(1) end
+      pad_shape[#pad_shape + 1] = attn_mask:size(mask_dim - 1)
+      pad_shape[#pad_shape + 1] = extras
+      local count = 1
+      for _, size in ipairs(pad_shape) do count = count * size end
+      local padding = torch.zeros(count, { dtype = attn_mask:dtype() })
+        :reshape(unpack(pad_shape))
+      attn_mask = torch.cat({ attn_mask, padding }, mask_dim)
+    elseif columns ~= S then
+      error("multi_head_attention_forward attn_mask shape mismatch", 3)
     end
     if attn_mask:is_floating_point() then
       scores = scores:add(attn_mask:to(scores:dtype()))
@@ -440,7 +511,16 @@ function F.multi_head_attention_forward(query, key, value, embed_dim,
   end
   if key_padding_mask ~= nil then
     if not torch.is_tensor(key_padding_mask) or
-        key_padding_mask:size(1) ~= N or key_padding_mask:size(2) ~= S then
+        key_padding_mask:size(1) ~= N or
+        key_padding_mask:dim() ~= 2 then
+      error("multi_head_attention_forward key_padding_mask shape mismatch", 3)
+    end
+    local columns = key_padding_mask:size(2)
+    if columns == original_source and extras > 0 then
+      local padding = torch.zeros(N, extras,
+        { dtype = key_padding_mask:dtype() })
+      key_padding_mask = torch.cat({ key_padding_mask, padding }, 2)
+    elseif columns ~= S then
       error("multi_head_attention_forward key_padding_mask shape mismatch", 3)
     end
     local mask = key_padding_mask:reshape(N, 1, 1, S)

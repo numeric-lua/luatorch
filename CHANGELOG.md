@@ -23,7 +23,10 @@ All notable changes to luatorch are recorded here. The format follows
   reverse-add aliases;
 - `torch.rmul`/`rdiv`, `LogisticNormal`, `OneHotCategoricalStraightThrough`, and
   two-argument transform log-det propagation extend arithmetic and
-  distributions.
+  distributions;
+- `F.multi_head_attention_forward` honors `bias_k`/`bias_v`, `add_zero_attn`,
+  `static_k`/`static_v`, and pads attention/key-padding masks for appended
+  key/value positions.
 
 ### Tests
 
@@ -42,7 +45,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_toplevel_logical_inplace.lua` covers top-level logical in-place
   aliases, radd, dtypes, and validation;
 - `tests/test_logistic_straight_rmul.lua` covers rmul/rdiv, LogisticNormal,
-  StraightThrough, transform log-prob propagation, shapes, and validation.
+  StraightThrough, transform log-prob propagation, shapes, and validation;
+- `tests/test_mha_functional_options.lua` covers multi-head bias/zero/static
+  options and mask padding, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 
