@@ -1006,7 +1006,9 @@ Tensor:matrix_rank(tol?, hermitian?) / Tensor:eig()
 Tensor:diagflat(offset?) / Tensor:reshape_as(other) / Tensor:negative()
 torch.distributions.transforms includes StickBreaking, CorrCholesky, and
 PositiveDefinite transforms; Wishart:covariance and batched
-MixtureSameFamily:sample(shape) are supported.
+MixtureSameFamily:sample(shape) are supported. LogisticNormal and
+OneHotCategoricalStraightThrough add distributions; transformed log-probs
+pass both input and output to log_abs_det_jacobian.
 torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)
 torch.matrix_norm(t, ord?, dim1?, dim2?, keepdim?) / Tensor:matrix_norm(...)
 torch.linalg.svd_lowrank(A, q?, niter?) / torch.linalg.pca_lowrank(A, q?, center?, niter?)
@@ -1045,7 +1047,7 @@ torch.truediv(a, b) / Tensor:truediv(other)
 Tensor:vdot(other) / Tensor:addmm_ / Tensor:addmv_ / Tensor:addbmm_ / Tensor:baddbmm_
 Tensor:truediv_ / Tensor:matmul_ / Tensor:addr_ / Tensor:rsub_ / Tensor:rdiv_
 Tensor:asinh() / Tensor:acosh() / Tensor:atanh()
-torch.rsub(other, input, alpha?) / torch.radd(input, other)
+torch.rsub(other, input, alpha?) / torch.radd(input, other) / torch.rmul(input, other) / torch.rdiv(input, other)
 torch.logical_and_/logical_or_/logical_xor_/logical_not_(input, ...)
 Tensor:shifted_chebyshev_polynomial_w(n)
 Tensor:multiply(other) / Tensor:subtract(other) / Tensor:power(n) / Tensor:cbrt() / Tensor:floordiv(other)

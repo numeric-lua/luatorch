@@ -20,7 +20,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:erfcx_`/`expit_`/`negative_` and `logaddexp_`/`logaddexp2_` add
   in-place special-function helpers;
 - `torch.logical_and_/or_/xor_/not_` and `torch.radd` add top-level logical and
-  reverse-add aliases.
+  reverse-add aliases;
+- `torch.rmul`/`rdiv`, `LogisticNormal`, `OneHotCategoricalStraightThrough`, and
+  two-argument transform log-det propagation extend arithmetic and
+  distributions.
 
 ### Tests
 
@@ -37,7 +40,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_tensor_special_inplace_more.lua` covers erfcx_/expit_/negative_/
   logaddexp_/logaddexp2_, dtypes, and validation;
 - `tests/test_toplevel_logical_inplace.lua` covers top-level logical in-place
-  aliases, radd, dtypes, and validation.
+  aliases, radd, dtypes, and validation;
+- `tests/test_logistic_straight_rmul.lua` covers rmul/rdiv, LogisticNormal,
+  StraightThrough, transform log-prob propagation, shapes, and validation.
 
 ## [0.139.0] — 2026-12-23
 
