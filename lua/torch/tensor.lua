@@ -4978,6 +4978,32 @@ function Tensor:is_inference()
   return false
 end
 
+local function unary_inplace(self, result)
+  require("torch").no_grad(function() self:copy_(result) end)
+  return self
+end
+
+function Tensor:detach_()
+  self:requires_grad_(false)
+  return self
+end
+
+function Tensor:asinh_()
+  return unary_inplace(self, self:asinh())
+end
+
+function Tensor:acosh_()
+  return unary_inplace(self, self:acosh())
+end
+
+function Tensor:atanh_()
+  return unary_inplace(self, self:atanh())
+end
+
+function Tensor:arcsin_()
+  return unary_inplace(self, self:arcsin())
+end
+
 function Tensor:arcsinh()
   return require("torch").arcsinh(self)
 end

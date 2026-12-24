@@ -12,7 +12,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.arcsinh`/`arccosh`/`arctanh` aliases, Tensor methods, and
   `Tensor:hypot_` add inverse-hyperbolic and in-place hypot helpers;
 - `torch.eigh`/`householder_product`/`inv`, `Tensor:inv`, and
-  `Tensor:is_inference` add eigen/inverse/predicate helpers.
+  `Tensor:is_inference` add eigen/inverse/predicate helpers;
+- `Tensor:detach_` and in-place `asinh_`/`acosh_`/`atanh_`/`arcsin_` methods
+  add in-place unary operations.
 
 ### Tests
 
@@ -21,7 +23,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_arc_hyperbolic_hypot_inplace.lua` covers arcsinh/arccosh/arctanh
   aliases, Tensor methods, hypot_, dtypes, and validation;
 - `tests/test_eigh_householder_inv_helpers.lua` covers eigh/householder_product/
-  inv, Tensor:inv, is_inference, dtypes, and validation.
+  inv, Tensor:inv, is_inference, dtypes, and validation;
+- `tests/test_tensor_more_inplace_unary.lua` covers detach_ and in-place
+  asinh_/acosh_/atanh_/arcsin_, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 
