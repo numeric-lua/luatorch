@@ -16,7 +16,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:detach_` and in-place `asinh_`/`acosh_`/`atanh_`/`arcsin_` methods
   add in-place unary operations;
 - `Tensor:arccos_`/`arctan_`/`arcsinh_`/`arccosh_`/`arctanh_` add more in-place
-  unary methods.
+  unary methods;
+- `Tensor:erfcx_`/`expit_`/`negative_` and `logaddexp_`/`logaddexp2_` add
+  in-place special-function helpers.
 
 ### Tests
 
@@ -29,7 +31,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_tensor_more_inplace_unary.lua` covers detach_ and in-place
   asinh_/acosh_/atanh_/arcsin_, dtypes, and validation;
 - `tests/test_tensor_more_inplace_unary2.lua` covers arccos_/arctan_/arcsinh_/
-  arccosh_/arctanh_, dtypes, and validation.
+  arccosh_/arctanh_, dtypes, and validation;
+- `tests/test_tensor_special_inplace_more.lua` covers erfcx_/expit_/negative_/
+  logaddexp_/logaddexp2_, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 

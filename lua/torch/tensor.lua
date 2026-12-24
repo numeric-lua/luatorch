@@ -5024,6 +5024,26 @@ function Tensor:arctanh_()
   return unary_inplace(self, self:arctanh())
 end
 
+function Tensor:erfcx_()
+  return unary_inplace(self, self:erfcx())
+end
+
+function Tensor:expit_()
+  return unary_inplace(self, self:expit())
+end
+
+function Tensor:negative_()
+  return unary_inplace(self, self:negative())
+end
+
+function Tensor:logaddexp_(other)
+  return unary_inplace(self, self:logaddexp(other))
+end
+
+function Tensor:logaddexp2_(other)
+  return unary_inplace(self, self:logaddexp2(other))
+end
+
 function Tensor:arcsinh()
   return require("torch").arcsinh(self)
 end
