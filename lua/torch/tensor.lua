@@ -5004,6 +5004,26 @@ function Tensor:arcsin_()
   return unary_inplace(self, self:arcsin())
 end
 
+function Tensor:arccos_()
+  return unary_inplace(self, self:arccos())
+end
+
+function Tensor:arctan_()
+  return unary_inplace(self, self:arctan())
+end
+
+function Tensor:arcsinh_()
+  return unary_inplace(self, self:arcsinh())
+end
+
+function Tensor:arccosh_()
+  return unary_inplace(self, self:arccosh())
+end
+
+function Tensor:arctanh_()
+  return unary_inplace(self, self:arctanh())
+end
+
 function Tensor:arcsinh()
   return require("torch").arcsinh(self)
 end

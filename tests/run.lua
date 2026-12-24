@@ -373,6 +373,7 @@ local files = {
   "test_arc_hyperbolic_hypot_inplace.lua",
   "test_eigh_householder_inv_helpers.lua",
   "test_tensor_more_inplace_unary.lua",
+  "test_tensor_more_inplace_unary2.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

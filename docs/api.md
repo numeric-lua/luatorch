@@ -1016,6 +1016,7 @@ torch.linalg.polar(A)  -- returns unitary, positive factors
 torch.eigh(A, uplo?) / torch.householder_product(packed, tau) / torch.inv(A) / Tensor:inv()
 Tensor:is_inference() / Tensor:detach_()
 Tensor:asinh_() / Tensor:acosh_() / Tensor:atanh_() / Tensor:arcsin_()
+Tensor:arccos_() / Tensor:arctan_() / Tensor:arcsinh_() / Tensor:arccosh_() / Tensor:arctanh_()
 torch.isreal(t) / Tensor:isreal() / Tensor:logical_not_()
 Tensor:stft(n_fft, ...) / Tensor:istft(n_fft, ...)
 Tensor:bernoulli() / Tensor:cauchy_(median?, scale?) / Tensor:geometric_(p?)
