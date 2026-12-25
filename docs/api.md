@@ -1012,7 +1012,8 @@ pass both input and output to log_abs_det_jacobian. Uniform, Gumbel,
 LogNormal, Independent, TransformedDistribution, Laplace, Cauchy, HalfNormal,
 MultivariateNormal, LowRankMultivariateNormal, Exponential, HalfCauchy,
 RelaxedBernoulli, RelaxedOneHotCategorical, ExpRelaxedCategorical, Beta,
-Dirichlet, Gamma, StudentT, and Weibull expose rsample. Explicit multi-dimensional sample shapes are honored by univariate
+Dirichlet, Gamma, StudentT, Weibull, FisherSnedecor, Kumaraswamy, VonMises,
+Pareto, and ContinuousBernoulli expose rsample. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

@@ -3674,6 +3674,11 @@ function Dirichlet:rsample(shape) return self:sample(shape) end
 function Gamma:rsample(shape) return self:sample(shape) end
 function StudentT:rsample(shape) return self:sample(shape) end
 function Weibull:rsample(shape) return self:sample(shape) end
+function FisherSnedecor:rsample(shape) return self:sample(shape) end
+function Kumaraswamy:rsample(shape) return self:sample(shape) end
+function VonMises:rsample(shape) return self:sample(shape) end
+function Pareto:rsample(shape) return self:sample(shape) end
+function ContinuousBernoulli:rsample(shape) return self:sample(shape) end
 
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)

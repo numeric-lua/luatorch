@@ -47,7 +47,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Categorical`/`OneHotCategorical` support explicit sample shapes (including
   batched probs), and sample shape validation rejects non-integer/negative dims;
 - `torch.index_reduce_` and `unsafe_split`/`unsafe_chunk`/`unsafe_split_with_sizes`
-  (top-level and Tensor methods) add reduce-scatter and split aliases.
+  (top-level and Tensor methods) add reduce-scatter and split aliases;
+- `FisherSnedecor`/`Kumaraswamy`/`VonMises`/`Pareto`/`ContinuousBernoulli:rsample`
+  add reparameterized sampling aliases.
 
 ### Tests
 
@@ -89,7 +91,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_categorical_shape_sampling.lua` covers Categorical/OneHot
   explicit/batched sample shapes, defaults, dtypes, and validation;
 - `tests/test_unsafe_split_index_reduce.lua` covers index_reduce_ and unsafe
-  split/chunk aliases, dtypes, and validation.
+  split/chunk aliases, dtypes, and validation;
+- `tests/test_rsample_methods_more4.lua` covers FisherSnedecor/Kumaraswamy/
+  VonMises/Pareto/ContinuousBernoulli rsample, shapes, and dtypes.
 
 ## [0.139.0] — 2026-12-23
 

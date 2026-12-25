@@ -388,6 +388,7 @@ local files = {
   "test_rsample_methods_more3.lua",
   "test_categorical_shape_sampling.lua",
   "test_unsafe_split_index_reduce.lua",
+  "test_rsample_methods_more4.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
