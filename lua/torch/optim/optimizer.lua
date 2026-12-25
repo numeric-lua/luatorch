@@ -8,6 +8,56 @@ local lib = require("torch.lib").lib
 local Optimizer = {}
 Optimizer.__index = Optimizer
 
+local function register_step_hook(self, list, fn, name)
+  if type(fn) ~= "function" then
+    error(name .. " expects a function", 3)
+  end
+  local handle = { removed = false }
+  list[#list + 1] = { fn = fn, handle = handle }
+  handle.remove = function(h)
+    if h.removed then return h end
+    h.removed = true
+    for index = #list, 1, -1 do
+      if list[index].handle == h then table.remove(list, index) end
+    end
+    return h
+  end
+  return handle
+end
+
+local function install_step_hooks(self)
+  self._step_pre_hooks = {}
+  self._step_post_hooks = {}
+  local function hooked_step(_, ...)
+    local args = { ... }
+    local kwargs = {}
+    local pre_snapshot = {}
+    for index = 1, #self._step_pre_hooks do
+      pre_snapshot[index] = self._step_pre_hooks[index]
+    end
+    for _, entry in ipairs(pre_snapshot) do
+      local new_args, new_kwargs = entry.fn(self, args, kwargs)
+      if type(new_args) == "table" then args = new_args end
+      if type(new_kwargs) == "table" then kwargs = new_kwargs end
+    end
+    local metatable = getmetatable(self)
+    local step_fn = metatable and metatable.step or Optimizer.step
+    local function pack_values(...)
+      return { n = select("#", ...), ... }
+    end
+    local results = pack_values(step_fn(self, unpack(args, 1, #args)))
+    local post_snapshot = {}
+    for index = 1, #self._step_post_hooks do
+      post_snapshot[index] = self._step_post_hooks[index]
+    end
+    for _, entry in ipairs(post_snapshot) do
+      entry.fn(self, args, kwargs)
+    end
+    return unpack(results, 1, results.n)
+  end
+  self.step = hooked_step
+end
+
 function Optimizer.new(params, defaults)
   if type(params) ~= "table" then
     error("Optimizer expects a table of parameters or parameter groups", 3)
@@ -76,7 +126,18 @@ function Optimizer.new(params, defaults)
     -- be reused and the state entry identified again by the stored handle.
     state = setmetatable({}, { __mode = "k" }),
   }, Optimizer)
+  install_step_hooks(self)
   return self
+end
+
+function Optimizer:register_step_pre_hook(fn)
+  return register_step_hook(self, self._step_pre_hooks, fn,
+    "register_step_pre_hook")
+end
+
+function Optimizer:register_step_post_hook(fn)
+  return register_step_hook(self, self._step_post_hooks, fn,
+    "register_step_post_hook")
 end
 
 function Optimizer:add_param_group(source)

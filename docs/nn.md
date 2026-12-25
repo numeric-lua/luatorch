@@ -780,7 +780,10 @@ the first group. Learning-rate schedulers update every group independently.
 | `optim.RAdam` | rectified Adam; `lr`, `betas`, `eps`, `weight_decay` |
 
 Passing a number as options means `{lr = number}`. Per-parameter state is keyed
-by tensor identity.
+by tensor identity. `optimizer:register_step_pre_hook(fn)` and
+`optimizer:register_step_post_hook(fn)` attach removable callbacks around
+`step()` with signature `fn(optimizer, args, kwargs)` (the pre-hook may return
+new `args`, optionally `kwargs`).
 
 ### Checkpointing
 

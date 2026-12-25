@@ -28,7 +28,9 @@ All notable changes to luatorch are recorded here. The format follows
   `static_k`/`static_v`, and pads attention/key-padding masks for appended
   key/value positions;
 - `Tensor:searchsorted`/`bucketize`, in-place `scatter_reduce_`/`index_reduce_`,
-  and `torch.scatter_reduce_` add sorting and reduce-scatter helpers.
+  and `torch.scatter_reduce_` add sorting and reduce-scatter helpers;
+- `Optimizer:register_step_pre_hook` and `register_step_post_hook` add
+  removable hooks around optimizer steps.
 
 ### Tests
 
@@ -51,7 +53,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_mha_functional_options.lua` covers multi-head bias/zero/static
   options and mask padding, dtypes, and validation;
 - `tests/test_searchsorted_scatter_reduce.lua` covers searchsorted/bucketize,
-  in-place reduce scatter, dtypes, and validation.
+  in-place reduce scatter, dtypes, and validation;
+- `tests/test_optimizer_step_hooks.lua` covers optimizer step pre/post hooks,
+  argument replacement, removal, ordering, and validation.
 
 ## [0.139.0] — 2026-12-23
 
