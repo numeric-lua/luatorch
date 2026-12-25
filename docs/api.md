@@ -1013,8 +1013,9 @@ LogNormal, Independent, TransformedDistribution, Laplace, Cauchy, HalfNormal,
 MultivariateNormal, LowRankMultivariateNormal, Exponential, HalfCauchy,
 RelaxedBernoulli, RelaxedOneHotCategorical, ExpRelaxedCategorical, Beta,
 Dirichlet, Gamma, StudentT, and Weibull expose rsample. Explicit multi-dimensional sample shapes are honored by univariate
-samplers, relaxed categoricals, and Normal (which preserves parameter dtype);
-CorrCholeskyTransform inverse handles batched matrices.
+samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
+(which preserves parameter dtype); CorrCholeskyTransform inverse handles
+batched matrices. Sample shapes are validated as non-negative integers.
 torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)
 torch.matrix_norm(t, ord?, dim1?, dim2?, keepdim?) / Tensor:matrix_norm(...)
 torch.linalg.svd_lowrank(A, q?, niter?) / torch.linalg.pca_lowrank(A, q?, center?, niter?)

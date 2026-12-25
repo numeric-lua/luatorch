@@ -43,7 +43,9 @@ All notable changes to luatorch are recorded here. The format follows
   Geometric/Laplace/LogNormal/HalfNormal/HalfCauchy/Weibull/Pareto/relaxed
   categoricals, Normal preserves dtype, and batched CorrCholeskyTransform
   inverse shapes are fixed;
-- `Beta`/`Dirichlet`/`Gamma`/`StudentT`/`Weibull:rsample` add sampling aliases.
+- `Beta`/`Dirichlet`/`Gamma`/`StudentT`/`Weibull:rsample` add sampling aliases;
+- `Categorical`/`OneHotCategorical` support explicit sample shapes (including
+  batched probs), and sample shape validation rejects non-integer/negative dims.
 
 ### Tests
 
@@ -81,7 +83,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_shape_fixes.lua` covers multi-dimensional sample
   shapes, dtype preservation, and relaxed categorical shapes;
 - `tests/test_rsample_methods_more3.lua` covers Beta/Dirichlet/Gamma/StudentT/
-  Weibull rsample, shapes, dtypes, and validation.
+  Weibull rsample, shapes, dtypes, and validation;
+- `tests/test_categorical_shape_sampling.lua` covers Categorical/OneHot
+  explicit/batched sample shapes, defaults, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 

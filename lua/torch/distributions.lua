@@ -323,24 +323,108 @@ function Categorical:_row(row)
   return probs:select(1, row)
 end
 
+local function normalize_shape_argument(shape)
+  local target = {}
+  if shape == nil then return target end
+  if type(shape) == "number" then shape = { shape } end
+  if type(shape) ~= "table" then
+    error("sample shape must be a number or table", 3)
+  end
+  for i = 1, #shape do
+    local value = shape[i]
+    if type(value) ~= "number" or value % 1 ~= 0 or value < 0 then
+      error("sample shape must contain non-negative integers", 3)
+    end
+    target[i] = value
+  end
+  return target
+end
+
+local function reshape_or_scalar(values, target)
+  local torch = get_torch()
+  if #target == 0 then
+    return torch.tensor(values[1], { dtype = torch.int64 })
+  end
+  return torch.tensor(values, { dtype = torch.int64 }):reshape(target)
+end
+
+local function draw_categorical_row(probs, offset)
+  local torch = get_torch()
+  local value = torch.rand(1):item()
+  local total = 0
+  local last = offset
+  for index = 1, probs:numel() do
+    local p = probs:get(offset + index)
+    total = total + p
+    if value <= total then return index end
+    last = index
+  end
+  return last
+end
+
 function Categorical:sample(shape)
   local torch = get_torch()
   local probs = self.probs
+  local sample_shape = normalize_shape_argument(shape)
   if probs:dim() == 1 then
-    local value = torch.rand(1):item()
-    local cumulative = 0
-    for index = 1, probs:numel() do
-      cumulative = cumulative + probs:get(index) / probs:sum():item()
-      if value <= cumulative then return torch.tensor(index, { dtype = torch.int64 }) end
+    local normalized = probs:div(probs:sum())
+    local count = 1
+    for _, size in ipairs(sample_shape) do count = count * size end
+    if count == 0 then
+      return torch.zeros(sample_shape, { dtype = torch.int64 })
     end
-    return torch.tensor(probs:numel(), { dtype = torch.int64 })
+    local cumulative = {}
+    local total = 0
+    for index = 1, probs:numel() do
+      total = total + normalized:get(index)
+      cumulative[index] = total
+    end
+    local values = {}
+    for i = 1, count do
+      local draw = torch.rand(1):item()
+      local picked = probs:numel()
+      for index = 1, probs:numel() do
+        if draw <= cumulative[index] then picked = index; break end
+      end
+      values[i] = picked
+    end
+    return reshape_or_scalar(values, sample_shape)
   end
-  local results = {}
-  for row = 1, probs:size(1) do
-    local distribution = Categorical.new(probs:select(1, row))
-    results[row] = distribution:sample():item()
+  local batch = probs:size(1)
+  local target = {}
+  for i = 1, #sample_shape do target[i] = sample_shape[i] end
+  target[#target + 1] = batch
+  local sample_count = 1
+  for _, size in ipairs(sample_shape) do sample_count = sample_count * size end
+  if sample_count == 0 then
+    return torch.zeros(target, { dtype = torch.int64 })
   end
-  return torch.tensor(results, { dtype = torch.int64 })
+  local rows = {}
+  local totals = {}
+  local cumulatives = {}
+  for row = 1, batch do
+    local vector = probs:select(1, row)
+    local normalized = vector:div(vector:sum())
+    cumulatives[row] = {}
+    local total = 0
+    for index = 1, vector:numel() do
+      total = total + normalized:get(index)
+      cumulatives[row][index] = total
+    end
+    totals[row] = total
+  end
+  local values = {}
+  for _ = 1, sample_count do
+    for row = 1, batch do
+      local draw = torch.rand(1):item()
+      local picked = probs:size(2)
+      for index = 1, probs:size(2) do
+        if draw <= cumulatives[row][index] then picked = index; break end
+      end
+      values[#values + 1] = picked
+    end
+  end
+  return torch.tensor(values, { dtype = torch.int64 }):reshape(target)
 end
 
 function Categorical:log_prob(value)
@@ -908,11 +992,7 @@ function Geometric:stddev()
 end
 
 local function distribution_sample_shape(shape, base_sizes)
-  local target = {}
-  if shape ~= nil then
-    if type(shape) == "number" then shape = { shape } end
-    for i = 1, #shape do target[i] = shape[i] end
-  end
+  local target = normalize_shape_argument(shape)
   for i = 1, #base_sizes do target[#target + 1] = base_sizes[i] end
   return target
 end
@@ -1830,20 +1910,17 @@ end
 function OneHotCategorical:sample(shape)
   local torch = get_torch()
   local index = self.categorical:sample(shape)
-  if self.probs:dim() == 1 then
-    local one_hot = torch.zeros_like(self.probs)
-    one_hot:scatter_(1, index, torch.ones(1, { dtype = self.probs:dtype() }))
-    return one_hot
+  local target = {}
+  for _, size in ipairs(index:sizes()) do target[#target + 1] = size end
+  local classes = self.probs:size(self.probs:dim())
+  target[#target + 1] = classes
+  local output = torch.zeros(target, { dtype = self.probs:dtype() })
+  local flat = index:reshape(index:numel())
+  local rows = output:reshape(index:numel(), classes)
+  for i = 1, flat:numel() do
+    rows:set(i, flat:get(i), 1)
   end
-  local rows = {}
-  for row = 1, self.probs:size(1) do
-    local one_hot = torch.zeros(self.probs:size(2),
-      { dtype = self.probs:dtype() })
-    one_hot:scatter_(1, index:select(1, row),
-      torch.ones(1, { dtype = self.probs:dtype() }))
-    rows[row] = one_hot:reshape(1, self.probs:size(2))
-  end
-  return torch.cat(rows, 1)
+  return output
 end
 
 function OneHotCategorical:log_prob(value)
