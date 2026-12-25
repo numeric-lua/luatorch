@@ -5451,6 +5451,18 @@ function Tensor:bucketize(boundaries, right)
   return require("torch").bucketize(self, boundaries, right)
 end
 
+function Tensor:unsafe_split(split_size_or_sections, dim)
+  return self:split(split_size_or_sections, dim)
+end
+
+function Tensor:unsafe_chunk(chunks, dim)
+  return self:chunk(chunks, dim)
+end
+
+function Tensor:unsafe_split_with_sizes(sizes, dim)
+  return require("torch").split_with_sizes(self, sizes, dim)
+end
+
 function Tensor:scatter_reduce_(dim, index, source, reduce, include_self)
   return matmul_inplace(self,
     self:scatter_reduce(dim, index, source, reduce, include_self))

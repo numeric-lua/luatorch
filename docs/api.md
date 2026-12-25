@@ -1078,7 +1078,9 @@ torch.bitwise_not(t) / Tensor:bitwise_not()
 torch.bitwise_left_shift/right_shift(a, b) / Tensor:bitwise_left_shift/right_shift(other)
 Tensor:bitwise_and_/or_/xor_/not_/left_shift_/right_shift_(other)
 Tensor:searchsorted(sorted, right?) / Tensor:bucketize(boundaries, right?)
-Tensor:scatter_reduce_ / Tensor:index_reduce_ / torch.scatter_reduce_
+Tensor:scatter_reduce_ / Tensor:index_reduce_ / torch.scatter_reduce_ / torch.index_reduce_
+torch.unsafe_split / torch.unsafe_chunk / torch.unsafe_split_with_sizes
+Tensor:unsafe_split / Tensor:unsafe_chunk / Tensor:unsafe_split_with_sizes
 torch.renorm(t, p, dim, maxnorm) / Tensor:renorm(p, dim, maxnorm)
 torch.logdet(A) / Tensor:logdet() / Tensor:cond(p?) / Tensor:eigvals() / Tensor:symeig(eigenvectors?, upper?)
 torch.cumulative_trapezoid(y, x?, dim?, initial?)

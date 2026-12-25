@@ -893,6 +893,25 @@ function torch.chunk(tensor, chunks, dim)
   return tensor:chunk(chunks, dim)
 end
 
+function torch.unsafe_split(tensor, split_size_or_sections, dim)
+  return torch.split(tensor, split_size_or_sections, dim)
+end
+
+function torch.unsafe_chunk(tensor, chunks, dim)
+  return torch.chunk(tensor, chunks, dim)
+end
+
+function torch.unsafe_split_with_sizes(tensor, sizes, dim)
+  return torch.split_with_sizes(tensor, sizes, dim)
+end
+
+function torch.index_reduce_(input, dim, index, source, reduce, include_self)
+  if not Tensor.is_tensor(input) then
+    error("torch.index_reduce_ expects a tensor", 2)
+  end
+  return input:index_reduce_(dim, index, source, reduce, include_self)
+end
+
 function torch.unbind(tensor, dim)
   if not Tensor.is_tensor(tensor) then
     error("torch.unbind expects a tensor", 2)

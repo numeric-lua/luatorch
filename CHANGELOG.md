@@ -45,7 +45,9 @@ All notable changes to luatorch are recorded here. The format follows
   inverse shapes are fixed;
 - `Beta`/`Dirichlet`/`Gamma`/`StudentT`/`Weibull:rsample` add sampling aliases;
 - `Categorical`/`OneHotCategorical` support explicit sample shapes (including
-  batched probs), and sample shape validation rejects non-integer/negative dims.
+  batched probs), and sample shape validation rejects non-integer/negative dims;
+- `torch.index_reduce_` and `unsafe_split`/`unsafe_chunk`/`unsafe_split_with_sizes`
+  (top-level and Tensor methods) add reduce-scatter and split aliases.
 
 ### Tests
 
@@ -85,7 +87,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_rsample_methods_more3.lua` covers Beta/Dirichlet/Gamma/StudentT/
   Weibull rsample, shapes, dtypes, and validation;
 - `tests/test_categorical_shape_sampling.lua` covers Categorical/OneHot
-  explicit/batched sample shapes, defaults, dtypes, and validation.
+  explicit/batched sample shapes, defaults, dtypes, and validation;
+- `tests/test_unsafe_split_index_reduce.lua` covers index_reduce_ and unsafe
+  split/chunk aliases, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 
