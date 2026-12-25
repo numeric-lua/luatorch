@@ -1010,7 +1010,9 @@ MixtureSameFamily:sample(shape) are supported. LogisticNormal and
 OneHotCategoricalStraightThrough add distributions; transformed log-probs
 pass both input and output to log_abs_det_jacobian. Uniform, Gumbel,
 LogNormal, Independent, TransformedDistribution, Laplace, Cauchy, HalfNormal,
-MultivariateNormal, and LowRankMultivariateNormal expose rsample.
+MultivariateNormal, LowRankMultivariateNormal, Exponential, HalfCauchy,
+RelaxedBernoulli, RelaxedOneHotCategorical, and ExpRelaxedCategorical expose
+rsample.
 torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)
 torch.matrix_norm(t, ord?, dim1?, dim2?, keepdim?) / Tensor:matrix_norm(...)
 torch.linalg.svd_lowrank(A, q?, niter?) / torch.linalg.pca_lowrank(A, q?, center?, niter?)

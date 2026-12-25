@@ -36,7 +36,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Uniform`/`Gumbel`/`LogNormal`/`Independent`/`TransformedDistribution:rsample`
   add reparameterized sampling aliases;
 - `Laplace`/`Cauchy`/`HalfNormal`/`MultivariateNormal`/
-  `LowRankMultivariateNormal:rsample` add more sampling aliases.
+  `LowRankMultivariateNormal:rsample` add more sampling aliases;
+- `Exponential`/`HalfCauchy`/`RelaxedBernoulli`/`RelaxedOneHotCategorical`/
+  `ExpRelaxedCategorical:rsample` add relaxed/exponential sampling aliases.
 
 ### Tests
 
@@ -68,7 +70,9 @@ All notable changes to luatorch are recorded here. The format follows
   distributions, shapes, dtypes, and validation;
 - `tests/test_rsample_methods_more.lua` covers Laplace/Cauchy/HalfNormal/
   MultivariateNormal/LowRankMultivariateNormal rsample, shapes, dtypes, and
-  validation.
+  validation;
+- `tests/test_rsample_methods_more2.lua` covers Exponential/HalfCauchy/relaxed
+  categorical rsample, shapes, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 

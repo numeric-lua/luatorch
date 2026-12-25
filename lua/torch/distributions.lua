@@ -3583,6 +3583,11 @@ function MultivariateNormal:rsample(shape) return self:sample(shape) end
 function LowRankMultivariateNormal:rsample(shape)
   return self:sample(shape)
 end
+function Exponential:rsample(shape) return self:sample(shape) end
+function HalfCauchy:rsample(shape) return self:sample(shape) end
+function RelaxedBernoulli:rsample(shape) return self:sample(shape) end
+function RelaxedOneHotCategorical:rsample(shape) return self:sample(shape) end
+function ExpRelaxedCategorical:rsample(shape) return self:sample(shape) end
 
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
