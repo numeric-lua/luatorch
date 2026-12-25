@@ -1011,8 +1011,8 @@ OneHotCategoricalStraightThrough add distributions; transformed log-probs
 pass both input and output to log_abs_det_jacobian. Uniform, Gumbel,
 LogNormal, Independent, TransformedDistribution, Laplace, Cauchy, HalfNormal,
 MultivariateNormal, LowRankMultivariateNormal, Exponential, HalfCauchy,
-RelaxedBernoulli, RelaxedOneHotCategorical, and ExpRelaxedCategorical expose
-rsample. Explicit multi-dimensional sample shapes are honored by univariate
+RelaxedBernoulli, RelaxedOneHotCategorical, ExpRelaxedCategorical, Beta,
+Dirichlet, Gamma, StudentT, and Weibull expose rsample. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, and Normal (which preserves parameter dtype);
 CorrCholeskyTransform inverse handles batched matrices.
 torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)

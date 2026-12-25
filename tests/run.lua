@@ -385,6 +385,7 @@ local files = {
   "test_rsample_methods_more.lua",
   "test_rsample_methods_more2.lua",
   "test_distribution_shape_fixes.lua",
+  "test_rsample_methods_more3.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

@@ -3592,6 +3592,11 @@ function HalfCauchy:rsample(shape) return self:sample(shape) end
 function RelaxedBernoulli:rsample(shape) return self:sample(shape) end
 function RelaxedOneHotCategorical:rsample(shape) return self:sample(shape) end
 function ExpRelaxedCategorical:rsample(shape) return self:sample(shape) end
+function Beta:rsample(shape) return self:sample(shape) end
+function Dirichlet:rsample(shape) return self:sample(shape) end
+function Gamma:rsample(shape) return self:sample(shape) end
+function StudentT:rsample(shape) return self:sample(shape) end
+function Weibull:rsample(shape) return self:sample(shape) end
 
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)

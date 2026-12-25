@@ -42,7 +42,8 @@ All notable changes to luatorch are recorded here. The format follows
 - explicit multi-dimensional sample shapes now work for Cauchy/Exponential/
   Geometric/Laplace/LogNormal/HalfNormal/HalfCauchy/Weibull/Pareto/relaxed
   categoricals, Normal preserves dtype, and batched CorrCholeskyTransform
-  inverse shapes are fixed.
+  inverse shapes are fixed;
+- `Beta`/`Dirichlet`/`Gamma`/`StudentT`/`Weibull:rsample` add sampling aliases.
 
 ### Tests
 
@@ -78,7 +79,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_rsample_methods_more2.lua` covers Exponential/HalfCauchy/relaxed
   categorical rsample, shapes, dtypes, and validation;
 - `tests/test_distribution_shape_fixes.lua` covers multi-dimensional sample
-  shapes, dtype preservation, and relaxed categorical shapes.
+  shapes, dtype preservation, and relaxed categorical shapes;
+- `tests/test_rsample_methods_more3.lua` covers Beta/Dirichlet/Gamma/StudentT/
+  Weibull rsample, shapes, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 
