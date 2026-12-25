@@ -163,7 +163,8 @@ function Normal:sample(shape)
   for _, dimension in ipairs(self.loc:sizes()) do
     target[#target + 1] = dimension
   end
-  return torch.randn(unpack(target)):mul(self.scale):add(self.loc)
+  return torch.randn(target, { dtype = self.loc:dtype() })
+    :mul(self.scale):add(self.loc)
 end
 
 function Normal:log_prob(value)
@@ -618,7 +619,7 @@ function Exponential:sample(shape)
   for _, dimension in ipairs(self.rate:sizes()) do
     target[#target + 1] = dimension
   end
-  return torch.rand(unpack(target), { dtype = self.rate:dtype() })
+  return torch.rand(target, { dtype = self.rate:dtype() })
     :clamp_min(1e-20):log():neg():div(self.rate)
 end
 
@@ -743,9 +744,9 @@ function Laplace:sample(shape)
     for i = 1, #shape do target[i] = shape[i] end
   end
   for i = 1, #base_shape do target[#target + 1] = base_shape[i] end
-  local first = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+  local first = torch.rand(target, { dtype = self.loc:dtype() })
     :clamp_min(1e-20)
-  local second = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+  local second = torch.rand(target, { dtype = self.loc:dtype() })
     :clamp_min(1e-20)
   return self.loc:add(self.scale:mul(first:log():neg()
     :sub(second:log():neg())))
@@ -808,7 +809,7 @@ function Cauchy:sample(shape)
     for i = 1, #shape do target[i] = shape[i] end
   end
   for i = 1, #base_shape do target[#target + 1] = base_shape[i] end
-  local uniform = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+  local uniform = torch.rand(target, { dtype = self.loc:dtype() })
     :sub(0.5):mul(math.pi)
   return self.loc:add(self.scale:mul(uniform:tan()))
 end
@@ -866,7 +867,7 @@ function Geometric:sample(shape)
     for i = 1, #shape do target[i] = shape[i] end
   end
   for i = 1, #base_shape do target[#target + 1] = base_shape[i] end
-  local uniform = torch.rand(unpack(target), { dtype = self.probs:dtype() })
+  local uniform = torch.rand(target, { dtype = self.probs:dtype() })
     :clamp_min(1e-20)
   local one_minus = self.probs:neg():add(1)
   return uniform:log():div(one_minus:log()):floor()
@@ -933,7 +934,7 @@ end
 function LogNormal:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.loc:sizes())
-  return torch.randn(unpack(target), { dtype = self.loc:dtype() })
+  return torch.randn(target, { dtype = self.loc:dtype() })
     :mul(self.scale):add(self.loc):exp()
 end
 
@@ -991,7 +992,7 @@ end
 function HalfNormal:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.scale:sizes())
-  return torch.randn(unpack(target), { dtype = self.scale:dtype() })
+  return torch.randn(target, { dtype = self.scale:dtype() })
     :abs():mul(self.scale)
 end
 
@@ -1045,7 +1046,7 @@ end
 function Weibull:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.scale:sizes())
-  local uniform = torch.rand(unpack(target), { dtype = self.scale:dtype() })
+  local uniform = torch.rand(target, { dtype = self.scale:dtype() })
     :clamp_min(1e-20)
   return uniform:log():neg():pow(self.concentration:reciprocal())
     :mul(self.scale)
@@ -1114,7 +1115,7 @@ end
 function Gumbel:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.loc:sizes())
-  local uniform = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+  local uniform = torch.rand(target, { dtype = self.loc:dtype() })
     :clamp_min(1e-20)
   return uniform:log():neg():log():neg():mul(self.scale):add(self.loc)
 end
@@ -1171,7 +1172,7 @@ end
 function Pareto:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.scale:sizes())
-  local uniform = torch.rand(unpack(target), { dtype = self.scale:dtype() })
+  local uniform = torch.rand(target, { dtype = self.scale:dtype() })
     :clamp_min(1e-20)
   return self.scale:div(uniform:pow(self.alpha:reciprocal()))
 end
@@ -1472,7 +1473,7 @@ function StudentT:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.df:sizes())
   local df = self.df:expand(unpack(target))
-  local normal = torch.randn(unpack(target), { dtype = self.df:dtype() })
+  local normal = torch.randn(target, { dtype = self.df:dtype() })
   local chi2 = sample_gamma(df:div(2), torch.full_like(df, 0.5))
   return normal:div(chi2:div(df):sqrt())
 end
@@ -1986,7 +1987,7 @@ end
 function Kumaraswamy:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.concentration1:sizes())
-  local uniform = torch.rand(unpack(target), {
+  local uniform = torch.rand(target, {
     dtype = self.concentration1:dtype(),
   }):clamp_min(1e-20)
   local inner = uniform:neg():add(1)
@@ -2064,7 +2065,7 @@ end
 function HalfCauchy:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.scale:sizes())
-  local uniform = torch.rand(unpack(target), { dtype = self.scale:dtype() })
+  local uniform = torch.rand(target, { dtype = self.scale:dtype() })
     :sub(0.5):mul(math.pi)
   return self.scale:mul(uniform:tan()):abs()
 end
@@ -2213,7 +2214,7 @@ end
 function RelaxedBernoulli:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.probs:sizes())
-  local uniform = torch.rand(unpack(target), { dtype = self.probs:dtype() })
+  local uniform = torch.rand(target, { dtype = self.probs:dtype() })
     :clamp_min(1e-20)
   local logistic = uniform:log():neg():log():neg()
   local logits = self.probs:log():sub(self.probs:neg():add(1):log())
@@ -2286,12 +2287,12 @@ function VonMises:sample(shape)
   local target = distribution_sample_shape(shape, self.loc:sizes())
   local loc = self.loc:expand(unpack(target))
   local kappa = self.concentration:expand(unpack(target))
-  local samples = torch.zeros(unpack(target), { dtype = self.loc:dtype() })
-  local active = torch.ones(unpack(target), { dtype = torch.bool })
+  local samples = torch.zeros(target, { dtype = self.loc:dtype() })
+  local active = torch.ones(target, { dtype = torch.bool })
   for _ = 1, 1000 do
-    local u1 = torch.rand(unpack(target), { dtype = self.loc:dtype() })
-    local u2 = torch.rand(unpack(target), { dtype = self.loc:dtype() })
-    local u3 = torch.rand(unpack(target), { dtype = self.loc:dtype() })
+    local u1 = torch.rand(target, { dtype = self.loc:dtype() })
+    local u2 = torch.rand(target, { dtype = self.loc:dtype() })
+    local u3 = torch.rand(target, { dtype = self.loc:dtype() })
     local z = u2:mul(math.pi):cos()
     local f = kappa:mul(z):add(1):div(kappa:add(z))
     local c = kappa:mul(kappa:add(f))
@@ -2970,8 +2971,11 @@ function transforms.CorrCholeskyTransform()
       local rows = 1
       for i = 1, #sizes - 2 do rows = rows * sizes[i] end
       local yf = y:reshape(rows, D, D)
-      local out = torch.zeros(unpack(transform_leading_sizes(sizes, { N })),
-        { dtype = y:dtype() })
+      local out_sizes = {}
+      for i = 1, #sizes - 2 do out_sizes[#out_sizes + 1] = sizes[i] end
+      out_sizes[#out_sizes + 1] = N
+      local out = torch.zeros(rows * N, { dtype = y:dtype() })
+        :reshape(unpack(out_sizes))
       local of = out:reshape(rows, N)
       for r = 1, rows do
         local index = 0
@@ -3197,7 +3201,7 @@ end
 function ExpRelaxedCategorical:sample(shape)
   local torch = get_torch()
   local target = distribution_sample_shape(shape, self.logits:sizes())
-  local uniform = torch.rand(unpack(target), { dtype = self.logits:dtype() })
+  local uniform = torch.rand(target, { dtype = self.logits:dtype() })
     :clamp_min(1e-20)
   local gumbel = uniform:log():neg():log():neg()
   local scores = self.logits:add(gumbel):div(self.temperature)

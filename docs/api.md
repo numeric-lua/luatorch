@@ -1012,7 +1012,9 @@ pass both input and output to log_abs_det_jacobian. Uniform, Gumbel,
 LogNormal, Independent, TransformedDistribution, Laplace, Cauchy, HalfNormal,
 MultivariateNormal, LowRankMultivariateNormal, Exponential, HalfCauchy,
 RelaxedBernoulli, RelaxedOneHotCategorical, and ExpRelaxedCategorical expose
-rsample.
+rsample. Explicit multi-dimensional sample shapes are honored by univariate
+samplers, relaxed categoricals, and Normal (which preserves parameter dtype);
+CorrCholeskyTransform inverse handles batched matrices.
 torch.split_with_sizes(t, sizes, dim?) / Tensor:split_with_sizes(sizes, dim?)
 torch.matrix_norm(t, ord?, dim1?, dim2?, keepdim?) / Tensor:matrix_norm(...)
 torch.linalg.svd_lowrank(A, q?, niter?) / torch.linalg.pca_lowrank(A, q?, center?, niter?)

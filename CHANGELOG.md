@@ -38,7 +38,11 @@ All notable changes to luatorch are recorded here. The format follows
 - `Laplace`/`Cauchy`/`HalfNormal`/`MultivariateNormal`/
   `LowRankMultivariateNormal:rsample` add more sampling aliases;
 - `Exponential`/`HalfCauchy`/`RelaxedBernoulli`/`RelaxedOneHotCategorical`/
-  `ExpRelaxedCategorical:rsample` add relaxed/exponential sampling aliases.
+  `ExpRelaxedCategorical:rsample` add relaxed/exponential sampling aliases;
+- explicit multi-dimensional sample shapes now work for Cauchy/Exponential/
+  Geometric/Laplace/LogNormal/HalfNormal/HalfCauchy/Weibull/Pareto/relaxed
+  categoricals, Normal preserves dtype, and batched CorrCholeskyTransform
+  inverse shapes are fixed.
 
 ### Tests
 
@@ -72,7 +76,9 @@ All notable changes to luatorch are recorded here. The format follows
   MultivariateNormal/LowRankMultivariateNormal rsample, shapes, dtypes, and
   validation;
 - `tests/test_rsample_methods_more2.lua` covers Exponential/HalfCauchy/relaxed
-  categorical rsample, shapes, dtypes, and validation.
+  categorical rsample, shapes, dtypes, and validation;
+- `tests/test_distribution_shape_fixes.lua` covers multi-dimensional sample
+  shapes, dtype preservation, and relaxed categorical shapes.
 
 ## [0.139.0] — 2026-12-23
 

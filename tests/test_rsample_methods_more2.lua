@@ -47,5 +47,5 @@ end)
 
 test("new rsample methods validate shapes", function()
   local dist = d.Exponential(t(1))
-  assert_error(function() dist:rsample("bad") end, "table expected")
+  assert_error(function() dist:rsample("bad") end, "integers")
 end)
