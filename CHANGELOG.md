@@ -34,7 +34,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Optimizer:register_state_dict_pre_hook`/`post_hook` and
   `register_load_state_dict_pre_hook`/`post_hook` add state serialization hooks;
 - `Uniform`/`Gumbel`/`LogNormal`/`Independent`/`TransformedDistribution:rsample`
-  add reparameterized sampling aliases.
+  add reparameterized sampling aliases;
+- `Laplace`/`Cauchy`/`HalfNormal`/`MultivariateNormal`/
+  `LowRankMultivariateNormal:rsample` add more sampling aliases.
 
 ### Tests
 
@@ -63,7 +65,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_optimizer_state_hooks.lua` covers state_dict/load pre/post hooks,
   replacements, removal, prepend ordering, and validation;
 - `tests/test_rsample_methods.lua` covers rsample on reparameterizable
-  distributions, shapes, dtypes, and validation.
+  distributions, shapes, dtypes, and validation;
+- `tests/test_rsample_methods_more.lua` covers Laplace/Cauchy/HalfNormal/
+  MultivariateNormal/LowRankMultivariateNormal rsample, shapes, dtypes, and
+  validation.
 
 ## [0.139.0] — 2026-12-23
 

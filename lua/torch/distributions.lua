@@ -3576,6 +3576,13 @@ function Gumbel:rsample(shape) return self:sample(shape) end
 function LogNormal:rsample(shape) return self:sample(shape) end
 function Independent:rsample(shape) return self:sample(shape) end
 function TransformedDistribution:rsample(shape) return self:sample(shape) end
+function Laplace:rsample(shape) return self:sample(shape) end
+function Cauchy:rsample(shape) return self:sample(shape) end
+function HalfNormal:rsample(shape) return self:sample(shape) end
+function MultivariateNormal:rsample(shape) return self:sample(shape) end
+function LowRankMultivariateNormal:rsample(shape)
+  return self:sample(shape)
+end
 
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
