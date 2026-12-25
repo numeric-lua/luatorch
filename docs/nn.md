@@ -783,7 +783,11 @@ Passing a number as options means `{lr = number}`. Per-parameter state is keyed
 by tensor identity. `optimizer:register_step_pre_hook(fn)` and
 `optimizer:register_step_post_hook(fn)` attach removable callbacks around
 `step()` with signature `fn(optimizer, args, kwargs)` (the pre-hook may return
-new `args`, optionally `kwargs`).
+new `args`, optionally `kwargs`). `register_state_dict_pre_hook(fn)` and
+`register_state_dict_post_hook(fn, prepend?)` hook `state_dict()`;
+`register_load_state_dict_pre_hook(fn)` and
+`register_load_state_dict_post_hook(fn)` hook `load_state_dict()` (pre-hooks
+may return a replacement dictionary).
 
 ### Checkpointing
 

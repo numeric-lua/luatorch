@@ -8,12 +8,20 @@ local lib = require("torch.lib").lib
 local Optimizer = {}
 Optimizer.__index = Optimizer
 
-local function register_step_hook(self, list, fn, name)
+local function register_step_hook(self, list, fn, name, prepend)
   if type(fn) ~= "function" then
     error(name .. " expects a function", 3)
   end
+  if prepend ~= nil and type(prepend) ~= "boolean" then
+    error(name .. " prepend must be a boolean", 3)
+  end
   local handle = { removed = false }
-  list[#list + 1] = { fn = fn, handle = handle }
+  local entry = { fn = fn, handle = handle }
+  if prepend then
+    table.insert(list, 1, entry)
+  else
+    list[#list + 1] = entry
+  end
   handle.remove = function(h)
     if h.removed then return h end
     h.removed = true
@@ -127,7 +135,33 @@ function Optimizer.new(params, defaults)
     state = setmetatable({}, { __mode = "k" }),
   }, Optimizer)
   install_step_hooks(self)
+  self._optimizer_state_dict_pre_hooks = {}
+  self._optimizer_state_dict_post_hooks = {}
+  self._optimizer_load_state_dict_pre_hooks = {}
+  self._optimizer_load_state_dict_post_hooks = {}
   return self
+end
+
+function Optimizer:register_state_dict_pre_hook(fn, prepend)
+  return register_step_hook(self, self._optimizer_state_dict_pre_hooks, fn,
+    "register_state_dict_pre_hook", prepend)
+end
+
+function Optimizer:register_state_dict_post_hook(fn, prepend)
+  return register_step_hook(self, self._optimizer_state_dict_post_hooks, fn,
+    "register_state_dict_post_hook", prepend)
+end
+
+function Optimizer:register_load_state_dict_pre_hook(fn, prepend)
+  return register_step_hook(self,
+    self._optimizer_load_state_dict_pre_hooks, fn,
+    "register_load_state_dict_pre_hook", prepend)
+end
+
+function Optimizer:register_load_state_dict_post_hook(fn, prepend)
+  return register_step_hook(self,
+    self._optimizer_load_state_dict_post_hooks, fn,
+    "register_load_state_dict_post_hook", prepend)
 end
 
 function Optimizer:register_step_pre_hook(fn)
@@ -243,6 +277,9 @@ local function index_groups(self)
 end
 
 function Optimizer:state_dict()
+  for index = 1, #self._optimizer_state_dict_pre_hooks do
+    self._optimizer_state_dict_pre_hooks[index].fn(self)
+  end
   local positions = index_groups(self)
   local state = {}
   for _, entry in pairs(self.state) do
@@ -265,16 +302,30 @@ function Optimizer:state_dict()
     end
     param_groups[group_index] = options
   end
-  return {
+  local result = {
     state = state,
     param_groups = param_groups,
   }
+  for index = 1, #self._optimizer_state_dict_post_hooks do
+    local replacement = self._optimizer_state_dict_post_hooks[index].fn(
+      self, result)
+    if type(replacement) == "table" then result = replacement end
+  end
+  return result
 end
 
 function Optimizer:load_state_dict(state_dict)
   local name = getmetatable(self).__name or "Optimizer"
   if type(state_dict) ~= "table" then
     error(name .. ":load_state_dict expects a state dictionary table", 2)
+  end
+  local shallow = {}
+  for key, value in pairs(state_dict) do shallow[key] = value end
+  state_dict = shallow
+  for index = 1, #self._optimizer_load_state_dict_pre_hooks do
+    local replacement =
+      self._optimizer_load_state_dict_pre_hooks[index].fn(self, state_dict)
+    if type(replacement) == "table" then state_dict = replacement end
   end
   local saved_groups = state_dict.param_groups
   local saved_state = state_dict.state
@@ -364,6 +415,9 @@ function Optimizer:load_state_dict(state_dict)
   if type(self.lr) == "number" then self.lr = self.param_groups[1].lr end
   self.state = restored
   self:sync_lr()
+  for index = 1, #self._optimizer_load_state_dict_post_hooks do
+    self._optimizer_load_state_dict_post_hooks[index].fn(self)
+  end
   return self
 end
 

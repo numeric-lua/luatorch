@@ -30,7 +30,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:searchsorted`/`bucketize`, in-place `scatter_reduce_`/`index_reduce_`,
   and `torch.scatter_reduce_` add sorting and reduce-scatter helpers;
 - `Optimizer:register_step_pre_hook` and `register_step_post_hook` add
-  removable hooks around optimizer steps.
+  removable hooks around optimizer steps;
+- `Optimizer:register_state_dict_pre_hook`/`post_hook` and
+  `register_load_state_dict_pre_hook`/`post_hook` add state serialization hooks.
 
 ### Tests
 
@@ -55,7 +57,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_searchsorted_scatter_reduce.lua` covers searchsorted/bucketize,
   in-place reduce scatter, dtypes, and validation;
 - `tests/test_optimizer_step_hooks.lua` covers optimizer step pre/post hooks,
-  argument replacement, removal, ordering, and validation.
+  argument replacement, removal, ordering, and validation;
+- `tests/test_optimizer_state_hooks.lua` covers state_dict/load pre/post hooks,
+  replacements, removal, prepend ordering, and validation.
 
 ## [0.139.0] — 2026-12-23
 
