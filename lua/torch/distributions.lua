@@ -3571,6 +3571,12 @@ function LKJCholesky:log_prob(value)
   return torch.tensor(results, { dtype = torch.float64 })
 end
 
+function Uniform:rsample(shape) return self:sample(shape) end
+function Gumbel:rsample(shape) return self:sample(shape) end
+function LogNormal:rsample(shape) return self:sample(shape) end
+function Independent:rsample(shape) return self:sample(shape) end
+function TransformedDistribution:rsample(shape) return self:sample(shape) end
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end
