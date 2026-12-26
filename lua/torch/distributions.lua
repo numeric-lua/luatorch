@@ -4021,8 +4021,113 @@ constraints.independent = function(base, ndims)
     base = base,
     reinterpreted_batch_ndims = ndims,
     event_dim = (base.event_dim or 0) + ndims,
-    check = function(value) return base.check(value) end,
+    check = function(a, b)
+      local value = b ~= nil and b or a
+      return base:check(value)
+    end,
   }
+end
+constraints.lower_triangular = constraint("lower_triangular", function(value)
+  local torch = get_torch()
+  if value:dim() < 2 then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  local difference = value:sub(value:tril())
+  return difference:abs():max():item() < 1e-6
+end, 2)
+constraints.is_dependent = function(constraint_value)
+  if type(constraint_value) ~= "table" then return false end
+  return constraint_value == constraints.dependent or
+    constraint_value.__name == "dependent"
+end
+constraints.cat = function(cseq, dim, lengths)
+  if type(cseq) ~= "table" or #cseq == 0 then
+    error("constraints.cat expects a non-empty constraint list", 3)
+  end
+  dim = dim or 1
+  local inferred = {}
+  if lengths == nil then
+    for i = 1, #cseq do inferred[i] = 1 end
+    lengths = inferred
+  end
+  if #lengths ~= #cseq then
+    error("constraints.cat lengths must match the constraint list", 3)
+  end
+  local event_dim = 0
+  local discrete = false
+  for _, item in ipairs(cseq) do
+    if type(item) ~= "table" or item.check == nil then
+      error("constraints.cat expects constraints", 3)
+    end
+    event_dim = math.max(event_dim, item.event_dim or 0)
+    if item.is_discrete then discrete = true end
+  end
+  return constraint("cat", function(value)
+    local torch = get_torch()
+    local rank = value:dim()
+    local d = dim
+    if d < 0 then d = rank + d + 1 end
+    if d < 1 or d > rank then
+      error("constraints.cat dim out of range", 3)
+    end
+    local checks = {}
+    local start = 1
+    for index = 1, #cseq do
+      local length = lengths[index]
+      local piece = value:narrow(d, start, length)
+      checks[index] = cseq[index]:check(piece)
+      start = start + length
+    end
+    return torch.cat(checks, d)
+  end, event_dim, discrete)
+end
+constraints.stack = function(cseq, dim)
+  if type(cseq) ~= "table" or #cseq == 0 then
+    error("constraints.stack expects a non-empty constraint list", 3)
+  end
+  dim = dim or 1
+  local event_dim = 0
+  local discrete = false
+  for _, item in ipairs(cseq) do
+    if type(item) ~= "table" or item.check == nil then
+      error("constraints.stack expects constraints", 3)
+    end
+    event_dim = math.max(event_dim, item.event_dim or 0)
+    if item.is_discrete then discrete = true end
+  end
+  return constraint("stack", function(value)
+    local torch = get_torch()
+    local rank = value:dim()
+    local d = dim
+    if d < 0 then d = rank + d + 1 end
+    if d < 1 or d > rank then
+      error("constraints.stack dim out of range", 3)
+    end
+    local checks = {}
+    for index = 1, value:size(d) do
+      local piece = value:select(d, index)
+      local item = cseq[index] or cseq[#cseq]
+      checks[index] = item:check(piece)
+    end
+    return torch.stack(checks, d)
+  end, event_dim, discrete)
+end
+constraints.MixtureSameFamilyConstraint = function(base)
+  if type(base) ~= "table" or base.check == nil then
+    error("MixtureSameFamilyConstraint expects a constraint", 3)
+  end
+  local event_dim = base.event_dim or 0
+  return constraint("MixtureSameFamilyConstraint", function(value)
+    local torch = get_torch()
+    if value:dim() < event_dim then
+      error("MixtureSameFamilyConstraint expects enough dimensions", 3)
+    end
+    local position = value:dim() - event_dim + 1
+    local unsqueezed = value:unsqueeze(position)
+    local result = base:check(unsqueezed)
+    if result:dim() > 0 then result = result:all(result:dim()) end
+    return result
+  end, event_dim, base.is_discrete or false)
 end
 
 local function affine_exp_transform(lower)

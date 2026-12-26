@@ -53,7 +53,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `GeneralizedPareto` and `InverseGamma` distributions plus `constraints`,
   `transform_to`, and `biject_to` add distribution and constraint APIs;
 - `register_kl` adds a custom KL registry, and constraints gain `dependent`,
-  `one_hot`, `multinomial`, integer, `square`, and `symmetric` checks.
+  `one_hot`, `multinomial`, integer, `square`, and `symmetric` checks;
+- constraints add `is_dependent`, `lower_triangular`, `cat`, `stack`, and
+  `MixtureSameFamilyConstraint` combinators.
 
 ### Tests
 
@@ -101,7 +103,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_gpd_invgamma_constraints.lua` covers GeneralizedPareto,
   InverseGamma, constraint checks, transform_to/biject_to, and validation;
 - `tests/test_register_kl_constraints_extra.lua` covers register_kl custom
-  families, built-in KL preservation, extra constraints, and validation.
+  families, built-in KL preservation, extra constraints, and validation;
+- `tests/test_constraints_combinators.lua` covers is_dependent,
+  lower_triangular, cat, stack, MixtureSameFamilyConstraint, and validation.
 
 ## [0.139.0] — 2026-12-23
 
