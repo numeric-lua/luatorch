@@ -51,7 +51,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `FisherSnedecor`/`Kumaraswamy`/`VonMises`/`Pareto`/`ContinuousBernoulli:rsample`
   add reparameterized sampling aliases;
 - `GeneralizedPareto` and `InverseGamma` distributions plus `constraints`,
-  `transform_to`, and `biject_to` add distribution and constraint APIs.
+  `transform_to`, and `biject_to` add distribution and constraint APIs;
+- `register_kl` adds a custom KL registry, and constraints gain `dependent`,
+  `one_hot`, `multinomial`, integer, `square`, and `symmetric` checks.
 
 ### Tests
 
@@ -97,7 +99,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_rsample_methods_more4.lua` covers FisherSnedecor/Kumaraswamy/
   VonMises/Pareto/ContinuousBernoulli rsample, shapes, and dtypes;
 - `tests/test_gpd_invgamma_constraints.lua` covers GeneralizedPareto,
-  InverseGamma, constraint checks, transform_to/biject_to, and validation.
+  InverseGamma, constraint checks, transform_to/biject_to, and validation;
+- `tests/test_register_kl_constraints_extra.lua` covers register_kl custom
+  families, built-in KL preservation, extra constraints, and validation.
 
 ## [0.139.0] — 2026-12-23
 

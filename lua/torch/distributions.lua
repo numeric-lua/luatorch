@@ -449,9 +449,35 @@ function Categorical:entropy()
   return terms:sum(2):mul(-1)
 end
 
+local kl_registry = {}
+
+local function kl_type_name(value)
+  if type(value) == "string" then return value end
+  if type(value) == "table" then
+    return value.__name or (value.__index and value.__index.__name)
+  end
+  return nil
+end
+
+local function register_kl(p_type, q_type, fn)
+  local p_name = kl_type_name(p_type)
+  local q_name = kl_type_name(q_type)
+  if p_name == nil or q_name == nil then
+    error("register_kl expects distribution classes or family names", 3)
+  end
+  if type(fn) ~= "function" then
+    error("register_kl expects a function", 3)
+  end
+  kl_registry[p_name .. "\0" .. q_name] = fn
+end
+
 local function kl_divergence(p, q)
   local name = getmetatable(p) and getmetatable(p).__name
-  if name ~= (getmetatable(q) and getmetatable(q).__name) then
+  local qname = getmetatable(q) and getmetatable(q).__name
+  local custom = name ~= nil and qname ~= nil and
+    kl_registry[name .. "\0" .. qname]
+  if custom ~= nil then return custom(p, q) end
+  if name ~= qname then
     error("kl_divergence expects distributions of the same family", 3)
   end
   if name == "Normal" then
@@ -3867,7 +3893,11 @@ end
 
 local function bool_ones(value)
   local torch = get_torch()
-  return torch.ones(value:sizes(), { dtype = torch.bool })
+  local sizes = value:sizes()
+  if #sizes == 0 then
+    return value:eq(value):to("bool")
+  end
+  return torch.ones(sizes, { dtype = torch.bool })
 end
 
 constraints.real = constraint("real", function(value)
@@ -3897,6 +3927,48 @@ constraints.corr_cholesky = constraint("corr_cholesky", function(value)
 end, 2)
 constraints.lower_cholesky = constraint("lower_cholesky", function(value)
   return bool_ones(value:sum(-1):sum(-1))
+end, 2)
+constraints.dependent = constraint("dependent", function(value)
+  return bool_ones(value)
+end)
+constraints.dependent_property = function()
+  return constraints.dependent
+end
+constraints.one_hot = constraint("one_hot", function(value)
+  return value:ge(0):logical_and(value:le(1)):all(-1):logical_and(
+    value:sum(-1):sub(1):abs():lt(1e-6))
+end, 1)
+constraints.multinomial = constraint("multinomial", function(value)
+  return value:eq(value:trunc()):all(-1):logical_and(
+    value:ge(0):all(-1))
+end, 1, true)
+constraints.nonnegative_integer = constraint("nonnegative_integer",
+  function(value)
+    return value:eq(value:trunc()):logical_and(value:ge(0))
+  end, 0, true)
+constraints.positive_integer = constraint("positive_integer",
+  function(value)
+    return value:eq(value:trunc()):logical_and(value:gt(0))
+  end, 0, true)
+constraints.square = constraint("square", function(value)
+  local torch = get_torch()
+  local sizes = value:sizes()
+  local ok = #sizes >= 2 and sizes[#sizes - 1] == sizes[#sizes]
+  local prefix = {}
+  for i = 1, #sizes - 2 do prefix[#prefix + 1] = sizes[i] end
+  if #prefix == 0 then
+    return torch.tensor(ok, { dtype = torch.bool })
+  end
+  if ok then return torch.ones(prefix, { dtype = torch.bool }) end
+  return torch.zeros(prefix, { dtype = torch.bool })
+end, 2)
+constraints.symmetric = constraint("symmetric", function(value)
+  local torch = get_torch()
+  if value:dim() < 2 or value:size(-2) ~= value:size(-1) then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  local diff = value:sub(value:transpose(value:dim() - 1, value:dim()))
+  return diff:abs():max():item() < 1e-6
 end, 2)
 constraints.positive_definite = constraint("positive_definite", function(value)
   return bool_ones(value:sum(-1):sum(-1))
@@ -4025,6 +4097,7 @@ end
 M.constraints = constraints
 M.transform_to = transform_to
 M.biject_to = biject_to
+M.register_kl = register_kl
 
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
