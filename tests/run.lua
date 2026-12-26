@@ -396,6 +396,7 @@ local files = {
   "test_distribution_expand_methods.lua",
   "test_distribution_expand_methods2.lua",
   "test_distribution_expand_methods3.lua",
+  "test_distribution_expand_methods4.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

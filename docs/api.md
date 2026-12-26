@@ -1020,7 +1020,8 @@ constraints also provide is_dependent, lower_triangular, cat, stack,
 MixtureSameFamilyConstraint, and full lower_cholesky/corr_cholesky/
 positive_definite/positive_semidefinite checks. Normal, Uniform, Bernoulli,
 Exponential, Laplace, Beta, Gamma, Gumbel, Cauchy, LogNormal, HalfNormal,
-HalfCauchy, Weibull, Pareto, and StudentT expose expand(batch_shape). Explicit multi-dimensional sample shapes are honored by univariate
+HalfCauchy, Weibull, Pareto, StudentT, Chi2, Geometric, NegativeBinomial,
+Poisson, and ContinuousBernoulli expose expand(batch_shape). Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

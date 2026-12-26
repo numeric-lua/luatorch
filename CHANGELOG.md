@@ -64,7 +64,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Beta`/`Gamma`/`Gumbel`/`Cauchy`/`LogNormal:expand(batch_shape)` add more
   batch-shape expansion methods;
 - `HalfNormal`/`HalfCauchy`/`Weibull`/`Pareto`/`StudentT:expand(batch_shape)`
-  add more batch-shape expansion methods.
+  add more batch-shape expansion methods;
+- `Chi2`/`Geometric`/`NegativeBinomial`/`Poisson`/`ContinuousBernoulli:expand`
+  add batch-shape expansion methods.
 
 ### Tests
 
@@ -122,7 +124,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_expand_methods2.lua` covers Beta/Gamma/Gumbel/
   Cauchy/LogNormal expand, shapes, dtypes, and validation;
 - `tests/test_distribution_expand_methods3.lua` covers HalfNormal/HalfCauchy/
-  Weibull/Pareto/StudentT expand, shapes, dtypes, and validation.
+  Weibull/Pareto/StudentT expand, shapes, dtypes, and validation;
+- `tests/test_distribution_expand_methods4.lua` covers Chi2/Geometric/
+  NegativeBinomial/Poisson/ContinuousBernoulli expand, shapes, and validation.
 
 ## [0.139.0] — 2026-12-23
 

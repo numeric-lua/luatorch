@@ -3821,6 +3821,42 @@ function StudentT:expand(batch_shape)
   return StudentT.new(self.df:expand(batch_shape))
 end
 
+function Chi2:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Chi2:expand expects a shape table", 3)
+  end
+  return Chi2.new(self.df:expand(batch_shape))
+end
+
+function Geometric:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Geometric:expand expects a shape table", 3)
+  end
+  return Geometric.new(self.probs:expand(batch_shape))
+end
+
+function NegativeBinomial:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("NegativeBinomial:expand expects a shape table", 3)
+  end
+  return NegativeBinomial.new(self.total_count:expand(batch_shape),
+    self.probs:expand(batch_shape))
+end
+
+function Poisson:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Poisson:expand expects a shape table", 3)
+  end
+  return Poisson.new(self.rate:expand(batch_shape))
+end
+
+function ContinuousBernoulli:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("ContinuousBernoulli:expand expects a shape table", 3)
+  end
+  return ContinuousBernoulli.new(self.probs:expand(batch_shape))
+end
+
 -- Generalized Pareto ---------------------------------------------------------
 
 local GeneralizedPareto = {}
