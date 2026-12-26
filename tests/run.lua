@@ -392,6 +392,7 @@ local files = {
   "test_gpd_invgamma_constraints.lua",
   "test_register_kl_constraints_extra.lua",
   "test_constraints_combinators.lua",
+  "test_constraints_matrix_checks.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

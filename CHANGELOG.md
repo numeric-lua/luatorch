@@ -55,7 +55,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `register_kl` adds a custom KL registry, and constraints gain `dependent`,
   `one_hot`, `multinomial`, integer, `square`, and `symmetric` checks;
 - constraints add `is_dependent`, `lower_triangular`, `cat`, `stack`, and
-  `MixtureSameFamilyConstraint` combinators.
+  `MixtureSameFamilyConstraint` combinators;
+- `lower_cholesky`/`corr_cholesky`/`positive_definite`/`positive_semidefinite`
+  checks now validate triangularity, diagonal/norm positivity, symmetry, and
+  eigenvalues.
 
 ### Tests
 
@@ -105,7 +108,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_register_kl_constraints_extra.lua` covers register_kl custom
   families, built-in KL preservation, extra constraints, and validation;
 - `tests/test_constraints_combinators.lua` covers is_dependent,
-  lower_triangular, cat, stack, MixtureSameFamilyConstraint, and validation.
+  lower_triangular, cat, stack, MixtureSameFamilyConstraint, and validation;
+- `tests/test_constraints_matrix_checks.lua` covers lower_cholesky,
+  corr_cholesky, positive_definite/semidefinite checks, and dtypes.
 
 ## [0.139.0] — 2026-12-23
 

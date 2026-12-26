@@ -3923,10 +3923,32 @@ constraints.simplex = constraint("simplex", function(value)
     value:sum(-1):sub(1):abs():lt(1e-6))
 end, 1)
 constraints.corr_cholesky = constraint("corr_cholesky", function(value)
-  return bool_ones(value:sum(-1):sum(-1))
+  local torch = get_torch()
+  if value:dim() < 2 or value:size(-2) ~= value:size(-1) then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  local diff = value:sub(value:tril())
+  if diff:abs():max():item() > 1e-6 then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  if value:diagonal():min():item() <= 0 then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  local norms = value:pow(2):sum(-1):sqrt()
+  return torch.tensor(norms:sub(1):abs():max():item() < 1e-6,
+    { dtype = torch.bool })
 end, 2)
 constraints.lower_cholesky = constraint("lower_cholesky", function(value)
-  return bool_ones(value:sum(-1):sum(-1))
+  local torch = get_torch()
+  if value:dim() < 2 or value:size(-2) ~= value:size(-1) then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  local diff = value:sub(value:tril())
+  if diff:abs():max():item() > 1e-6 then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  return torch.tensor(value:diagonal():min():item() > 0,
+    { dtype = torch.bool })
 end, 2)
 constraints.dependent = constraint("dependent", function(value)
   return bool_ones(value)
@@ -3971,11 +3993,33 @@ constraints.symmetric = constraint("symmetric", function(value)
   return diff:abs():max():item() < 1e-6
 end, 2)
 constraints.positive_definite = constraint("positive_definite", function(value)
-  return bool_ones(value:sum(-1):sum(-1))
+  local torch = get_torch()
+  if value:dim() < 2 or value:size(-2) ~= value:size(-1) then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  local rank = value:dim()
+  local diff = value:sub(value:transpose(rank - 1, rank))
+  if diff:abs():max():item() > 1e-6 then
+    return torch.tensor(false, { dtype = torch.bool })
+  end
+  local eigenvalues = torch.linalg.eigvalsh(value)
+  return torch.tensor(eigenvalues:min():item() > 0,
+    { dtype = torch.bool })
 end, 2)
 constraints.positive_semidefinite =
   constraint("positive_semidefinite", function(value)
-    return bool_ones(value:sum(-1):sum(-1))
+    local torch = get_torch()
+    if value:dim() < 2 or value:size(-2) ~= value:size(-1) then
+      return torch.tensor(false, { dtype = torch.bool })
+    end
+    local rank = value:dim()
+    local diff = value:sub(value:transpose(rank - 1, rank))
+    if diff:abs():max():item() > 1e-6 then
+      return torch.tensor(false, { dtype = torch.bool })
+    end
+    local eigenvalues = torch.linalg.eigvalsh(value)
+    return torch.tensor(eigenvalues:min():item() >= -1e-6,
+      { dtype = torch.bool })
   end, 2)
 local function bounded_constraint(name, check, lower, upper, event_dim,
     is_discrete)
