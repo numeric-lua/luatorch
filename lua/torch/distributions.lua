@@ -3784,6 +3784,43 @@ function LogNormal:expand(batch_shape)
     self.scale:expand(batch_shape))
 end
 
+function HalfNormal:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("HalfNormal:expand expects a shape table", 3)
+  end
+  return HalfNormal.new(self.scale:expand(batch_shape))
+end
+
+function HalfCauchy:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("HalfCauchy:expand expects a shape table", 3)
+  end
+  return HalfCauchy.new(self.scale:expand(batch_shape))
+end
+
+function Weibull:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Weibull:expand expects a shape table", 3)
+  end
+  return Weibull.new(self.scale:expand(batch_shape),
+    self.concentration:expand(batch_shape))
+end
+
+function Pareto:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Pareto:expand expects a shape table", 3)
+  end
+  return Pareto.new(self.scale:expand(batch_shape),
+    self.alpha:expand(batch_shape))
+end
+
+function StudentT:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("StudentT:expand expects a shape table", 3)
+  end
+  return StudentT.new(self.df:expand(batch_shape))
+end
+
 -- Generalized Pareto ---------------------------------------------------------
 
 local GeneralizedPareto = {}
