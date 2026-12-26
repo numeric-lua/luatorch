@@ -3706,6 +3706,44 @@ function VonMises:rsample(shape) return self:sample(shape) end
 function Pareto:rsample(shape) return self:sample(shape) end
 function ContinuousBernoulli:rsample(shape) return self:sample(shape) end
 
+function Normal:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Normal:expand expects a shape table", 3)
+  end
+  return Normal.new(self.loc:expand(batch_shape),
+    self.scale:expand(batch_shape))
+end
+
+function Uniform:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Uniform:expand expects a shape table", 3)
+  end
+  return Uniform.new(self.low:expand(batch_shape),
+    self.high:expand(batch_shape))
+end
+
+function Bernoulli:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Bernoulli:expand expects a shape table", 3)
+  end
+  return Bernoulli.new(self.probs:expand(batch_shape))
+end
+
+function Exponential:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Exponential:expand expects a shape table", 3)
+  end
+  return Exponential.new(self.rate:expand(batch_shape))
+end
+
+function Laplace:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Laplace:expand expects a shape table", 3)
+  end
+  return Laplace.new(self.loc:expand(batch_shape),
+    self.scale:expand(batch_shape))
+end
+
 -- Generalized Pareto ---------------------------------------------------------
 
 local GeneralizedPareto = {}

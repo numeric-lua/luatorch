@@ -58,7 +58,9 @@ All notable changes to luatorch are recorded here. The format follows
   `MixtureSameFamilyConstraint` combinators;
 - `lower_cholesky`/`corr_cholesky`/`positive_definite`/`positive_semidefinite`
   checks now validate triangularity, diagonal/norm positivity, symmetry, and
-  eigenvalues.
+  eigenvalues;
+- `Normal`/`Uniform`/`Bernoulli`/`Exponential`/`Laplace:expand(batch_shape)`
+  add batch-shape expansion methods.
 
 ### Tests
 
@@ -110,7 +112,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_constraints_combinators.lua` covers is_dependent,
   lower_triangular, cat, stack, MixtureSameFamilyConstraint, and validation;
 - `tests/test_constraints_matrix_checks.lua` covers lower_cholesky,
-  corr_cholesky, positive_definite/semidefinite checks, and dtypes.
+  corr_cholesky, positive_definite/semidefinite checks, and dtypes;
+- `tests/test_distribution_expand_methods.lua` covers Normal/Uniform/Bernoulli/
+  Exponential/Laplace expand, shapes, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 

@@ -1018,7 +1018,8 @@ InverseGamma add distributions; constraints, transform_to, and biject_to map
 constraint regions to transforms; register_kl adds a custom KL registry, and
 constraints also provide is_dependent, lower_triangular, cat, stack,
 MixtureSameFamilyConstraint, and full lower_cholesky/corr_cholesky/
-positive_definite/positive_semidefinite checks. Explicit multi-dimensional sample shapes are honored by univariate
+positive_definite/positive_semidefinite checks. Normal, Uniform, Bernoulli,
+Exponential, and Laplace expose expand(batch_shape). Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.
