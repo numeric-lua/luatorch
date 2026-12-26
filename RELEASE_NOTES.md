@@ -1,3 +1,59 @@
+# luatorch 0.140.0
+
+- **Distributions, sampling, and constraints.** `Uniform`/`Gumbel`/`LogNormal`/
+  `Independent`/`TransformedDistribution:rsample` and `Laplace`/`Cauchy`/
+  `HalfNormal`/`MultivariateNormal`/`LowRankMultivariateNormal:rsample`,
+  `Exponential`/`HalfCauchy`/`RelaxedBernoulli`/`RelaxedOneHotCategorical`/
+  `ExpRelaxedCategorical:rsample`, and `Beta`/`Dirichlet`/`Gamma`/`StudentT`/
+  `Weibull`/`FisherSnedecor`/`Kumaraswamy`/`VonMises`/`Pareto`/
+  `ContinuousBernoulli:rsample` add reparameterized sampling aliases;
+  explicit multi-dimensional sample shapes now work for `Cauchy`/`Exponential`/
+  `Geometric`/`Laplace`/`LogNormal`/`HalfNormal`/`HalfCauchy`/`Weibull`/
+  `Pareto`/relaxed categoricals, `Normal` preserves dtype, and batched
+  `CorrCholeskyTransform` inverse shapes are fixed; `Categorical`/
+  `OneHotCategorical` accept explicit sample shapes (including batched probs)
+  and sample-shape validation rejects non-integer/negative dims;
+  `GeneralizedPareto` and `InverseGamma` distributions plus `constraints`,
+  `transform_to`, and `biject_to` add distribution and constraint APIs;
+  `register_kl` adds a custom KL registry and constraints gain `dependent`,
+  `one_hot`, `multinomial`, integer, `square`, and `symmetric` checks,
+  `is_dependent`/`lower_triangular`/`cat`/`stack`/
+  `MixtureSameFamilyConstraint` combinators, and stricter
+  `lower_cholesky`/`corr_cholesky`/`positive_definite`/
+  `positive_semidefinite` validation; `Normal`/`Uniform`/`Bernoulli`/
+  `Exponential`/`Laplace`/`Beta`/`Gamma`/`Gumbel`/`Cauchy`/`LogNormal`/
+  `HalfNormal`/`HalfCauchy`/`Weibull`/`Pareto`/`StudentT`/`Chi2`/`Geometric`/
+  `NegativeBinomial`/`Poisson`/`ContinuousBernoulli`/`Binomial`/
+  `FisherSnedecor`/`Kumaraswamy`/`VonMises`/`RelaxedBernoulli:expand` add
+  batch-shape expansion methods;
+- **In-place arithmetic, unary, logical, and special methods.**
+  `Tensor:truediv_`/`matmul_`/`addr_`/`rsub_`/`rdiv_` add in-place arithmetic;
+  `Tensor:detach_` and in-place `asinh_`/`acosh_`/`atanh_`/`arcsin_` plus
+  `arccos_`/`arctan_`/`arcsinh_`/`arccosh_`/`arctanh_` add in-place unary
+  operations; `Tensor:erfcx_`/`expit_`/`negative_`/`logaddexp_`/`logaddexp2_`
+  add in-place special-function helpers; `torch.logical_and_`/`logical_or_`/
+  `logical_xor_`/`logical_not_` and `torch.radd` add top-level logical and
+  reverse-add aliases; `torch.rmul`/`rdiv` extend reverse arithmetic;
+- **Aliases and math helpers.** `torch.arcsinh`/`arccosh`/`arctanh` aliases,
+  Tensor methods, and `Tensor:hypot_` add inverse-hyperbolic and in-place hypot
+  helpers; `torch.eigh`/`householder_product`/`inv`, `Tensor:inv`, and
+  `Tensor:is_inference` add eigen/inverse/predicate helpers; `LogisticNormal`,
+  `OneHotCategoricalStraightThrough`, and two-argument transform log-det
+  propagation extend arithmetic and distributions;
+- **Attention.** `F.multi_head_attention_forward` honors `bias_k`/`bias_v`,
+  `add_zero_attn`, `static_k`/`static_v`, and pads attention/key-padding masks
+  for appended key/value positions;
+- **Sorting and reduce-scatter.** `Tensor:searchsorted`/`bucketize`, in-place
+  `scatter_reduce_`/`index_reduce_`, `torch.scatter_reduce_`,
+  `torch.index_reduce_`, and `unsafe_split`/`unsafe_chunk`/
+  `unsafe_split_with_sizes` (top-level and Tensor methods) add sorting,
+  reduce-scatter, and split aliases;
+- **Optimizer hooks.** `Optimizer:register_step_pre_hook` and
+  `register_step_post_hook` add removable hooks around optimizer steps;
+  `Optimizer:register_state_dict_pre_hook`/`post_hook` and
+  `register_load_state_dict_pre_hook`/`post_hook` add state serialization hooks;
+- 29 new test files cover the additions above.
+
 # luatorch 0.139.0
 
 - **Distributions and KL.** `kl_divergence` gains ClosedForms for
