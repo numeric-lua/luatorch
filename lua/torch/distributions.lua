@@ -3744,6 +3744,46 @@ function Laplace:expand(batch_shape)
     self.scale:expand(batch_shape))
 end
 
+function Beta:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Beta:expand expects a shape table", 3)
+  end
+  return Beta.new(self.concentration1:expand(batch_shape),
+    self.concentration0:expand(batch_shape))
+end
+
+function Gamma:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Gamma:expand expects a shape table", 3)
+  end
+  return Gamma.new(self.concentration:expand(batch_shape),
+    self.rate:expand(batch_shape))
+end
+
+function Gumbel:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Gumbel:expand expects a shape table", 3)
+  end
+  return Gumbel.new(self.loc:expand(batch_shape),
+    self.scale:expand(batch_shape))
+end
+
+function Cauchy:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Cauchy:expand expects a shape table", 3)
+  end
+  return Cauchy.new(self.loc:expand(batch_shape),
+    self.scale:expand(batch_shape))
+end
+
+function LogNormal:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("LogNormal:expand expects a shape table", 3)
+  end
+  return LogNormal.new(self.loc:expand(batch_shape),
+    self.scale:expand(batch_shape))
+end
+
 -- Generalized Pareto ---------------------------------------------------------
 
 local GeneralizedPareto = {}

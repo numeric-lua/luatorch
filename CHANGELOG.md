@@ -60,7 +60,9 @@ All notable changes to luatorch are recorded here. The format follows
   checks now validate triangularity, diagonal/norm positivity, symmetry, and
   eigenvalues;
 - `Normal`/`Uniform`/`Bernoulli`/`Exponential`/`Laplace:expand(batch_shape)`
-  add batch-shape expansion methods.
+  add batch-shape expansion methods;
+- `Beta`/`Gamma`/`Gumbel`/`Cauchy`/`LogNormal:expand(batch_shape)` add more
+  batch-shape expansion methods.
 
 ### Tests
 
@@ -114,7 +116,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_constraints_matrix_checks.lua` covers lower_cholesky,
   corr_cholesky, positive_definite/semidefinite checks, and dtypes;
 - `tests/test_distribution_expand_methods.lua` covers Normal/Uniform/Bernoulli/
-  Exponential/Laplace expand, shapes, dtypes, and validation.
+  Exponential/Laplace expand, shapes, dtypes, and validation;
+- `tests/test_distribution_expand_methods2.lua` covers Beta/Gamma/Gumbel/
+  Cauchy/LogNormal expand, shapes, dtypes, and validation.
 
 ## [0.139.0] — 2026-12-23
 
