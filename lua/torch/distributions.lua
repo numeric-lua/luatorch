@@ -3857,6 +3857,46 @@ function ContinuousBernoulli:expand(batch_shape)
   return ContinuousBernoulli.new(self.probs:expand(batch_shape))
 end
 
+function Binomial:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Binomial:expand expects a shape table", 3)
+  end
+  return Binomial.new(self.total_count:expand(batch_shape),
+    self.probs:expand(batch_shape))
+end
+
+function FisherSnedecor:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("FisherSnedecor:expand expects a shape table", 3)
+  end
+  return FisherSnedecor.new(self.df1:expand(batch_shape),
+    self.df2:expand(batch_shape))
+end
+
+function Kumaraswamy:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Kumaraswamy:expand expects a shape table", 3)
+  end
+  return Kumaraswamy.new(self.concentration1:expand(batch_shape),
+    self.concentration0:expand(batch_shape))
+end
+
+function VonMises:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("VonMises:expand expects a shape table", 3)
+  end
+  return VonMises.new(self.loc:expand(batch_shape),
+    self.concentration:expand(batch_shape))
+end
+
+function RelaxedBernoulli:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("RelaxedBernoulli:expand expects a shape table", 3)
+  end
+  return RelaxedBernoulli.new(self.temperature:expand(batch_shape),
+    self.probs:expand(batch_shape))
+end
+
 -- Generalized Pareto ---------------------------------------------------------
 
 local GeneralizedPareto = {}
