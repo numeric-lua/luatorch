@@ -3680,6 +3680,352 @@ function VonMises:rsample(shape) return self:sample(shape) end
 function Pareto:rsample(shape) return self:sample(shape) end
 function ContinuousBernoulli:rsample(shape) return self:sample(shape) end
 
+-- Generalized Pareto ---------------------------------------------------------
+
+local GeneralizedPareto = {}
+GeneralizedPareto.__index = GeneralizedPareto
+GeneralizedPareto.__name = "GeneralizedPareto"
+
+function GeneralizedPareto.new(loc, scale, concentration)
+  local torch = get_torch()
+  loc = as_tensor(loc, "GeneralizedPareto loc")
+  scale = as_tensor(scale, "GeneralizedPareto scale")
+  concentration = as_tensor(concentration,
+    "GeneralizedPareto concentration")
+  if scale:min():item() <= 0 then
+    error("GeneralizedPareto scale must be positive", 3)
+  end
+  return setmetatable({ loc = loc, scale = scale,
+    concentration = concentration }, GeneralizedPareto)
+end
+
+function GeneralizedPareto:_z(value)
+  return as_tensor(value, "GeneralizedPareto value"):sub(self.loc)
+    :div(self.scale)
+end
+
+function GeneralizedPareto:rsample(shape)
+  local torch = get_torch()
+  local target = distribution_sample_shape(shape, self.loc:sizes())
+  local uniform = torch.rand(target, { dtype = self.loc:dtype() })
+  return self:icdf(uniform)
+end
+GeneralizedPareto.sample = GeneralizedPareto.rsample
+
+function GeneralizedPareto:log_prob(value)
+  local torch = get_torch()
+  local z = self:_z(value)
+  if z:min():item() < 0 then
+    error("GeneralizedPareto support requires value >= loc", 3)
+  end
+  local conc = self.concentration
+  local equal_zero = conc:eq(0)
+  local safe = torch.where(equal_zero, torch.ones_like(conc), conc)
+  local nonzero = safe:reciprocal():add(1):mul(
+    safe:mul(z):add(1):log())
+  local term = torch.where(equal_zero, z, nonzero)
+  return self.scale:log():neg():sub(term)
+end
+
+function GeneralizedPareto:cdf(value)
+  local torch = get_torch()
+  local z = self:_z(value)
+  if z:min():item() < 0 then
+    error("GeneralizedPareto support requires value >= loc", 3)
+  end
+  local conc = self.concentration
+  local equal_zero = conc:eq(0)
+  local safe = torch.where(equal_zero, torch.ones_like(conc), conc)
+  local base = safe:mul(z):add(1)
+  local nonzero = torch.ones_like(base):sub(
+    base:pow(safe:reciprocal():neg()))
+  local zero = torch.exp(z:neg()):neg():add(1)
+  return torch.where(equal_zero, zero, nonzero)
+end
+
+function GeneralizedPareto:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "GeneralizedPareto quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("GeneralizedPareto icdf expects quantiles in [0, 1]", 3)
+  end
+  local conc = self.concentration
+  local equal_zero = conc:eq(0)
+  local safe = torch.where(equal_zero, torch.ones_like(conc), conc)
+  local one_minus = value:neg():add(1)
+  local nonzero = one_minus:pow(safe:neg()):sub(1):div(safe)
+  local zero = one_minus:log():neg()
+  local scaled = torch.where(equal_zero, zero, nonzero)
+  return self.loc:add(self.scale:mul(scaled))
+end
+
+function GeneralizedPareto:mean()
+  local torch = get_torch()
+  local conc = self.concentration
+  local finite = self.loc:add(self.scale:div(conc:neg():add(1)))
+  local mask = conc:lt(1)
+  return torch.where(mask, finite,
+    torch.full_like(finite, math.huge))
+end
+
+function GeneralizedPareto:variance()
+  local torch = get_torch()
+  local conc = self.concentration
+  local one_minus = conc:neg():add(1)
+  local finite = self.scale:pow(2):div(
+    one_minus:pow(2):mul(conc:mul(-2):add(1)))
+  local mask = conc:lt(0.5)
+  return torch.where(mask, finite,
+    torch.full_like(finite, math.huge))
+end
+
+function GeneralizedPareto:entropy()
+  return self.scale:log():add(self.concentration):add(1)
+end
+
+M.GeneralizedPareto = function(loc, scale, concentration)
+  return GeneralizedPareto.new(loc, scale, concentration)
+end
+
+-- Inverse Gamma --------------------------------------------------------------
+
+local InverseGamma = {}
+InverseGamma.__index = InverseGamma
+InverseGamma.__name = "InverseGamma"
+
+function InverseGamma.new(concentration, rate)
+  local base = Gamma.new(concentration, rate)
+  local transform = transforms.PowerTransform(-1)
+  local dist = TransformedDistribution.new(base, { transform })
+  return setmetatable({
+    concentration = base.concentration,
+    rate = base.rate,
+    base_distribution = base,
+    transform = transform,
+    dist = dist,
+  }, InverseGamma)
+end
+
+function InverseGamma:sample(shape)
+  return self.transform.forward(self.base_distribution:sample(shape))
+end
+InverseGamma.rsample = InverseGamma.sample
+
+function InverseGamma:log_prob(value)
+  return self.dist:log_prob(value)
+end
+
+function InverseGamma:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "InverseGamma value")
+  return self.base_distribution:cdf(value:reciprocal()):neg():add(1)
+end
+
+function InverseGamma:mean()
+  local torch = get_torch()
+  local result = self.rate:div(self.concentration:sub(1))
+  return torch.where(self.concentration:gt(1), result,
+    torch.full_like(result, math.huge))
+end
+
+function InverseGamma:variance()
+  local torch = get_torch()
+  local result = self.rate:pow(2):div(
+    self.concentration:sub(1):pow(2):mul(self.concentration:sub(2)))
+  return torch.where(self.concentration:gt(2), result,
+    torch.full_like(result, math.huge))
+end
+
+function InverseGamma:mode()
+  return self.rate:div(self.concentration:add(1))
+end
+
+function InverseGamma:entropy()
+  local torch = get_torch()
+  return self.concentration:add(self.rate:log())
+    :add(torch.lgamma(self.concentration))
+    :sub(self.concentration:add(1):mul(torch.digamma(self.concentration)))
+end
+
+M.InverseGamma = function(concentration, rate)
+  return InverseGamma.new(concentration, rate)
+end
+
+-- Constraints and transform_to ----------------------------------------------
+
+local constraints = {}
+
+local function constraint(name, check, event_dim, is_discrete)
+  local wrapped = function(a, b)
+    local value = b
+    if value == nil then value = a end
+    return check(value)
+  end
+  return { __name = name, check = wrapped, event_dim = event_dim or 0,
+    is_discrete = is_discrete or false }
+end
+
+local function bool_ones(value)
+  local torch = get_torch()
+  return torch.ones(value:sizes(), { dtype = torch.bool })
+end
+
+constraints.real = constraint("real", function(value)
+  return bool_ones(value)
+end)
+constraints.real_vector = constraint("real_vector", function(value)
+  return bool_ones(value:sum(-1))
+end, 1)
+constraints.positive = constraint("positive", function(value)
+  return value:gt(0)
+end)
+constraints.nonnegative = constraint("nonnegative", function(value)
+  return value:ge(0)
+end)
+constraints.unit_interval = constraint("unit_interval", function(value)
+  return value:ge(0):logical_and(value:le(1))
+end)
+constraints.boolean = constraint("boolean", function(value)
+  return value:eq(0):logical_or(value:eq(1))
+end, 0, true)
+constraints.simplex = constraint("simplex", function(value)
+  return value:ge(0):all(-1):logical_and(
+    value:sum(-1):sub(1):abs():lt(1e-6))
+end, 1)
+constraints.corr_cholesky = constraint("corr_cholesky", function(value)
+  return bool_ones(value:sum(-1):sum(-1))
+end, 2)
+constraints.lower_cholesky = constraint("lower_cholesky", function(value)
+  return bool_ones(value:sum(-1):sum(-1))
+end, 2)
+constraints.positive_definite = constraint("positive_definite", function(value)
+  return bool_ones(value:sum(-1):sum(-1))
+end, 2)
+constraints.positive_semidefinite =
+  constraint("positive_semidefinite", function(value)
+    return bool_ones(value:sum(-1):sum(-1))
+  end, 2)
+local function bounded_constraint(name, check, lower, upper, event_dim,
+    is_discrete)
+  local result = constraint(name, check, event_dim, is_discrete)
+  result.lower = lower
+  result.upper = upper
+  return result
+end
+constraints.integer_interval = function(lower, upper)
+  return bounded_constraint("integer_interval", function(value)
+    local integer = value:eq(value:trunc())
+    return integer:logical_and(value:ge(lower)):logical_and(value:le(upper))
+  end, lower, upper, 0, true)
+end
+constraints.interval = function(lower, upper)
+  return bounded_constraint("interval", function(value)
+    return value:ge(lower):logical_and(value:le(upper))
+  end, lower, upper)
+end
+constraints.half_open_interval = function(lower, upper)
+  return bounded_constraint("half_open_interval", function(value)
+    return value:ge(lower):logical_and(value:lt(upper))
+  end, lower, upper)
+end
+constraints.greater_than = function(lower)
+  return bounded_constraint("greater_than", function(value)
+    return value:gt(lower)
+  end, lower, nil)
+end
+constraints.greater_than_eq = function(lower)
+  return bounded_constraint("greater_than_eq", function(value)
+    return value:ge(lower)
+  end, lower, nil)
+end
+constraints.less_than = function(upper)
+  return bounded_constraint("less_than", function(value)
+    return value:lt(upper)
+  end, nil, upper)
+end
+constraints.independent = function(base, ndims)
+  return {
+    __name = "independent",
+    base = base,
+    reinterpreted_batch_ndims = ndims,
+    event_dim = (base.event_dim or 0) + ndims,
+    check = function(value) return base.check(value) end,
+  }
+end
+
+local function affine_exp_transform(lower)
+  local torch = get_torch()
+  local exp = transforms.ExpTransform()
+  local affine = transforms.AffineTransform(lower, 1)
+  return {
+    forward = function(x) return affine.forward(exp.forward(x)) end,
+    inverse = function(y) return exp.inverse(affine.inverse(y)) end,
+    log_abs_det_jacobian = function(x)
+      return exp.log_abs_det_jacobian(x)
+        :add(affine.log_abs_det_jacobian(exp.forward(x)))
+    end,
+  }
+end
+
+local function affine_sigmoid_transform(lower, upper)
+  local torch = get_torch()
+  local sigmoid = transforms.SigmoidTransform()
+  local width
+  if torch.is_tensor(lower) then
+    width = torch.is_tensor(upper) and upper:sub(lower) or
+      upper - lower:item()
+  elseif torch.is_tensor(upper) then
+    width = upper:sub(lower)
+  else
+    width = upper - lower
+  end
+  local affine = transforms.AffineTransform(lower, width)
+  return {
+    forward = function(x) return affine.forward(sigmoid.forward(x)) end,
+    inverse = function(y) return sigmoid.inverse(affine.inverse(y)) end,
+    log_abs_det_jacobian = function(x)
+      return sigmoid.log_abs_det_jacobian(x)
+        :add(affine.log_abs_det_jacobian(sigmoid.forward(x)))
+    end,
+  }
+end
+
+local function transform_to(constraint_value)
+  if type(constraint_value) ~= "table" then
+    error("transform_to expects a constraint", 3)
+  end
+  local name = constraint_value.__name
+  if name == "real" or name == "real_vector" then
+    return transforms.IdentityTransform()
+  elseif name == "positive" or name == "nonnegative" then
+    return transforms.ExpTransform()
+  elseif name == "unit_interval" then
+    return transforms.SigmoidTransform()
+  elseif name == "simplex" then
+    return transforms.StickBreakingTransform()
+  elseif name == "corr_cholesky" then
+    return transforms.CorrCholeskyTransform()
+  elseif name == "lower_cholesky" then
+    return transforms.LowerCholeskyTransform()
+  elseif name == "greater_than" or name == "greater_than_eq" then
+    return affine_exp_transform(constraint_value.lower or 0)
+  elseif name == "interval" or name == "half_open_interval" then
+    return affine_sigmoid_transform(constraint_value.lower or 0,
+      constraint_value.upper or 1)
+  elseif name == "independent" then
+    return transform_to(constraint_value.base)
+  end
+  error("transform_to: unsupported constraint " .. tostring(name), 3)
+end
+
+local function biject_to(constraint_value)
+  return transform_to(constraint_value)
+end
+
+M.constraints = constraints
+M.transform_to = transform_to
+M.biject_to = biject_to
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end

@@ -1013,7 +1013,9 @@ LogNormal, Independent, TransformedDistribution, Laplace, Cauchy, HalfNormal,
 MultivariateNormal, LowRankMultivariateNormal, Exponential, HalfCauchy,
 RelaxedBernoulli, RelaxedOneHotCategorical, ExpRelaxedCategorical, Beta,
 Dirichlet, Gamma, StudentT, Weibull, FisherSnedecor, Kumaraswamy, VonMises,
-Pareto, and ContinuousBernoulli expose rsample. Explicit multi-dimensional sample shapes are honored by univariate
+Pareto, and ContinuousBernoulli expose rsample. GeneralizedPareto and
+InverseGamma add distributions; constraints, transform_to, and biject_to map
+constraint regions to transforms. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

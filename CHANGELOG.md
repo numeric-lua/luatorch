@@ -49,7 +49,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.index_reduce_` and `unsafe_split`/`unsafe_chunk`/`unsafe_split_with_sizes`
   (top-level and Tensor methods) add reduce-scatter and split aliases;
 - `FisherSnedecor`/`Kumaraswamy`/`VonMises`/`Pareto`/`ContinuousBernoulli:rsample`
-  add reparameterized sampling aliases.
+  add reparameterized sampling aliases;
+- `GeneralizedPareto` and `InverseGamma` distributions plus `constraints`,
+  `transform_to`, and `biject_to` add distribution and constraint APIs.
 
 ### Tests
 
@@ -93,7 +95,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_unsafe_split_index_reduce.lua` covers index_reduce_ and unsafe
   split/chunk aliases, dtypes, and validation;
 - `tests/test_rsample_methods_more4.lua` covers FisherSnedecor/Kumaraswamy/
-  VonMises/Pareto/ContinuousBernoulli rsample, shapes, and dtypes.
+  VonMises/Pareto/ContinuousBernoulli rsample, shapes, and dtypes;
+- `tests/test_gpd_invgamma_constraints.lua` covers GeneralizedPareto,
+  InverseGamma, constraint checks, transform_to/biject_to, and validation.
 
 ## [0.139.0] — 2026-12-23
 
