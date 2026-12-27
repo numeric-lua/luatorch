@@ -26,7 +26,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `InverseGamma`/`RelaxedBernoulli`/`LKJCholesky`/`Wishart`/`LogisticNormal`
   expose support, batch_shape, and event_shape;
 - `FisherSnedecor`/`Kumaraswamy`/`VonMises`/`RelaxedOneHotCategorical`/
-  `MultivariateNormal` expose support, batch_shape, and event_shape.
+  `MultivariateNormal` expose support, batch_shape, and event_shape;
+- `GeneralizedPareto`/`LowRankMultivariateNormal`/`ExpRelaxedCategorical`/
+  `Independent`/`MixtureSameFamily` expose support and shape metadata.
 
 ### Tests
 
@@ -47,7 +49,10 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_support_batch_shape6.lua` covers InverseGamma/
   RelaxedBernoulli/LKJCholesky/Wishart/LogisticNormal metadata;
 - `tests/test_distribution_support_batch_shape7.lua` covers FisherSnedecor/
-  Kumaraswamy/VonMises/RelaxedOneHotCategorical/MultivariateNormal metadata.
+  Kumaraswamy/VonMises/RelaxedOneHotCategorical/MultivariateNormal metadata;
+- `tests/test_distribution_support_batch_shape8.lua` covers GeneralizedPareto/
+  LowRankMultivariateNormal/ExpRelaxedCategorical/Independent/MixtureSameFamily
+  metadata.
 
 ## [0.140.0] — 2026-12-26
 

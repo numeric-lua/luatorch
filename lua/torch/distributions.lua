@@ -4890,6 +4890,86 @@ function MultivariateNormal:event_shape()
   return { sizes[#sizes] }
 end
 
+function GeneralizedPareto:support()
+  local torch = get_torch()
+  local lower = self.loc
+  local upper = torch.where(self.concentration:lt(0),
+    lower:sub(self.scale:div(self.concentration)),
+    torch.full_like(lower, math.huge))
+  return constraints.interval(lower, upper)
+end
+function GeneralizedPareto:batch_shape()
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(self.loc:sizes(),
+    self.scale:sizes(), self.concentration:sizes())
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function GeneralizedPareto:event_shape() return {} end
+
+function LowRankMultivariateNormal:support() return constraints.real_vector end
+function LowRankMultivariateNormal:batch_shape()
+  return distribution_batch_prefix(self.loc, 1)
+end
+function LowRankMultivariateNormal:event_shape()
+  local sizes = self.loc:sizes()
+  return { sizes[#sizes] }
+end
+
+function ExpRelaxedCategorical:support() return constraints.real_vector end
+function ExpRelaxedCategorical:batch_shape()
+  return distribution_batch_prefix(self.probs, 1)
+end
+function ExpRelaxedCategorical:event_shape()
+  return distribution_event_suffix(self.probs, 1)
+end
+
+function Independent:support()
+  if self.base.support ~= nil then return self.base:support() end
+  return constraints.real
+end
+function Independent:batch_shape()
+  if self.base.batch_shape ~= nil then
+    local base_shape = self.base:batch_shape()
+    local result = {}
+    local keep = #base_shape - self.reinterpreted_batch_ndims
+    for i = 1, keep do result[i] = base_shape[i] end
+    return result
+  end
+  return {}
+end
+function Independent:event_shape()
+  local result = {}
+  if self.base.batch_shape ~= nil then
+    local base_shape = self.base:batch_shape()
+    local start = #base_shape - self.reinterpreted_batch_ndims + 1
+    for i = start, #base_shape do result[#result + 1] = base_shape[i] end
+  end
+  if self.base.event_shape ~= nil then
+    for _, size in ipairs(self.base:event_shape()) do
+      result[#result + 1] = size
+    end
+  end
+  return result
+end
+
+function MixtureSameFamily:support()
+  if self.component_distribution.support ~= nil then
+    return self.component_distribution:support()
+  end
+  return constraints.real
+end
+function MixtureSameFamily:batch_shape()
+  return distribution_batch_prefix(self.mixture_distribution.probs, 1)
+end
+function MixtureSameFamily:event_shape()
+  if self.component_distribution.event_shape ~= nil then
+    return self.component_distribution:event_shape()
+  end
+  return {}
+end
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end
