@@ -4681,6 +4681,53 @@ function StudentT:batch_shape()
 end
 function StudentT:event_shape() return {} end
 
+function Chi2:support() return constraints.positive end
+function Chi2:batch_shape()
+  local sizes = self.df:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Chi2:event_shape() return {} end
+
+function Geometric:support() return constraints.nonnegative_integer end
+function Geometric:batch_shape()
+  local sizes = self.probs:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Geometric:event_shape() return {} end
+
+function Poisson:support() return constraints.nonnegative_integer end
+function Poisson:batch_shape()
+  local sizes = self.rate:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Poisson:event_shape() return {} end
+
+function NegativeBinomial:support() return constraints.nonnegative_integer end
+function NegativeBinomial:batch_shape()
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(self.total_count:sizes(),
+    self.probs:sizes())
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function NegativeBinomial:event_shape() return {} end
+
+function ContinuousBernoulli:support() return constraints.unit_interval end
+function ContinuousBernoulli:batch_shape()
+  local sizes = self.probs:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function ContinuousBernoulli:event_shape() return {} end
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end

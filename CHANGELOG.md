@@ -18,7 +18,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Beta`/`Cauchy`/`Laplace`/`LogNormal`/`Gumbel` also expose support,
   batch_shape, and event_shape;
 - `HalfNormal`/`HalfCauchy`/`Weibull`/`Pareto`/`StudentT` also expose support,
-  batch_shape, and event_shape.
+  batch_shape, and event_shape;
+- `Chi2`/`Geometric`/`Poisson`/`NegativeBinomial`/`ContinuousBernoulli` expose
+  support, batch_shape, and event_shape.
 
 ### Tests
 
@@ -31,7 +33,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_support_batch_shape2.lua` covers Beta/Cauchy/Laplace/
   LogNormal/Gumbel support, batch_shape, event_shape, and expand reflection;
 - `tests/test_distribution_support_batch_shape3.lua` covers HalfNormal/
-  HalfCauchy/Weibull/Pareto/StudentT support and shape metadata.
+  HalfCauchy/Weibull/Pareto/StudentT support and shape metadata;
+- `tests/test_distribution_support_batch_shape4.lua` covers Chi2/Geometric/
+  Poisson/NegativeBinomial/ContinuousBernoulli metadata.
 
 ## [0.140.0] — 2026-12-26
 
