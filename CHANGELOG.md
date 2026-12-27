@@ -12,14 +12,18 @@ All notable changes to luatorch are recorded here. The format follows
 - `Categorical`/`OneHotCategorical`/`OneHotCategoricalStraightThrough`/
   `Dirichlet`/`ExpRelaxedCategorical:expand` add event-preserving expansion;
   Dirichlet gains batched concentration support for sample/log_prob/mean/
-  variance/entropy.
+  variance/entropy;
+- `Normal`/`Uniform`/`Bernoulli`/`Exponential`/`Gamma` expose support,
+  batch_shape, and event_shape.
 
 ### Tests
 
 - `tests/test_distribution_expand_methods6.lua` covers GeneralizedPareto/
   InverseGamma/Multinomial/RelaxedOneHotCategorical/LogisticNormal expand;
 - `tests/test_distribution_expand_methods7.lua` covers Categorical/OneHot/
-  StraightThrough/Dirichlet/ExpRelaxedCategorical expand and batched Dirichlet.
+  StraightThrough/Dirichlet/ExpRelaxedCategorical expand and batched Dirichlet;
+- `tests/test_distribution_support_batch_shape.lua` covers support checks,
+  batch_shape, event_shape, and expand reflection.
 
 ## [0.140.0] — 2026-12-26
 
