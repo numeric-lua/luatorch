@@ -22,7 +22,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Chi2`/`Geometric`/`Poisson`/`NegativeBinomial`/`ContinuousBernoulli` expose
   support, batch_shape, and event_shape;
 - `Categorical`/`OneHotCategorical`/`Dirichlet`/`Multinomial`/`Binomial` expose
-  support, batch_shape, and event_shape.
+  support, batch_shape, and event_shape;
+- `InverseGamma`/`RelaxedBernoulli`/`LKJCholesky`/`Wishart`/`LogisticNormal`
+  expose support, batch_shape, and event_shape.
 
 ### Tests
 
@@ -39,7 +41,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_support_batch_shape4.lua` covers Chi2/Geometric/
   Poisson/NegativeBinomial/ContinuousBernoulli metadata;
 - `tests/test_distribution_support_batch_shape5.lua` covers Categorical/OneHot/
-  Dirichlet/Multinomial/Binomial metadata and event shapes.
+  Dirichlet/Multinomial/Binomial metadata and event shapes;
+- `tests/test_distribution_support_batch_shape6.lua` covers InverseGamma/
+  RelaxedBernoulli/LKJCholesky/Wishart/LogisticNormal metadata.
 
 ## [0.140.0] — 2026-12-26
 

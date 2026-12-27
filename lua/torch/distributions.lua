@@ -4790,6 +4790,55 @@ function Binomial:batch_shape()
 end
 function Binomial:event_shape() return {} end
 
+function InverseGamma:support() return constraints.positive end
+function InverseGamma:batch_shape()
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(self.concentration:sizes(),
+    self.rate:sizes())
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function InverseGamma:event_shape() return {} end
+
+function RelaxedBernoulli:support() return constraints.unit_interval end
+function RelaxedBernoulli:batch_shape()
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(self.temperature:sizes(),
+    self.probs:sizes())
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function RelaxedBernoulli:event_shape() return {} end
+
+function LKJCholesky:support() return constraints.corr_cholesky end
+function LKJCholesky:batch_shape()
+  local sizes = self.concentration:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function LKJCholesky:event_shape()
+  return { self.dim, self.dim }
+end
+
+function Wishart:support() return constraints.positive_definite end
+function Wishart:batch_shape() return {} end
+function Wishart:event_shape()
+  local p = self.scale_matrix:size(1)
+  return { p, p }
+end
+
+function LogisticNormal:support() return constraints.simplex end
+function LogisticNormal:batch_shape()
+  return distribution_batch_prefix(self.loc, 1)
+end
+function LogisticNormal:event_shape()
+  local sizes = self.loc:sizes()
+  return { sizes[#sizes] + 1 }
+end
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end
