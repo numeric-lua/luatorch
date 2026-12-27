@@ -1022,7 +1022,9 @@ positive_definite/positive_semidefinite checks. Normal, Uniform, Bernoulli,
 Exponential, Laplace, Beta, Gamma, Gumbel, Cauchy, LogNormal, HalfNormal,
 HalfCauchy, Weibull, Pareto, StudentT, Chi2, Geometric, NegativeBinomial,
 Poisson, ContinuousBernoulli, Binomial, FisherSnedecor, Kumaraswamy, VonMises,
-and RelaxedBernoulli expose expand(batch_shape). Explicit multi-dimensional sample shapes are honored by univariate
+and RelaxedBernoulli expose expand(batch_shape); GeneralizedPareto,
+InverseGamma, Multinomial, RelaxedOneHotCategorical, and LogisticNormal also
+support expand (preserving event dimensions). Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

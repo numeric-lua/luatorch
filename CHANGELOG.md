@@ -3,6 +3,18 @@
 All notable changes to luatorch are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### Added
+
+- `GeneralizedPareto`/`InverseGamma`/`Multinomial`/`RelaxedOneHotCategorical`/
+  `LogisticNormal:expand` add batch expansion preserving event dimensions.
+
+### Tests
+
+- `tests/test_distribution_expand_methods6.lua` covers GeneralizedPareto/
+  InverseGamma/Multinomial/RelaxedOneHotCategorical/LogisticNormal expand.
+
 ## [0.140.0] — 2026-12-26
 
 ### Added

@@ -3706,6 +3706,13 @@ function VonMises:rsample(shape) return self:sample(shape) end
 function Pareto:rsample(shape) return self:sample(shape) end
 function ContinuousBernoulli:rsample(shape) return self:sample(shape) end
 
+local function expand_event_param(param, batch_shape, event_dims)
+  local target = {}
+  for i = 1, #batch_shape do target[i] = batch_shape[i] end
+  for _ = 1, event_dims do target[#target + 1] = -1 end
+  return param:expand(target)
+end
+
 function Normal:expand(batch_shape)
   if type(batch_shape) ~= "table" then
     error("Normal:expand expects a shape table", 3)
@@ -3897,6 +3904,33 @@ function RelaxedBernoulli:expand(batch_shape)
     self.probs:expand(batch_shape))
 end
 
+
+function Multinomial:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Multinomial:expand expects a shape table", 3)
+  end
+  return Multinomial.new(expand_event_param(self.total_count, batch_shape, 0),
+    expand_event_param(self.probs, batch_shape, 1))
+end
+
+function RelaxedOneHotCategorical:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("RelaxedOneHotCategorical:expand expects a shape table", 3)
+  end
+  return RelaxedOneHotCategorical.new(
+    expand_event_param(self.temperature, batch_shape, 0),
+    expand_event_param(self.probs, batch_shape, 1))
+end
+
+function LogisticNormal:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("LogisticNormal:expand expects a shape table", 3)
+  end
+  return LogisticNormal.new(
+    expand_event_param(self.loc, batch_shape, 1),
+    expand_event_param(self.scale, batch_shape, 1))
+end
+
 -- Generalized Pareto ---------------------------------------------------------
 
 local GeneralizedPareto = {}
@@ -4000,6 +4034,15 @@ function GeneralizedPareto:entropy()
   return self.scale:log():add(self.concentration):add(1)
 end
 
+function GeneralizedPareto:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("GeneralizedPareto:expand expects a shape table", 3)
+  end
+  return GeneralizedPareto.new(self.loc:expand(batch_shape),
+    self.scale:expand(batch_shape),
+    self.concentration:expand(batch_shape))
+end
+
 M.GeneralizedPareto = function(loc, scale, concentration)
   return GeneralizedPareto.new(loc, scale, concentration)
 end
@@ -4062,6 +4105,14 @@ function InverseGamma:entropy()
   return self.concentration:add(self.rate:log())
     :add(torch.lgamma(self.concentration))
     :sub(self.concentration:add(1):mul(torch.digamma(self.concentration)))
+end
+
+function InverseGamma:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("InverseGamma:expand expects a shape table", 3)
+  end
+  return InverseGamma.new(self.concentration:expand(batch_shape),
+    self.rate:expand(batch_shape))
 end
 
 M.InverseGamma = function(concentration, rate)
