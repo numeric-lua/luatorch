@@ -1862,8 +1862,8 @@ Dirichlet.__name = "Dirichlet"
 function Dirichlet.new(concentration)
   local torch = get_torch()
   concentration = as_tensor(concentration, "Dirichlet concentration")
-  if concentration:dim() ~= 1 then
-    error("Dirichlet concentration must be 1-D", 3)
+  if concentration:dim() < 1 then
+    error("Dirichlet concentration must have at least one dimension", 3)
   end
   if concentration:min():item() <= 0 then
     error("Dirichlet concentration must be positive", 3)
@@ -1883,16 +1883,22 @@ function Dirichlet:log_prob(value)
   local torch = get_torch()
   value = as_tensor(value, "Dirichlet value")
   local alpha = self.concentration
-  local total = alpha:sum()
-  local log_beta = torch.lgamma(total):sub(torch.lgamma(alpha):sum())
-  return log_beta:add(alpha:sub(1):mul(value:log()):sum())
+  local dim = alpha:dim()
+  local total = alpha:sum(dim, true)
+  local log_beta = torch.lgamma(total):sub(
+    torch.lgamma(alpha):sum(dim, true))
+  return log_beta:add(alpha:sub(1):mul(value:log()):sum(dim, true))
+    :squeeze(dim)
 end
 
-function Dirichlet:mean() return self.concentration:div(self.concentration:sum()) end
+function Dirichlet:mean()
+  local alpha = self.concentration
+  return alpha:div(alpha:sum(alpha:dim(), true))
+end
 
 function Dirichlet:variance()
   local alpha = self.concentration
-  local total = alpha:sum()
+  local total = alpha:sum(alpha:dim(), true)
   return alpha:mul(total:sub(alpha))
     :div(total:pow(2):mul(total:add(1)))
 end
@@ -1900,6 +1906,9 @@ end
 function Dirichlet:covariance()
   local torch = get_torch()
   local alpha = self.concentration
+  if alpha:dim() ~= 1 then
+    error("Dirichlet covariance supports 1-D concentration", 3)
+  end
   local count = alpha:numel()
   local total = alpha:sum()
   local result = torch.zeros(count, count, { dtype = alpha:dtype() })
@@ -1917,10 +1926,14 @@ end
 function Dirichlet:entropy()
   local torch = get_torch()
   local alpha = self.concentration
-  local total = alpha:sum()
-  local log_beta = torch.lgamma(total):sub(torch.lgamma(alpha):sum())
-  return log_beta:add(total:sub(alpha:numel()):mul(torch.special.psi(total)))
-    :sub(alpha:sub(1):mul(torch.special.psi(alpha)):sum())
+  local dim = alpha:dim()
+  local count = alpha:size(dim)
+  local total = alpha:sum(dim, true)
+  local log_beta = torch.lgamma(total):sub(
+    torch.lgamma(alpha):sum(dim, true))
+  return log_beta:add(total:sub(count):mul(torch.special.psi(total)))
+    :sub(alpha:sub(1):mul(torch.special.psi(alpha)):sum(dim, true))
+    :squeeze(dim)
 end
 
 local OneHotCategorical = {}
@@ -3929,6 +3942,45 @@ function LogisticNormal:expand(batch_shape)
   return LogisticNormal.new(
     expand_event_param(self.loc, batch_shape, 1),
     expand_event_param(self.scale, batch_shape, 1))
+end
+
+function Categorical:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Categorical:expand expects a shape table", 3)
+  end
+  return Categorical.new(expand_event_param(self.probs, batch_shape, 1))
+end
+
+function OneHotCategorical:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("OneHotCategorical:expand expects a shape table", 3)
+  end
+  return OneHotCategorical.new(
+    expand_event_param(self.probs, batch_shape, 1))
+end
+
+function OneHotCategoricalStraightThrough:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("OneHotCategoricalStraightThrough:expand expects a shape table", 3)
+  end
+  return OneHotCategoricalStraightThrough.new(
+    expand_event_param(self.probs, batch_shape, 1))
+end
+
+function Dirichlet:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Dirichlet:expand expects a shape table", 3)
+  end
+  return Dirichlet.new(expand_event_param(self.concentration, batch_shape, 1))
+end
+
+function ExpRelaxedCategorical:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("ExpRelaxedCategorical:expand expects a shape table", 3)
+  end
+  return ExpRelaxedCategorical.new(
+    expand_event_param(self.temperature, batch_shape, 0),
+    expand_event_param(self.probs, batch_shape, 1))
 end
 
 -- Generalized Pareto ---------------------------------------------------------

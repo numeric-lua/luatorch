@@ -8,12 +8,18 @@ All notable changes to luatorch are recorded here. The format follows
 ### Added
 
 - `GeneralizedPareto`/`InverseGamma`/`Multinomial`/`RelaxedOneHotCategorical`/
-  `LogisticNormal:expand` add batch expansion preserving event dimensions.
+  `LogisticNormal:expand` add batch expansion preserving event dimensions;
+- `Categorical`/`OneHotCategorical`/`OneHotCategoricalStraightThrough`/
+  `Dirichlet`/`ExpRelaxedCategorical:expand` add event-preserving expansion;
+  Dirichlet gains batched concentration support for sample/log_prob/mean/
+  variance/entropy.
 
 ### Tests
 
 - `tests/test_distribution_expand_methods6.lua` covers GeneralizedPareto/
-  InverseGamma/Multinomial/RelaxedOneHotCategorical/LogisticNormal expand.
+  InverseGamma/Multinomial/RelaxedOneHotCategorical/LogisticNormal expand;
+- `tests/test_distribution_expand_methods7.lua` covers Categorical/OneHot/
+  StraightThrough/Dirichlet/ExpRelaxedCategorical expand and batched Dirichlet.
 
 ## [0.140.0] — 2026-12-26
 
