@@ -4634,6 +4634,53 @@ function Gumbel:batch_shape()
 end
 function Gumbel:event_shape() return {} end
 
+function HalfNormal:support() return constraints.positive end
+function HalfNormal:batch_shape()
+  local sizes = self.scale:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function HalfNormal:event_shape() return {} end
+
+function HalfCauchy:support() return constraints.positive end
+function HalfCauchy:batch_shape()
+  local sizes = self.scale:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function HalfCauchy:event_shape() return {} end
+
+function Weibull:support() return constraints.positive end
+function Weibull:batch_shape()
+  local sizes = self.scale:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Weibull:event_shape() return {} end
+
+function Pareto:support()
+  return constraints.greater_than_eq(self.scale)
+end
+function Pareto:batch_shape()
+  local sizes = self.scale:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Pareto:event_shape() return {} end
+
+function StudentT:support() return constraints.real end
+function StudentT:batch_shape()
+  local sizes = self.df:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function StudentT:event_shape() return {} end
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end
