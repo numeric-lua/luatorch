@@ -4839,6 +4839,57 @@ function LogisticNormal:event_shape()
   return { sizes[#sizes] + 1 }
 end
 
+function FisherSnedecor:support() return constraints.positive end
+function FisherSnedecor:batch_shape()
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(self.df1:sizes(), self.df2:sizes())
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function FisherSnedecor:event_shape() return {} end
+
+function Kumaraswamy:support() return constraints.unit_interval end
+function Kumaraswamy:batch_shape()
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(self.concentration1:sizes(),
+    self.concentration0:sizes())
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Kumaraswamy:event_shape() return {} end
+
+function VonMises:support() return constraints.real end
+function VonMises:batch_shape()
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(self.loc:sizes(),
+    self.concentration:sizes())
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function VonMises:event_shape() return {} end
+
+function RelaxedOneHotCategorical:support()
+  return constraints.simplex
+end
+function RelaxedOneHotCategorical:batch_shape()
+  return distribution_batch_prefix(self.probs, 1)
+end
+function RelaxedOneHotCategorical:event_shape()
+  return distribution_event_suffix(self.probs, 1)
+end
+
+function MultivariateNormal:support() return constraints.real_vector end
+function MultivariateNormal:batch_shape()
+  return distribution_batch_prefix(self.loc, 1)
+end
+function MultivariateNormal:event_shape()
+  local sizes = self.loc:sizes()
+  return { sizes[#sizes] }
+end
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end
