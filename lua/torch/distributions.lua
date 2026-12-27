@@ -4589,6 +4589,51 @@ function Gamma:batch_shape()
 end
 function Gamma:event_shape() return {} end
 
+function Beta:support() return constraints.unit_interval end
+function Beta:batch_shape()
+  local sizes = self.concentration1:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Beta:event_shape() return {} end
+
+function Cauchy:support() return constraints.real end
+function Cauchy:batch_shape()
+  local sizes = self.loc:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Cauchy:event_shape() return {} end
+
+function Laplace:support() return constraints.real end
+function Laplace:batch_shape()
+  local sizes = self.loc:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Laplace:event_shape() return {} end
+
+function LogNormal:support() return constraints.positive end
+function LogNormal:batch_shape()
+  local sizes = self.loc:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function LogNormal:event_shape() return {} end
+
+function Gumbel:support() return constraints.real end
+function Gumbel:batch_shape()
+  local sizes = self.loc:sizes()
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Gumbel:event_shape() return {} end
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end
