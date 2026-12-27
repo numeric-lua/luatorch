@@ -1029,8 +1029,9 @@ Categorical, OneHotCategorical, OneHotCategoricalStraightThrough, Dirichlet
 expand (preserving event dimensions). Normal, Uniform, Bernoulli, Exponential,
 and Gamma expose support/batch_shape/event_shape; Beta, Cauchy, Laplace,
 LogNormal, Gumbel, HalfNormal, HalfCauchy, Weibull, Pareto, StudentT, Chi2,
-Geometric, Poisson, NegativeBinomial, and ContinuousBernoulli also expose
-those metadata methods. Explicit multi-dimensional sample shapes are honored by univariate
+Geometric, Poisson, NegativeBinomial, ContinuousBernoulli, Categorical,
+OneHotCategorical, Dirichlet, Multinomial, and Binomial also expose those
+metadata methods (with event shapes for event distributions). Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

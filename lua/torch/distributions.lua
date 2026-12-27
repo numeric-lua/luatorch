@@ -4728,6 +4728,68 @@ function ContinuousBernoulli:batch_shape()
 end
 function ContinuousBernoulli:event_shape() return {} end
 
+local function distribution_batch_prefix(tensor, event_dims)
+  local sizes = tensor:sizes()
+  local copy = {}
+  for i = 1, #sizes - (event_dims or 0) do copy[i] = sizes[i] end
+  return copy
+end
+
+local function distribution_event_suffix(tensor, event_dims)
+  local sizes = tensor:sizes()
+  local copy = {}
+  for i = #sizes - (event_dims or 0) + 1, #sizes do
+    copy[#copy + 1] = sizes[i]
+  end
+  return copy
+end
+
+function Categorical:support()
+  return constraints.integer_interval(1,
+    self.probs:size(self.probs:dim()))
+end
+function Categorical:batch_shape()
+  return distribution_batch_prefix(self.probs, 1)
+end
+function Categorical:event_shape() return {} end
+
+function OneHotCategorical:support() return constraints.one_hot end
+function OneHotCategorical:batch_shape()
+  return distribution_batch_prefix(self.probs, 1)
+end
+function OneHotCategorical:event_shape()
+  return distribution_event_suffix(self.probs, 1)
+end
+
+function Dirichlet:support() return constraints.simplex end
+function Dirichlet:batch_shape()
+  return distribution_batch_prefix(self.concentration, 1)
+end
+function Dirichlet:event_shape()
+  return distribution_event_suffix(self.concentration, 1)
+end
+
+function Multinomial:support() return constraints.multinomial end
+function Multinomial:batch_shape()
+  return distribution_batch_prefix(self.probs, 1)
+end
+function Multinomial:event_shape()
+  return distribution_event_suffix(self.probs, 1)
+end
+
+function Binomial:support()
+  return constraints.integer_interval(0, self.total_count:max())
+end
+function Binomial:batch_shape()
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(self.total_count:sizes(),
+    self.probs:sizes())
+  local copy = {}
+  for i = 1, #sizes do copy[i] = sizes[i] end
+  return copy
+end
+function Binomial:event_shape() return {} end
+
 M.LKJCholesky = function(dim, concentration)
   return LKJCholesky.new(dim, concentration)
 end
