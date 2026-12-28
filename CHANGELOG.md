@@ -32,7 +32,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `batch_shape` now uses full parameter broadcasting for Normal, Uniform,
   Cauchy, Laplace, LogNormal, Gumbel, Beta, Gamma, Weibull, and Pareto;
 - transforms expose codomain metadata and TransformedDistribution adds
-  support/batch_shape/event_shape/expand.
+  support/batch_shape/event_shape/expand;
+- Bernoulli/Binomial/Categorical/OneHotCategorical expose enumerate_support and
+  OneHotCategoricalStraightThrough gains rsample.
 
 ### Tests
 
@@ -60,7 +62,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_batch_shape_broadcast.lua` covers full-broadcast
   batch_shape for ten parameterized distributions;
 - `tests/test_transformed_distribution_metadata.lua` covers transform codomain
-  metadata and TransformedDistribution support/shapes/expand.
+  metadata and TransformedDistribution support/shapes/expand;
+- `tests/test_distribution_enumerate_support.lua` covers enumerate_support and
+  straight-through rsample, shapes, dtypes, and validation.
 
 ## [0.140.0] — 2026-12-26
 

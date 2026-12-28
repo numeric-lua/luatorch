@@ -1038,7 +1038,9 @@ Independent, and MixtureSameFamily also expose those metadata methods (with
 event shapes for event distributions). batch_shape uses the full parameter
 broadcast for Normal/Uniform/Cauchy/Laplace/LogNormal/Gumbel/Beta/Gamma/
 Weibull/Pareto. Transforms expose codomain/codomain_event_dim metadata, and
-TransformedDistribution provides support/batch_shape/event_shape/expand. Explicit multi-dimensional sample shapes are honored by univariate
+TransformedDistribution provides support/batch_shape/event_shape/expand.
+Bernoulli, Binomial, Categorical, and OneHotCategorical expose
+enumerate_support; OneHotCategoricalStraightThrough exposes rsample. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

@@ -4620,6 +4620,69 @@ M.transform_to = transform_to
 M.biject_to = biject_to
 M.register_kl = register_kl
 
+local function enumerate_support_tensor(values, batch_shape, expand)
+  local target_shape = { values:size(1) }
+  local view_shape = { values:size(1) }
+  for i = 1, #batch_shape do
+    target_shape[#target_shape + 1] = batch_shape[i]
+    view_shape[#view_shape + 1] = 1
+  end
+  local reshaped = values:reshape(unpack(view_shape))
+  if expand == false then return reshaped end
+  return reshaped:expand(target_shape)
+end
+
+function Bernoulli:enumerate_support(expand)
+  local torch = get_torch()
+  local values = torch.tensor({ 0, 1 }, { dtype = self.probs:dtype() })
+  return enumerate_support_tensor(values, self:batch_shape(), expand)
+end
+
+function Binomial:enumerate_support(expand)
+  local torch = get_torch()
+  local maximum = self.total_count:max():item()
+  local minimum = self.total_count:min():item()
+  if maximum ~= minimum then
+    error("Binomial enumerate_support requires homogeneous total_count", 3)
+  end
+  local values = torch.arange(0, maximum + 1, 1,
+    { dtype = self.total_count:dtype() })
+  return enumerate_support_tensor(values, self:batch_shape(), expand)
+end
+
+function Categorical:enumerate_support(expand)
+  local torch = get_torch()
+  local classes = self.probs:size(self.probs:dim())
+  local values = torch.arange(1, classes + 1, 1,
+    { dtype = torch.int64 })
+  return enumerate_support_tensor(values, self:batch_shape(), expand)
+end
+
+function OneHotCategorical:enumerate_support(expand)
+  local torch = get_torch()
+  local classes = self.probs:size(self.probs:dim())
+  local values = torch.eye(classes, classes, { dtype = self.probs:dtype() })
+  local batch_shape = self:batch_shape()
+  local view_shape = { classes }
+  local target_shape = { classes }
+  for i = 1, #batch_shape do
+    view_shape[#view_shape + 1] = 1
+    target_shape[#target_shape + 1] = batch_shape[i]
+  end
+  view_shape[#view_shape + 1] = classes
+  target_shape[#target_shape + 1] = classes
+  local reshaped = values:reshape(unpack(view_shape))
+  if expand == false then return reshaped end
+  return reshaped:expand(target_shape)
+end
+
+function OneHotCategoricalStraightThrough:rsample(shape)
+  local samples = self:sample(shape)
+  local probs = self.probs
+  local detached = probs:detach()
+  return samples:add(probs:sub(detached))
+end
+
 function Normal:support() return constraints.real end
 local function broadcast_batch_shape(first, second)
   local torch = get_torch()

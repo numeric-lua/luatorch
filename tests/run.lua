@@ -410,6 +410,7 @@ local files = {
   "test_distribution_support_batch_shape8.lua",
   "test_distribution_batch_shape_broadcast.lua",
   "test_transformed_distribution_metadata.lua",
+  "test_distribution_enumerate_support.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
