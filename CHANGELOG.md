@@ -34,7 +34,9 @@ All notable changes to luatorch are recorded here. The format follows
 - transforms expose codomain metadata and TransformedDistribution adds
   support/batch_shape/event_shape/expand;
 - Bernoulli/Binomial/Categorical/OneHotCategorical expose enumerate_support and
-  OneHotCategoricalStraightThrough gains rsample.
+  OneHotCategoricalStraightThrough gains rsample;
+- Normal/Exponential/Uniform/Cauchy/Laplace expose survival_function and
+  log_survival_function.
 
 ### Tests
 
@@ -64,7 +66,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_transformed_distribution_metadata.lua` covers transform codomain
   metadata and TransformedDistribution support/shapes/expand;
 - `tests/test_distribution_enumerate_support.lua` covers enumerate_support and
-  straight-through rsample, shapes, dtypes, and validation.
+  straight-through rsample, shapes, dtypes, and validation;
+- `tests/test_distribution_survival_functions.lua` covers survival/log-survival
+  for Normal/Exponential/Uniform/Cauchy/Laplace.
 
 ## [0.140.0] — 2026-12-26
 

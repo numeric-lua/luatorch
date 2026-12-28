@@ -4909,6 +4909,57 @@ function Binomial:batch_shape()
 end
 function Binomial:event_shape() return {} end
 
+function Normal:survival_function(value)
+  value = as_tensor(value, "Normal value")
+  return self:cdf(value:neg())
+end
+function Normal:log_survival_function(value)
+  local torch = get_torch()
+  local z = as_tensor(value, "Normal value"):sub(self.loc):div(self.scale)
+  return torch.special.log_ndtr(z:neg())
+end
+
+function Exponential:survival_function(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Exponential value")
+  return self.rate:mul(value):neg():clamp_max(0):exp()
+end
+function Exponential:log_survival_function(value)
+  value = as_tensor(value, "Exponential value")
+  return self.rate:mul(value):neg():clamp_max(0)
+end
+
+local function generic_log_survival(dist, value)
+  local survival = dist:survival_function(value)
+  return survival:clamp_min(1e-300):log()
+end
+
+local function generic_survival(dist, value)
+  return dist:cdf(value):neg():add(1)
+end
+
+function Uniform:survival_function(value)
+  value = as_tensor(value, "Uniform value")
+  return self.high:sub(value):div(self.high:sub(self.low)):clamp(0, 1)
+end
+function Uniform:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Uniform value"))
+end
+
+function Cauchy:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Cauchy value"))
+end
+function Cauchy:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Cauchy value"))
+end
+
+function Laplace:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Laplace value"))
+end
+function Laplace:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Laplace value"))
+end
+
 function InverseGamma:support() return constraints.positive end
 function InverseGamma:batch_shape()
   local torch = get_torch()

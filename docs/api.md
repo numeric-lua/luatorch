@@ -1040,7 +1040,9 @@ broadcast for Normal/Uniform/Cauchy/Laplace/LogNormal/Gumbel/Beta/Gamma/
 Weibull/Pareto. Transforms expose codomain/codomain_event_dim metadata, and
 TransformedDistribution provides support/batch_shape/event_shape/expand.
 Bernoulli, Binomial, Categorical, and OneHotCategorical expose
-enumerate_support; OneHotCategoricalStraightThrough exposes rsample. Explicit multi-dimensional sample shapes are honored by univariate
+enumerate_support; OneHotCategoricalStraightThrough exposes rsample. Normal,
+Exponential, Uniform, Cauchy, and Laplace expose survival_function and
+log_survival_function. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.
