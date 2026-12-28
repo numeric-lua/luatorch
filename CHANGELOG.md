@@ -42,7 +42,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Pareto/FisherSnedecor/Kumaraswamy/Gumbel/HalfNormal expose survival and
   log-survival functions;
 - HalfCauchy/StudentT/ContinuousBernoulli/GeneralizedPareto/InverseGamma expose
-  survival and log-survival functions.
+  survival and log-survival functions;
+- Binomial/Poisson/Geometric/NegativeBinomial expose survival/log-survival, and
+  Bernoulli gains cdf/icdf plus survival functions.
 
 ### Tests
 
@@ -80,7 +82,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_survival_functions3.lua` covers Pareto/FisherSnedecor/
   Kumaraswamy/Gumbel/HalfNormal survival functions, shapes, and validation;
 - `tests/test_distribution_survival_functions4.lua` covers HalfCauchy/StudentT/
-  ContinuousBernoulli/GeneralizedPareto/InverseGamma survival functions.
+  ContinuousBernoulli/GeneralizedPareto/InverseGamma survival functions;
+- `tests/test_distribution_survival_functions5.lua` covers discrete survival
+  functions and Bernoulli cdf/icdf.
 
 ## [0.140.0] — 2026-12-26
 

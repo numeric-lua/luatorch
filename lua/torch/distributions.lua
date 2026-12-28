@@ -5081,6 +5081,62 @@ function InverseGamma:log_survival_function(value)
   return generic_log_survival(self, as_tensor(value, "InverseGamma value"))
 end
 
+function Binomial:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Binomial value"))
+end
+function Binomial:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Binomial value"))
+end
+
+function Poisson:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Poisson value"))
+end
+function Poisson:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Poisson value"))
+end
+
+function Geometric:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Geometric value"))
+end
+function Geometric:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Geometric value"))
+end
+
+function NegativeBinomial:survival_function(value)
+  return generic_survival(self, as_tensor(value, "NegativeBinomial value"))
+end
+function NegativeBinomial:log_survival_function(value)
+  return generic_log_survival(self,
+    as_tensor(value, "NegativeBinomial value"))
+end
+
+function Bernoulli:cdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Bernoulli value")
+  local base = value:add(self.probs:mul(0))
+  local zero = base:mul(0)
+  local one = zero:add(1)
+  local middle = one:sub(self.probs)
+  return torch.where(base:lt(0), zero,
+    torch.where(base:lt(1), middle, one))
+end
+function Bernoulli:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Bernoulli quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Bernoulli icdf expects quantiles in [0, 1]", 3)
+  end
+  local base = value:add(self.probs:mul(0))
+  local threshold = self.probs:neg():add(1)
+  return torch.where(base:le(threshold), base:mul(0), base:mul(0):add(1))
+end
+function Bernoulli:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Bernoulli value"))
+end
+function Bernoulli:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Bernoulli value"))
+end
+
 function InverseGamma:support() return constraints.positive end
 function InverseGamma:batch_shape()
   local torch = get_torch()
