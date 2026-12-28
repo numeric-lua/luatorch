@@ -28,7 +28,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `FisherSnedecor`/`Kumaraswamy`/`VonMises`/`RelaxedOneHotCategorical`/
   `MultivariateNormal` expose support, batch_shape, and event_shape;
 - `GeneralizedPareto`/`LowRankMultivariateNormal`/`ExpRelaxedCategorical`/
-  `Independent`/`MixtureSameFamily` expose support and shape metadata.
+  `Independent`/`MixtureSameFamily` expose support and shape metadata;
+- `batch_shape` now uses full parameter broadcasting for Normal, Uniform,
+  Cauchy, Laplace, LogNormal, Gumbel, Beta, Gamma, Weibull, and Pareto.
 
 ### Tests
 
@@ -52,7 +54,9 @@ All notable changes to luatorch are recorded here. The format follows
   Kumaraswamy/VonMises/RelaxedOneHotCategorical/MultivariateNormal metadata;
 - `tests/test_distribution_support_batch_shape8.lua` covers GeneralizedPareto/
   LowRankMultivariateNormal/ExpRelaxedCategorical/Independent/MixtureSameFamily
-  metadata.
+  metadata;
+- `tests/test_distribution_batch_shape_broadcast.lua` covers full-broadcast
+  batch_shape for ten parameterized distributions.
 
 ## [0.140.0] — 2026-12-26
 

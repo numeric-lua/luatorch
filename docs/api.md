@@ -1035,7 +1035,9 @@ RelaxedBernoulli, LKJCholesky, Wishart, LogisticNormal, FisherSnedecor,
 Kumaraswamy, VonMises, RelaxedOneHotCategorical, MultivariateNormal,
 GeneralizedPareto, LowRankMultivariateNormal, ExpRelaxedCategorical,
 Independent, and MixtureSameFamily also expose those metadata methods (with
-event shapes for event distributions). Explicit multi-dimensional sample shapes are honored by univariate
+event shapes for event distributions). batch_shape uses the full parameter
+broadcast for Normal/Uniform/Cauchy/Laplace/LogNormal/Gumbel/Beta/Gamma/
+Weibull/Pareto. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

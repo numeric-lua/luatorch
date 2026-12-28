@@ -4543,11 +4543,16 @@ M.biject_to = biject_to
 M.register_kl = register_kl
 
 function Normal:support() return constraints.real end
-function Normal:batch_shape()
-  local sizes = self.loc:sizes()
+local function broadcast_batch_shape(first, second)
+  local torch = get_torch()
+  local sizes = torch.broadcast_shapes(first:sizes(), second:sizes())
   local copy = {}
   for i = 1, #sizes do copy[i] = sizes[i] end
   return copy
+end
+
+function Normal:batch_shape()
+  return broadcast_batch_shape(self.loc, self.scale)
 end
 function Normal:event_shape() return {} end
 
@@ -4555,10 +4560,7 @@ function Uniform:support()
   return constraints.interval(self.low, self.high)
 end
 function Uniform:batch_shape()
-  local sizes = self.low:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.low, self.high)
 end
 function Uniform:event_shape() return {} end
 
@@ -4582,55 +4584,37 @@ function Exponential:event_shape() return {} end
 
 function Gamma:support() return constraints.positive end
 function Gamma:batch_shape()
-  local sizes = self.concentration:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.concentration, self.rate)
 end
 function Gamma:event_shape() return {} end
 
 function Beta:support() return constraints.unit_interval end
 function Beta:batch_shape()
-  local sizes = self.concentration1:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.concentration1, self.concentration0)
 end
 function Beta:event_shape() return {} end
 
 function Cauchy:support() return constraints.real end
 function Cauchy:batch_shape()
-  local sizes = self.loc:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.loc, self.scale)
 end
 function Cauchy:event_shape() return {} end
 
 function Laplace:support() return constraints.real end
 function Laplace:batch_shape()
-  local sizes = self.loc:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.loc, self.scale)
 end
 function Laplace:event_shape() return {} end
 
 function LogNormal:support() return constraints.positive end
 function LogNormal:batch_shape()
-  local sizes = self.loc:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.loc, self.scale)
 end
 function LogNormal:event_shape() return {} end
 
 function Gumbel:support() return constraints.real end
 function Gumbel:batch_shape()
-  local sizes = self.loc:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.loc, self.scale)
 end
 function Gumbel:event_shape() return {} end
 
@@ -4654,10 +4638,7 @@ function HalfCauchy:event_shape() return {} end
 
 function Weibull:support() return constraints.positive end
 function Weibull:batch_shape()
-  local sizes = self.scale:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.scale, self.concentration)
 end
 function Weibull:event_shape() return {} end
 
@@ -4665,10 +4646,7 @@ function Pareto:support()
   return constraints.greater_than_eq(self.scale)
 end
 function Pareto:batch_shape()
-  local sizes = self.scale:sizes()
-  local copy = {}
-  for i = 1, #sizes do copy[i] = sizes[i] end
-  return copy
+  return broadcast_batch_shape(self.scale, self.alpha)
 end
 function Pareto:event_shape() return {} end
 
