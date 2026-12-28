@@ -3174,6 +3174,31 @@ function transforms.PositiveDefiniteTransform()
   }
 end
 
+local function annotate_transform(name, codomain, event_dim)
+  local original = transforms[name]
+  transforms[name] = function(...)
+    local result = original(...)
+    result.codomain = codomain
+    result.codomain_event_dim = event_dim or 0
+    return result
+  end
+end
+annotate_transform("IdentityTransform", "real")
+annotate_transform("AffineTransform", "real")
+annotate_transform("ExpTransform", "positive")
+annotate_transform("SigmoidTransform", "unit_interval")
+annotate_transform("SoftplusTransform", "positive")
+annotate_transform("LogitTransform", "real")
+annotate_transform("TanhTransform", { name = "interval", lower = -1, upper = 1 })
+annotate_transform("PowerTransform", "real")
+annotate_transform("LogTransform", "real")
+annotate_transform("AbsTransform", "nonnegative")
+annotate_transform("SoftmaxTransform", "simplex")
+annotate_transform("StickBreakingTransform", "simplex")
+annotate_transform("CorrCholeskyTransform", "corr_cholesky", 2)
+annotate_transform("LowerCholeskyTransform", "lower_cholesky", 2)
+annotate_transform("PositiveDefiniteTransform", "positive_definite", 2)
+
 local TransformedDistribution = {}
 TransformedDistribution.__index = TransformedDistribution
 TransformedDistribution.__name = "TransformedDistribution"
@@ -3188,6 +3213,59 @@ function TransformedDistribution.new(base_distribution, transform_list)
   if transform_list.forward ~= nil then transform_list = { transform_list } end
   return setmetatable({ base_distribution = base_distribution,
     transforms = transform_list }, TransformedDistribution)
+end
+
+local function transform_codomain_constraint(spec)
+  if spec == nil then return nil end
+  local c = M.constraints
+  if type(spec) == "string" then
+    return c and c[spec] or nil
+  end
+  if type(spec) == "table" then
+    if spec.name == "interval" then
+      return c.interval(spec.lower, spec.upper)
+    elseif c and c[spec.name] then
+      return c[spec.name]
+    end
+  end
+  return nil
+end
+
+function TransformedDistribution:support()
+  if #self.transforms > 0 then
+    local last = self.transforms[#self.transforms]
+    local codomain = transform_codomain_constraint(last.codomain)
+    if codomain ~= nil then return codomain end
+  end
+  if self.base_distribution.support ~= nil then
+    return self.base_distribution:support()
+  end
+  return M.constraints.real
+end
+
+function TransformedDistribution:batch_shape()
+  if self.base_distribution.batch_shape ~= nil then
+    return self.base_distribution:batch_shape()
+  end
+  return {}
+end
+
+function TransformedDistribution:event_shape()
+  if self.base_distribution.event_shape ~= nil then
+    return self.base_distribution:event_shape()
+  end
+  return {}
+end
+
+function TransformedDistribution:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("TransformedDistribution:expand expects a shape table", 3)
+  end
+  if self.base_distribution.expand == nil then
+    error("TransformedDistribution base does not support expand", 3)
+  end
+  return TransformedDistribution.new(
+    self.base_distribution:expand(batch_shape), self.transforms)
 end
 
 function TransformedDistribution:sample(shape)

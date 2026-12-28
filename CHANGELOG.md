@@ -30,7 +30,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `GeneralizedPareto`/`LowRankMultivariateNormal`/`ExpRelaxedCategorical`/
   `Independent`/`MixtureSameFamily` expose support and shape metadata;
 - `batch_shape` now uses full parameter broadcasting for Normal, Uniform,
-  Cauchy, Laplace, LogNormal, Gumbel, Beta, Gamma, Weibull, and Pareto.
+  Cauchy, Laplace, LogNormal, Gumbel, Beta, Gamma, Weibull, and Pareto;
+- transforms expose codomain metadata and TransformedDistribution adds
+  support/batch_shape/event_shape/expand.
 
 ### Tests
 
@@ -56,7 +58,9 @@ All notable changes to luatorch are recorded here. The format follows
   LowRankMultivariateNormal/ExpRelaxedCategorical/Independent/MixtureSameFamily
   metadata;
 - `tests/test_distribution_batch_shape_broadcast.lua` covers full-broadcast
-  batch_shape for ten parameterized distributions.
+  batch_shape for ten parameterized distributions;
+- `tests/test_transformed_distribution_metadata.lua` covers transform codomain
+  metadata and TransformedDistribution support/shapes/expand.
 
 ## [0.140.0] — 2026-12-26
 
