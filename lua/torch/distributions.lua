@@ -5009,6 +5009,41 @@ function Weibull:log_survival_function(value)
   return ratio:pow(self.concentration):neg()
 end
 
+function Pareto:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Pareto value"))
+end
+function Pareto:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Pareto value"))
+end
+
+function FisherSnedecor:survival_function(value)
+  return generic_survival(self, as_tensor(value, "FisherSnedecor value"))
+end
+function FisherSnedecor:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "FisherSnedecor value"))
+end
+
+function Kumaraswamy:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Kumaraswamy value"))
+end
+function Kumaraswamy:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Kumaraswamy value"))
+end
+
+function Gumbel:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Gumbel value"))
+end
+function Gumbel:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Gumbel value"))
+end
+
+function HalfNormal:survival_function(value)
+  return generic_survival(self, as_tensor(value, "HalfNormal value"))
+end
+function HalfNormal:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "HalfNormal value"))
+end
+
 function InverseGamma:support() return constraints.positive end
 function InverseGamma:batch_shape()
   local torch = get_torch()
