@@ -5044,6 +5044,43 @@ function HalfNormal:log_survival_function(value)
   return generic_log_survival(self, as_tensor(value, "HalfNormal value"))
 end
 
+function HalfCauchy:survival_function(value)
+  return generic_survival(self, as_tensor(value, "HalfCauchy value"))
+end
+function HalfCauchy:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "HalfCauchy value"))
+end
+
+function StudentT:survival_function(value)
+  return generic_survival(self, as_tensor(value, "StudentT value"))
+end
+function StudentT:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "StudentT value"))
+end
+
+function ContinuousBernoulli:survival_function(value)
+  return generic_survival(self, as_tensor(value, "ContinuousBernoulli value"))
+end
+function ContinuousBernoulli:log_survival_function(value)
+  return generic_log_survival(self,
+    as_tensor(value, "ContinuousBernoulli value"))
+end
+
+function GeneralizedPareto:survival_function(value)
+  return generic_survival(self, as_tensor(value, "GeneralizedPareto value"))
+end
+function GeneralizedPareto:log_survival_function(value)
+  return generic_log_survival(self,
+    as_tensor(value, "GeneralizedPareto value"))
+end
+
+function InverseGamma:survival_function(value)
+  return generic_survival(self, as_tensor(value, "InverseGamma value"))
+end
+function InverseGamma:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "InverseGamma value"))
+end
+
 function InverseGamma:support() return constraints.positive end
 function InverseGamma:batch_shape()
   local torch = get_torch()

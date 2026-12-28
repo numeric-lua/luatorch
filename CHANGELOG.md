@@ -40,7 +40,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Gamma/Beta/Chi2/LogNormal/Weibull expose survival/log-survival functions, and
   scalar_map handles 0-D tensors;
 - Pareto/FisherSnedecor/Kumaraswamy/Gumbel/HalfNormal expose survival and
-  log-survival functions.
+  log-survival functions;
+- HalfCauchy/StudentT/ContinuousBernoulli/GeneralizedPareto/InverseGamma expose
+  survival and log-survival functions.
 
 ### Tests
 
@@ -76,7 +78,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_survival_functions2.lua` covers Gamma/Beta/Chi2/
   LogNormal/Weibull survival functions, shapes, dtypes, and validation;
 - `tests/test_distribution_survival_functions3.lua` covers Pareto/FisherSnedecor/
-  Kumaraswamy/Gumbel/HalfNormal survival functions, shapes, and validation.
+  Kumaraswamy/Gumbel/HalfNormal survival functions, shapes, and validation;
+- `tests/test_distribution_survival_functions4.lua` covers HalfCauchy/StudentT/
+  ContinuousBernoulli/GeneralizedPareto/InverseGamma survival functions.
 
 ## [0.140.0] — 2026-12-26
 

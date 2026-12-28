@@ -1042,7 +1042,8 @@ TransformedDistribution provides support/batch_shape/event_shape/expand.
 Bernoulli, Binomial, Categorical, and OneHotCategorical expose
 enumerate_support; OneHotCategoricalStraightThrough exposes rsample. Normal,
 Exponential, Uniform, Cauchy, Laplace, Gamma, Beta, Chi2, LogNormal, Weibull,
-Pareto, FisherSnedecor, Kumaraswamy, Gumbel, and HalfNormal expose
+Pareto, FisherSnedecor, Kumaraswamy, Gumbel, HalfNormal, HalfCauchy, StudentT,
+ContinuousBernoulli, GeneralizedPareto, and InverseGamma expose
 survival_function and log_survival_function. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
