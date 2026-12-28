@@ -44,7 +44,9 @@ All notable changes to luatorch are recorded here. The format follows
 - HalfCauchy/StudentT/ContinuousBernoulli/GeneralizedPareto/InverseGamma expose
   survival and log-survival functions;
 - Binomial/Poisson/Geometric/NegativeBinomial expose survival/log-survival, and
-  Bernoulli gains cdf/icdf plus survival functions.
+  Bernoulli gains cdf/icdf plus survival functions;
+- StudentT/VonMises expose entropy and Uniform/Dirichlet/GeneralizedPareto
+  expose stddev.
 
 ### Tests
 
@@ -84,7 +86,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_survival_functions4.lua` covers HalfCauchy/StudentT/
   ContinuousBernoulli/GeneralizedPareto/InverseGamma survival functions;
 - `tests/test_distribution_survival_functions5.lua` covers discrete survival
-  functions and Bernoulli cdf/icdf.
+  functions and Bernoulli cdf/icdf;
+- `tests/test_distribution_entropy_stddev_more.lua` covers StudentT/VonMises
+  entropy and Uniform/Dirichlet/GPD stddev.
 
 ## [0.140.0] — 2026-12-26
 

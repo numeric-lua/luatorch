@@ -5137,6 +5137,37 @@ function Bernoulli:log_survival_function(value)
   return generic_log_survival(self, as_tensor(value, "Bernoulli value"))
 end
 
+function StudentT:entropy()
+  local torch = get_torch()
+  local df = self.df
+  local half = df:div(2)
+  local half_plus = df:add(1):div(2)
+  local digamma = torch.digamma(half_plus):sub(torch.digamma(half))
+  local log_beta = torch.betaln(half, torch.full_like(half, 0.5))
+  return half_plus:mul(digamma):add(df:log():mul(0.5)):add(log_beta)
+end
+
+function VonMises:entropy()
+  local torch = get_torch()
+  local concentration = self.concentration
+  local i0 = torch.i0(concentration)
+  local i1 = torch.i1(concentration)
+  return i0:mul(2 * math.pi):log()
+    :sub(concentration:mul(i1:div(i0)))
+end
+
+function Uniform:stddev()
+  return self.high:sub(self.low):abs():div(math.sqrt(12))
+end
+
+function Dirichlet:stddev()
+  return self:variance():sqrt()
+end
+
+function GeneralizedPareto:stddev()
+  return self:variance():sqrt()
+end
+
 function InverseGamma:support() return constraints.positive end
 function InverseGamma:batch_shape()
   local torch = get_torch()
