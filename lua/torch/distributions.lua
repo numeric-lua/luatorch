@@ -108,8 +108,9 @@ end
 local function scalar_map(tensor, fn)
   local torch = get_torch()
   local values = {}
+  local flat = tensor:reshape(tensor:numel())
   for index = 1, tensor:numel() do
-    values[index] = fn(tensor:flatten():get(index))
+    values[index] = fn(flat:get(index))
   end
   return torch.tensor(values, { dtype = tensor:dtype() })
     :reshape(tensor:sizes())
@@ -4958,6 +4959,54 @@ function Laplace:survival_function(value)
 end
 function Laplace:log_survival_function(value)
   return generic_log_survival(self, as_tensor(value, "Laplace value"))
+end
+
+function Gamma:survival_function(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Gamma value")
+  return torch.special.gammaincc(self.concentration, self.rate:mul(value))
+end
+function Gamma:log_survival_function(value)
+  local sf = self:survival_function(value)
+  return sf:clamp_min(1e-300):log()
+end
+
+function Beta:survival_function(value)
+  return generic_survival(self, as_tensor(value, "Beta value"))
+end
+function Beta:log_survival_function(value)
+  return generic_log_survival(self, as_tensor(value, "Beta value"))
+end
+
+function Chi2:survival_function(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Chi2 value")
+  return torch.special.gammaincc(self.df:div(2), value:div(2))
+end
+function Chi2:log_survival_function(value)
+  local sf = self:survival_function(value)
+  return sf:clamp_min(1e-300):log()
+end
+
+function LogNormal:survival_function(value)
+  return generic_survival(self, as_tensor(value, "LogNormal value"))
+end
+function LogNormal:log_survival_function(value)
+  local torch = get_torch()
+  value = as_tensor(value, "LogNormal value")
+  local z = value:log():sub(self.loc):div(self.scale)
+  return torch.special.log_ndtr(z:neg())
+end
+
+function Weibull:survival_function(value)
+  local log_sf = self:log_survival_function(value)
+  return log_sf:exp()
+end
+function Weibull:log_survival_function(value)
+  local torch = get_torch()
+  value = as_tensor(value, "Weibull value")
+  local ratio = value:clamp_min(0):div(self.scale)
+  return ratio:pow(self.concentration):neg()
 end
 
 function InverseGamma:support() return constraints.positive end

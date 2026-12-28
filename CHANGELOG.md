@@ -36,7 +36,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Bernoulli/Binomial/Categorical/OneHotCategorical expose enumerate_support and
   OneHotCategoricalStraightThrough gains rsample;
 - Normal/Exponential/Uniform/Cauchy/Laplace expose survival_function and
-  log_survival_function.
+  log_survival_function;
+- Gamma/Beta/Chi2/LogNormal/Weibull expose survival/log-survival functions, and
+  scalar_map handles 0-D tensors.
 
 ### Tests
 
@@ -68,7 +70,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_enumerate_support.lua` covers enumerate_support and
   straight-through rsample, shapes, dtypes, and validation;
 - `tests/test_distribution_survival_functions.lua` covers survival/log-survival
-  for Normal/Exponential/Uniform/Cauchy/Laplace.
+  for Normal/Exponential/Uniform/Cauchy/Laplace;
+- `tests/test_distribution_survival_functions2.lua` covers Gamma/Beta/Chi2/
+  LogNormal/Weibull survival functions, shapes, dtypes, and validation.
 
 ## [0.140.0] — 2026-12-26
 

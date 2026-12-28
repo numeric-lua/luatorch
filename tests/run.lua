@@ -412,6 +412,7 @@ local files = {
   "test_transformed_distribution_metadata.lua",
   "test_distribution_enumerate_support.lua",
   "test_distribution_survival_functions.lua",
+  "test_distribution_survival_functions2.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
