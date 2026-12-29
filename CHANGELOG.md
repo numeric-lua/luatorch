@@ -48,7 +48,9 @@ All notable changes to luatorch are recorded here. The format follows
 - StudentT/VonMises expose entropy and Uniform/Dirichlet/GeneralizedPareto
   expose stddev;
 - Bernoulli exposes variance/stddev, Multinomial/MixtureSameFamily expose
-  stddev, and Independent exposes variance.
+  stddev, and Independent exposes variance;
+- OneHotCategorical/ContinuousBernoulli/Wishart expose stddev and
+  Geometric/OneHotCategorical expose entropy.
 
 ### Tests
 
@@ -92,7 +94,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_entropy_stddev_more.lua` covers StudentT/VonMises
   entropy and Uniform/Dirichlet/GPD stddev;
 - `tests/test_distribution_variance_stddev_more.lua` covers Bernoulli variance/
-  stddev, Multinomial/Mixture stddev, and Independent variance.
+  stddev, Multinomial/Mixture stddev, and Independent variance;
+- `tests/test_distribution_more_moments_entropy.lua` covers OneHot/
+  ContinuousBernoulli/Wishart stddev and Geometric/OneHot entropy.
 
 ## [0.140.0] — 2026-12-26
 

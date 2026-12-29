@@ -5190,6 +5190,29 @@ function Independent:variance()
   return self.base:variance()
 end
 
+function OneHotCategorical:stddev()
+  return self:variance():sqrt()
+end
+function ContinuousBernoulli:stddev()
+  return self:variance():sqrt()
+end
+function Wishart:stddev()
+  return self:variance():sqrt()
+end
+
+function Geometric:entropy()
+  local probs = self.probs
+  local complement = probs:neg():add(1)
+  return probs:log():neg()
+    :sub(complement:div(probs):mul(complement:log()))
+end
+
+function OneHotCategorical:entropy()
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  local terms = probs:mul(probs:clamp_min(1e-12):log())
+  return terms:sum(probs:dim()):mul(-1)
+end
+
 function InverseGamma:support() return constraints.positive end
 function InverseGamma:batch_shape()
   local torch = get_torch()
