@@ -5216,6 +5216,22 @@ function Weibull:stddev()
   return self:variance():sqrt()
 end
 
+function Gumbel:stddev()
+  return self:variance():sqrt()
+end
+function HalfNormal:stddev()
+  return self:variance():sqrt()
+end
+function HalfCauchy:stddev()
+  return self:variance():sqrt()
+end
+function StudentT:stddev()
+  return self:variance():sqrt()
+end
+function InverseGamma:stddev()
+  return self:variance():sqrt()
+end
+
 function Geometric:entropy()
   local probs = self.probs
   local complement = probs:neg():add(1)
