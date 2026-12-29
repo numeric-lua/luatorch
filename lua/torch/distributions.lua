@@ -5232,6 +5232,95 @@ function InverseGamma:stddev()
   return self:variance():sqrt()
 end
 
+function Cauchy:stddev()
+  return self:variance():sqrt()
+end
+
+function Independent:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Independent:expand expects a shape table", 3)
+  end
+  if self.base.expand == nil or self.base.batch_shape == nil then
+    error("Independent base does not support expand", 3)
+  end
+  local base_shape = self.base:batch_shape()
+  local target = {}
+  for i = 1, #batch_shape do target[i] = batch_shape[i] end
+  local suffix_start = #base_shape - self.reinterpreted_batch_ndims + 1
+  for i = suffix_start, #base_shape do
+    target[#target + 1] = base_shape[i]
+  end
+  return Independent.new(self.base:expand(target),
+    self.reinterpreted_batch_ndims)
+end
+
+function MixtureSameFamily:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("MixtureSameFamily:expand expects a shape table", 3)
+  end
+  if self.mixture_distribution.expand == nil then
+    error("MixtureSameFamily mixture distribution does not support expand",
+      3)
+  end
+  if self.component_distribution.expand == nil then
+    error("MixtureSameFamily component distribution does not support expand",
+      3)
+  end
+  local mixture = self.mixture_distribution:expand(batch_shape)
+  local probs = mixture.probs
+  local target = {}
+  for i = 1, #batch_shape do target[i] = batch_shape[i] end
+  target[#target + 1] = probs:size(probs:dim())
+  local component = self.component_distribution:expand(target)
+  return MixtureSameFamily.new(mixture, component)
+end
+
+function LKJCholesky:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("LKJCholesky:expand expects a shape table", 3)
+  end
+  return LKJCholesky.new(self.dim,
+    expand_event_param(self.concentration, batch_shape, 0))
+end
+
+function Multinomial:entropy()
+  local torch = get_torch()
+  local probs = self.probs
+  if probs:dim() ~= 1 then
+    error("Multinomial entropy supports 1-D probs", 3)
+  end
+  local maximum = self.total_count:max():item()
+  local minimum = self.total_count:min():item()
+  if maximum ~= minimum then
+    error("Multinomial entropy requires homogeneous total_count", 3)
+  end
+  local n = math.floor(maximum)
+  if n > 20 then
+    error("Multinomial entropy enumeration is limited to total_count <= 20",
+      3)
+  end
+  local classes = probs:numel()
+  local counts = {}
+  local entropy = 0
+  local function recurse(index, remaining)
+    if index == classes then
+      counts[index] = remaining
+      local logp = self:log_prob(
+        torch.tensor(counts, { dtype = probs:dtype() })):item()
+      if logp > -math.huge then
+        entropy = entropy - math.exp(logp) * logp
+      end
+      return
+    end
+    for value = 0, remaining do
+      counts[index] = value
+      recurse(index + 1, remaining - value)
+    end
+  end
+  recurse(1, n)
+  return torch.tensor(entropy, { dtype = probs:dtype() })
+end
+
 function Geometric:entropy()
   local probs = self.probs
   local complement = probs:neg():add(1)

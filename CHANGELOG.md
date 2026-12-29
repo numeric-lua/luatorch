@@ -52,7 +52,9 @@ All notable changes to luatorch are recorded here. The format follows
 - OneHotCategorical/ContinuousBernoulli/Wishart expose stddev and
   Geometric/OneHotCategorical expose entropy;
 - FisherSnedecor/Kumaraswamy/LogNormal/Pareto/Weibull expose stddev;
-- Gumbel/HalfNormal/HalfCauchy/StudentT/InverseGamma expose stddev.
+- Gumbel/HalfNormal/HalfCauchy/StudentT/InverseGamma expose stddev;
+- Cauchy exposes stddev; Independent/MixtureSameFamily/LKJCholesky expose
+  expand, and Multinomial exposes entropy.
 
 ### Tests
 
@@ -102,7 +104,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_stddev_more.lua` covers FisherSnedecor/Kumaraswamy/
   LogNormal/Pareto/Weibull stddev;
 - `tests/test_distribution_stddev_more2.lua` covers Gumbel/HalfNormal/
-  HalfCauchy/StudentT/InverseGamma stddev.
+  HalfCauchy/StudentT/InverseGamma stddev;
+- `tests/test_distribution_expand_entropy_more.lua` covers Cauchy stddev,
+  Independent/Mixture/LKJ expand, and Multinomial entropy.
 
 ## [0.140.0] — 2026-12-26
 
