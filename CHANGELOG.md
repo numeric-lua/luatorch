@@ -54,7 +54,9 @@ All notable changes to luatorch are recorded here. The format follows
 - FisherSnedecor/Kumaraswamy/LogNormal/Pareto/Weibull expose stddev;
 - Gumbel/HalfNormal/HalfCauchy/StudentT/InverseGamma expose stddev;
 - Cauchy exposes stddev; Independent/MixtureSameFamily/LKJCholesky expose
-  expand, and Multinomial exposes entropy.
+  expand, and Multinomial exposes entropy;
+- `Tensor:transpose_`, `t_`, `flatten_`, `resize_`, and `resize_as_` add
+  in-place shape metadata methods.
 
 ### Tests
 
@@ -106,7 +108,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_stddev_more2.lua` covers Gumbel/HalfNormal/
   HalfCauchy/StudentT/InverseGamma stddev;
 - `tests/test_distribution_expand_entropy_more.lua` covers Cauchy stddev,
-  Independent/Mixture/LKJ expand, and Multinomial entropy.
+  Independent/Mixture/LKJ expand, and Multinomial entropy;
+- `tests/test_tensor_inplace_shape_methods.lua` covers transpose_/t_/flatten_/
+  resize_/resize_as_, values, and validation.
 
 ## [0.140.0] — 2026-12-26
 
