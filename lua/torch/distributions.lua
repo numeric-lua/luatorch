@@ -2353,15 +2353,49 @@ local Rademacher = {}
 Rademacher.__index = Rademacher
 Rademacher.__name = "Rademacher"
 
-function Rademacher.new() return setmetatable({}, Rademacher) end
+function Rademacher.new(batch_shape)
+  local shape = {}
+  if batch_shape ~= nil then
+    if type(batch_shape) ~= "table" then
+      error("Rademacher batch_shape must be a table", 3)
+    end
+    for i = 1, #batch_shape do
+      local size = batch_shape[i]
+      if type(size) ~= "number" or size % 1 ~= 0 or size < 0 then
+        error("Rademacher batch_shape must contain non-negative integers", 3)
+      end
+      shape[i] = size
+    end
+  end
+  return setmetatable({ batch_shape_data = shape }, Rademacher)
+end
 
 function Rademacher:sample(shape)
   local torch = get_torch()
-  local target = shape or { 1 }
-  if type(target) == "number" then target = { target } end
-  local uniform = torch.rand(unpack(target))
+  local target = {}
+  if shape ~= nil then
+    if type(shape) == "number" then shape = { shape } end
+    if type(shape) ~= "table" then
+      error("Rademacher sample shape must be a number or table", 3)
+    end
+    for i = 1, #shape do target[i] = shape[i] end
+  end
+  if #target == 0 and #self.batch_shape_data == 0 then
+    target = { 1 }
+  end
+  for i = 1, #self.batch_shape_data do
+    target[#target + 1] = self.batch_shape_data[i]
+  end
+  local uniform = torch.rand(target, { dtype = torch.float32 })
   return torch.where(uniform:lt(0.5), torch.full_like(uniform, -1),
     torch.ones_like(uniform))
+end
+
+function Rademacher:expand(batch_shape)
+  if type(batch_shape) ~= "table" then
+    error("Rademacher:expand expects a shape table", 3)
+  end
+  return Rademacher.new(batch_shape)
 end
 
 function Rademacher:log_prob(value)
@@ -5188,6 +5222,34 @@ function Independent:variance()
     error("Independent base has no variance", 3)
   end
   return self.base:variance()
+end
+
+function Categorical:mean()
+  local torch = get_torch()
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  local classes = probs:size(probs:dim())
+  local weights = torch.arange(1, classes + 1, 1,
+    { dtype = probs:dtype() })
+  return probs:mul(weights):sum(probs:dim())
+end
+
+function Categorical:variance()
+  local torch = get_torch()
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  local classes = probs:size(probs:dim())
+  local weights = torch.arange(1, classes + 1, 1,
+    { dtype = probs:dtype() })
+  local mean = probs:mul(weights):sum(probs:dim())
+  local second = probs:mul(weights:pow(2)):sum(probs:dim())
+  return second:sub(mean:pow(2))
+end
+
+function Categorical:stddev()
+  return self:variance():sqrt()
+end
+
+function VonMises:stddev()
+  return self:variance():sqrt()
 end
 
 function OneHotCategorical:stddev()

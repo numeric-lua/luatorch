@@ -56,7 +56,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Cauchy exposes stddev; Independent/MixtureSameFamily/LKJCholesky expose
   expand, and Multinomial exposes entropy;
 - `Tensor:transpose_`, `t_`, `flatten_`, `resize_`, and `resize_as_` add
-  in-place shape metadata methods.
+  in-place shape metadata methods;
+- Categorical exposes mean/variance/stddev, VonMises exposes stddev, and
+  Rademacher supports expand.
 
 ### Tests
 
@@ -110,7 +112,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_expand_entropy_more.lua` covers Cauchy stddev,
   Independent/Mixture/LKJ expand, and Multinomial entropy;
 - `tests/test_tensor_inplace_shape_methods.lua` covers transpose_/t_/flatten_/
-  resize_/resize_as_, values, and validation.
+  resize_/resize_as_, values, and validation;
+- `tests/test_distribution_categorical_moments_rademacher.lua` covers
+  Categorical moments, VonMises stddev, and Rademacher expand.
 
 ## [0.140.0] — 2026-12-26
 

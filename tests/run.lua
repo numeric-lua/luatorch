@@ -423,6 +423,7 @@ local files = {
   "test_distribution_stddev_more2.lua",
   "test_distribution_expand_entropy_more.lua",
   "test_tensor_inplace_shape_methods.lua",
+  "test_distribution_categorical_moments_rademacher.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
