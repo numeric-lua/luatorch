@@ -5200,6 +5200,22 @@ function Wishart:stddev()
   return self:variance():sqrt()
 end
 
+function FisherSnedecor:stddev()
+  return self:variance():sqrt()
+end
+function Kumaraswamy:stddev()
+  return self:variance():sqrt()
+end
+function LogNormal:stddev()
+  return self:variance():sqrt()
+end
+function Pareto:stddev()
+  return self:variance():sqrt()
+end
+function Weibull:stddev()
+  return self:variance():sqrt()
+end
+
 function Geometric:entropy()
   local probs = self.probs
   local complement = probs:neg():add(1)

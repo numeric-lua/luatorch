@@ -50,7 +50,8 @@ All notable changes to luatorch are recorded here. The format follows
 - Bernoulli exposes variance/stddev, Multinomial/MixtureSameFamily expose
   stddev, and Independent exposes variance;
 - OneHotCategorical/ContinuousBernoulli/Wishart expose stddev and
-  Geometric/OneHotCategorical expose entropy.
+  Geometric/OneHotCategorical expose entropy;
+- FisherSnedecor/Kumaraswamy/LogNormal/Pareto/Weibull expose stddev.
 
 ### Tests
 
@@ -96,7 +97,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_variance_stddev_more.lua` covers Bernoulli variance/
   stddev, Multinomial/Mixture stddev, and Independent variance;
 - `tests/test_distribution_more_moments_entropy.lua` covers OneHot/
-  ContinuousBernoulli/Wishart stddev and Geometric/OneHot entropy.
+  ContinuousBernoulli/Wishart stddev and Geometric/OneHot entropy;
+- `tests/test_distribution_stddev_more.lua` covers FisherSnedecor/Kumaraswamy/
+  LogNormal/Pareto/Weibull stddev.
 
 ## [0.140.0] — 2026-12-26
 
