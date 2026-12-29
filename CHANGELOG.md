@@ -46,7 +46,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Binomial/Poisson/Geometric/NegativeBinomial expose survival/log-survival, and
   Bernoulli gains cdf/icdf plus survival functions;
 - StudentT/VonMises expose entropy and Uniform/Dirichlet/GeneralizedPareto
-  expose stddev.
+  expose stddev;
+- Bernoulli exposes variance/stddev, Multinomial/MixtureSameFamily expose
+  stddev, and Independent exposes variance.
 
 ### Tests
 
@@ -88,7 +90,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_survival_functions5.lua` covers discrete survival
   functions and Bernoulli cdf/icdf;
 - `tests/test_distribution_entropy_stddev_more.lua` covers StudentT/VonMises
-  entropy and Uniform/Dirichlet/GPD stddev.
+  entropy and Uniform/Dirichlet/GPD stddev;
+- `tests/test_distribution_variance_stddev_more.lua` covers Bernoulli variance/
+  stddev, Multinomial/Mixture stddev, and Independent variance.
 
 ## [0.140.0] — 2026-12-26
 

@@ -5168,6 +5168,28 @@ function GeneralizedPareto:stddev()
   return self:variance():sqrt()
 end
 
+function Bernoulli:variance()
+  return self.probs:mul(self.probs:neg():add(1))
+end
+function Bernoulli:stddev()
+  return self:variance():sqrt()
+end
+
+function Multinomial:stddev()
+  return self:variance():sqrt()
+end
+
+function MixtureSameFamily:stddev()
+  return self:variance():sqrt()
+end
+
+function Independent:variance()
+  if self.base.variance == nil then
+    error("Independent base has no variance", 3)
+  end
+  return self.base:variance()
+end
+
 function InverseGamma:support() return constraints.positive end
 function InverseGamma:batch_shape()
   local torch = get_torch()

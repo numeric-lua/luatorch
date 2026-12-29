@@ -1046,8 +1046,9 @@ Pareto, FisherSnedecor, Kumaraswamy, Gumbel, HalfNormal, HalfCauchy, StudentT,
 ContinuousBernoulli, GeneralizedPareto, InverseGamma, Binomial, Poisson,
 Geometric, and NegativeBinomial expose survival_function and
 log_survival_function; Bernoulli exposes cdf/icdf and survival functions.
-StudentT and VonMises expose entropy; Uniform, Dirichlet, and GeneralizedPareto
-expose stddev. Explicit multi-dimensional sample shapes are honored by univariate
+StudentT and VonMises expose entropy; Uniform, Dirichlet, GeneralizedPareto,
+Bernoulli, Multinomial, and MixtureSameFamily expose stddev; Bernoulli exposes
+variance and Independent exposes variance. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

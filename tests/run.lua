@@ -417,6 +417,7 @@ local files = {
   "test_distribution_survival_functions4.lua",
   "test_distribution_survival_functions5.lua",
   "test_distribution_entropy_stddev_more.lua",
+  "test_distribution_variance_stddev_more.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
