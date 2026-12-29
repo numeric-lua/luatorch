@@ -5723,6 +5723,52 @@ function Tensor:flatten(start_dim, end_dim)
   return wrap(lib.lt_flatten(self.h, self:_cdim(s), self:_cdim(e)))
 end
 
+local function replace_handle(self, result)
+  self.h = result.h
+  return self
+end
+
+function Tensor:transpose_(dim0, dim1)
+  return replace_handle(self, self:transpose(dim0, dim1))
+end
+
+function Tensor:t_()
+  if self:dim() > 2 then
+    error("t_ expects a tensor with at most 2 dimensions", 3)
+  end
+  if self:dim() < 2 then return self end
+  return self:transpose_(1, 2)
+end
+
+function Tensor:flatten_(start_dim, end_dim)
+  return replace_handle(self, self:flatten(start_dim, end_dim))
+end
+
+function Tensor:resize_(...)
+  local shape = shape_args(...)
+  local count = 1
+  for _, size in ipairs(shape) do
+    if type(size) ~= "number" or size < 0 or size % 1 ~= 0 then
+      error("resize_ expects non-negative integer sizes", 3)
+    end
+    count = count * size
+  end
+  if count ~= self:numel() then
+    error("resize_ currently requires the same number of elements", 3)
+  end
+  return replace_handle(self, self:reshape(shape))
+end
+
+function Tensor:resize_as_(other)
+  if not is_tensor(other) then
+    error("resize_as_ expects another tensor", 3)
+  end
+  if other:numel() ~= self:numel() then
+    error("resize_as_ currently requires the same number of elements", 3)
+  end
+  return replace_handle(self, self:reshape_as(other))
+end
+
 function Tensor:expand(...)
   local shape = shape_args(...)
   local array, ndim = shape_to_cdata(shape)
