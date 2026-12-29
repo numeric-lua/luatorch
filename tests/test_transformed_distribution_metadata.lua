@@ -59,7 +59,7 @@ test("TransformedDistribution expand validates arguments", function()
   local base = d.Normal(t(0), t(1))
   local dist = d.TransformedDistribution(base, d.transforms.ExpTransform())
   assert_error(function() dist:expand(2) end, "shape table")
-  local independent = d.TransformedDistribution(
-    d.Independent(d.Normal(t(0), t(1)), 1), d.transforms.ExpTransform())
-  assert_error(function() independent:expand({2}) end, "does not support expand")
+  local rademacher = d.TransformedDistribution(
+    d.Rademacher(), d.transforms.ExpTransform())
+  assert_error(function() rademacher:expand({2}) end, "does not support expand")
 end)
