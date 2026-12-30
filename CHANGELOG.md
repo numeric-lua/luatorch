@@ -68,7 +68,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Categorical cdf/icdf support batched probs, Categorical gains survival/log-
   survival functions, and LKJCholesky gains rsample;
 - `torch.distributions.utils` adds clamp_probs/probs_to_logits/logits_to_probs/
-  broadcast_all/tril_indices.
+  broadcast_all/tril_indices;
+- `torch.distributions.utils` adds tril_matrix_to_vec/vec_to_tril_matrix,
+  Tensor gains len/set_, and MixtureSameFamily exposes rsample.
 
 ### Tests
 
@@ -134,7 +136,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_categorical_batched_cdf_lkj.lua` covers batched
   Categorical cdf/icdf/survival and LKJCholesky rsample;
 - `tests/test_distribution_utils.lua` covers probability/logit conversion,
-  broadcast_all, and tril_indices helpers.
+  broadcast_all, and tril_indices helpers;
+- `tests/test_tensor_len_tril_utils.lua` covers len/set_, triangle conversion
+  helpers, validation, and MixtureSameFamily rsample.
 
 ## [0.140.0] — 2026-12-26
 

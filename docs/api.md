@@ -1065,7 +1065,9 @@ data_ptr/nbytes/size; storage_type maps dtype names; coalesce returns self;
 has_names reports false. Categorical cdf/icdf support batched probs and expose
 survival/log-survival; LKJCholesky exposes rsample.
 `torch.distributions.utils` exposes clamp_probs, probs_to_logits,
-logits_to_probs, broadcast_all, and tril_indices. Explicit multi-dimensional sample shapes are honored by univariate
+logits_to_probs, broadcast_all, tril_indices, tril_matrix_to_vec, and
+vec_to_tril_matrix. Tensor:len returns the first dimension and Tensor:set_
+adopts another tensor's view; MixtureSameFamily exposes rsample. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

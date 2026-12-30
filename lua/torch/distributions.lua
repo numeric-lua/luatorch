@@ -4712,6 +4712,68 @@ function utils.tril_indices(row, col, offset)
   return torch.tril_indices(row, col, offset)
 end
 
+function utils.tril_matrix_to_vec(matrix, diagonal)
+  local torch = get_torch()
+  matrix = as_tensor(matrix, "matrix")
+  if matrix:dim() ~= 2 or matrix:size(1) ~= matrix:size(2) then
+    error("tril_matrix_to_vec expects a square matrix", 3)
+  end
+  diagonal = diagonal or 0
+  local n = matrix:size(1)
+  local values = {}
+  local count = 0
+  for i = 1, n do
+    for j = 1, n do
+      if j <= i + diagonal then
+        count = count + 1
+        values[count] = matrix:get(i, j)
+      end
+    end
+  end
+  return torch.tensor(values, { dtype = matrix:dtype() })
+end
+
+local function tril_vector_length(n, diagonal)
+  local count = 0
+  for i = 1, n do
+    for j = 1, n do
+      if j <= i + diagonal then count = count + 1 end
+    end
+  end
+  return count
+end
+
+function utils.vec_to_tril_matrix(vector, diagonal)
+  local torch = get_torch()
+  vector = as_tensor(vector, "vector")
+  if vector:dim() ~= 1 then
+    error("vec_to_tril_matrix expects a 1-D tensor", 3)
+  end
+  diagonal = diagonal or 0
+  local total = vector:numel()
+  local n = nil
+  for candidate = 0, total + 1 do
+    if tril_vector_length(candidate, diagonal) == total then
+      n = candidate
+      break
+    end
+  end
+  if n == nil then
+    error("vec_to_tril_matrix could not infer matrix size", 3)
+  end
+  local result = torch.zeros(n, n, { dtype = vector:dtype() })
+  local index = 1
+  for i = 1, n do
+    for j = 1, n do
+      if j <= i + diagonal then
+        result:set(i, j, vector:get(index))
+        index = index + 1
+      end
+    end
+  end
+  return result
+end
+
 M.utils = utils
 M.constraints = constraints
 M.transform_to = transform_to
@@ -5519,6 +5581,10 @@ function Independent:expand(batch_shape)
   end
   return Independent.new(self.base:expand(target),
     self.reinterpreted_batch_ndims)
+end
+
+function MixtureSameFamily:rsample(shape)
+  return self:sample(shape)
 end
 
 function MixtureSameFamily:expand(batch_shape)

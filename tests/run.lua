@@ -429,6 +429,7 @@ local files = {
   "test_tensor_storage_wrapper.lua",
   "test_distribution_categorical_batched_cdf_lkj.lua",
   "test_distribution_utils.lua",
+  "test_tensor_len_tril_utils.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

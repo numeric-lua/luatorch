@@ -5414,6 +5414,21 @@ function Tensor:has_names()
   return false
 end
 
+function Tensor:len()
+  if self:dim() == 0 then
+    error("len() of a 0-d tensor", 3)
+  end
+  return self:size(1)
+end
+
+function Tensor:set_(other)
+  if not is_tensor(other) then
+    error("set_ expects another tensor", 3)
+  end
+  self.h = other:reshape_as(other).h
+  return self
+end
+
 function Tensor:is_pinned()
   return require("torch").is_pinned(self)
 end
