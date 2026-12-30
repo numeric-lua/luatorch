@@ -24,10 +24,10 @@ test("Categorical icdf returns smallest category reaching quantile", function()
   assert_error(function() dist:icdf(t(1.5)) end, "[0, 1]")
 end)
 
-test("Categorical cdf/icdf reject batched probs", function()
+test("Categorical cdf/icdf support batched probs", function()
   local dist = d.Categorical(t({{0.3, 0.7}, {0.5, 0.5}}))
-  assert_error(function() dist:cdf(t(1)) end, "1-D probs")
-  assert_error(function() dist:icdf(t(0.5)) end, "1-D probs")
+  assert_near(dist:cdf(t(1)):get(1), 0.3, 1e-12)
+  assert_near(dist:icdf(t(0.5)):get(1), 2, 1e-12)
 end)
 
 test("Wishart rsample matches sample shape", function()

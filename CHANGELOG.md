@@ -64,7 +64,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Tensor:data_ptr/to_dense/record_stream and is_sparse_csr/is_nested add storage
   and dense compatibility helpers;
 - Tensor:untyped_storage/storage/storage_type/coalesce/has_names add storage
-  inspection and dense compatibility methods.
+  inspection and dense compatibility methods;
+- Categorical cdf/icdf support batched probs, Categorical gains survival/log-
+  survival functions, and LKJCholesky gains rsample.
 
 ### Tests
 
@@ -126,7 +128,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_tensor_storage_and_dense_methods.lua` covers data_ptr, to_dense,
   record_stream, sparse_csr/nested predicates, and pointer stability;
 - `tests/test_tensor_storage_wrapper.lua` covers storage wrappers, storage_type
-  mappings, coalesce, has_names, and views.
+  mappings, coalesce, has_names, and views;
+- `tests/test_distribution_categorical_batched_cdf_lkj.lua` covers batched
+  Categorical cdf/icdf/survival and LKJCholesky rsample.
 
 ## [0.140.0] — 2026-12-26
 

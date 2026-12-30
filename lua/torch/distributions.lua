@@ -5248,47 +5248,133 @@ function Categorical:stddev()
   return self:variance():sqrt()
 end
 
+local function categorical_row_cdf(normalized, values, offset, classes)
+  local category = math.floor(values[offset])
+  if category < 1 then return 0 end
+  if category >= classes then return 1 end
+  local cumulative = 0
+  for i = 1, category do
+    cumulative = cumulative + normalized:get(i)
+  end
+  return cumulative
+end
+
+local function categorical_row_icdf(normalized, quantile, offset, classes)
+  local q = quantile[offset]
+  if q <= 0 then return 1 end
+  local cumulative = 0
+  for i = 1, classes do
+    cumulative = cumulative + normalized:get(i)
+    if q <= cumulative then return i end
+  end
+  return classes
+end
+
+local function categorical_value_list(value, batch_size)
+  local torch = get_torch()
+  local count = value:numel()
+  if count == 1 then
+    local single = value:item()
+    local values = {}
+    for i = 1, batch_size do values[i] = single end
+    return values
+  end
+  if value:dim() ~= 1 or value:numel() ~= batch_size then
+    error("Categorical batched value must be scalar or match batch shape", 3)
+  end
+  local flat = value:reshape(batch_size)
+  local values = {}
+  for i = 1, batch_size do values[i] = flat:get(i) end
+  return values
+end
+
 function Categorical:cdf(value)
   local torch = get_torch()
-  if self.probs:dim() ~= 1 then
-    error("Categorical cdf supports 1-D probs", 3)
-  end
   value = as_tensor(value, "Categorical value")
-  local normalized = self.probs:div(self.probs:sum())
-  local classes = normalized:numel()
-  return scalar_map(value, function(v)
-    local category = math.floor(v)
-    if category < 1 then return 0 end
-    if category >= classes then return 1 end
-    local cumulative = 0
-    for i = 1, category do cumulative = cumulative + normalized:get(i) end
-    return cumulative
-  end)
+  if self.probs:dim() == 1 then
+    local normalized = self.probs:div(self.probs:sum())
+    local classes = normalized:numel()
+    return scalar_map(value, function(v)
+      local category = math.floor(v)
+      if category < 1 then return 0 end
+      if category >= classes then return 1 end
+      local cumulative = 0
+      for i = 1, category do cumulative = cumulative + normalized:get(i) end
+      return cumulative
+    end)
+  elseif self.probs:dim() == 2 then
+    local batch_size = self.probs:size(1)
+    local classes = self.probs:size(2)
+    local normalized = self.probs:div(
+      self.probs:sum(2, true))
+    local values = categorical_value_list(value, batch_size)
+    local output = {}
+    for row = 1, batch_size do
+      local row_probs = normalized:select(1, row)
+      local category = math.floor(values[row])
+      if category < 1 then
+        output[row] = 0
+      elseif category >= classes then
+        output[row] = 1
+      else
+        output[row] = categorical_row_cdf(row_probs, values, row, classes)
+      end
+    end
+    return torch.tensor(output, { dtype = value:dtype() })
+  end
+  error("Categorical cdf supports 1-D or 2-D probs", 3)
 end
 
 function Categorical:icdf(value)
   local torch = get_torch()
-  if self.probs:dim() ~= 1 then
-    error("Categorical icdf supports 1-D probs", 3)
-  end
   value = as_tensor(value, "Categorical quantile")
   if value:lt(0):any():item() or value:gt(1):any():item() then
     error("Categorical icdf expects quantiles in [0, 1]", 3)
   end
-  local normalized = self.probs:div(self.probs:sum())
-  local classes = normalized:numel()
-  return scalar_map(value, function(q)
-    if q <= 0 then return 1 end
-    local cumulative = 0
-    for i = 1, classes do
-      cumulative = cumulative + normalized:get(i)
-      if q <= cumulative then return i end
+  if self.probs:dim() == 1 then
+    local normalized = self.probs:div(self.probs:sum())
+    local classes = normalized:numel()
+    return scalar_map(value, function(q)
+      if q <= 0 then return 1 end
+      local cumulative = 0
+      for i = 1, classes do
+        cumulative = cumulative + normalized:get(i)
+        if q <= cumulative then return i end
+      end
+      return classes
+    end)
+  elseif self.probs:dim() == 2 then
+    local batch_size = self.probs:size(1)
+    local classes = self.probs:size(2)
+    local normalized = self.probs:div(self.probs:sum(2, true))
+    local values = categorical_value_list(value, batch_size)
+    local output = {}
+    for row = 1, batch_size do
+      local row_probs = normalized:select(1, row)
+      if values[row] <= 0 then
+        output[row] = 1
+      else
+        output[row] = categorical_row_icdf(row_probs, values, row, classes)
+      end
     end
-    return classes
-  end)
+    return torch.tensor(output, { dtype = value:dtype() })
+  end
+  error("Categorical icdf supports 1-D or 2-D probs", 3)
+end
+
+function Categorical:survival_function(value)
+  return self:cdf(value):neg():add(1)
+end
+
+function Categorical:log_survival_function(value)
+  return self:survival_function(value):clamp_min(1e-300):log()
 end
 
 function Wishart:rsample(shape)
+  return self:sample(shape)
+end
+
+function LKJCholesky:rsample(shape)
   return self:sample(shape)
 end
 
