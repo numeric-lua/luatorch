@@ -66,7 +66,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Tensor:untyped_storage/storage/storage_type/coalesce/has_names add storage
   inspection and dense compatibility methods;
 - Categorical cdf/icdf support batched probs, Categorical gains survival/log-
-  survival functions, and LKJCholesky gains rsample.
+  survival functions, and LKJCholesky gains rsample;
+- `torch.distributions.utils` adds clamp_probs/probs_to_logits/logits_to_probs/
+  broadcast_all/tril_indices.
 
 ### Tests
 
@@ -130,7 +132,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_tensor_storage_wrapper.lua` covers storage wrappers, storage_type
   mappings, coalesce, has_names, and views;
 - `tests/test_distribution_categorical_batched_cdf_lkj.lua` covers batched
-  Categorical cdf/icdf/survival and LKJCholesky rsample.
+  Categorical cdf/icdf/survival and LKJCholesky rsample;
+- `tests/test_distribution_utils.lua` covers probability/logit conversion,
+  broadcast_all, and tril_indices helpers.
 
 ## [0.140.0] — 2026-12-26
 

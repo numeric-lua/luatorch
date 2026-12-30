@@ -4650,6 +4650,69 @@ local function biject_to(constraint_value)
   return transform_to(constraint_value)
 end
 
+local utils = {}
+
+local function probability_epsilon(dtype)
+  if dtype == "float64" or dtype == "double" then
+    return 2.220446049250313e-16
+  elseif dtype == "float16" or dtype == "half" then
+    return 0.0009765625
+  end
+  return 1.1920928955078125e-7
+end
+
+function utils.clamp_probs(probs)
+  local torch = get_torch()
+  probs = as_tensor(probs, "probs")
+  local eps = probability_epsilon(probs:dtype())
+  return probs:clamp(eps, 1 - eps)
+end
+
+function utils.probs_to_logits(probs, is_binary)
+  probs = as_tensor(probs, "probs")
+  local clamped = utils.clamp_probs(probs)
+  if is_binary then
+    return clamped:log():sub(clamped:neg():add(1):log())
+  end
+  return clamped:log()
+end
+
+function utils.logits_to_probs(logits, is_binary)
+  local torch = get_torch()
+  logits = as_tensor(logits, "logits")
+  if is_binary then
+    return torch.sigmoid(logits)
+  end
+  return torch.softmax(logits, logits:dim())
+end
+
+function utils.broadcast_all(...)
+  local torch = get_torch()
+  local values = { ... }
+  local tensors = {}
+  local target = {}
+  for i = 1, #values do
+    tensors[i] = as_tensor(values[i], "broadcast value")
+    if i == 1 then
+      local sizes = tensors[i]:sizes()
+      for j = 1, #sizes do target[j] = sizes[j] end
+    else
+      target = torch.broadcast_shapes(target, tensors[i]:sizes())
+    end
+  end
+  local result = {}
+  for i = 1, #tensors do
+    result[i] = tensors[i]:expand(target)
+  end
+  return result
+end
+
+function utils.tril_indices(row, col, offset)
+  local torch = get_torch()
+  return torch.tril_indices(row, col, offset)
+end
+
+M.utils = utils
 M.constraints = constraints
 M.transform_to = transform_to
 M.biject_to = biject_to
