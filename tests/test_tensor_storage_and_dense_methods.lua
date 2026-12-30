@@ -1,0 +1,51 @@
+-- data_ptr, to_dense, is_sparse_csr, is_nested, record_stream.
+
+local torch = require("torch")
+
+test("Tensor:data_ptr returns a non-zero pointer", function()
+  local input = torch.ones(4)
+  local pointer = input:data_ptr()
+  assert_eq(type(pointer), "number")
+  assert_true(pointer > 0)
+end)
+
+test("Tensor:data_ptr is shared by views and differs for clones", function()
+  local input = torch.arange(1, 5, { dtype = torch.float64 })
+  local view = input:narrow(1, 2, 2)
+  assert_eq(view:data_ptr() ~= input:data_ptr(), true)
+  assert_eq(input:data_ptr(), input:data_ptr())
+  assert_eq(input:data_ptr() == input:clone():data_ptr(), false)
+  assert_eq(view:data_ptr(), input:narrow(1, 2, 2):data_ptr())
+end)
+
+test("Tensor:to_dense returns a dense tensor", function()
+  local input = torch.ones(2, 2)
+  assert_true(input:to_dense() == input)
+end)
+
+test("Tensor:is_sparse_csr and is_nested return false", function()
+  local input = torch.ones(2, 2)
+  assert_eq(input:is_sparse_csr(), false)
+  assert_eq(input:is_nested(), false)
+end)
+
+test("Tensor:record_stream is a no-op returning self", function()
+  local input = torch.ones(2)
+  assert_true(input:record_stream(nil) == input)
+end)
+
+test("new storage predicates preserve behavior of existing helpers", function()
+  local input = torch.ones(2)
+  assert_eq(input:is_sparse(), false)
+  assert_eq(input:is_pinned(), false)
+  assert_eq(input:is_quantized(), false)
+  assert_eq(input:is_meta(), false)
+end)
+
+test("data_ptr is stable across no-op methods", function()
+  local input = torch.ones(4)
+  local pointer = input:data_ptr()
+  input:to_dense()
+  input:record_stream(1)
+  assert_eq(input:data_ptr(), pointer)
+end)

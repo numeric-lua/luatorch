@@ -1058,7 +1058,8 @@ Tensor:transpose_/t_/flatten_/resize_/resize_as_ mutate shape metadata in place
 (resize variants currently require preserved element count). Categorical exposes
 mean/variance/stddev (1-based categories), cdf, and icdf; VonMises exposes
 stddev; Rademacher supports expand, batch_shape/event_shape, and stddev;
-Wishart exposes rsample. Explicit multi-dimensional sample shapes are honored by univariate
+Wishart exposes rsample. Tensor:data_ptr returns the underlying data pointer;
+to_dense/record_stream return self; is_sparse_csr/is_nested report false. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

@@ -5347,6 +5347,26 @@ function Tensor:is_sparse()
   return require("torch").is_sparse(self)
 end
 
+function Tensor:is_sparse_csr()
+  return false
+end
+
+function Tensor:is_nested()
+  return false
+end
+
+function Tensor:data_ptr()
+  return tonumber(ffi.cast("uintptr_t", lib.lt_data_ptr(self.h)))
+end
+
+function Tensor:to_dense()
+  return self
+end
+
+function Tensor:record_stream(stream)
+  return self
+end
+
 function Tensor:is_pinned()
   return require("torch").is_pinned(self)
 end

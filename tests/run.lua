@@ -425,6 +425,7 @@ local files = {
   "test_tensor_inplace_shape_methods.lua",
   "test_distribution_categorical_moments_rademacher.lua",
   "test_distribution_categorical_cdf_rademacher_wishart.lua",
+  "test_tensor_storage_and_dense_methods.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
