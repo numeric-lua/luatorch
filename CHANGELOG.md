@@ -58,7 +58,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `Tensor:transpose_`, `t_`, `flatten_`, `resize_`, and `resize_as_` add
   in-place shape metadata methods;
 - Categorical exposes mean/variance/stddev, VonMises exposes stddev, and
-  Rademacher supports expand.
+  Rademacher supports expand;
+- Categorical exposes cdf/icdf, Rademacher exposes batch_shape/event_shape/
+  stddev, and Wishart exposes rsample.
 
 ### Tests
 
@@ -114,7 +116,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_tensor_inplace_shape_methods.lua` covers transpose_/t_/flatten_/
   resize_/resize_as_, values, and validation;
 - `tests/test_distribution_categorical_moments_rademacher.lua` covers
-  Categorical moments, VonMises stddev, and Rademacher expand.
+  Categorical moments, VonMises stddev, and Rademacher expand;
+- `tests/test_distribution_categorical_cdf_rademacher_wishart.lua` covers
+  Categorical cdf/icdf, Rademacher metadata/stddev, and Wishart rsample.
 
 ## [0.140.0] — 2026-12-26
 

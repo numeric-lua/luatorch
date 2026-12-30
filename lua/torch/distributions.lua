@@ -5248,6 +5248,62 @@ function Categorical:stddev()
   return self:variance():sqrt()
 end
 
+function Categorical:cdf(value)
+  local torch = get_torch()
+  if self.probs:dim() ~= 1 then
+    error("Categorical cdf supports 1-D probs", 3)
+  end
+  value = as_tensor(value, "Categorical value")
+  local normalized = self.probs:div(self.probs:sum())
+  local classes = normalized:numel()
+  return scalar_map(value, function(v)
+    local category = math.floor(v)
+    if category < 1 then return 0 end
+    if category >= classes then return 1 end
+    local cumulative = 0
+    for i = 1, category do cumulative = cumulative + normalized:get(i) end
+    return cumulative
+  end)
+end
+
+function Categorical:icdf(value)
+  local torch = get_torch()
+  if self.probs:dim() ~= 1 then
+    error("Categorical icdf supports 1-D probs", 3)
+  end
+  value = as_tensor(value, "Categorical quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("Categorical icdf expects quantiles in [0, 1]", 3)
+  end
+  local normalized = self.probs:div(self.probs:sum())
+  local classes = normalized:numel()
+  return scalar_map(value, function(q)
+    if q <= 0 then return 1 end
+    local cumulative = 0
+    for i = 1, classes do
+      cumulative = cumulative + normalized:get(i)
+      if q <= cumulative then return i end
+    end
+    return classes
+  end)
+end
+
+function Wishart:rsample(shape)
+  return self:sample(shape)
+end
+
+function Rademacher:batch_shape()
+  local copy = {}
+  for i = 1, #self.batch_shape_data do
+    copy[i] = self.batch_shape_data[i]
+  end
+  return copy
+end
+function Rademacher:event_shape() return {} end
+function Rademacher:stddev()
+  return self:variance():sqrt()
+end
+
 function VonMises:stddev()
   return self:variance():sqrt()
 end
