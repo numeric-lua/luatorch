@@ -62,7 +62,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Categorical exposes cdf/icdf, Rademacher exposes batch_shape/event_shape/
   stddev, and Wishart exposes rsample;
 - Tensor:data_ptr/to_dense/record_stream and is_sparse_csr/is_nested add storage
-  and dense compatibility helpers.
+  and dense compatibility helpers;
+- Tensor:untyped_storage/storage/storage_type/coalesce/has_names add storage
+  inspection and dense compatibility methods.
 
 ### Tests
 
@@ -122,7 +124,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_categorical_cdf_rademacher_wishart.lua` covers
   Categorical cdf/icdf, Rademacher metadata/stddev, and Wishart rsample;
 - `tests/test_tensor_storage_and_dense_methods.lua` covers data_ptr, to_dense,
-  record_stream, sparse_csr/nested predicates, and pointer stability.
+  record_stream, sparse_csr/nested predicates, and pointer stability;
+- `tests/test_tensor_storage_wrapper.lua` covers storage wrappers, storage_type
+  mappings, coalesce, has_names, and views.
 
 ## [0.140.0] — 2026-12-26
 

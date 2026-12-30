@@ -5367,6 +5367,53 @@ function Tensor:record_stream(stream)
   return self
 end
 
+function Tensor:untyped_storage()
+  local pointer = self:data_ptr()
+  local bytes = tonumber(lib.lt_nbytes(self.h))
+  return {
+    data_ptr = function() return pointer end,
+    nbytes = function() return bytes end,
+    size = function() return bytes end,
+  }
+end
+
+function Tensor:storage()
+  return self:untyped_storage()
+end
+
+local storage_type_names = {
+  float16 = "torch.HalfStorage",
+  float32 = "torch.FloatStorage",
+  float = "torch.FloatStorage",
+  float64 = "torch.DoubleStorage",
+  double = "torch.DoubleStorage",
+  int64 = "torch.LongStorage",
+  long = "torch.LongStorage",
+  int32 = "torch.IntStorage",
+  int = "torch.IntStorage",
+  int16 = "torch.ShortStorage",
+  short = "torch.ShortStorage",
+  int8 = "torch.CharStorage",
+  uint8 = "torch.ByteStorage",
+  byte = "torch.ByteStorage",
+  bool = "torch.BoolStorage",
+  complex64 = "torch.ComplexFloatStorage",
+  complex128 = "torch.ComplexDoubleStorage",
+}
+
+function Tensor:storage_type()
+  local dtype = self:dtype()
+  return storage_type_names[dtype] or ("torch." .. tostring(dtype) .. "Storage")
+end
+
+function Tensor:coalesce()
+  return self
+end
+
+function Tensor:has_names()
+  return false
+end
+
 function Tensor:is_pinned()
   return require("torch").is_pinned(self)
 end
