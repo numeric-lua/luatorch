@@ -1069,7 +1069,9 @@ logits_to_probs, broadcast_all, tril_indices, tril_matrix_to_vec, and
 vec_to_tril_matrix. Tensor:len returns the first dimension and Tensor:set_
 adopts another tensor's view; MixtureSameFamily exposes rsample.
 Transforms add ComposeTransform, IndependentTransform, ReshapeTransform,
-CatTransform, and StackTransform. Explicit multi-dimensional sample shapes are honored by univariate
+CatTransform, StackTransform, and CumulativeDistributionTransform; utils adds
+_sum_rightmost/_standard_normal; transform_to supports positive_definite and
+less_than. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

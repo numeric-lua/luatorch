@@ -74,7 +74,9 @@ All notable changes to luatorch are recorded here. The format follows
 - F.adaptive_max_pool1d/2d/3d_with_indices, F.assert_int_or_pair, and
   F.linear_cross_entropy add functional helpers;
 - transforms add ComposeTransform, IndependentTransform, ReshapeTransform,
-  CatTransform, and StackTransform.
+  CatTransform, and StackTransform;
+- transforms add CumulativeDistributionTransform, utils adds _sum_rightmost/
+  _standard_normal, and transform_to supports positive_definite/less_than.
 
 ### Tests
 
@@ -146,7 +148,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_functional_adaptive_indices_linear_ce.lua` covers adaptive pooling
   indices, assert_int_or_pair, and linear_cross_entropy;
 - `tests/test_transforms_composed_extra.lua` covers composed/independent/
-  reshape/cat/stack transforms, Jacobians, and validation.
+  reshape/cat/stack transforms, Jacobians, and validation;
+- `tests/test_cdf_transform_utils_more.lua` covers CumulativeDistributionTransform,
+  _sum_rightmost/_standard_normal, and transform_to cases.
 
 ## [0.140.0] — 2026-12-26
 

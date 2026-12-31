@@ -3439,6 +3439,28 @@ function transforms.StackTransform(tseq, dim)
   }
 end
 
+function transforms.CumulativeDistributionTransform(distribution)
+  if type(distribution) ~= "table" or
+      type(distribution.icdf) ~= "function" or
+      type(distribution.cdf) ~= "function" or
+      type(distribution.log_prob) ~= "function" then
+    error("CumulativeDistributionTransform expects a distribution with cdf/icdf/log_prob",
+      3)
+  end
+  return {
+    distribution = distribution,
+    forward = function(x) return distribution:icdf(x) end,
+    inverse = function(y) return distribution:cdf(y) end,
+    log_abs_det_jacobian = function(x, y)
+      local next_value = y
+      if next_value == nil then
+        next_value = distribution:icdf(x)
+      end
+      return distribution:log_prob(next_value):neg()
+    end,
+  }
+end
+
 local function annotate_transform(name, codomain, event_dim)
   local original = transforms[name]
   transforms[name] = function(...)
@@ -4870,6 +4892,14 @@ local function transform_to(constraint_value)
   elseif name == "interval" or name == "half_open_interval" then
     return affine_sigmoid_transform(constraint_value.lower or 0,
       constraint_value.upper or 1)
+  elseif name == "positive_definite" then
+    return transforms.PositiveDefiniteTransform()
+  elseif name == "less_than" then
+    local upper = constraint_value.upper or 0
+    return transforms.ComposeTransform({
+      transforms.ExpTransform(),
+      transforms.AffineTransform(upper, -1),
+    })
   elseif name == "independent" then
     return transform_to(constraint_value.base)
   end
@@ -4940,6 +4970,32 @@ end
 function utils.tril_indices(row, col, offset)
   local torch = get_torch()
   return torch.tril_indices(row, col, offset)
+end
+
+function utils._sum_rightmost(value, dim)
+  value = as_tensor(value, "value")
+  dim = dim or 0
+  if type(dim) ~= "number" or dim < 0 or dim % 1 ~= 0 then
+    error("_sum_rightmost dim must be a non-negative integer", 3)
+  end
+  if dim > value:dim() then
+    error("_sum_rightmost dim exceeds tensor rank", 3)
+  end
+  for _ = 1, dim do
+    value = value:sum(value:dim(), true)
+  end
+  return value
+end
+
+function utils._standard_normal(shape, dtype)
+  local torch = get_torch()
+  if type(shape) == "number" then shape = { shape } end
+  if type(shape) ~= "table" then
+    error("_standard_normal shape must be a number or table", 3)
+  end
+  local options = {}
+  if dtype ~= nil then options.dtype = dtype end
+  return torch.randn(shape, options)
 end
 
 function utils.tril_matrix_to_vec(matrix, diagonal)
