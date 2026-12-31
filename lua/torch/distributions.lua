@@ -5635,6 +5635,29 @@ function Independent:variance()
   return self.base:variance()
 end
 
+function Normal:mode()
+  return self.loc
+end
+
+function Exponential:mode()
+  local torch = get_torch()
+  return torch.zeros_like(self.rate)
+end
+
+function Categorical:mode()
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  return probs:argmax(probs:dim())
+end
+
+function Geometric:mode()
+  local torch = get_torch()
+  return torch.zeros_like(self.probs)
+end
+
+function Poisson:mode()
+  return self.rate:floor()
+end
+
 function Categorical:mean()
   local torch = get_torch()
   local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))

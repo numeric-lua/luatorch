@@ -76,7 +76,8 @@ All notable changes to luatorch are recorded here. The format follows
 - transforms add ComposeTransform, IndependentTransform, ReshapeTransform,
   CatTransform, and StackTransform;
 - transforms add CumulativeDistributionTransform, utils adds _sum_rightmost/
-  _standard_normal, and transform_to supports positive_definite/less_than.
+  _standard_normal, and transform_to supports positive_definite/less_than;
+- Normal/Exponential/Categorical/Geometric/Poisson expose mode.
 
 ### Tests
 
@@ -150,7 +151,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_transforms_composed_extra.lua` covers composed/independent/
   reshape/cat/stack transforms, Jacobians, and validation;
 - `tests/test_cdf_transform_utils_more.lua` covers CumulativeDistributionTransform,
-  _sum_rightmost/_standard_normal, and transform_to cases.
+  _sum_rightmost/_standard_normal, and transform_to cases;
+- `tests/test_distribution_modes.lua` covers Normal/Exponential/Categorical/
+  Geometric/Poisson mode values, shapes, and dtypes.
 
 ## [0.140.0] — 2026-12-26
 
