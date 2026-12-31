@@ -3209,6 +3209,236 @@ function transforms.PositiveDefiniteTransform()
   }
 end
 
+function transforms.ComposeTransform(parts)
+  if type(parts) ~= "table" or #parts == 0 then
+    error("ComposeTransform expects a non-empty table of transforms", 3)
+  end
+  for i = 1, #parts do
+    if type(parts[i]) ~= "table" or type(parts[i].forward) ~= "function" then
+      error("ComposeTransform entries must be transforms", 3)
+    end
+  end
+  local list = {}
+  for i = 1, #parts do list[i] = parts[i] end
+  return {
+    parts = list,
+    forward = function(x)
+      local value = x
+      for i = 1, #list do value = list[i].forward(value) end
+      return value
+    end,
+    inverse = function(y)
+      local value = y
+      for i = #list, 1, -1 do value = list[i].inverse(value) end
+      return value
+    end,
+    log_abs_det_jacobian = function(x)
+      local value = x
+      local total = nil
+      for i = 1, #list do
+        local next_value = list[i].forward(value)
+        local term = list[i].log_abs_det_jacobian(value, next_value)
+        if total == nil then total = term else total = total:add(term) end
+        value = next_value
+      end
+      return total
+    end,
+  }
+end
+
+function transforms.IndependentTransform(base_transform, reinterpreted_batch_ndims)
+  if type(base_transform) ~= "table" or
+      type(base_transform.forward) ~= "function" then
+    error("IndependentTransform expects a base transform", 3)
+  end
+  local dims = reinterpreted_batch_ndims or 0
+  if type(dims) ~= "number" or dims < 0 or dims % 1 ~= 0 then
+    error("IndependentTransform reinterpreted_batch_ndims must be >= 0", 3)
+  end
+  return {
+    base_transform = base_transform,
+    reinterpreted_batch_ndims = dims,
+    forward = function(x) return base_transform.forward(x) end,
+    inverse = function(y) return base_transform.inverse(y) end,
+    log_abs_det_jacobian = function(x, y)
+      local term = base_transform.log_abs_det_jacobian(x, y)
+      for _ = 1, dims do term = term:sum(term:dim(), true) end
+      return term
+    end,
+  }
+end
+
+function transforms.ReshapeTransform(in_shape, out_shape)
+  local torch = get_torch()
+  local function validate_shape(shape, name)
+    if type(shape) ~= "table" or #shape == 0 then
+      error("ReshapeTransform " .. name .. " must be a non-empty table", 3)
+    end
+    local product = 1
+    for i = 1, #shape do
+      local size = shape[i]
+      if type(size) ~= "number" or size < 0 or size % 1 ~= 0 then
+        error("ReshapeTransform " .. name ..
+          " must contain non-negative integers", 3)
+      end
+      product = product * size
+    end
+    return product
+  end
+  local in_product = validate_shape(in_shape, "in_shape")
+  local out_product = validate_shape(out_shape, "out_shape")
+  if in_product ~= out_product then
+    error("ReshapeTransform in_shape and out_shape must have equal numel", 3)
+  end
+  local in_copy, out_copy = {}, {}
+  for i = 1, #in_shape do in_copy[i] = in_shape[i] end
+  for i = 1, #out_shape do out_copy[i] = out_shape[i] end
+  return {
+    in_shape = in_copy,
+    out_shape = out_copy,
+    forward = function(x) return x:reshape(out_copy) end,
+    inverse = function(y) return y:reshape(in_copy) end,
+    log_abs_det_jacobian = function(x)
+      local batch_dims = x:dim() - #in_copy
+      if batch_dims <= 0 then
+        return torch.tensor(0, { dtype = x:dtype() })
+      end
+      local shape = {}
+      for i = 1, batch_dims do shape[i] = x:size(i) end
+      return torch.zeros(shape, { dtype = x:dtype() })
+    end,
+  }
+end
+
+local function resolve_transform_dim(tensor, dim)
+  if dim < 0 then return tensor:dim() + dim + 1 end
+  return dim
+end
+
+local function cat_split(x, dim, lengths)
+  local slices = {}
+  local offset = 1
+  for i = 1, #lengths do
+    slices[i] = x:narrow(dim, offset, lengths[i])
+    offset = offset + lengths[i]
+  end
+  return slices
+end
+
+function transforms.CatTransform(tseq, dim, lengths)
+  local torch = get_torch()
+  if type(tseq) ~= "table" or #tseq == 0 then
+    error("CatTransform expects a non-empty table of transforms", 3)
+  end
+  dim = dim or 1
+  return {
+    transforms = tseq,
+    dim = dim,
+    lengths = lengths,
+    forward = function(x)
+      local actual_dim = resolve_transform_dim(x, dim)
+      local sizes = lengths
+      if sizes == nil then
+        local total = x:size(actual_dim)
+        if total % #tseq ~= 0 then
+          error("CatTransform input size must be divisible by transforms", 3)
+        end
+        sizes = {}
+        for i = 1, #tseq do sizes[i] = total / #tseq end
+      end
+      if #sizes ~= #tseq then
+        error("CatTransform lengths must match transforms", 3)
+      end
+      local total = 0
+      for i = 1, #sizes do total = total + sizes[i] end
+      if total ~= x:size(actual_dim) then
+        error("CatTransform lengths must sum to input size", 3)
+      end
+      local slices = cat_split(x, actual_dim, sizes)
+      local results = {}
+      for i = 1, #tseq do results[i] = tseq[i].forward(slices[i]) end
+      return torch.cat(results, actual_dim)
+    end,
+    inverse = function(y)
+      local actual_dim = resolve_transform_dim(y, dim)
+      local sizes = lengths
+      if sizes == nil then
+        local total = y:size(actual_dim)
+        sizes = {}
+        for i = 1, #tseq do sizes[i] = total / #tseq end
+      end
+      local slices = cat_split(y, actual_dim, sizes)
+      local results = {}
+      for i = 1, #tseq do results[i] = tseq[i].inverse(slices[i]) end
+      return torch.cat(results, actual_dim)
+    end,
+    log_abs_det_jacobian = function(x)
+      local actual_dim = resolve_transform_dim(x, dim)
+      local sizes = lengths
+      if sizes == nil then
+        local total = x:size(actual_dim)
+        sizes = {}
+        for i = 1, #tseq do sizes[i] = total / #tseq end
+      end
+      local slices = cat_split(x, actual_dim, sizes)
+      local total = nil
+      for i = 1, #tseq do
+        local next_value = tseq[i].forward(slices[i])
+        local term = tseq[i].log_abs_det_jacobian(slices[i], next_value)
+        if total == nil then total = term else total = total:add(term) end
+      end
+      return total
+    end,
+  }
+end
+
+function transforms.StackTransform(tseq, dim)
+  local torch = get_torch()
+  if type(tseq) ~= "table" or #tseq == 0 then
+    error("StackTransform expects a non-empty table of transforms", 3)
+  end
+  dim = dim or 1
+  return {
+    transforms = tseq,
+    dim = dim,
+    forward = function(x)
+      local actual_dim = resolve_transform_dim(x, dim)
+      if x:size(actual_dim) ~= #tseq then
+        error("StackTransform input size must match transforms", 3)
+      end
+      local results = {}
+      for i = 1, #tseq do
+        local slice = x:select(actual_dim, i)
+        results[i] = tseq[i].forward(slice)
+      end
+      return torch.stack(results, actual_dim)
+    end,
+    inverse = function(y)
+      local actual_dim = resolve_transform_dim(y, dim)
+      if y:size(actual_dim) ~= #tseq then
+        error("StackTransform input size must match transforms", 3)
+      end
+      local results = {}
+      for i = 1, #tseq do
+        local slice = y:select(actual_dim, i)
+        results[i] = tseq[i].inverse(slice)
+      end
+      return torch.stack(results, actual_dim)
+    end,
+    log_abs_det_jacobian = function(x)
+      local actual_dim = resolve_transform_dim(x, dim)
+      local total = nil
+      for i = 1, #tseq do
+        local slice = x:select(actual_dim, i)
+        local next_value = tseq[i].forward(slice)
+        local term = tseq[i].log_abs_det_jacobian(slice, next_value)
+        if total == nil then total = term else total = total:add(term) end
+      end
+      return total
+    end,
+  }
+end
+
 local function annotate_transform(name, codomain, event_dim)
   local original = transforms[name]
   transforms[name] = function(...)
