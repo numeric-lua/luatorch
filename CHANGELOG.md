@@ -70,7 +70,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `torch.distributions.utils` adds clamp_probs/probs_to_logits/logits_to_probs/
   broadcast_all/tril_indices;
 - `torch.distributions.utils` adds tril_matrix_to_vec/vec_to_tril_matrix,
-  Tensor gains len/set_, and MixtureSameFamily exposes rsample.
+  Tensor gains len/set_, and MixtureSameFamily exposes rsample;
+- F.adaptive_max_pool1d/2d/3d_with_indices, F.assert_int_or_pair, and
+  F.linear_cross_entropy add functional helpers.
 
 ### Tests
 
@@ -138,7 +140,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_utils.lua` covers probability/logit conversion,
   broadcast_all, and tril_indices helpers;
 - `tests/test_tensor_len_tril_utils.lua` covers len/set_, triangle conversion
-  helpers, validation, and MixtureSameFamily rsample.
+  helpers, validation, and MixtureSameFamily rsample;
+- `tests/test_functional_adaptive_indices_linear_ce.lua` covers adaptive pooling
+  indices, assert_int_or_pair, and linear_cross_entropy.
 
 ## [0.140.0] — 2026-12-26
 

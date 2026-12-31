@@ -2908,4 +2908,40 @@ function F.fractional_max_pool3d(input, output_size, random_samples)
   return output, indices
 end
 
+function F.adaptive_max_pool1d_with_indices(input, output_size)
+  return F.adaptive_max_pool1d(input, output_size, true)
+end
+
+function F.adaptive_max_pool2d_with_indices(input, output_size)
+  return F.adaptive_max_pool2d(input, output_size, true)
+end
+
+function F.adaptive_max_pool3d_with_indices(input, output_size)
+  return F.adaptive_max_pool3d(input, output_size, true)
+end
+
+function F.assert_int_or_pair(arg, arg_name, message)
+  if type(arg) == "number" then return arg end
+  if type(arg) == "table" and #arg == 2 then return arg end
+  local name = arg_name or "arg"
+  local text = message or "{} must be an int or pair"
+  text = string.gsub(text, "{}", name)
+  text = string.gsub(text, "{arg_name}", name)
+  error(text, 3)
+end
+
+function F.linear_cross_entropy(input, linear_weight, target, options)
+  options = options or {}
+  if type(options) ~= "table" then
+    error("linear_cross_entropy options must be a table", 3)
+  end
+  local logits = F.linear(input, linear_weight, options.linear_bias)
+  return F.cross_entropy(logits, target, {
+    weight = options.weight,
+    reduction = options.reduction,
+    ignore_index = options.ignore_index,
+    label_smoothing = options.label_smoothing,
+  })
+end
+
 return F
