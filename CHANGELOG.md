@@ -78,7 +78,8 @@ All notable changes to luatorch are recorded here. The format follows
 - transforms add CumulativeDistributionTransform, utils adds _sum_rightmost/
   _standard_normal, and transform_to supports positive_definite/less_than;
 - Normal/Exponential/Categorical/Geometric/Poisson expose mode;
-- Gumbel/Laplace/Cauchy/LogNormal/Pareto expose mode.
+- Gumbel/Laplace/Cauchy/LogNormal/Pareto expose mode;
+- Binomial/Gamma/Beta/Weibull/HalfNormal expose mode.
 
 ### Tests
 
@@ -156,7 +157,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_modes.lua` covers Normal/Exponential/Categorical/
   Geometric/Poisson mode values, shapes, and dtypes;
 - `tests/test_distribution_modes2.lua` covers Gumbel/Laplace/Cauchy/LogNormal/
-  Pareto mode values and shapes.
+  Pareto mode values and shapes;
+- `tests/test_distribution_modes3.lua` covers Binomial/Gamma/Beta/Weibull/
+  HalfNormal mode values, clamping, and shapes.
 
 ## [0.140.0] — 2026-12-26
 

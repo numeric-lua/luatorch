@@ -5678,6 +5678,31 @@ function Pareto:mode()
   return self.scale
 end
 
+function Binomial:mode()
+  return self.total_count:add(1):mul(self.probs):floor()
+    :clamp_max(self.total_count)
+end
+
+function Gamma:mode()
+  return self.concentration:sub(1):div(self.rate):clamp_min(0)
+end
+
+function Beta:mode()
+  local c1 = self.concentration1:sub(1):clamp_min(0)
+  local c0 = self.concentration0:sub(1):clamp_min(0)
+  return c1:div(c1:add(c0))
+end
+
+function Weibull:mode()
+  return self.scale:mul(self.concentration:sub(1)
+    :div(self.concentration):pow(self.concentration:reciprocal()))
+end
+
+function HalfNormal:mode()
+  local torch = get_torch()
+  return torch.zeros_like(self.scale)
+end
+
 function Categorical:mean()
   local torch = get_torch()
   local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
