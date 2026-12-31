@@ -1071,7 +1071,8 @@ adopts another tensor's view; MixtureSameFamily exposes rsample.
 Transforms add ComposeTransform, IndependentTransform, ReshapeTransform,
 CatTransform, StackTransform, and CumulativeDistributionTransform; utils adds
 _sum_rightmost/_standard_normal; transform_to supports positive_definite and
-less_than. Normal/Exponential/Categorical/Geometric/Poisson expose mode. Explicit multi-dimensional sample shapes are honored by univariate
+less_than. Normal/Exponential/Categorical/Geometric/Poisson/Gumbel/Laplace/Cauchy/
+LogNormal/Pareto expose mode. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

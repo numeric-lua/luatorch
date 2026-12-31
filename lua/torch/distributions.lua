@@ -5658,6 +5658,26 @@ function Poisson:mode()
   return self.rate:floor()
 end
 
+function Gumbel:mode()
+  return self.loc
+end
+
+function Laplace:mode()
+  return self.loc
+end
+
+function Cauchy:mode()
+  return self.loc
+end
+
+function LogNormal:mode()
+  return self.loc:sub(self.scale:pow(2)):exp()
+end
+
+function Pareto:mode()
+  return self.scale
+end
+
 function Categorical:mean()
   local torch = get_torch()
   local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))

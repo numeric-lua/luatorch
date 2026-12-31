@@ -77,7 +77,8 @@ All notable changes to luatorch are recorded here. The format follows
   CatTransform, and StackTransform;
 - transforms add CumulativeDistributionTransform, utils adds _sum_rightmost/
   _standard_normal, and transform_to supports positive_definite/less_than;
-- Normal/Exponential/Categorical/Geometric/Poisson expose mode.
+- Normal/Exponential/Categorical/Geometric/Poisson expose mode;
+- Gumbel/Laplace/Cauchy/LogNormal/Pareto expose mode.
 
 ### Tests
 
@@ -153,7 +154,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_cdf_transform_utils_more.lua` covers CumulativeDistributionTransform,
   _sum_rightmost/_standard_normal, and transform_to cases;
 - `tests/test_distribution_modes.lua` covers Normal/Exponential/Categorical/
-  Geometric/Poisson mode values, shapes, and dtypes.
+  Geometric/Poisson mode values, shapes, and dtypes;
+- `tests/test_distribution_modes2.lua` covers Gumbel/Laplace/Cauchy/LogNormal/
+  Pareto mode values and shapes.
 
 ## [0.140.0] — 2026-12-26
 

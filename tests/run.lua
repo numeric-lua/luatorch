@@ -434,6 +434,7 @@ local files = {
   "test_transforms_composed_extra.lua",
   "test_cdf_transform_utils_more.lua",
   "test_distribution_modes.lua",
+  "test_distribution_modes2.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
