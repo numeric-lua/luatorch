@@ -5703,6 +5703,29 @@ function HalfNormal:mode()
   return torch.zeros_like(self.scale)
 end
 
+function Bernoulli:mode()
+  return self.probs:gt(0.5):to(self.probs:dtype())
+end
+
+function Chi2:mode()
+  return self.df:sub(2):clamp_min(0)
+end
+
+function HalfCauchy:mode()
+  local torch = get_torch()
+  return torch.zeros_like(self.scale)
+end
+
+function StudentT:mode()
+  local torch = get_torch()
+  return torch.zeros_like(self.df)
+end
+
+function Dirichlet:mode()
+  local concentration = self.concentration:sub(1):clamp_min(0)
+  return concentration:div(concentration:sum(concentration:dim(), true))
+end
+
 function Categorical:mean()
   local torch = get_torch()
   local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))

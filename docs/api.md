@@ -1072,7 +1072,8 @@ Transforms add ComposeTransform, IndependentTransform, ReshapeTransform,
 CatTransform, StackTransform, and CumulativeDistributionTransform; utils adds
 _sum_rightmost/_standard_normal; transform_to supports positive_definite and
 less_than. Normal/Exponential/Categorical/Geometric/Poisson/Gumbel/Laplace/Cauchy/
-LogNormal/Pareto/Binomial/Gamma/Beta/Weibull/HalfNormal expose mode. Explicit multi-dimensional sample shapes are honored by univariate
+LogNormal/Pareto/Binomial/Gamma/Beta/Weibull/HalfNormal/Bernoulli/Chi2/
+HalfCauchy/StudentT/Dirichlet expose mode. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.
