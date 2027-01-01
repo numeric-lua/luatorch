@@ -88,7 +88,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Wishart/MultivariateNormal/LowRankMultivariateNormal/Kumaraswamy expose mode;
   Independent accepts ndims=0 and exposes enumerate_support;
 - FisherSnedecor exposes mode/icdf, InverseGamma exposes icdf, and Bernoulli/
-  Categorical expose logits.
+  Categorical expose logits;
+- Binomial/Geometric/NegativeBinomial/RelaxedBernoulli/OneHotCategorical expose
+  logits.
 
 ### Tests
 
@@ -178,7 +180,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_modes6_enumerate.lua` covers Wishart/MVN/LowRank/
   Kumaraswamy mode and Independent enumerate_support;
 - `tests/test_distribution_icdf_mode_logits.lua` covers Fisher/InverseGamma icdf,
-  Fisher mode, and Bernoulli/Categorical logits.
+  Fisher mode, and Bernoulli/Categorical logits;
+- `tests/test_distribution_logits_more.lua` covers logits for five more
+  distributions, clamping, shapes, and dtypes.
 
 ## [0.140.0] — 2026-12-26
 

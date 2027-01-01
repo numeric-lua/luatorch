@@ -1079,7 +1079,8 @@ transforms expose _InverseTransform; Tensor:is_coalesced reports false for dense
 tensors. Wishart/MultivariateNormal/LowRankMultivariateNormal/Kumaraswamy/FisherSnedecor
 expose mode; Independent allows reinterpreted_batch_ndims=0 and exposes
 enumerate_support; FisherSnedecor/InverseGamma expose icdf; Bernoulli and
-Categorical expose logits. Explicit multi-dimensional sample shapes are honored by univariate
+Categorical expose logits; Binomial/Geometric/NegativeBinomial/RelaxedBernoulli/
+OneHotCategorical also expose logits. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

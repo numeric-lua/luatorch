@@ -5772,6 +5772,27 @@ function Categorical:logits()
   return probs:clamp_min(1e-12):log()
 end
 
+function Binomial:logits()
+  return utils.probs_to_logits(self.probs, true)
+end
+
+function Geometric:logits()
+  return utils.probs_to_logits(self.probs, true)
+end
+
+function NegativeBinomial:logits()
+  return utils.probs_to_logits(self.probs, true)
+end
+
+function RelaxedBernoulli:logits()
+  return utils.probs_to_logits(self.probs, true)
+end
+
+function OneHotCategorical:logits()
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  return probs:clamp_min(1e-12):log()
+end
+
 function FisherSnedecor:mode()
   local factor = self.df1:sub(2):clamp_min(0):div(self.df1)
   return factor:mul(self.df2:div(self.df2:add(2)))
