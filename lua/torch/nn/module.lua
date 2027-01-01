@@ -209,6 +209,10 @@ function Module:register_full_backward_hook(fn)
   return register_module_hook(self, "full_backward", fn)
 end
 
+function Module:register_backward_hook(fn)
+  return self:register_full_backward_hook(fn)
+end
+
 function Module:register_full_backward_pre_hook(fn)
   return register_module_hook(self, "full_backward_pre", fn)
 end

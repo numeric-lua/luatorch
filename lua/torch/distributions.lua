@@ -5788,6 +5788,44 @@ function RelaxedBernoulli:logits()
   return utils.probs_to_logits(self.probs, true)
 end
 
+function LogisticNormal:rsample(shape)
+  return self:sample(shape)
+end
+
+function ContinuousBernoulli:logits()
+  return utils.probs_to_logits(self.probs, true)
+end
+
+function Uniform:mode()
+  return self.low:add(self.high):div(2)
+end
+
+function Binomial:entropy()
+  local torch = get_torch()
+  local probs = self.probs
+  if probs:dim() > 1 then
+    error("Binomial entropy supports scalar or 1-D probs", 3)
+  end
+  local maximum = self.total_count:max():item()
+  local minimum = self.total_count:min():item()
+  if maximum ~= minimum then
+    error("Binomial entropy requires homogeneous total_count", 3)
+  end
+  local n = math.floor(maximum)
+  if n > 20 then
+    error("Binomial entropy enumeration is limited to total_count <= 20", 3)
+  end
+  local probability = probs:div(probs:sum())
+  local entropy = 0
+  for k = 0, n do
+    local logp = self:log_prob(torch.tensor(k, { dtype = probs:dtype() })):item()
+    if logp > -math.huge then
+      entropy = entropy - math.exp(logp) * logp
+    end
+  end
+  return torch.tensor(entropy, { dtype = probs:dtype() })
+end
+
 function OneHotCategorical:logits()
   local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
   return probs:clamp_min(1e-12):log()

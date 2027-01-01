@@ -90,7 +90,10 @@ All notable changes to luatorch are recorded here. The format follows
 - FisherSnedecor exposes mode/icdf, InverseGamma exposes icdf, and Bernoulli/
   Categorical expose logits;
 - Binomial/Geometric/NegativeBinomial/RelaxedBernoulli/OneHotCategorical expose
-  logits.
+  logits;
+- ContinuousBernoulli exposes logits, Uniform exposes mode, LogisticNormal
+  exposes rsample, Binomial exposes entropy, and Module exposes
+  register_backward_hook.
 
 ### Tests
 
@@ -182,7 +185,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_icdf_mode_logits.lua` covers Fisher/InverseGamma icdf,
   Fisher mode, and Bernoulli/Categorical logits;
 - `tests/test_distribution_logits_more.lua` covers logits for five more
-  distributions, clamping, shapes, and dtypes.
+  distributions, clamping, shapes, and dtypes;
+- `tests/test_distribution_logits_uniform_entropy_hook.lua` covers CB logits,
+  Uniform mode, LogisticNormal rsample, Binomial entropy, and module hook.
 
 ## [0.140.0] — 2026-12-26
 

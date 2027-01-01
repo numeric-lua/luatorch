@@ -91,6 +91,9 @@ local backward = module:register_full_backward_hook(
 pre:remove()  post:remove()  backward:remove()
 ```
 
+`register_backward_hook` is available as an alias of
+`register_full_backward_hook` for legacy code.
+
 Each registration returns a handle with an idempotent `remove()`; the handle
 keeps the module alive. Hooks run in registration order, and hooks of the same
 kind chain: a forward pre-hook's return value becomes the next one's input.
