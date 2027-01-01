@@ -3461,6 +3461,25 @@ function transforms.CumulativeDistributionTransform(distribution)
   }
 end
 
+function transforms._InverseTransform(transform)
+  if type(transform) ~= "table" or type(transform.forward) ~= "function" or
+      type(transform.inverse) ~= "function" then
+    error("_InverseTransform expects a transform", 3)
+  end
+  return {
+    transform = transform,
+    forward = function(x) return transform.inverse(x) end,
+    inverse = function(y) return transform.forward(y) end,
+    log_abs_det_jacobian = function(x, y)
+      local next_value = y
+      if next_value == nil then
+        next_value = transform.inverse(x)
+      end
+      return transform.log_abs_det_jacobian(next_value, x):neg()
+    end,
+  }
+end
+
 local function annotate_transform(name, codomain, event_dim)
   local original = transforms[name]
   transforms[name] = function(...)
@@ -5738,6 +5757,32 @@ function NegativeBinomial:mode()
   local one_minus = self.probs:neg():add(1)
   return self.total_count:sub(1):mul(self.probs):div(one_minus)
     :floor():clamp_min(0)
+end
+
+function OneHotCategorical:mode()
+  local torch = get_torch()
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  local indices = probs:argmax(probs:dim())
+  return torch.one_hot(indices, probs:size(probs:dim()))
+end
+
+function Independent:mode()
+  if self.base.mode == nil then
+    error("Independent base has no mode", 3)
+  end
+  return self.base:mode()
+end
+
+function MixtureSameFamily:cdf(value)
+  if self.component_distribution.cdf == nil then
+    error("MixtureSameFamily component has no cdf", 3)
+  end
+  value = as_tensor(value, "MixtureSameFamily value")
+  local probs = self.mixture_distribution.probs:div(
+    self.mixture_distribution.probs:sum(
+      self.mixture_distribution.probs:dim(), true))
+  local cdf_x = self.component_distribution:cdf(value)
+  return cdf_x:mul(probs):sum(probs:dim())
 end
 
 function Categorical:mean()

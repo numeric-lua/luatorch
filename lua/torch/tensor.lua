@@ -5410,6 +5410,10 @@ function Tensor:coalesce()
   return self
 end
 
+function Tensor:is_coalesced()
+  return false
+end
+
 function Tensor:has_names()
   return false
 end
