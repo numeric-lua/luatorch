@@ -80,7 +80,9 @@ All notable changes to luatorch are recorded here. The format follows
 - Normal/Exponential/Categorical/Geometric/Poisson expose mode;
 - Gumbel/Laplace/Cauchy/LogNormal/Pareto expose mode;
 - Binomial/Gamma/Beta/Weibull/HalfNormal expose mode;
-- Bernoulli/Chi2/HalfCauchy/StudentT/Dirichlet expose mode.
+- Bernoulli/Chi2/HalfCauchy/StudentT/Dirichlet expose mode;
+- GeneralizedPareto/VonMises/NegativeBinomial expose mode and
+  F.fractional_max_pool2d/3d_with_indices add functional wrappers.
 
 ### Tests
 
@@ -162,7 +164,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_modes3.lua` covers Binomial/Gamma/Beta/Weibull/
   HalfNormal mode values, clamping, and shapes;
 - `tests/test_distribution_modes4.lua` covers Bernoulli/Chi2/HalfCauchy/StudentT/
-  Dirichlet mode values, batching, and dtypes.
+  Dirichlet mode values, batching, and dtypes;
+- `tests/test_distribution_modes5_functional_fractional.lua` covers GPD/VonMises/
+  NegativeBinomial mode and fractional pooling index wrappers.
 
 ## [0.140.0] — 2026-12-26
 

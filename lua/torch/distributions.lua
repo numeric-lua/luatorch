@@ -5726,6 +5726,20 @@ function Dirichlet:mode()
   return concentration:div(concentration:sum(concentration:dim(), true))
 end
 
+function GeneralizedPareto:mode()
+  return self.loc
+end
+
+function VonMises:mode()
+  return self.loc
+end
+
+function NegativeBinomial:mode()
+  local one_minus = self.probs:neg():add(1)
+  return self.total_count:sub(1):mul(self.probs):div(one_minus)
+    :floor():clamp_min(0)
+end
+
 function Categorical:mean()
   local torch = get_torch()
   local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))

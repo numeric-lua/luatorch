@@ -2920,6 +2920,16 @@ function F.adaptive_max_pool3d_with_indices(input, output_size)
   return F.adaptive_max_pool3d(input, output_size, true)
 end
 
+function F.fractional_max_pool2d_with_indices(input, output_size,
+    random_samples)
+  return F.fractional_max_pool2d(input, output_size, random_samples)
+end
+
+function F.fractional_max_pool3d_with_indices(input, output_size,
+    random_samples)
+  return F.fractional_max_pool3d(input, output_size, random_samples)
+end
+
 function F.assert_int_or_pair(arg, arg_name, message)
   if type(arg) == "number" then return arg end
   if type(arg) == "table" and #arg == 2 then return arg end
