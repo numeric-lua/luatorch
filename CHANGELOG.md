@@ -84,7 +84,9 @@ All notable changes to luatorch are recorded here. The format follows
 - GeneralizedPareto/VonMises/NegativeBinomial expose mode and
   F.fractional_max_pool2d/3d_with_indices add functional wrappers;
 - OneHotCategorical/Independent expose mode, MixtureSameFamily exposes cdf,
-  transforms expose _InverseTransform, and Tensor:is_coalesced reports false.
+  transforms expose _InverseTransform, and Tensor:is_coalesced reports false;
+- Wishart/MultivariateNormal/LowRankMultivariateNormal/Kumaraswamy expose mode;
+  Independent accepts ndims=0 and exposes enumerate_support.
 
 ### Tests
 
@@ -170,7 +172,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_modes5_functional_fractional.lua` covers GPD/VonMises/
   NegativeBinomial mode and fractional pooling index wrappers;
 - `tests/test_distribution_mode_mixture_cdf_inverse.lua` covers OneHot/
-  Independent mode, mixture cdf, _InverseTransform, and is_coalesced.
+  Independent mode, mixture cdf, _InverseTransform, and is_coalesced;
+- `tests/test_distribution_modes6_enumerate.lua` covers Wishart/MVN/LowRank/
+  Kumaraswamy mode and Independent enumerate_support.
 
 ## [0.140.0] — 2026-12-26
 

@@ -675,8 +675,8 @@ function Independent.new(base, reinterpreted_batch_ndims)
     error("Independent expects a distribution", 3)
   end
   if type(reinterpreted_batch_ndims) ~= "number" or
-      reinterpreted_batch_ndims < 1 or reinterpreted_batch_ndims % 1 ~= 0 then
-    error("Independent reinterpreted_batch_ndims must be positive", 3)
+      reinterpreted_batch_ndims < 0 or reinterpreted_batch_ndims % 1 ~= 0 then
+    error("Independent reinterpreted_batch_ndims must be non-negative", 3)
   end
   return setmetatable({
     base = base,
@@ -3910,6 +3910,42 @@ function MixtureSameFamily:variance()
   end
   local total_mean = probs:mul(mean):sum(2)
   return probs:mul(second):sum(2):sub(total_mean:pow(2))
+end
+
+function Wishart:mode()
+  local torch = get_torch()
+  local factor = self.df:item() - self.scale_matrix:size(1) - 1
+  if factor <= 0 then
+    return torch.full_like(self.scale_matrix, 0 / 0)
+  end
+  return self.scale_matrix:mul(factor)
+end
+
+function MultivariateNormal:mode()
+  return self.loc
+end
+
+function LowRankMultivariateNormal:mode()
+  return self.loc
+end
+
+function Kumaraswamy:mode()
+  local torch = get_torch()
+  local a, b = self.concentration1, self.concentration0
+  local value = a:sub(1):div(a:mul(b):sub(1))
+    :pow(a:reciprocal())
+  local valid = a:gt(1):mul(b:gt(1)):gt(0)
+  return torch.where(valid, value, torch.full_like(value, 0 / 0))
+end
+
+function Independent:enumerate_support(expand)
+  if self.reinterpreted_batch_ndims > 0 then
+    error("Enumeration over cartesian product is not implemented", 3)
+  end
+  if self.base.enumerate_support == nil then
+    error("Independent base has no enumerate_support", 3)
+  end
+  return self.base:enumerate_support(expand)
 end
 
 function MixtureSameFamily:cdf(value)

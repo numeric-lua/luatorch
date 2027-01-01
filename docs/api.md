@@ -1076,7 +1076,9 @@ LogNormal/Pareto/Binomial/Gamma/Beta/Weibull/HalfNormal/Bernoulli/Chi2/
 HalfCauchy/StudentT/Dirichlet/GeneralizedPareto/VonMises/NegativeBinomial/
 OneHotCategorical/Independent expose mode; MixtureSameFamily exposes cdf;
 transforms expose _InverseTransform; Tensor:is_coalesced reports false for dense
-tensors. Explicit multi-dimensional sample shapes are honored by univariate
+tensors. Wishart/MultivariateNormal/LowRankMultivariateNormal/Kumaraswamy
+expose mode; Independent allows reinterpreted_batch_ndims=0 and exposes
+enumerate_support. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

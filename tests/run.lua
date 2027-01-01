@@ -439,6 +439,7 @@ local files = {
   "test_distribution_modes4.lua",
   "test_distribution_modes5_functional_fractional.lua",
   "test_distribution_mode_mixture_cdf_inverse.lua",
+  "test_distribution_modes6_enumerate.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",
