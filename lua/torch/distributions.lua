@@ -5762,6 +5762,42 @@ function Bernoulli:mode()
   return self.probs:gt(0.5):to(self.probs:dtype())
 end
 
+function Bernoulli:logits()
+  local p = utils.clamp_probs(self.probs)
+  return p:log():sub(p:neg():add(1):log())
+end
+
+function Categorical:logits()
+  local probs = self.probs:div(self.probs:sum(self.probs:dim(), true))
+  return probs:clamp_min(1e-12):log()
+end
+
+function FisherSnedecor:mode()
+  local factor = self.df1:sub(2):clamp_min(0):div(self.df1)
+  return factor:mul(self.df2:div(self.df2:add(2)))
+end
+
+function FisherSnedecor:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "FisherSnedecor quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("FisherSnedecor icdf expects quantiles in [0, 1]", 3)
+  end
+  local beta = Beta.new(self.df1:div(2), self.df2:div(2))
+  local y = beta:icdf(value)
+  return self.df2:mul(y):div(self.df1:mul(y:neg():add(1)))
+end
+
+function InverseGamma:icdf(value)
+  local torch = get_torch()
+  value = as_tensor(value, "InverseGamma quantile")
+  if value:lt(0):any():item() or value:gt(1):any():item() then
+    error("InverseGamma icdf expects quantiles in [0, 1]", 3)
+  end
+  local gamma = Gamma.new(self.concentration, self.rate)
+  return gamma:icdf(value:neg():add(1)):reciprocal()
+end
+
 function Chi2:mode()
   return self.df:sub(2):clamp_min(0)
 end

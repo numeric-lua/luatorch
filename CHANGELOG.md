@@ -86,7 +86,9 @@ All notable changes to luatorch are recorded here. The format follows
 - OneHotCategorical/Independent expose mode, MixtureSameFamily exposes cdf,
   transforms expose _InverseTransform, and Tensor:is_coalesced reports false;
 - Wishart/MultivariateNormal/LowRankMultivariateNormal/Kumaraswamy expose mode;
-  Independent accepts ndims=0 and exposes enumerate_support.
+  Independent accepts ndims=0 and exposes enumerate_support;
+- FisherSnedecor exposes mode/icdf, InverseGamma exposes icdf, and Bernoulli/
+  Categorical expose logits.
 
 ### Tests
 
@@ -174,7 +176,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_mode_mixture_cdf_inverse.lua` covers OneHot/
   Independent mode, mixture cdf, _InverseTransform, and is_coalesced;
 - `tests/test_distribution_modes6_enumerate.lua` covers Wishart/MVN/LowRank/
-  Kumaraswamy mode and Independent enumerate_support.
+  Kumaraswamy mode and Independent enumerate_support;
+- `tests/test_distribution_icdf_mode_logits.lua` covers Fisher/InverseGamma icdf,
+  Fisher mode, and Bernoulli/Categorical logits.
 
 ## [0.140.0] — 2026-12-26
 
