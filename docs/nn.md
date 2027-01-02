@@ -521,6 +521,9 @@ F.hardsigmoid(x, inplace)  F.hardswish(x, inplace)  F.softsign(x)
 F.hardtanh(x, min_val?, max_val?, inplace?)  F.celu(x, alpha?, inplace?)
 F.softmin(x, dim?)  F.logsigmoid(x)  F.threshold(x, threshold?, value?, inplace?)
 F.mish(x)  F.relu6(x, inplace?)
+F.relu_/relu6_/hardtanh_/leaky_relu_/elu_/selu_/celu_/silu_/hardswish_/
+mish_/hardsigmoid_/softplus_/softsign_/tanhshrink_/hardshrink_/softshrink_/
+threshold_/logsigmoid_ (in-place variants)
 F.prelu(x, weight)  F.rrelu(x, lower?, upper?, training?, inplace?)
 F.glu(x, dim?)  F.gumbel_softmax(logits, tau?, hard?, dim?)
 F.cosine_similarity(x1, x2, dim?, eps?)  F.pairwise_distance(x1, x2, p?, eps?, keepdim?)
@@ -585,6 +588,7 @@ F.unflatten(x, dim, sizes)
 F.affine_grid(theta, size, align_corners?) / F.grid_sample(x, grid, mode?, padding_mode?, align_corners?)
 F.dropout(x, p, training, inplace)
 F.dropout1d/2d/3d(x, p, training, inplace)
+F.dropout_/dropout1d_/dropout2d_/dropout3d_/alpha_dropout_ (in-place variants)
 F.adaptive_max_pool1d(x, output_size, return_indices?)
 F.alpha_dropout(x, p, training, inplace) / F.feature_alpha_dropout(...)
 F.pad(x, pad, mode?, value?)   -- pad order: last dim first; opts table also

@@ -2930,6 +2930,90 @@ function F.fractional_max_pool3d_with_indices(input, output_size,
   return F.fractional_max_pool3d(input, output_size, random_samples)
 end
 
+function F.relu_(input)
+  return F.relu(input, true)
+end
+function F.relu6_(input)
+  return F.relu6(input, true)
+end
+function F.hardtanh_(input, min_val, max_val)
+  return F.hardtanh(input, min_val, max_val, true)
+end
+
+function F.leaky_relu_(input, negative_slope)
+  return F.leaky_relu(input, negative_slope, true)
+end
+function F.elu_(input, alpha)
+  return F.elu(input, alpha, true)
+end
+function F.selu_(input)
+  return F.selu(input, true)
+end
+function F.celu_(input, alpha)
+  return F.celu(input, alpha, true)
+end
+
+function F.silu_(input)
+  return F.silu(input, true)
+end
+function F.hardswish_(input)
+  return F.hardswish(input, true)
+end
+function F.mish_(input)
+  return activation_inplace(input, F.mish(input), true)
+end
+function F.hardsigmoid_(input)
+  return F.hardsigmoid(input, true)
+end
+
+function F.softplus_(input, beta, threshold)
+  return activation_inplace(input, F.softplus(input, beta, threshold), true)
+end
+function F.softsign_(input)
+  return activation_inplace(input, F.softsign(input), true)
+end
+function F.tanhshrink_(input)
+  return activation_inplace(input, F.tanhshrink(input), true)
+end
+function F.hardshrink_(input, lambd)
+  return activation_inplace(input, F.hardshrink(input, lambd), true)
+end
+function F.softshrink_(input, lambd)
+  return activation_inplace(input, F.softshrink(input, lambd), true)
+end
+function F.threshold_(input, threshold, value)
+  return F.threshold(input, threshold, value, true)
+end
+function F.logsigmoid_(input)
+  return activation_inplace(input, F.logsigmoid(input), true)
+end
+
+function F.dropout_(input, p, training)
+  p = p or 0.5
+  if training == nil then training = true end
+  return F.dropout(input, p, training, true)
+end
+function F.dropout1d_(input, p, training)
+  p = p or 0.5
+  if training == nil then training = true end
+  return F.dropout1d(input, p, training, true)
+end
+function F.dropout2d_(input, p, training)
+  p = p or 0.5
+  if training == nil then training = true end
+  return F.dropout2d(input, p, training, true)
+end
+function F.dropout3d_(input, p, training)
+  p = p or 0.5
+  if training == nil then training = true end
+  return F.dropout3d(input, p, training, true)
+end
+function F.alpha_dropout_(input, p, training)
+  p = p or 0.5
+  if training == nil then training = true end
+  return F.alpha_dropout(input, p, training, true)
+end
+
 function F.assert_int_or_pair(arg, arg_name, message)
   if type(arg) == "number" then return arg end
   if type(arg) == "table" and #arg == 2 then return arg end

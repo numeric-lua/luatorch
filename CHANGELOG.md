@@ -95,7 +95,11 @@ All notable changes to luatorch are recorded here. The format follows
   exposes rsample, Binomial exposes entropy, and Module exposes
   register_backward_hook;
 - transform_to supports independent/cat/stack constraints, Compose/Independent/
-  Reshape transforms expose codomain metadata, and Module exposes compile.
+  Reshape transforms expose codomain metadata, and Module exposes compile;
+- F adds in-place activation and dropout variants (relu_, leaky_relu_, elu_,
+  selu_, celu_, silu_, hardswish_, mish_, hardsigmoid_, relu6_, hardtanh_,
+  softplus_, softsign_, tanhshrink_, hardshrink_, softshrink_, threshold_,
+  logsigmoid_, dropout_, dropout1d_/2d_/3d_, alpha_dropout_).
 
 ### Tests
 
@@ -191,7 +195,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_logits_uniform_entropy_hook.lua` covers CB logits,
   Uniform mode, LogisticNormal rsample, Binomial entropy, and module hook;
 - `tests/test_transform_to_combinators_module_compile.lua` covers transform_to
-  combinators, codomain metadata, and Module compile.
+  combinators, codomain metadata, and Module compile;
+- `tests/test_functional_inplace_activations.lua` covers in-place functional
+  activation and dropout wrappers plus validation.
 
 ## [0.140.0] — 2026-12-26
 
