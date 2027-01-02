@@ -443,6 +443,7 @@ local files = {
   "test_distribution_icdf_mode_logits.lua",
   "test_distribution_logits_more.lua",
   "test_distribution_logits_uniform_entropy_hook.lua",
+  "test_transform_to_combinators_module_compile.lua",
   "test_global_flags.lua",
   "test_backends_extra.lua",
   "test_kl_divergence_extra.lua",

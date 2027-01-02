@@ -1082,7 +1082,9 @@ enumerate_support; FisherSnedecor/InverseGamma expose icdf; Bernoulli and
 Categorical expose logits; Binomial/Geometric/NegativeBinomial/RelaxedBernoulli/
 OneHotCategorical/ContinuousBernoulli also expose logits; Uniform exposes mode;
 LogisticNormal exposes rsample; Binomial exposes entropy; Module exposes
-register_backward_hook. Explicit multi-dimensional sample shapes are honored by univariate
+register_backward_hook and compile (no-op). transform_to supports independent/
+cat/stack constraints, and Compose/Independent/Reshape transforms expose
+codomain metadata. Explicit multi-dimensional sample shapes are honored by univariate
 samplers, relaxed categoricals, Categorical/OneHotCategorical, and Normal
 (which preserves parameter dtype); CorrCholeskyTransform inverse handles
 batched matrices. Sample shapes are validated as non-negative integers.

@@ -3220,7 +3220,7 @@ function transforms.ComposeTransform(parts)
   end
   local list = {}
   for i = 1, #parts do list[i] = parts[i] end
-  return {
+  local result = {
     parts = list,
     forward = function(x)
       local value = x
@@ -3244,6 +3244,12 @@ function transforms.ComposeTransform(parts)
       return total
     end,
   }
+  local last = list[#list]
+  if last.codomain ~= nil then result.codomain = last.codomain end
+  if last.codomain_event_dim ~= nil then
+    result.codomain_event_dim = last.codomain_event_dim
+  end
+  return result
 end
 
 function transforms.IndependentTransform(base_transform, reinterpreted_batch_ndims)
@@ -3255,7 +3261,7 @@ function transforms.IndependentTransform(base_transform, reinterpreted_batch_ndi
   if type(dims) ~= "number" or dims < 0 or dims % 1 ~= 0 then
     error("IndependentTransform reinterpreted_batch_ndims must be >= 0", 3)
   end
-  return {
+  local result = {
     base_transform = base_transform,
     reinterpreted_batch_ndims = dims,
     forward = function(x) return base_transform.forward(x) end,
@@ -3266,6 +3272,12 @@ function transforms.IndependentTransform(base_transform, reinterpreted_batch_ndi
       return term
     end,
   }
+  if base_transform.codomain ~= nil then
+    result.codomain = base_transform.codomain
+  end
+  result.codomain_event_dim =
+    (base_transform.codomain_event_dim or 0) + dims
+  return result
 end
 
 function transforms.ReshapeTransform(in_shape, out_shape)
@@ -3296,6 +3308,8 @@ function transforms.ReshapeTransform(in_shape, out_shape)
   return {
     in_shape = in_copy,
     out_shape = out_copy,
+    codomain = "real",
+    codomain_event_dim = #out_copy,
     forward = function(x) return x:reshape(out_copy) end,
     inverse = function(y) return y:reshape(in_copy) end,
     log_abs_det_jacobian = function(x)
@@ -4820,7 +4834,7 @@ constraints.cat = function(cseq, dim, lengths)
     event_dim = math.max(event_dim, item.event_dim or 0)
     if item.is_discrete then discrete = true end
   end
-  return constraint("cat", function(value)
+  local wrapped = constraint("cat", function(value)
     local torch = get_torch()
     local rank = value:dim()
     local d = dim
@@ -4838,6 +4852,10 @@ constraints.cat = function(cseq, dim, lengths)
     end
     return torch.cat(checks, d)
   end, event_dim, discrete)
+  wrapped.cseq = cseq
+  wrapped.dim = dim
+  wrapped.lengths = lengths
+  return wrapped
 end
 constraints.stack = function(cseq, dim)
   if type(cseq) ~= "table" or #cseq == 0 then
@@ -4853,7 +4871,7 @@ constraints.stack = function(cseq, dim)
     event_dim = math.max(event_dim, item.event_dim or 0)
     if item.is_discrete then discrete = true end
   end
-  return constraint("stack", function(value)
+  local wrapped = constraint("stack", function(value)
     local torch = get_torch()
     local rank = value:dim()
     local d = dim
@@ -4869,6 +4887,9 @@ constraints.stack = function(cseq, dim)
     end
     return torch.stack(checks, d)
   end, event_dim, discrete)
+  wrapped.cseq = cseq
+  wrapped.dim = dim
+  return wrapped
 end
 constraints.MixtureSameFamilyConstraint = function(base)
   if type(base) ~= "table" or base.check == nil then
@@ -4956,7 +4977,21 @@ local function transform_to(constraint_value)
       transforms.AffineTransform(upper, -1),
     })
   elseif name == "independent" then
-    return transform_to(constraint_value.base)
+    return transforms.IndependentTransform(transform_to(constraint_value.base),
+      constraint_value.reinterpreted_batch_ndims or 0)
+  elseif name == "cat" then
+    local list = {}
+    for i = 1, #constraint_value.cseq do
+      list[i] = transform_to(constraint_value.cseq[i])
+    end
+    return transforms.CatTransform(list, constraint_value.dim,
+      constraint_value.lengths)
+  elseif name == "stack" then
+    local list = {}
+    for i = 1, #constraint_value.cseq do
+      list[i] = transform_to(constraint_value.cseq[i])
+    end
+    return transforms.StackTransform(list, constraint_value.dim)
   end
   error("transform_to: unsupported constraint " .. tostring(name), 3)
 end

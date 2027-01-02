@@ -221,6 +221,10 @@ function Module:share_memory()
   return self
 end
 
+function Module:compile(...)
+  return self
+end
+
 local function collect_tensor_positions(values)
   local result = {}
   for index = 1, values.n do

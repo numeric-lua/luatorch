@@ -93,7 +93,9 @@ All notable changes to luatorch are recorded here. The format follows
   logits;
 - ContinuousBernoulli exposes logits, Uniform exposes mode, LogisticNormal
   exposes rsample, Binomial exposes entropy, and Module exposes
-  register_backward_hook.
+  register_backward_hook;
+- transform_to supports independent/cat/stack constraints, Compose/Independent/
+  Reshape transforms expose codomain metadata, and Module exposes compile.
 
 ### Tests
 
@@ -187,7 +189,9 @@ All notable changes to luatorch are recorded here. The format follows
 - `tests/test_distribution_logits_more.lua` covers logits for five more
   distributions, clamping, shapes, and dtypes;
 - `tests/test_distribution_logits_uniform_entropy_hook.lua` covers CB logits,
-  Uniform mode, LogisticNormal rsample, Binomial entropy, and module hook.
+  Uniform mode, LogisticNormal rsample, Binomial entropy, and module hook;
+- `tests/test_transform_to_combinators_module_compile.lua` covers transform_to
+  combinators, codomain metadata, and Module compile.
 
 ## [0.140.0] — 2026-12-26
 

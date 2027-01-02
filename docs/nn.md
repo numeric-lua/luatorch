@@ -92,7 +92,8 @@ pre:remove()  post:remove()  backward:remove()
 ```
 
 `register_backward_hook` is available as an alias of
-`register_full_backward_hook` for legacy code.
+`register_full_backward_hook` for legacy code. `Module:compile()` is a no-op
+returning the module.
 
 Each registration returns a handle with an idempotent `remove()`; the handle
 keeps the module alive. Hooks run in registration order, and hooks of the same
